@@ -78,10 +78,10 @@ own.
 | 2 | Gaussian Vectors | `gaussian` | drafted (11 exercises, 3 figures) |
 | 3 | Gaussian Processes | `processes` | drafted (10 exercises, 3 figures) |
 | 4 | Sub-Gaussian and Sub-Exponential Variables | `subgaussian` | drafted (11 exercises, 2 figures) |
-| 5 | Martingale and Efron–Stein Methods | `differences` | drafted (7 exercises, 1 figures) |
+| 5 | Martingale and Efron–Stein Methods | `differences` | drafted (7 exercises, 1 figure) |
 | 6 | Concentration in High Dimension | `highdim` | drafted (7 exercises, 3 figures) |
 | 7 | Uniform Bounds and Generalisation | `generalisation` | drafted (7 exercises, 2 figures) |
-| 8 | Entropy and Divergence | `entropy` | drafted (8 exercises, 1 figures) |
+| 8 | Entropy and Divergence | `entropy` | drafted (8 exercises, 1 figure) |
 | 9 | Maximum Entropy and Variational Inference | `variational` | drafted (8 exercises, 2 figures) |
 | 10 | Markov Chains | `markov` | drafted (8 exercises, 3 figures) |
 | 11 | Mixing Times | `mixing` | drafted (8 exercises, 2 figures) |
@@ -94,7 +94,9 @@ own.
 | 18 | Diffusion Models | `diffusion` | drafted (7 exercises, 2 figures) |
 
 "Drafted" means written, built and checked for consistency, not yet
-reviewed. The plans of Chapters 2–18 are in their `chapterplan` boxes.
+reviewed. All eighteen chapters are drafted (December 2026); the
+`chapterplan` boxes of the plan were replaced by the chapters as they
+were written. Next: a review pass, chapter by chapter.
 
 ## Later
 

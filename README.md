@@ -27,8 +27,8 @@ Analysis*](https://github.com/CL-BZH/functional-analysis) (Hilbert
 spaces). Results of other books are cited by number and not proved
 again.
 
-**Status: in progress.** The chapters marked *drafted* below are
-written, not yet checked; the others are *planned*. `PLAN.md` records the plan
+**Status: drafted.** All eighteen chapters are written, with exercises,
+solutions and figures, but not yet reviewed. `PLAN.md` records the plan
 of the book and the state of the work.
 
 The PDFs are rebuilt by GitHub Actions on every push to `main`:

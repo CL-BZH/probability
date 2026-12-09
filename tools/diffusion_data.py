@@ -15,10 +15,8 @@ Writes, in book/figures/:
                          of the probability flow ODE (Heun's method, same
                          grid), started from the same N(0, 1) points;
                          every 5th time written;
-  diffusion-hist.dat     histograms (as densities) of 20000 samples of
-                         each sampler at t = 0.001;
-  diffusion.tex          the Kolmogorov-Smirnov distances between the two
-                         samples and p_0, and a_1.
+  diffusion.tex          the Kolmogorov-Smirnov distances to p_0 of 20000
+                         samples of each sampler at t = 0.001, and a_1.
 
 Run from the repository root:  python3 tools/diffusion_data.py
 """
@@ -116,13 +114,6 @@ open(OUT + "diffusion-paths.dat", "w").write("\n".join(lines) + "\n")
 
 x0 = rng.standard_normal(20000)
 xs, xo = sde_sampler(x0)[-1], ode_sampler(x0)[-1]
-edges = np.linspace(-3.5, 3.5, 141)
-ds = np.histogram(xs, bins=edges, density=True)[0]
-do = np.histogram(xo, bins=edges, density=True)[0]
-lines = ["left sde ode"] + ["%.3f %.4f %.4f" % (edges[j], ds[j], do[j])
-                            for j in range(len(ds))]
-lines.append("%.3f 0 0" % edges[-1])
-open(OUT + "diffusion-hist.dat", "w").write("\n".join(lines) + "\n")
 
 
 def ks(sample):
