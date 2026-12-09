@@ -89,7 +89,7 @@ own.
 | 13 | Markov Chain Monte Carlo | `mcmc` | drafted (7 exercises, 3 figures) |
 | 14 | Brownian Motion | `brownian` | drafted (7 exercises, 3 figures) |
 | 15 | The Itô Integral | `ito` | drafted (8 exercises, 3 figures) |
-| 16 | Stochastic Differential Equations | `sde` | plan |
+| 16 | Stochastic Differential Equations | `sde` | drafted (8 exercises, 2 figures) |
 | 17 | Filtering | `filtering` | plan |
 | 18 | Diffusion Models | `diffusion` | plan |
 

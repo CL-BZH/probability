@@ -1,17 +1,710 @@
-% Chapter 16: Stochastic Differential Equations (plan)
+% Chapter 16: Stochastic Differential Equations
 \chapter{Stochastic Differential Equations}
 \label{ch:sde}
 \chaptersubtitle{Dynamics driven by noise}
 
-\begin{chapterplan}
+\begin{chapterintro}
+An ordinary differential equation $\dot x=b(x)$ moves a point along a
+vector field. Adding noise whose size depends on the position gives a
+stochastic differential equation
+\[
+  \dd X_t=b(X_t)\dd t+\sigma(X_t)\dd B_t,
+\]
+an integral equation in the sense of \cref{ch:ito}. Under Lipschitz
+conditions it has a unique solution, built by Picard iteration as for
+ordinary equations, and the solution is a Markov process in continuous
+time whose transition laws are governed by a second-order differential
+operator, the generator. Two partial differential equations follow: the
+backward equation for expectations and the forward, or Fokker--Planck,
+equation for densities. Linear equations are solved explicitly and stay
+Gaussian; general ones are simulated by the Euler--Maruyama scheme. The
+Langevin equation, a gradient flow with noise, has a prescribed
+stationary law $\pi\propto e^{-U}$, which makes it a sampler: its
+discretisation is the unadjusted Langevin algorithm of \cref{ch:mcmc}.
+
+You will learn:
 \begin{itemize}
-  \item Existence and uniqueness of strong solutions under Lipschitz
-        conditions.
-  \item Linear SDEs and their explicit solutions.
-  \item The generator of a diffusion; the backward and forward
-        (Fokker--Planck) equations.
-  \item The Euler--Maruyama scheme and its strong order.
-  \item Langevin dynamics and its stationary law; the link with sampling
-        (Chapter~13).
+  \item existence and uniqueness of solutions under Lipschitz
+        conditions, and moment bounds;
+  \item the explicit solution of linear equations, their Gaussian
+        transitions and the Lyapunov equation;
+  \item the generator, Dynkin's formula, and the backward and forward
+        Kolmogorov equations;
+  \item the Euler--Maruyama scheme and its strong order $\frac12$;
+  \item Langevin dynamics: its stationary law, its reversibility, and
+        exponential convergence for strongly convex potentials.
 \end{itemize}
-\end{chapterplan}
+\prerequisites{\cref{ch:ito}; Markov chains and stationary laws
+(\cref{ch:markov,ch:mcmc}); linear ODEs and the matrix exponential
+(\acml{Chapter~26}).}
+\end{chapterintro}
+
+\input{figures/sde}%
+
+As in \cref{ch:ito}, $B$ is a Brownian motion in $\R^d$ for a filtration
+$(\mathcal F_t)$, norms are Euclidean on vectors and Frobenius on
+matrices, and $T>0$ is a time horizon.
+
+% =====================================================================
+\section{Strong solutions}
+\label{sde:sec:solutions}
+% =====================================================================
+
+\begin{definition}[Solution of an SDE]
+\label{sde:def:solution}
+Let $b:\R^n\to\R^n$ and $\sigma:\R^n\to\R^{n\times d}$ be measurable, and
+$X_0$ an $\mathcal F_0$-measurable random vector. A \emph{(strong)
+solution} of
+\[
+  \dd X_t=b(X_t)\dd t+\sigma(X_t)\dd B_t
+\]
+on $[0,T]$ is a continuous adapted process $X$ such that the entries of
+$\sigma(X)$ are in $L^2_{\mathrm{ad}}(T)$, $\int_0^T\norm{b(X_s)}\dd
+s<\infty$, and almost surely, for every $t\le T$,
+$X_t=X_0+\int_0^tb(X_s)\dd s+\int_0^t\sigma(X_s)\dd B_s$.
+\end{definition}
+
+Two estimates do most of the work.
+
+\begin{lemma}[Grönwall]
+\label{sde:lem:gronwall}
+Let $\varphi\ge0$ be bounded and measurable on $[0,T]$, with
+$\varphi(t)\le a+c\int_0^t\varphi(s)\dd s$ for all $t$, where $a,c\ge0$.
+Then $\varphi(t)\le ae^{ct}$.
+\end{lemma}
+
+\begin{proof}
+Inserting the inequality into itself $k$ times,
+$\varphi(t)\le a\sum_{j<k}\frac{(ct)^j}{j!}+\sup\varphi\cdot
+\frac{(ct)^k}{k!}$, and the last term tends to $0$ as $k\to\infty$.
+\end{proof}
+
+\begin{lemma}[A maximal estimate]
+\label{sde:lem:estimate}
+Let $K$ be progressive in $\R^n$ and $H$ progressive in $\R^{n\times d}$
+with entries in $L^2_{\mathrm{ad}}(T)$, and
+$Y_t=\int_0^tK_s\dd s+\int_0^tH_s\dd B_s$. For $t\le T$,
+\[
+  \E\sup_{s\le t}\norm{Y_s}^2\le2T\,\E\int_0^t\norm{K_s}^2\dd s
+  +8\,\E\int_0^t\norm{H_s}^2\dd s .
+\]
+\end{lemma}
+
+\begin{proof}
+$\norm{u+v}^2\le2\norm u^2+2\norm v^2$. By Cauchy--Schwarz,
+$\norm{\int_0^sK}^2\le s\int_0^s\norm K^2$. The $i$-th coordinate of
+$\int_0^sH\dd B$ is a continuous martingale, and Doob's inequality
+(Step~2 of the proof of \cref{ito:thm:integral}) with the isometry and
+the independence of the $B^j$ gives
+$\E\sup_{s\le t}\norm{\int_0^sH\dd B}^2\le\sum_i4\E\int_0^t\sum_j
+(H^{ij}_s)^2\dd s$.
+\end{proof}
+
+\begin{theorem}[Existence and uniqueness]
+\label{sde:thm:existence}
+Assume $b$ and $\sigma$ are Lipschitz: $\norm{b(x)-b(y)}+\norm{\sigma(x)
+-\sigma(y)}\le L\norm{x-y}$. For every $\mathcal F_0$-measurable $X_0$
+with $\E\norm{X_0}^2<\infty$, the equation has a solution on $[0,T]$,
+unique up to indistinguishability, and
+\[
+  \E\sup_{t\le T}\norm{X_t}^2\le C\bigl(1+\E\norm{X_0}^2\bigr),
+\]
+with $C$ depending only on $L$, $T$, $b(0)$ and $\sigma(0)$.
+\end{theorem}
+
+\begin{proof}
+Let $c_0=\norm{b(0)}+\norm{\sigma(0)}$, so
+$\norm{b(x)}+\norm{\sigma(x)}\le c_0+L\norm x$, and $C_1=(2T+8)L^2$.
+
+\emph{Step 1: Picard iterates.} Let $X^0_t=X_0$ and
+$X^{k+1}_t=X_0+\int_0^tb(X^k_s)\dd s+\int_0^t\sigma(X^k_s)\dd B_s$. If
+$X^k$ is continuous, adapted, with $\E\sup_{t\le T}\norm{X^k_t}^2<
+\infty$, then $\sigma(X^k)$ has entries in $L^2_{\mathrm{ad}}(T)$ by the
+linear growth, and $X^{k+1}$ is well defined, continuous and adapted,
+with finite $\E\sup\norm{X^{k+1}}^2$ by \cref{sde:lem:estimate}. So all
+iterates are defined.
+
+\emph{Step 2: convergence.} Let
+$D_k(t)=\E\sup_{s\le t}\norm{X^{k+1}_s-X^k_s}^2$. By
+\cref{sde:lem:estimate} and the Lipschitz condition,
+$D_k(t)\le C_1\int_0^tD_{k-1}(s)\dd s$, so $D_k(T)\le
+D_0(T)(C_1T)^k/k!$ by induction, with $D_0(T)<\infty$ by Step 1. Then
+$\E\sum_k\sup_{t\le T}\norm{X^{k+1}_t-X^k_t}\le\sum_k\sqrt{D_k(T)}<
+\infty$: almost surely $X^k$ converges uniformly on $[0,T]$ to a
+continuous adapted process $X$, and also in the norm
+$(\E\sup_{t\le T}\norm\cdot^2)^{1/2}$, which is complete.
+
+\emph{Step 3: $X$ is a solution.} By \cref{sde:lem:estimate} applied to
+$b(X^k)-b(X)$ and $\sigma(X^k)-\sigma(X)$,
+$\E\sup_t\norm{\int_0^t(b(X^k)-b(X))\dd s+\int_0^t(\sigma(X^k)-
+\sigma(X))\dd B}^2\le C_1T\,\E\sup_t\norm{X^k_t-X_t}^2\to0$. Letting
+$k\to\infty$ in the definition of $X^{k+1}$ gives the equation, for
+every $t$ almost surely, hence for all $t$ at once by continuity.
+
+\emph{Step 4: uniqueness.} Let $X,Y$ be solutions with $X_0=Y_0$, and
+$\tau_m=\inf\{t:\norm{X_t}\vee\norm{Y_t}\ge m\}$. The processes stopped at
+$\tau_m$ satisfy the equation with integrands multiplied by
+$\ind_{s\le\tau_m}$ (a stopped stochastic integral is the integral of the
+stopped integrand; Le Gall, Theorem~5.4), and $\varphi_m(t)=\E\sup_{s\le
+t\wedge\tau_m} \norm{X_s-Y_s}^2\le4m^2$ satisfies $\varphi_m(t)\le
+C_1\int_0^t \varphi_m(s)\dd s$. By \cref{sde:lem:gronwall}, $\varphi_m=0$.
+As $\tau_m\to\infty$ by continuity, $X=Y$ on $[0,T]$ almost surely.
+
+\emph{Step 5: the moment bound.} $X$ is a limit in the norm of Step 2,
+so $\varphi(t)=\E\sup_{s\le t}\norm{X_s}^2$ is finite. By
+\cref{sde:lem:estimate} and the linear growth,
+$\varphi(t)\le3\E\norm{X_0}^2+3C_1'\int_0^t(1+\varphi(s))\dd s$ for a
+constant $C_1'$, and Grönwall's lemma applied to $1+\varphi$ gives the
+bound.
+\end{proof}
+
+Without the Lipschitz condition, solutions may fail to exist for all
+times or fail to be unique, already without noise
+(\cref{sde:exr:explosion}). Locally Lipschitz coefficients with linear
+growth are enough, by stopping; Le Gall (Theorem~8.3) proves the
+theorem for coefficients that also depend on time. The solution started
+at $x$ is written $X^x$. It is a function of $x$ and of the Brownian
+path, and the solution is a \emph{Markov process}: given $\mathcal F_s$,
+the process $(X_{s+t})_{t\ge0}$ has the law of $X^y$ evaluated at
+$y=X_s$ (Le Gall, Theorem~8.6). Its transition operators
+\[
+  P_tf(x)=\E f(X^x_t)
+\]
+form a semigroup, $P_{s+t}=P_sP_t$, the continuous-time analogue of the
+powers of a transition matrix (\cref{ch:markov}).
+
+% =====================================================================
+\section{Linear equations}
+\label{sde:sec:linear}
+% =====================================================================
+
+\begin{proposition}[Linear SDEs]
+\label{sde:prop:linear}
+Let $A\in\R^{n\times n}$, $a\in\R^n$, $S\in\R^{n\times d}$, and $X_0$ be
+$\mathcal F_0$-measurable with law $\Normal(m_0,P_0)$. The solution of
+$\dd X_t=(AX_t+a)\dd t+S\dd B_t$ is
+\[
+  X_t=e^{At}X_0+\int_0^te^{A(t-s)}a\dd s+\int_0^te^{A(t-s)}S\dd B_s .
+\]
+It is a Gaussian process, and $X_t\sim\Normal(m(t),P(t))$ with
+\[
+  m'=Am+a,\qquad P'=AP+PA^{\tp}+SS^{\tp} .
+\]
+For $h>0$, $X_{t+h}=e^{Ah}X_t+c_h+\eps$, with
+$c_h=\int_0^he^{As}a\dd s$ and $\eps\sim\Normal(0,Q_h)$,
+$Q_h=\int_0^he^{As}SS^{\tp}e^{A^{\tp}s}\dd s$, independent of
+$\mathcal F_t$. If every eigenvalue of $A$ has negative real part,
+$P(t)\to P_\infty=\int_0^\infty e^{As}SS^{\tp}e^{A^{\tp}s}\dd s$, the
+unique solution of the \emph{Lyapunov equation}
+$AP+PA^{\tp}+SS^{\tp}=0$.
+\end{proposition}
+
+\begin{proof}
+The coefficients are Lipschitz, so the solution is unique. Itô's formula
+for the linear function $(t,x)\mapsto e^{-At}x$ has no second-order term:
+$\dd(e^{-At}X_t)=-Ae^{-At}X_t\dd t+e^{-At}\dd X_t=e^{-At}(a\dd t+S\dd
+B_t)$. Integrating and multiplying by $e^{At}$ gives the formula. Each
+coordinate of $\int_0^te^{A(t-s)}S\dd B_s$ is a sum of Wiener integrals
+against the independent $B^j$, so the process is Gaussian
+(\cref{ito:prop:wiener}, whose proof applies to several independent
+Brownian motions), and by the polarised isometry its covariance at time
+$t$ is $\int_0^te^{A(t-s)}SS^{\tp}e^{A^{\tp}(t-s)}\dd s$. So
+$P(t)=e^{At}P_0e^{A^{\tp}t}+\int_0^te^{A(t-s)}SS^{\tp}e^{A^{\tp}(t-s)}\dd
+s$, and differentiating in $t$ gives the equation for $P$; the mean is
+similar. The formula for $X_{t+h}$ is the solution formula started at
+time $t$; $\eps$ is built from increments of $B$ after $t$. If the
+eigenvalues of $A$ have negative real parts, $\norm{e^{As}}$ decays
+exponentially, so $P_\infty$ is finite and $e^{At}P_0e^{A^{\tp}t}\to0$.
+Letting $t\to\infty$ in $P(t)$ shows $P(t)\to P_\infty$, and $P_\infty$
+solves the Lyapunov equation because $P'(t)\to0$. If $P$ is another
+solution, $R=P-P_\infty$ satisfies $AR+RA^{\tp}=0$, so
+$\frac{\dd}{\dd t}(e^{At}Re^{A^{\tp}t})=0$ and
+$R=e^{At}Re^{A^{\tp}t}\to0$.
+\end{proof}
+
+The Ornstein--Uhlenbeck process (\cref{ito:prop:ou}) is the case $n=d=1$,
+$A=-\theta$, $S=\sigma$, and the Lyapunov equation reduces to
+$-2\theta P+\sigma^2=0$. The exact discretisation $X_{t+h}=e^{Ah}X_t+
+c_h+\eps$ is a linear-Gaussian state-space model in discrete time, the
+setting of the Kalman filter (\cref{ch:filtering}). The second-order
+equation of a damped oscillator with noise is linear in the pair
+(position, velocity); \cref{sde:exr:kinetic} computes its stationary
+law.
+
+% =====================================================================
+\section{The generator and the Kolmogorov equations}
+\label{sde:sec:generator}
+% =====================================================================
+
+In this section $b$ and $\sigma$ are Lipschitz, and $a=\sigma\sigma^{\tp}$
+is the \emph{diffusion matrix}.
+
+\begin{definition}[Generator]
+\label{sde:def:generator}
+The \emph{generator} of the equation is the operator on $C^2(\R^n)$
+\[
+  Lf(x)=b(x)\cdot\nabla f(x)+\frac12\tr\bigl(a(x)\nabla^2f(x)\bigr)
+  =\sum_ib_i\partial_if+\frac12\sum_{i,j}a_{ij}\partial_{ij}f .
+\]
+\end{definition}
+
+For Brownian motion, $L=\frac12\Delta$; for the Ornstein--Uhlenbeck
+process, $Lf=-\theta xf'+\frac{\sigma^2}2f''$.
+
+\begin{proposition}[Dynkin's formula]
+\label{sde:prop:dynkin}
+For $f\in C^2(\R^n)$ with compact support,
+$f(X_t)-f(X_0)-\int_0^tLf(X_s)\dd s$ is a martingale, so
+\[
+  \E f(X_t)=\E f(X_0)+\int_0^t\E Lf(X_s)\dd s,\qquad
+  \frac{\dd}{\dd t}\E f(X^x_t)\Big|_{t=0}=Lf(x).
+\]
+\end{proposition}
+
+\begin{proof}
+By Itô's formula (\cref{ito:thm:ito-process}), with $\dd X\dd
+X^{\tp}=a(X)\dd t$, the process is the stochastic integral $\int_0^t\nabla
+f(X_s)^{\tp}\sigma(X_s)\dd B_s$, and the integrand is bounded since $\nabla
+f$ has compact support and $\sigma$ is continuous. So it is a martingale
+(\cref{ito:thm:integral}). The function $s\mapsto\E Lf(X_s)$ is continuous,
+by dominated convergence ($Lf$ is bounded and continuous, $X$ is
+continuous), which gives the derivative.
+\end{proof}
+
+So $L$ describes the evolution of expectations over short times, as
+$P-I$ does for a Markov chain: $P_tf=f+\int_0^tP_sLf\dd s$. Two partial
+differential equations follow, one for the function $x\mapsto
+P_tf(x)$, one for the law of $X_t$.
+
+\begin{proposition}[Backward equation]
+\label{sde:prop:backward}
+Let $u\in C^{1,2}([0,T]\times\R^n)$ with $\nabla_xu$ bounded, such that
+\[
+  \partial_tu=Lu\quad\text{on }(0,T]\times\R^n,\qquad u(0,\cdot)=f .
+\]
+Then $u(t,x)=\E f(X^x_t)=P_tf(x)$ for $t\le T$.
+\end{proposition}
+
+\begin{proof}
+Fix $t$ and apply Itô's formula to $v(s,y)=u(t-s,y)$ along $X^x$, for
+$s\le t$: the $\dd s$ term is $(-\partial_tu+Lu)(t-s,X_s)=0$, so
+$u(0,X_t)=u(t,x)+\int_0^t\nabla_xu(t-s,X_s)^{\tp}\sigma(X_s)\dd B_s$.
+The integrand is in $L^2_{\mathrm{ad}}(t)$, by the boundedness of
+$\nabla_xu$, the linear growth of $\sigma$ and the moment bound of
+\cref{sde:thm:existence}; so the integral has mean zero, and
+$\E f(X_t)=u(t,x)$.
+\end{proof}
+
+Conversely, when $b$, $\sigma$ and $f$ are smooth with bounded
+derivatives, $P_tf$ is smooth and solves the backward equation
+(Särkkä--Solin, Theorem~5.11). The name comes from the variable $x$,
+the starting point, in which the equation is written.
+
+\begin{proposition}[Forward or Fokker--Planck equation]
+\label{sde:prop:fp}
+Assume $b\in C^1$, $a\in C^2$, and that $X_t$ has a density $p(t,x)$
+with $p\in C^{1,2}((0,T)\times\R^n)$. Then
+\[
+  \partial_tp=L^*p=-\sum_i\partial_i(b_ip)+\frac12\sum_{i,j}
+  \partial_{ij}(a_{ij}p) .
+\]
+\end{proposition}
+
+\begin{proof}
+Let $f\in C^2$ with compact support $K$. By Dynkin's formula,
+$\frac{\dd}{\dd t}\int fp(t,\cdot)=\E Lf(X_t)=\int Lf\,p(t,\cdot)$, and
+integrating by parts twice on a box containing $K$ (the boundary terms
+vanish with $f$ and $\nabla f$), $\int Lf\,p=\int fL^*p$. On the other
+hand $\frac{\dd}{\dd t}\int fp=\int f\partial_tp$, by differentiation
+under the integral sign (\measure{Theorem~6.21}), since $\partial_tp$ is
+continuous on the compact set $K$ times a time interval. So
+$\int f(\partial_tp-L^*p)=0$ for every such $f$, and the continuous
+function $\partial_tp-L^*p$ vanishes.
+\end{proof}
+
+For Brownian motion this is the heat equation $\partial_tp=\frac12\Delta
+p$, solved by the Gaussian kernel. $L^*$ is the adjoint of $L$ for the
+pairing $\int fp$; in the language of \cref{ch:markov}, $L$ acts on
+functions as the transition matrix acts on column vectors, $L^*$ on
+laws as it acts on row vectors. A \emph{stationary density} solves
+$L^*p=0$. In one dimension, if the flux $-bp+\frac12(\sigma^2p)'$
+vanishes, then $p\propto\sigma^{-2}\exp\int2b/\sigma^2$
+(\cref{sde:exr:stationary}): for the Ornstein--Uhlenbeck process,
+$p\propto e^{-\theta x^2/\sigma^2}$, the law $\Normal(0,\sigma^2/(2\theta))$
+of \cref{ito:prop:ou}.
+
+% =====================================================================
+\section{The Euler--Maruyama scheme}
+\label{sde:sec:euler}
+% =====================================================================
+
+Most equations have no explicit solution. The simplest scheme freezes
+the coefficients on each step: with step $h=T/N$, $t_k=kh$,
+$\Delta B_k=B_{t_{k+1}}-B_{t_k}$,
+\[
+  \hat X_{k+1}=\hat X_k+b(\hat X_k)h+\sigma(\hat X_k)\Delta B_k,\qquad
+  \hat X_0=X_0 .
+\]
+This is the \emph{Euler--Maruyama scheme}; the increments $\Delta B_k$
+are independent $\Normal(0,hI_d)$, so it is simulated with
+$\sqrt h$ times standard normal vectors.
+
+\begin{theorem}[Strong order one half]
+\label{sde:thm:euler}
+Under the assumptions of \cref{sde:thm:existence}, there is a constant
+$C$, depending on $L$, $T$, $b(0)$, $\sigma(0)$ and $\E\norm{X_0}^2$,
+such that
+\[
+  \E\max_{k\le N}\norm{X_{t_k}-\hat X_k}^2\le Ch .
+\]
+\end{theorem}
+
+\begin{proof}
+Let $\eta(s)=h\lfloor s/h\rfloor$, the last grid time before $s$, and
+define the continuous interpolation
+\[
+  \hat X_t=X_0+\int_0^tb(\hat X_{\eta(s)})\dd s+\int_0^t\sigma(\hat
+  X_{\eta(s)})\dd B_s ,
+\]
+which equals $\hat X_k$ at $t=t_k$. Constants $C_1,C_2,\dots$ depend only
+on the quantities in the statement.
+
+\emph{Step 1: moments.} By induction on the grid, $\E\sup_{t\le
+T}\norm{\hat X_t}^2<\infty$. \Cref{sde:lem:estimate} and the linear
+growth give $\psi(t)=\E\sup_{s\le t}\norm{\hat X_s}^2\le
+C_1+C_1\int_0^t\psi(s)\dd s$, so $\psi(T)\le C_2$ by Grönwall's lemma.
+
+\emph{Step 2: one step.} For every $s$, $\hat X_s-\hat X_{\eta(s)}=
+b(\hat X_{\eta(s)})(s-\eta(s))+\sigma(\hat X_{\eta(s)})(B_s-B_{\eta(s)})$,
+and $B_s-B_{\eta(s)}$ is independent of $\hat X_{\eta(s)}$ with
+covariance $(s-\eta(s))I_d$. With linear growth and Step 1,
+$\E\norm{\hat X_s-\hat X_{\eta(s)}}^2\le C_3h$ for $h\le T$.
+
+\emph{Step 3: the error.} Let $e(t)=\E\sup_{s\le t}\norm{X_s-\hat
+X_s}^2$, finite by Step 1 and \cref{sde:thm:existence}. The difference
+$X-\hat X$ has drift $b(X_s)-b(\hat X_{\eta(s)})$ and diffusion
+coefficient $\sigma(X_s)-\sigma(\hat X_{\eta(s)})$, both bounded in norm
+by $L\norm{X_s-\hat X_{\eta(s)}}\le L\norm{X_s-\hat X_s}+L\norm{\hat
+X_s-\hat X_{\eta(s)}}$. By \cref{sde:lem:estimate} and Step 2,
+$e(t)\le C_4\int_0^te(s)\dd s+C_5h$, and Grönwall gives $e(T)\le
+C_5he^{C_4T}$.
+\end{proof}
+
+The \emph{strong error} $\E\norm{X_T-\hat X_N}$, a distance between paths
+driven by the same Brownian motion, is at most $(\E\norm{X_T-\hat
+X_N}^2)^{1/2}$, so it is of order $\sqrt h$: the scheme has \emph{strong
+order} $\frac12$. Often only the law of $X_T$ matters, through $\E f(X_T)$;
+the \emph{weak error} $\abs{\E f(X_T)-\E f(\hat X_N)}$ is of order $h$ for
+smooth $f$ and coefficients (\emph{weak order} $1$; Särkkä--Solin,
+Section~8.3), because the errors of single steps have mean of order $h^2$
+and partly cancel. \Cref{sde:fig:orders} shows both orders on geometric
+Brownian motion. When $\sigma$ is constant, the strong order is $1$; for
+multiplicative noise, the Milstein scheme adds the term needed for strong
+order $1$ (Särkkä--Solin, Algorithm~8.2).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=9.5cm, height=5.6cm, xmode=log, ymode=log,
+    xmin=0.0015, xmax=0.33, ymin=0.005, ymax=3, xlabel={step $h$},
+    ylabel={error}, tick label style={font=\scriptsize},
+    label style={font=\small},
+    legend style={font=\scriptsize, draw=none, fill=none},
+    legend pos=south east]
+  \addplot[bookaccent, thick, mark=square*, mark size=1.2pt] table[x=h,
+    y=strong] {figures/sde-orders.dat};
+  \addlegendentry{strong, $\E\abs{S_T-\hat S_N}$}
+  \addplot[bookpitfall, thick, mark=*, mark size=1.2pt] table[x=h,
+    y=weak] {figures/sde-orders.dat};
+  \addlegendentry{weak, $\abs{\E S_T-\E\hat S_N}$}
+  \addplot[black!50, dashed, domain=0.002:0.25] {2.2*x^0.5};
+  \addplot[black!50, dashed, domain=0.002:0.25] {5*x};
+\end{axis}
+\end{tikzpicture}
+\caption{The Euler--Maruyama scheme for geometric Brownian motion
+$\dd S=1.5S\dd t+S\dd B$ on $[0,1]$, $S_0=1$, whose exact solution
+(\cref{ito:exr:gbm}) is computed from the same Brownian increments. The
+strong error, estimated over $20000$ paths, has slope
+$\pgfmathprintnumber[precision=2]{\strongslope}$ in log-log scale; the
+weak error, computed exactly as $e^{1.5}-(1+1.5h)^{1/h}$, has slope
+$\pgfmathprintnumber[precision=2]{\weakslope}$. Dashed: slopes
+$\frac12$ and $1$. Data from \texttt{tools/sde\_data.py}.}
+\label{sde:fig:orders}
+\end{figure}
+
+\begin{pitfall}[Explicit schemes can explode]
+The Euler--Maruyama scheme for the stable equation $\dd X=-\theta X\dd
+t+\sigma\dd B$ is unstable when $h>2/\theta$
+(\cref{sde:exr:euler-stability}), For drifts that grow faster than
+linearly, such as $-x^3$ or the $-4x(x^2-1)$ of \cref{sde:fig:langevin},
+a large enough excursion is amplified at every step, and the moments of
+$\hat X_N$ tend to infinity as $h\to0$, although the solution has finite
+moments (a theorem of Hutzenthaler, Jentzen and Kloeden). Implicit
+schemes, or taming the drift, cure this; so does a step size adapted to
+the local Lipschitz constant.
+\end{pitfall}
+
+% =====================================================================
+\section{Langevin dynamics}
+\label{sde:sec:langevin}
+% =====================================================================
+
+Let $U:\R^n\to\R$ be $C^2$ with $\nabla U$ Lipschitz and
+$Z=\int e^{-U}<\infty$, and $\pi=e^{-U}/Z$. The \emph{Langevin
+diffusion} is
+\[
+  \dd X_t=-\nabla U(X_t)\dd t+\sqrt2\dd B_t,\qquad
+  Lf=-\nabla U\cdot\nabla f+\Delta f .
+\]
+Without noise it is the gradient flow of $U$, which converges to a
+minimum; the noise keeps it exploring, in the right proportions.
+
+\begin{proposition}[Stationarity and reversibility]
+\label{sde:prop:langevin}
+\begin{enumerate}
+  \item $L^*\pi=0$.
+  \item For $f,g\in C^2$, one of them with compact support,
+        \[
+          \int fLg\dd\pi=-\int\nabla f\cdot\nabla g\dd\pi
+          =\int gLf\dd\pi ,
+        \]
+        and in particular $\int Lg\dd\pi=0$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (i), $L^*p=\nabla\cdot(p\nabla U)+\Delta p=\nabla\cdot(p\nabla
+U+\nabla p)$, and $\nabla\pi=-\pi\nabla U$. For (ii),
+$e^{-U}Lg=e^{-U}\Delta g-e^{-U}\nabla U\cdot\nabla g=\nabla\cdot
+(e^{-U}\nabla g)$, so by the divergence theorem (no boundary terms, by
+the compact support), $\int fLg\,e^{-U}=-\int\nabla f\cdot\nabla
+g\,e^{-U}$, which is symmetric in $f$ and $g$. With $f=1$ on the support
+of $g$, $\int Lg\dd\pi=0$.
+\end{proof}
+
+Part (ii) is the continuous form of detailed balance
+(\cref{markov:prop:reversible}): $L$ is symmetric in $L^2(\pi)$, and
+$-\int fLf\dd\pi=\int\norm{\nabla f}^2\dd\pi$ is the \emph{Dirichlet
+form}, whose ratio to the variance controls the speed of convergence as
+the spectral gap did in \cref{ch:mixing}. That $\pi$ is stationary,
+$X_0\sim\pi\Rightarrow X_t\sim\pi$, follows from (ii) and the backward
+equation when $P_tg$ is regular enough: then $\frac{\dd}{\dd t}\int
+P_tg\dd\pi=\int LP_tg\dd\pi=0$. We admit this, and prove convergence
+directly when $U$ is strongly convex.
+
+\begin{theorem}[Contraction]
+\label{sde:thm:contraction}
+Assume $\nabla^2U\succeq mI$ with $m>0$. Let $X$ and $Y$ be solutions
+driven by the same Brownian motion, with initial values $X_0,Y_0$. Then
+almost surely, for every $t$,
+\[
+  \norm{X_t-Y_t}\le e^{-mt}\norm{X_0-Y_0} .
+\]
+Consequently, for every $1$-Lipschitz $g$ and every $x$,
+$\abs{\E g(X^x_t)-\int g\dd\pi}\le e^{-mt}\int\norm{x-y}\,\pi(\dd y)$.
+\end{theorem}
+
+\begin{proof}
+The noise cancels in the difference: $D_t=X_t-Y_t$ satisfies
+$D_t=D_0-\int_0^t(\nabla U(X_s)-\nabla U(Y_s))\dd s$, so it is
+continuously differentiable in $t$. Strong convexity gives
+$\langle x-y,\nabla U(x)-\nabla U(y)\rangle=\int_0^1(x-y)^{\tp}
+\nabla^2U(y+r(x-y))(x-y)\dd r\ge m\norm{x-y}^2$, hence
+$\frac{\dd}{\dd t}\norm{D_t}^2=-2\langle D_t,\nabla U(X_t)-\nabla
+U(Y_t)\rangle\le-2m\norm{D_t}^2$, and $e^{2mt}\norm{D_t}^2$ is
+non-increasing. For the consequence, take $X_0=x$ and $Y_0\sim\pi$
+independent of $B$; then $Y_t\sim\pi$ by stationarity, and
+$\abs{\E g(X_t)-\E g(Y_t)}\le\E\norm{X_t-Y_t}\le e^{-mt}\E\norm{x-Y_0}$.
+\end{proof}
+
+This is the coupling method of \cref{ch:mixing}, in its simplest form:
+run two copies with the same noise. The quantity bounded is the
+Wasserstein distance $W_1$ between the law of $X_t$ and $\pi$, not
+the total variation distance. Without convexity, convergence can be
+very slow: in a double well, the process crosses the barrier between
+the wells at a rate exponentially small in its height (Kramers' law).
+In \cref{sde:fig:langevin} the barrier has height $1$ and is crossed
+every few time units; for $U=5(x^2-1)^2$, with height $5$, crossings
+are rarer by a factor of order $e^4\approx55$, and an average over a
+short run sees only one well.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1, horizontal sep=1.3cm},
+    height=5cm, tick label style={font=\scriptsize},
+    label style={font=\small}]
+\nextgroupplot[width=7cm, xmin=0, xmax=100, ymin=-2, ymax=2,
+    xlabel={$t$}, title={\small a path}]
+  \addplot[bookaccent] table[x=t, y=x] {figures/sde-trace.dat};
+\nextgroupplot[width=6cm, xmin=-2, xmax=2, ymin=0, ymax=0.75,
+    xlabel={$x$}, title={\small densities},
+    legend style={font=\scriptsize, draw=none, fill=none,
+    at={(0.5,0.98)}, anchor=north}, legend columns=3]
+  \addplot[const plot, bookaccent, thick] table[x=left, y=d0]
+    {figures/sde-hist.dat};
+  \addlegendentry{$h=0.01$}
+  \addplot[const plot, bookexample, thick] table[x=left, y=d1]
+    {figures/sde-hist.dat};
+  \addlegendentry{$h=0.05$}
+  \addplot[bookpitfall, thick, dashed] table[x=x, y=p]
+    {figures/sde-target.dat};
+  \addlegendentry{$\pi$}
+\end{groupplot}
+\end{tikzpicture}
+\caption{Langevin dynamics for the double well $U(x)=(x^2-1)^2$. Left: a
+path of the Euler--Maruyama scheme with $h=0.01$; it spends most of
+its time near the minima $\pm1$ and crosses the barrier at $0$ every
+few time units.
+Right: histograms of $200$ independent chains of the unadjusted Langevin
+algorithm on $[10,100]$, against $\pi\propto e^{-U}$ (dashed). With
+$h=0.05$ the stationary law of the chain is visibly flatter than $\pi$:
+the bias of order $h$ of \cref{mcmc:exr:ula}. Data from
+\texttt{tools/sde\_data.py}.}
+\label{sde:fig:langevin}
+\end{figure}
+
+The Euler--Maruyama scheme for the Langevin diffusion,
+$X_{k+1}=X_k-h\nabla U(X_k)+\sqrt{2h}\,\xi_k$, is the unadjusted Langevin
+algorithm of \cref{mcmc:sec:langevin}, and with a Metropolis--Hastings
+correction it is MALA. The analysis splits in two: the diffusion
+converges to $\pi$ (\cref{sde:thm:contraction}), and the scheme tracks
+the diffusion with an error controlled by $h$ (\cref{sde:thm:euler} and
+its weak counterpart). For strongly convex $U$ the two combine into
+non-asymptotic guarantees: a number of steps polynomial in the dimension
+and in the inverse accuracy, the subject of much recent work on
+sampling. Replacing $\nabla U$ by an unbiased stochastic gradient gives
+\emph{stochastic gradient Langevin dynamics}.
+
+\begin{keyidea}[Three views of a diffusion]
+A diffusion is described by its paths (the SDE, simulated by
+Euler--Maruyama), by the evolution of expectations (the generator $L$
+and the backward equation), and by the evolution of its law (the
+Fokker--Planck equation $\partial_tp=L^*p$). Stationary laws solve
+$L^*p=0$, and Langevin dynamics is designed to have $\pi\propto e^{-U}$
+as its stationary law, exactly as a Metropolis chain is designed to have
+a given $\pi$.
+\end{keyidea}
+
+\begin{mlthread}[SDEs in machine learning]
+The Langevin diffusion and its discretisations sample from posteriors
+and energy-based models; with stochastic gradients they give SGLD for
+Bayesian neural networks. Stochastic gradient descent with small steps
+is approximated by an SDE whose diffusion matrix is the gradient noise
+covariance, which explains some of its implicit biases. Neural SDEs
+learn $b$ and $\sigma$ from data. Diffusion models
+(\cref{ch:diffusion}) run a linear SDE forward to turn data into noise,
+and a learned SDE backward to generate samples; their analysis uses the
+Fokker--Planck equation, Girsanov's theorem and the error bounds of
+discretisation schemes.
+\end{mlthread}
+
+\begin{sources}
+\textbf{Le Gall.} Chapter~8: existence and uniqueness under Lipschitz
+conditions (Theorem~8.3), solutions as Markov processes
+(Theorem~8.6) with generator $L$ on $C^2_c$ (Theorem~8.7).
+\textbf{Särkkä--Solin.} Sections~4.3 and~4.5 (linear equations,
+existence and uniqueness), Chapter~5 (generators, the
+Fokker--Planck--Kolmogorov equation, Theorems~5.4 and~5.6, the backward
+equation, Theorem~5.11), Chapter~6 (linear SDEs, Lyapunov equations and
+steady states), Sections~8.1--8.3 (Euler--Maruyama, Milstein, strong and
+weak orders).
+\end{sources}
+
+\begin{chaptersummary}
+\begin{itemize}
+  \item With Lipschitz $b,\sigma$, $\dd X=b(X)\dd t+\sigma(X)\dd B$ has a
+        unique solution, by Picard iteration and Grönwall's lemma, with
+        $\E\sup_{t\le T}\norm{X_t}^2<\infty$; it is a Markov process.
+  \item Linear equations $\dd X=(AX+a)\dd t+S\dd B$ have Gaussian
+        solutions with $m'=Am+a$, $P'=AP+PA^{\tp}+SS^{\tp}$; the
+        stationary covariance solves the Lyapunov equation.
+  \item The generator $L=b\cdot\nabla+\frac12\tr(\sigma\sigma^{\tp}
+        \nabla^2)$ gives Dynkin's formula, the backward equation
+        $\partial_tu=Lu$ for $u=P_tf$, and the Fokker--Planck equation
+        $\partial_tp=L^*p$ for densities.
+  \item Euler--Maruyama has strong order $\frac12$ and weak order $1$.
+  \item Langevin dynamics $\dd X=-\nabla U\dd t+\sqrt2\dd B$ is
+        reversible with stationary law $\pi\propto e^{-U}$, and contracts
+        at rate $m$ when $\nabla^2U\succeq mI$.
+\end{itemize}
+\end{chaptersummary}
+
+\section*{Exercises}
+
+\begin{exercise}[Explosion and non-uniqueness]
+\label{sde:exr:explosion}
+Solve $\dot x=x^2$, $x(0)=1$, and show that the solution does not
+exist beyond $t=1$. Show that $\dot x=3\abs x^{2/3}$, $x(0)=0$, has the
+solutions $x=0$ and $x=t^3$, and infinitely many others. Which
+hypothesis of \cref{sde:thm:existence} fails in each case?
+\end{exercise}
+
+\begin{exercise}[Multiplicative noise]
+\label{sde:exr:multiplicative}
+Let $a\in\R$, $b>0$. Show that the solution of $\dd X=aX\dd t+bX\dd B$,
+$X_0=x$, is $x\exp((a-\frac12b^2)t+bB_t)$. Compute $\E X_t^2$ in two
+ways: from this formula, and from an equation for $\E X_t^2$ given by
+Itô's formula. For which $(a,b)$ does $X_t\to0$ almost surely, and for
+which does $\E X_t^2\to0$?
+\end{exercise}
+
+\begin{exercise}[Kinetic Langevin dynamics]
+\label{sde:exr:kinetic}
+Let $\gamma>0$. The position $Q$ and velocity $V$ of a particle in the
+potential $\frac12q^2$, with friction $\gamma$ and thermal noise, follow
+$\dd Q=V\dd t$, $\dd V=-Q\dd t-\gamma V\dd t+\sqrt{2\gamma}\dd B$. Write
+this as a linear SDE in $\R^2$, check that the eigenvalues of $A$ have
+negative real parts, and show that the stationary law is
+$\Normal(0,I_2)$.
+\end{exercise}
+
+\begin{exercise}[Exit time from a ball]
+\label{sde:exr:exit}
+Let $B$ be a Brownian motion in $\R^d$, $x$ with $\norm x<r$, and
+$\tau=\inf\{t:\norm{x+B_t}=r\}$. Using $f(y)=\norm y^2$ and optional
+stopping, show that $\E\tau=(r^2-\norm x^2)/d$.
+\hint{$\norm{x+B_t}^2-dt$ is a martingale; stop it at $\tau\wedge t$ and
+let $t\to\infty$.}
+\end{exercise}
+
+\begin{exercise}[Stationary densities in one dimension]
+\label{sde:exr:stationary}
+Let $n=d=1$ and $\sigma>0$. Show that
+$p(x)\propto\sigma(x)^{-2}\exp\int_0^x\frac{2b}{\sigma^2}$ satisfies
+$-bp+\frac12(\sigma^2p)'=0$, hence $L^*p=0$. Find the stationary density
+for $b(x)=-x$ and $\sigma(x)^2=1+x^2$: show that it is the law of
+$Y/\sqrt3$ with $Y$ Student with $3$ degrees of freedom, so that only
+its moments of order less than $3$ are finite, although the drift is
+that of an Ornstein--Uhlenbeck process.
+\end{exercise}
+
+\begin{exercise}[Hermite polynomials]
+\label{sde:exr:hermite}
+For the Ornstein--Uhlenbeck process $\dd X=-X\dd t+\sqrt2\dd B$, the
+Langevin diffusion of $\Normal(0,1)$, check that $Lf=f''-xf'$ satisfies
+$L\mathrm{He}_n=-n\mathrm{He}_n$ for $\mathrm{He}_1=x$,
+$\mathrm{He}_2=x^2-1$ and $\mathrm{He}_3=x^3-3x$. Deduce that
+$\E\mathrm{He}_n(X^x_t)=e^{-nt}\mathrm{He}_n(x)$ for these $n$. What is
+the spectral gap?
+\hint{Apply Itô's formula to $e^{nt}\mathrm{He}_n(X_t)$.}
+\end{exercise}
+
+\begin{exercise}[Feynman--Kac formula]
+\label{sde:exr:feynman-kac}
+Let $V\ge0$ be bounded and continuous, and $u\in C^{1,2}([0,T]\times
+\R^n)$ with $\nabla_xu$ bounded and $u$ bounded, solving $\partial_tu=Lu-Vu$,
+$u(0,\cdot)=f$. Show that
+$u(t,x)=\E\bigl[f(X^x_t)\exp(-\int_0^tV(X^x_s)\dd s)\bigr]$.
+\hint{Apply Itô's formula to $e^{-\int_0^sV(X_r)\dd r}u(t-s,X_s)$.}
+\end{exercise}
+
+\begin{exercise}[Stability of Euler--Maruyama]
+\label{sde:exr:euler-stability}
+For $\dd X=-\theta X\dd t+\sigma\dd B$, write the Euler--Maruyama
+recursion, and show that for $0<h<2/\theta$ it has the stationary law
+$\Normal(0,\sigma^2/(\theta(2-\theta h)))$, while for $h>2/\theta$
+$\E\hat X_k^2\to\infty$. Show that the implicit scheme $\hat
+X_{k+1}=\hat X_k-\theta h\hat X_{k+1}+\sigma\Delta B_k$ has a stationary
+law for every $h>0$, and find it.
+\end{exercise}

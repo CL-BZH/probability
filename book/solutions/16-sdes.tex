@@ -1,0 +1,118 @@
+% Solutions to the exercises of Chapter 16: Stochastic Differential Equations
+\solchapter{ch:sde}{Stochastic Differential Equations}
+
+% ---------------------------------------------------------------------
+\solution{sde:exr:explosion}
+For $\dot x=x^2$, separating variables gives $x(t)=1/(1-t)$ for $t<1$,
+which tends to infinity as $t\uparrow1$; since $x^2$ is locally
+Lipschitz, every solution agrees with this one where both are defined,
+so none extends to $t=1$. The drift $x^2$ is not globally Lipschitz,
+and has no linear growth bound. For $\dot x=3\abs x^{2/3}$, $x=t^3$
+gives $\dot x=3t^2=3\abs{t^3}^{2/3}$; so does $x=(t-c)_+^3$ for every
+$c\ge0$, a continuously differentiable function, as does $x=0$. Here
+$b(x)=3\abs x^{2/3}$ is continuous but not Lipschitz at $0$:
+$b(x)/x\to\infty$ as $x\downarrow0$.
+
+% ---------------------------------------------------------------------
+\solution{sde:exr:multiplicative}
+By Exercise~\ref*{book-ito:exr:gbm} (with $\mu=a$, $\sigma=b$), the
+process $x\exp((a-\frac12b^2)t+bB_t)$ solves the equation, whose
+coefficients are Lipschitz, so it is the solution. Then
+$\E X_t^2=x^2e^{(2a-b^2)t}\E e^{2bB_t}=x^2e^{(2a+b^2)t}$. By Itô's
+formula, $\dd(X^2)=2X\dd X+b^2X^2\dd t=(2a+b^2)X^2\dd t+2bX^2\dd B$; the
+integrand $X^2$ has bounded fourth moments on $[0,t]$, so the stochastic
+integral has mean zero and $v=\E X^2$ satisfies $v'=(2a+b^2)v$, with the
+same solution. Since $B_t/t\to0$, $\frac1t\log\abs{X_t}\to a-\frac12b^2$
+(for $x\ne0$): $X_t\to0$ almost surely if and only if $a<\frac12b^2$
+(for $a=\frac12b^2$, $X_t=xe^{bB_t}$ keeps oscillating). But
+$\E X_t^2\to0$ if and only if $2a+b^2<0$, a stronger condition. For
+$a=0$, $X$ is a martingale tending to $0$ almost surely while its
+second moment grows exponentially.
+
+% ---------------------------------------------------------------------
+\solution{sde:exr:kinetic}
+With $X=(Q,V)^{\tp}$,
+$A=\begin{pmatrix}0&1\\-1&-\gamma\end{pmatrix}$, $a=0$ and
+$S=(0,\sqrt{2\gamma})^{\tp}$. The characteristic polynomial is
+$\lambda^2+\gamma\lambda+1$, with roots of product $1$ and sum
+$-\gamma$: both negative if they are real, of real part $-\gamma/2$ if
+not. Then $A+A^{\tp}=\begin{pmatrix}0&0\\0&-2\gamma\end{pmatrix}$ and
+$SS^{\tp}=\begin{pmatrix}0&0\\0&2\gamma\end{pmatrix}$, so $P=I_2$ solves
+the Lyapunov equation, and by uniqueness $P_\infty=I_2$. If $X_0\sim
+\Normal(0,I_2)$, then $m=0$ and $P(t)=I_2$ for all $t$ (the constant
+solves the equation for $P$), so $\Normal(0,I_2)$ is stationary. The
+position is $\Normal(0,1)\propto e^{-q^2/2}$, the law $e^{-U}$ for
+$U(q)=\frac12q^2$, and the velocity is an independent standard normal:
+this is the idea behind Hamiltonian Monte Carlo.
+
+% ---------------------------------------------------------------------
+\solution{sde:exr:exit}
+By Itô's formula, $\norm{x+B_t}^2=\norm x^2+2\int_0^t(x+B_s)\cdot\dd
+B_s+dt$, and the integrand is in $L^2_{\mathrm{ad}}(t)$, so
+$M_t=\norm{x+B_t}^2-dt$ is a continuous martingale. By optional stopping
+(Le Gall, Theorem~3.22), $\E\norm{x+B_{\tau\wedge t}}^2=\norm x^2+d\,\E
+(\tau\wedge t)$. The left side is at most $r^2$, so $\E(\tau\wedge t)\le
+(r^2-\norm x^2)/d$, and by monotone convergence $\E\tau<\infty$; in
+particular $\tau<\infty$ almost surely. Letting $t\to\infty$,
+$\norm{x+B_{\tau\wedge t}}^2\to r^2$, bounded by $r^2$, so by dominated
+convergence $r^2=\norm x^2+d\,\E\tau$.
+
+% ---------------------------------------------------------------------
+\solution{sde:exr:stationary}
+Let $\Phi(x)=\int_0^x2b/\sigma^2$. Then $\sigma^2p=ce^\Phi$ and
+$(\sigma^2p)'=\Phi'ce^\Phi=2bp$, so the flux $-bp+\frac12(\sigma^2p)'$
+vanishes, and $L^*p=\frac{\dd}{\dd x}\bigl(-bp+\frac12(\sigma^2p)'\bigr)
+=0$. For $b=-x$ and $\sigma^2=1+x^2$, $\Phi=-\log(1+x^2)$ and
+$p\propto(1+x^2)^{-2}$. The Student density with $3$ degrees of freedom
+is proportional to $(1+y^2/3)^{-2}$, so $Y/\sqrt3$ has density
+proportional to $(1+x^2)^{-2}$. Since $\abs x^k(1+x^2)^{-2}$ is
+integrable if and only if $k<3$, only the moments of order less than $3$
+are finite: noise growing with $\abs x$ creates heavy tails even with a
+linear restoring drift.
+
+% ---------------------------------------------------------------------
+\solution{sde:exr:hermite}
+$L\mathrm{He}_1=-x$, $L\mathrm{He}_2=2-2x^2$ and $L\mathrm{He}_3=6x-x
+(3x^2-3)=-3(x^3-3x)$. By Itô's formula,
+$\dd\bigl(e^{nt}\mathrm{He}_n(X_t)\bigr)=e^{nt}(n\mathrm{He}_n+L
+\mathrm{He}_n)(X_t)\dd t+\sqrt2e^{nt}\mathrm{He}_n'(X_t)\dd B_t$, and the
+$\dd t$ term vanishes. The integrand is a polynomial in the Gaussian
+variable $X_t$, of bounded variance on $[0,t]$, so it is in
+$L^2_{\mathrm{ad}}(t)$, and taking expectations,
+$e^{nt}\E\mathrm{He}_n(X^x_t)=\mathrm{He}_n(x)$. The eigenvalues of $L$
+are $0,-1,-2,\dots$ (all Hermite polynomials are eigenfunctions, and
+they form an orthogonal basis of $L^2(\Normal(0,1))$), so the spectral
+gap is $1$: the convergence rate of Theorem~\ref*{book-sde:thm:contraction} with
+$m=1$.
+
+% ---------------------------------------------------------------------
+\solution{sde:exr:feynman-kac}
+Let $E_s=\exp(-\int_0^sV(X_r)\dd r)$, continuously differentiable in
+$s$ with $\dd E_s=-V(X_s)E_s\dd s$, an Itô process without $\dd B$ term,
+and $Y_s=u(t-s,X_s)$. By Itô's formula, $\dd Y_s=(-\partial_tu+Lu)
+(t-s,X_s)\dd s+\nabla_xu^{\tp}\sigma(X_s)\dd B_s=Vu\dd s+\nabla_xu^{\tp}
+\sigma\dd B_s$. By the product rule (Exercise~\ref*{book-ito:exr:product},
+with no correction since $E$ has no $\dd B$ term),
+$\dd(E_sY_s)=E_s\dd Y_s+Y_s\dd E_s=E_s\nabla_xu^{\tp}\sigma(X_s)\dd
+B_s$. As $0<E\le1$, $\nabla_xu$ is bounded and $\sigma$ has linear
+growth, the integrand is in $L^2_{\mathrm{ad}}(t)$, and
+$\E[E_tu(0,X_t)]=u(t,x)$, the formula. With $V$ a killing rate, $u$ is
+the expectation of $f$ at time $t$ over the paths that survive.
+
+% ---------------------------------------------------------------------
+\solution{sde:exr:euler-stability}
+The recursion is $\hat X_{k+1}=(1-\theta h)\hat X_k+\sigma\Delta B_k$:
+a Gaussian AR(1) sequence. Its mean is $(1-\theta h)^k\E\hat X_0$ and its
+variance satisfies $v_{k+1}=(1-\theta h)^2v_k+\sigma^2h$. If
+$0<h<2/\theta$, then $\abs{1-\theta h}<1$, and the fixed point
+$v=\sigma^2h/(1-(1-\theta h)^2)=\sigma^2/(\theta(2-\theta h))$ is
+attracting: $\Normal(0,v)$ is stationary, and the law of $\hat X_k$
+converges to it. It overestimates the true stationary variance
+$\sigma^2/(2\theta)$ by a factor $1/(1-\theta h/2)$, as in
+Exercise~\ref*{book-mcmc:exr:ula}. If $h>2/\theta$, then
+$\abs{1-\theta h}>1$ and $v_k\ge\sigma^2h\sum_{j<k}(1-\theta h)^{2j}
+\to\infty$. The implicit scheme gives $\hat X_{k+1}=(\hat X_k+\sigma
+\Delta B_k)/(1+\theta h)$, with coefficient $1/(1+\theta h)<1$ for every
+$h>0$; the stationary variance solves $v(1+\theta h)^2=v+\sigma^2h$, so
+the stationary law is $\Normal(0,\sigma^2/(\theta(2+\theta h)))$, which
+underestimates the true variance.
