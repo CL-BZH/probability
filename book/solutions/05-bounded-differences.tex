@@ -1,0 +1,119 @@
+% Solutions to the exercises of Chapter 5: Martingale and Efron--Stein
+% Methods
+\solchapter{ch:differences}{Martingale and Efron--Stein Methods}
+
+% ---------------------------------------------------------------------
+\solution{differences:exr:increments}
+Write $M_n=M_0+\sum_kD_k$. Each $D_k$ is centred and, for $j<k$,
+$\E[D_jD_k]=\E\bigl[D_j\E[D_k\mid\mathcal F_{k-1}]\bigr]=0$; likewise
+$\E[(M_0-\E M_0)D_k]=0$. Expanding the square of
+$M_n-\E M_n=(M_0-\E M_0)+\sum_kD_k$, all cross terms vanish:
+$\Var(M_n)=\Var(M_0)+\sum_k\E[D_k^2]$. By Chebyshev's inequality,
+$\Prob(\abs{M_n-M_0}\ge t)\le\sum_k\E[D_k^2]/t^2$: a polynomial tail,
+where Azuma--Hoeffding gives an exponential one under the stronger
+assumption of bounded increments.
+
+% ---------------------------------------------------------------------
+\solution{differences:exr:betting}
+Let $\mathcal F_k=\sigma(\eps_1,\dots,\eps_k)$. The stake $H_k$ is
+$\mathcal F_{k-1}$-measurable and $\eps_k$ is independent of
+$\mathcal F_{k-1}$, so $\E[H_k\eps_k\mid\mathcal F_{k-1}]=
+H_k\E[\eps_k]=0$ (\measure{Theorem~15.4}, (v) and (vii)): $G_n$ is a
+martingale. Its increment $D_k=H_k\eps_k$ lies in $[-H_k,H_k]\subset
+[A_k,A_k+2]$ with $A_k=-H_k$, which is $\mathcal F_{k-1}$-measurable.
+By Theorem~\ref*{book-differences:thm:azuma} with $c_k=2$,
+$\Prob(G_n\ge t)\le\exp(-2t^2/(4n))=e^{-t^2/(2n)}$. No strategy beats a
+fair game by more than $O(\sqrt n)$, except with exponentially small
+probability.
+
+% ---------------------------------------------------------------------
+\solution{differences:exr:dkw}
+Each $\abs{F_n(t)-F(t)}$ is a random variable, and a countable supremum
+of random variables is one. Changing one $X_i$ changes each $F_n(t)$ by
+at most $\frac1n$, hence each $\abs{F_n(t)-F(t)}$, and so their
+supremum, by at most $\frac1n$. By
+Theorem~\ref*{book-differences:thm:mcdiarmid} with $c_i=\frac1n$,
+$\Prob(D_n-\E D_n\ge s)\le e^{-2s^2/(n\cdot n^{-2})}=e^{-2ns^2}$. Finally,
+$F_n$ and $F$ are right-continuous, so for real $t$ and rationals
+$q_k\downarrow t$, $\abs{F_n(q_k)-F(q_k)}\to\abs{F_n(t)-F(t)}$: the
+supremum over $\R$ equals that over $\Q$. (That $\E D_n$ is itself of
+order $1/\sqrt n$ is the content of the Dvoretzky--Kiefer--Wolfowitz
+inequality, beyond our scope; Chapter~\ref*{book-ch:generalisation}
+gives a bound of order $\sqrt{\log n/n}$.)
+
+% ---------------------------------------------------------------------
+\solution{differences:exr:max}
+\emph{Exact variance.} $\Prob(Z\le z)=z^n$, so $Z$ has density $nz^{n-1}$,
+$\E Z=\frac n{n+1}$, $\E Z^2=\frac n{n+2}$, and
+$\Var(Z)=\frac n{(n+1)^2(n+2)}\sim\frac1{n^2}$.
+
+\emph{Efron--Stein.} Fix $i$ and let $Y=\max_{j\ne i}X_j$, so that
+$Z=\max(Y,X_i)$. By Lemma~\ref*{book-differences:lem:integrate},
+$\E^{(i)}Z=\int_0^1\max(Y,u)\dd u=\frac{1+Y^2}2$, and the conditional
+variance of $Z$ given the other inputs is
+\[
+  \int_0^1\max(Y,u)^2\dd u-\Bigl(\frac{1+Y^2}2\Bigr)^2
+  =\frac{1+2Y^3}3-\frac{(1+Y^2)^2}4=\frac{(1-Y)^3(1+3Y)}{12}.
+\]
+$Y$ has density $(n-1)y^{n-2}$, and with
+$\int_0^1y^{a-1}(1-y)^{b-1}\dd y=\frac{(a-1)!(b-1)!}{(a+b-1)!}$,
+\[
+  \E[(1-Y)^3(1+3Y)]=\frac{6}{n(n+1)(n+2)}+\frac{18(n-1)}{n(n+1)(n+2)(n+3)}
+  =\frac{24}{(n+1)(n+2)(n+3)}.
+\]
+Summing over the $n$ inputs, the Efron--Stein bound is
+$\frac{2n}{(n+1)(n+2)(n+3)}\sim\frac2{n^2}$: within a factor $2$ of the
+variance. Here the bound is good, because only the largest input
+matters and the formula sees that $Z-\E^{(i)}Z$ is small unless $X_i$ is
+near the top. The bounded differences constant $c_i=1$, by contrast,
+gives $\Var(Z)\le\frac n4$, off by a factor $n^3$.
+
+% ---------------------------------------------------------------------
+\solution{differences:exr:stability}
+(i) Let $S^i$ be $S$ with $z_i$ replaced by $z_i'$. By stability,
+$\abs{\ell(A_S,z)-\ell(A_{S^i},z)}\le\beta$ for every $z$, so
+$\abs{R(A_S)-R(A_{S^i})}\le\beta$. In the empirical risks, the $n-1$
+terms with $j\ne i$ differ by at most $\beta/n$ each, and the $i$-th
+terms $\frac1n\ell(A_S,z_i)$ and $\frac1n\ell(A_{S^i},z_i')$ by at most
+$M/n$. So
+\[
+  \abs{\Phi(S)-\Phi(S^i)}\le\beta+\frac{n-1}n\beta+\frac Mn
+  \le2\beta+\frac Mn .
+\]
+
+(ii) Let $z'$ be a fresh sample, independent of $S$: $\E R(A_S)=
+\E\ell(A_S,z')$, and $z'$ plays the role of $z_i'$ for any $i$. The
+vectors $(S,z_i')$ and $(S^i,z_i)$ have the same law (exchange $z_i$ and
+$z_i'$), so $\E\ell(A_S,z_i)=\E\ell(A_{S^i},z_i')$. Hence
+\[
+  \E\Phi(S)=\frac1n\sum_i\E\bigl[\ell(A_S,z_i')-\ell(A_{S^i},z_i')\bigr]
+  \le\beta .
+\]
+
+(iii) By Theorem~\ref*{book-differences:thm:mcdiarmid} with $c_i=2\beta
++M/n$, with probability at least $1-\delta$,
+$\Phi(S)\le\E\Phi(S)+\sqrt{n(2\beta+M/n)^2\log(1/\delta)/2}
+\le\beta+(2n\beta+M)\sqrt{\log(1/\delta)/(2n)}$. The bound is useful
+when $\beta=o(1/\sqrt n)$, as for regularised risk minimisation with
+$\beta$ of order $1/(\lambda n)$.
+
+% ---------------------------------------------------------------------
+\solution{differences:exr:edges}
+With the $N=\binom n2$ edge indicators as independent inputs, changing
+one edge changes $\chi$ by at most $1$, and
+Theorem~\ref*{book-differences:thm:mcdiarmid} gives
+$\Prob(\abs{\chi-\E\chi}\ge t)\le2e^{-2t^2/N}$: fluctuations of order
+$n$, which says nothing since $0\le\chi\le n$. Grouping the edges by
+vertex keeps the influence of each block at $1$ while reducing the
+number of blocks from $n^2/2$ to $n$; the bound depends on
+$\sum_ic_i^2$, which drops from $n^2/2$ to $n$.
+
+% ---------------------------------------------------------------------
+\solution{differences:exr:equality}
+For $Z=\sum_if_i(X_i)$, integrating out $X_i$ replaces $f_i(X_i)$ by its
+mean: $Z-\E^{(i)}Z=f_i(X_i)-\E f_i(X_i)$. These are independent and
+centred, so $\sum_i\E[(Z-\E^{(i)}Z)^2]=\sum_i\Var f_i(X_i)=\Var Z$. For
+$Z=\eps_1\eps_2$, $\Var Z=1$, while $\E^{(1)}Z=\eps_2\E\eps_1=0$ and
+likewise $\E^{(2)}Z=0$, so the Efron--Stein bound is $\E Z^2+\E Z^2=2$:
+twice the variance. The product depends on both inputs jointly, and the
+bound counts its fluctuation once for each.

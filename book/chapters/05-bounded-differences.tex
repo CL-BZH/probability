@@ -1,15 +1,472 @@
-% Chapter 5: Martingale and Efron--Stein Methods (plan)
+% Chapter 5: Martingale and Efron--Stein Methods
 \chapter{Martingale and Efron--Stein Methods}
 \label{ch:differences}
 \chaptersubtitle{Functions of many independent variables}
 
-\begin{chapterplan}
+\begin{chapterintro}
+Hoeffding's inequality controls sums. But the quantities of interest in
+learning are rarely sums: the worst-case error of a predictor over a
+class, the risk of the output of a training algorithm, the number of
+colours needed for a random graph, the length of the longest increasing
+subsequence of random points. They are functions of many independent
+inputs, and the reason they concentrate is the same as for sums: no
+single input has much influence. This chapter turns that observation
+into inequalities. The tool is the martingale obtained by revealing the
+inputs one at a time; it gives a tail bound (the bounded differences
+inequality) and a variance bound (the Efron--Stein inequality).
+
+You will learn:
 \begin{itemize}
-  \item Martingale differences and the Azuma--Hoeffding inequality.
-  \item The bounded differences inequality of McDiarmid.
-  \item The Efron--Stein inequality for the variance of a function of
-        independent variables.
-  \item Applications: the chromatic number of a random graph, the stability of
-        learning algorithms, the empirical risk of a fixed predictor.
+  \item the conditional form of Hoeffding's lemma and the
+        Azuma--Hoeffding inequality for martingales with bounded
+        increments;
+  \item how to compute conditional expectations given some of
+        independent inputs, by integrating out the others;
+  \item the bounded differences inequality of McDiarmid, with
+        examples from combinatorics and learning;
+  \item the Efron--Stein inequality, and when the two methods are
+        sharp and when they are far from it.
 \end{itemize}
-\end{chapterplan}
+\prerequisites{\cref{ch:subgaussian}; conditional expectation and
+discrete martingales (\measure{Chapters~15 and~16}); the freezing lemma
+(\cref{gaussian:lem:freezing}).}
+\end{chapterintro}
+
+\input{figures/differences-lis}%
+
+% =====================================================================
+\section{Martingales with bounded increments}
+\label{differences:sec:azuma}
+% =====================================================================
+
+Let $(\mathcal F_k)_{k\ge0}$ be a filtration and $(M_k)$ a martingale
+for it (\measure{Definition~16.1}). Its increments
+$D_k=M_k-M_{k-1}$ satisfy $\E[D_k\mid\mathcal F_{k-1}]=0$: each step is
+a fair bet given the past. If the steps are bounded, the martingale
+cannot drift far, and the bound is the same as for independent steps.
+The proof of Hoeffding's lemma in \cref{ch:subgaussian} used the tilted
+law of the variable; with conditional expectations it is simpler to use
+convexity.
+
+\begin{lemma}[Conditional Hoeffding lemma]
+\label{differences:lem:hoeffding}
+Let $\mathcal G$ be a sub-$\sigma$-algebra, $D$ a bounded random
+variable with $\E[D\mid\mathcal G]=0$, and $A$ a $\mathcal G$-measurable
+variable with $A\le D\le A+c$ for a constant $c\ge0$. Then for every
+$\lambda\in\R$,
+\[
+  \E\bigl[e^{\lambda D}\bigm|\mathcal G\bigr]\le e^{\lambda^2c^2/8}
+  \qquad\text{almost surely.}
+\]
+\end{lemma}
+
+\begin{proof}
+\emph{Step 1: convexity.} For $a<b$ and $x\in[a,b]$, the convexity of
+$x\mapsto e^{\lambda x}$ gives
+$e^{\lambda x}\le\frac{b-x}{b-a}e^{\lambda a}+\frac{x-a}{b-a}e^{\lambda
+b}$. With $a=A$, $b=A+c$ (assume $c>0$; for $c=0$, $D=A=0$), $x=D$, and
+conditional expectation given $\mathcal G$, which treats $A$ as a
+constant (\measure{Theorem~15.4}, (i) and (v)), and $\E[D\mid\mathcal G]
+=0$:
+\[
+  \E\bigl[e^{\lambda D}\bigm|\mathcal G\bigr]\le\frac{b\,e^{\lambda a}
+  -a\,e^{\lambda b}}{b-a}.
+\]
+Also $a\le0\le b$ almost surely, by taking conditional expectations in
+$A\le D\le A+c$ (\measure{Theorem~15.4}(ii)).
+
+\emph{Step 2: a function of one variable.} Fix $\omega$ with
+$a\le0\le b$, and let $p=-a/c\in[0,1]$ and $h=\lambda c$. The right side
+is $(1-p)e^{-ph}+pe^{(1-p)h}=e^{L(h)}$ with
+$L(h)=-ph+\log(1-p+pe^h)$. Then $L(0)=0$, $L'(0)=-p+p=0$, and
+\[
+  L''(h)=\frac{p e^h(1-p)}{(1-p+pe^h)^2}=q(1-q)\le\frac14,\qquad
+  q=\frac{pe^h}{1-p+pe^h}\in[0,1].
+\]
+By Taylor's formula $L(h)\le h^2/8=\lambda^2c^2/8$.
+\end{proof}
+
+\begin{theorem}[Azuma--Hoeffding]
+\label{differences:thm:azuma}
+Let $(M_k)_{k\le n}$ be a martingale with increments $D_k$ such that
+$A_k\le D_k\le A_k+c_k$, with $A_k$ $\mathcal F_{k-1}$-measurable and
+constants $c_k\ge0$. Then for $t\ge0$,
+\[
+  \Prob(M_n-M_0\ge t)\le\exp\Bigl(-\frac{2t^2}{\sum_kc_k^2}\Bigr),\qquad
+  \Prob(\abs{M_n-M_0}\ge t)\le2\exp\Bigl(-\frac{2t^2}{\sum_kc_k^2}\Bigr).
+\]
+In particular this holds with $A_k=-c_k/2$ when $\abs{D_k}\le c_k/2$.
+\end{theorem}
+
+\begin{proof}
+Let $\lambda\in\R$. The increments are bounded ($\abs{D_k}\le
+\abs{A_k}+c_k$ and $\abs{A_k}\le c_k$ since $A_k\le0\le A_k+c_k$), so
+$e^{\lambda(M_{k}-M_0)}$ is bounded. Taking out what is known and
+\cref{differences:lem:hoeffding},
+\[
+  \E\bigl[e^{\lambda(M_k-M_0)}\bigr]
+  =\E\Bigl[e^{\lambda(M_{k-1}-M_0)}\E\bigl[e^{\lambda D_k}\bigm|
+  \mathcal F_{k-1}\bigr]\Bigr]\le e^{\lambda^2c_k^2/8}\,
+  \E\bigl[e^{\lambda(M_{k-1}-M_0)}\bigr].
+\]
+By induction, $M_n-M_0$ is sub-Gaussian with variance proxy
+$\sum_kc_k^2/4$, and \cref{subgaussian:prop:sums}(i) gives the bounds.
+\end{proof}
+
+For independent centred $X_k\in[a_k,b_k]$, the partial sums form a
+martingale with $A_k=a_k$ and $c_k=b_k-a_k$, and Azuma--Hoeffding is
+Hoeffding's inequality. Its interest is that it needs no independence:
+only that each step be a bounded fair bet given the past.
+
+% =====================================================================
+\section{The bounded differences inequality}
+\label{differences:sec:mcdiarmid}
+% =====================================================================
+
+Let $X_1,\dots,X_n$ be independent random vectors, $X_i$ in $\R^{d_i}$,
+and $Z=f(X_1,\dots,X_n)$. Revealing the inputs one at a time gives the
+\emph{Doob martingale}
+\[
+  M_k=\E[Z\mid\mathcal F_k],\qquad\mathcal F_k=\sigma(X_1,\dots,X_k),
+\]
+which starts at $M_0=\E Z$ and ends at $M_n=Z$. Its increments are
+computed by integrating out the inputs not yet revealed.
+
+\begin{lemma}[Integrating out]
+\label{differences:lem:integrate}
+Let $X=(X_1,\dots,X_n)$ have independent blocks and let
+$g\colon\R^{d_1}\times\dots\times\R^{d_n}\to\R$ be Borel with $g(X)$
+integrable. For $0\le k\le n$, write $x_{\le k}=(x_1,\dots,x_k)$ and
+$X_{>k}=(X_{k+1},\dots,X_n)$. Then
+\[
+  \E[g(X)\mid\mathcal F_k]=g_k(X_{\le k}),\qquad
+  g_k(x_{\le k})=\E\bigl[g(x_{\le k},X_{>k})\bigr],
+\]
+where $g_k$ is defined (and set to $0$ elsewhere) on the Borel set of
+$x_{\le k}$ for which $g(x_{\le k},X_{>k})$ is integrable, which has
+probability $1$ under the law of $X_{\le k}$.
+\end{lemma}
+
+\begin{proof}
+The law of $X$ is the product of the law $P_{\le k}$ of $X_{\le k}$ and
+the law $P_{>k}$ of $X_{>k}$ (\cref{vectors:prop:marginal}(ii)). By
+Tonelli, $\int\bigl(\int\abs g\dd P_{>k}\bigr)\dd P_{\le k}=\E\abs{g(X)}
+<\infty$, so the inner integral is finite for $P_{\le k}$-almost every
+$x_{\le k}$, on a Borel set, and $g_k$ is Borel. For bounded $g$ this is
+\cref{gaussian:lem:freezing}; for integrable $g$ the same computation
+with Fubini's theorem in place of the boundedness gives
+$\E[g(X)\ind_B(X_{\le k})]=\E[g_k(X_{\le k})\ind_B(X_{\le k})]$ for
+every Borel $B$.
+\end{proof}
+
+\begin{definition}[Bounded differences]
+\label{differences:def:bounded}
+A function $f$ of $n$ arguments has \emph{bounded differences}
+$c_1,\dots,c_n$ if changing the $i$-th argument alone changes $f$ by at
+most $c_i$:
+$\abs{f(x_1,\dots,x_i,\dots,x_n)-f(x_1,\dots,x_i',\dots,x_n)}\le c_i$ for
+all arguments.
+\end{definition}
+
+Such an $f$ is bounded on the product set: $\abs{f(x)-f(y)}\le\sum_ic_i$
+by changing the arguments one at a time.
+
+\begin{theorem}[Bounded differences inequality]
+\label{differences:thm:mcdiarmid}
+Let $X_1,\dots,X_n$ be independent random vectors, and $f$ a Borel
+function with bounded differences $c_1,\dots,c_n$. Then $Z=f(X)$
+satisfies, for $t\ge0$,
+\[
+  \Prob(Z-\E Z\ge t)\le\exp\Bigl(-\frac{2t^2}{\sum_ic_i^2}\Bigr),\qquad
+  \Prob(\abs{Z-\E Z}\ge t)\le2\exp\Bigl(-\frac{2t^2}{\sum_ic_i^2}\Bigr).
+\]
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: the increments.} Let $f_k$ be the function given by
+\cref{differences:lem:integrate} for $g=f$ (bounded, so defined
+everywhere), so that $M_k=f_k(X_{\le k})$. Since $X_k$ is independent of
+$X_{>k}$, integrating out $X_k$ from $f_k$ gives $f_{k-1}$:
+$f_{k-1}(x_{<k})=\E[f_k(x_{<k},X_k)]$, by Fubini. For fixed $x_{<k}$,
+the function $u\mapsto f_k(x_{<k},u)$ takes values in an interval of
+length at most $c_k$, since
+$f_k(x_{<k},u)-f_k(x_{<k},u')=\E[f(x_{<k},u,X_{>k})-f(x_{<k},u',X_{>k})]
+\le c_k$.
+
+\emph{Step 2: the conditional moment generating function.} The
+increment is $D_k=f_k(X_{<k},X_k)-f_{k-1}(X_{<k})$. Since $X_k$ is
+independent of $X_{<k}$, the freezing lemma (\cref{gaussian:lem:freezing})
+gives $\E[e^{\lambda D_k}\mid\mathcal F_{k-1}]=h(X_{<k})$ with
+\[
+  h(x_{<k})=\E\bigl[e^{\lambda(f_k(x_{<k},X_k)-f_{k-1}(x_{<k}))}\bigr].
+\]
+For fixed $x_{<k}$, the variable $f_k(x_{<k},X_k)-f_{k-1}(x_{<k})$ is
+centred and takes values in an interval of length at most $c_k$, so
+Hoeffding's lemma (\cref{subgaussian:lem:hoeffding}) gives
+$h\le e^{\lambda^2c_k^2/8}$.
+
+\emph{Step 3: conclusion.} As in the proof of
+\cref{differences:thm:azuma}, $\E[e^{\lambda(Z-\E Z)}]\le
+e^{\lambda^2\sum_kc_k^2/8}$, and Chernoff's bound gives the result.
+\end{proof}
+
+\begin{keyidea}[Concentration without linearity]
+Nothing in the bounded differences inequality refers to sums: any
+function that no single input can move much is as concentrated as a
+sum of $n$ bounded variables. The price is that the bound only sees the
+worst-case influence $c_i$ of each input, not its typical influence.
+\end{keyidea}
+
+\begin{example}[Empty bins]
+\label{differences:ex:bins}
+Throw $n$ balls independently and uniformly into $m$ bins, and let $Z$
+be the number of empty bins. Moving one ball changes $Z$ by at most $1$,
+so $\Prob(\abs{Z-\E Z}\ge t)\le2e^{-2t^2/n}$, while
+$\E Z=m(1-\frac1m)^n$ by linearity. With $n=m$, about $m/e$ bins stay
+empty, with fluctuations of order $\sqrt m$ at most.
+\end{example}
+
+\begin{example}[The chromatic number of a random graph]
+\label{differences:ex:chromatic}
+In the random graph $G(n,p)$, each of the $\binom n2$ possible edges is
+present independently with probability $p$. Let $\chi$ be its
+chromatic number, the least number of colours such that adjacent
+vertices get different colours. Reveal the graph vertex by vertex: let
+$X_i$ record the edges between vertex $i$ and the vertices $j<i$. These
+blocks are independent, and changing the edges at one vertex changes
+$\chi$ by at most $1$ (give that vertex a new colour). So
+$\Prob(\abs{\chi-\E\chi}\ge t\sqrt n)\le2e^{-2t^2}$: $\chi$ is
+concentrated on a window of width $O(\sqrt n)$, although nobody knows
+$\E\chi$ precisely, and although it is of order $n/\log n$ for fixed
+$p$.
+\end{example}
+
+\begin{mlthread}[Uniform deviations and stable algorithms]
+Two quantities of learning theory have bounded differences. First, for
+a countable class $\mathcal H$ of predictors with losses in $[0,1]$, the
+worst gap
+$\Phi=\sup_{h\in\mathcal H}\bigl(R(h)-\hat R_n(h)\bigr)$ between true
+risk and empirical risk on $n$ independent samples changes by at most
+$1/n$ when one sample changes, so it is within $\sqrt{\log(1/\delta)/
+(2n)}$ of its expectation with probability $1-\delta$. All the work of
+\cref{ch:generalisation} goes into bounding $\E\Phi$. Second, a training
+algorithm is \emph{uniformly stable} with constant $\beta$ if replacing
+one training sample changes the loss of its output at any point by at
+most $\beta$; regularised empirical risk minimisation with a strongly
+convex penalty is stable with $\beta$ of order $1/(\lambda n)$. Then the
+generalisation gap of its output has bounded differences of order
+$\beta+1/n$, and concentrates (\cref{differences:exr:stability}).
+\end{mlthread}
+
+% =====================================================================
+\section{The Efron--Stein inequality}
+\label{differences:sec:efron-stein}
+% =====================================================================
+
+The bounded differences inequality bounds the tails of $Z$ by the
+worst-case influences. Its second-moment counterpart bounds the
+variance by the \emph{average} influences, which is often much
+smaller. Let $X'=(X_1',\dots,X_n')$ be an independent copy of $X$, and
+\[
+  Z^{(i)}=f(X_1,\dots,X_{i-1},X_i',X_{i+1},\dots,X_n),
+\]
+$Z$ recomputed with the $i$-th input replaced by a fresh one.
+
+\begin{theorem}[Efron--Stein inequality]
+\label{differences:thm:efron-stein}
+Let $X_1,\dots,X_n$ be independent random vectors and $Z=f(X)$ square
+integrable. Then
+\[
+  \Var(Z)\le\frac12\sum_{i=1}^n\E\bigl[(Z-Z^{(i)})^2\bigr]
+  =\sum_{i=1}^n\E\bigl[(Z-\E^{(i)}Z)^2\bigr],
+\]
+where $\E^{(i)}Z=\E[Z\mid X_j,j\ne i]$ integrates out the $i$-th input
+only.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: orthogonal increments.} With the Doob martingale
+$M_k=\E[Z\mid\mathcal F_k]$, in $L^2$ by \measure{Theorem~15.3},
+$Z-\E Z=\sum_kD_k$, and for $j<k$,
+$\E[D_jD_k]=\E[D_j\E[D_k\mid\mathcal F_{k-1}]]=0$ (taking out what is
+known; $D_jD_k$ is integrable by Cauchy--Schwarz). So
+$\Var(Z)=\sum_k\E[D_k^2]$.
+
+\emph{Step 2: one increment.} By \cref{differences:lem:integrate},
+$\E^{(k)}Z$ is a function of $X_{<k}$ and $X_{>k}$, and integrating out
+$X_{>k}$ from it, or integrating out $X_{\ge k}$ from $Z$, gives the
+same function of $X_{<k}$ (Fubini): $\E[\E^{(k)}Z\mid\mathcal F_k]=
+M_{k-1}$. Hence $D_k=M_k-M_{k-1}=\E\bigl[Z-\E^{(k)}Z\bigm|\mathcal
+F_k\bigr]$, and by the conditional Jensen inequality
+(\measure{Theorem~15.6}), $D_k^2\le\E[(Z-\E^{(k)}Z)^2\mid\mathcal F_k]$.
+Taking expectations, $\E[D_k^2]\le\E[(Z-\E^{(k)}Z)^2]$.
+
+\emph{Step 3: the symmetric form.} Given all inputs but the $i$-th, $Z$
+and $Z^{(i)}$ are independent with the same conditional law, by
+\cref{differences:lem:integrate} applied to $(X_{-i},X_i,X_i')$. For two
+such variables $\frac12\E[(Z-Z^{(i)})^2\mid X_{-i}]$ is the conditional
+variance $\E[(Z-\E^{(i)}Z)^2\mid X_{-i}]$, as $\frac12\E(U-U')^2=\Var U$
+for independent copies. Take expectations and add.
+\end{proof}
+
+\begin{corollary}[Variance under bounded differences]
+\label{differences:cor:variance}
+If $f$ has bounded differences $c_1,\dots,c_n$, then
+$\Var(f(X))\le\frac14\sum_ic_i^2$.
+\end{corollary}
+
+\begin{proof}
+Given $X_{-i}$, $Z$ takes values in an interval of length $c_i$, so its
+conditional variance is at most $c_i^2/4$ (Step~2 of the proof of
+\cref{subgaussian:lem:hoeffding}, applied to the law of $Z$ given
+$X_{-i}=x_{-i}$, through \cref{differences:lem:integrate}).
+\end{proof}
+
+For a sum $Z=\sum_if_i(X_i)$ the Efron--Stein inequality is an equality:
+$Z-\E^{(i)}Z=f_i(X_i)-\E f_i(X_i)$. In general it is an inequality, and
+the gap can be large: it bounds the variance by the sum of the local
+fluctuations, while the actual variance may be much smaller.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=10.5cm, height=5.4cm, xmin=10, xmax=106,
+    ymin=0, ymax=0.17, xlabel={$L$}, ylabel={density},
+    tick label style={font=\scriptsize}, label style={font=\small}]
+  \addplot[const plot, fill=bookaccent!30, draw=bookaccent]
+    table[x=left, y=density] {figures/differences-lis.dat} \closedcycle;
+  \draw[bookpitfall, thick, <->] (axis cs:\lismean-\lismcd,0.14) --
+    (axis cs:\lismean+\lismcd,0.14) node[pos=0.5, above,
+    font=\scriptsize] {$95\%$ bounded differences interval};
+  \draw[bookdef, thick, <->] (axis cs:\lismean-\lisesbound,0.10) --
+    (axis cs:\lismean+\lisesbound,0.10) node[pos=0.5, above,
+    font=\scriptsize] {$\pm$ Efron--Stein bound on the sd};
+\end{axis}
+\end{tikzpicture}
+\caption{The length $L$ of the longest increasing subsequence of
+$n=1000$ independent uniform points of $[0,1]$, over $2000$
+repetitions: mean $\pgfmathprintnumber[precision=1]{\lismean}$ (close to
+$2\sqrt n\approx63$), standard deviation
+$\pgfmathprintnumber[precision=2]{\lissd}$. Changing one point changes
+$L$ by at most $1$, so the bounded differences inequality gives a $95\%$
+interval of half-width $\pgfmathprintnumber[precision=1]{\lismcd}$
+(red), and Efron--Stein bounds the standard deviation by
+$\sqrt n/2\approx\pgfmathprintnumber[precision=1]{\lisesbound}$
+(green). The true fluctuations are of order $n^{1/6}$, a theorem of Baik,
+Deift and Johansson: both methods only see that each point matters
+little, not that most points do not matter at all. Data from
+\texttt{tools/differences\_data.py}.}
+\label{differences:fig:lis}
+\end{figure}
+
+\begin{pitfall}[Worst-case influence can be misleading]
+In \cref{differences:fig:lis}, any single point \emph{can} change $L$ by
+$1$, but a point outside the current longest subsequences changes
+nothing, and most points are of that kind. The two inequalities of this
+chapter are sharp for sums, where every input matters equally; for
+functions where only a few inputs matter at a time, the sharper tools
+are the entropy method and Talagrand's inequality
+(Boucheron--Lugosi--Massart, Chapters~6 and~7), which we do not cover.
+\end{pitfall}
+
+\begin{sources}
+\textbf{Boucheron--Lugosi--Massart.} Chapter~3 (the Efron--Stein
+inequality and its applications), Chapter~6, Section~6.1 (the bounded
+differences inequality). \textbf{Mohri et al.} Appendix~D
+(McDiarmid's inequality) and Chapter~14 (algorithmic stability).
+\textbf{Shalev-Shwartz--Ben-David.} Chapter~13 (stability of
+regularised loss minimisation). \textbf{Mitzenmacher--Upfal.}
+Chapter~13 (martingales, Azuma's inequality, the chromatic number).
+\textbf{Grimmett--Stirzaker.} Section~12.2 (martingale differences and
+Hoeffding's inequality).
+\end{sources}
+
+\begin{chaptersummary}
+\begin{itemize}
+  \item Conditional Hoeffding lemma: a centred step confined, given the
+        past, to an interval of length $c$ has conditional moment
+        generating function at most $e^{\lambda^2c^2/8}$.
+        Azuma--Hoeffding: a martingale with such steps deviates by $t$
+        with probability at most $2\exp(-2t^2/\sum c_k^2)$.
+  \item Conditional expectations given some of independent inputs are
+        computed by integrating out the others.
+  \item Bounded differences (McDiarmid): if changing input $i$ moves $f$
+        by at most $c_i$, then $f(X)$ deviates from its mean by $t$ with
+        probability at most $2\exp(-2t^2/\sum c_i^2)$.
+  \item Efron--Stein: $\Var f(X)\le\frac12\sum\E(Z-Z^{(i)})^2$, an
+        equality for sums; under bounded differences,
+        $\Var f(X)\le\frac14\sum c_i^2$.
+\end{itemize}
+\end{chaptersummary}
+
+\section*{Exercises}
+
+\begin{exercise}[Orthogonal increments]
+\label{differences:exr:increments}
+Let $(M_k)_{k\le n}$ be a square integrable martingale. Show that
+$\Var(M_n)=\Var(M_0)+\sum_{k=1}^n\E[(M_k-M_{k-1})^2]$, and deduce
+Chebyshev's inequality for $M_n-M_0$ in terms of the increments.
+\end{exercise}
+
+\begin{exercise}[A betting strategy]
+\label{differences:exr:betting}
+A gambler bets on independent fair coin tosses $\eps_k=\pm1$; at time
+$k$ she stakes $H_k\in[0,1]$, chosen from the past tosses, and wins
+$H_k\eps_k$. Show that her total gain $G_n=\sum_{k\le n}H_k\eps_k$
+satisfies $\Prob(G_n\ge t)\le e^{-t^2/(2n)}$, whatever her strategy.
+\end{exercise}
+
+\begin{exercise}[The empirical distribution function]
+\label{differences:exr:dkw}
+Let $X_1,\dots,X_n$ be independent with distribution function $F$, and
+$F_n(t)=\frac1n\sum_i\ind_{\{X_i\le t\}}$. Let
+$D_n=\sup_{t\in\Q}\abs{F_n(t)-F(t)}$. Show that $D_n$ is a random
+variable, that $\Prob(D_n-\E D_n\ge s)\le e^{-2ns^2}$ for $s\ge0$, and
+that $D_n=\sup_{t\in\R}\abs{F_n(t)-F(t)}$.
+\end{exercise}
+
+\begin{exercise}[Efron--Stein for maxima]
+\label{differences:exr:max}
+Let $X_1,\dots,X_n$ be independent and uniform on $[0,1]$, and
+$Z=\max_iX_i$. Compute $\Var(Z)$ exactly and compare it with the
+Efron--Stein bound.
+\hint{Only the coordinate achieving the maximum matters: $Z-\E^{(i)}Z=0$
+unless $X_i$ is the largest.}
+\end{exercise}
+
+\begin{exercise}[Stability and generalisation]
+\label{differences:exr:stability}
+Let $S=(z_1,\dots,z_n)$ be independent training samples in $\R^d$, $A$ a
+learning algorithm mapping $S$ to a predictor $A_S$, and $\ell(h,z)\in
+[0,M]$ a loss. Suppose $A$ is uniformly stable: replacing one sample
+changes $\ell(A_S,z)$ by at most $\beta$, for every $z$. Let
+$R(h)=\E\ell(h,z)$ for a fresh sample $z$, and
+$\hat R_S(h)=\frac1n\sum_i\ell(h,z_i)$.
+\begin{enumerate}
+  \item Show that $\Phi(S)=R(A_S)-\hat R_S(A_S)$ has bounded differences
+        $2\beta+M/n$.
+  \item Show that $\E\Phi(S)\le\beta$.
+  \item Deduce that with probability at least $1-\delta$,
+        \[
+          R(A_S)\le\hat R_S(A_S)+\beta+(2n\beta+M)
+          \sqrt{\log(1/\delta)/(2n)}.
+        \]
+\end{enumerate}
+\hint{For (ii), $\E\hat R_S(A_S)=\E\ell(A_{S^{(i)}},z_i')$ where
+$S^{(i)}$ has $z_i$ replaced by an independent $z_i'$; compare with
+$\E R(A_S)=\E\ell(A_S,z_i')$.}
+\end{exercise}
+
+\begin{exercise}[Two ways to reveal a graph]
+\label{differences:exr:edges}
+In \cref{differences:ex:chromatic}, reveal the graph edge by edge
+instead of vertex by vertex. Which concentration bound do you get for
+$\chi$, and why is it worse?
+\end{exercise}
+
+\begin{exercise}[Equality in Efron--Stein]
+\label{differences:exr:equality}
+Show that equality holds in the Efron--Stein inequality for
+$f(x)=\sum_if_i(x_i)$ with square integrable $f_i(X_i)$, and that it
+fails for $f(x_1,x_2)=x_1x_2$ with $X_1,X_2$ independent fair signs.
+\end{exercise}
