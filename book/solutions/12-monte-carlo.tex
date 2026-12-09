@@ -1,0 +1,98 @@
+% Solutions to the exercises of Chapter 12: Monte Carlo Methods
+\solchapter{ch:montecarlo}{Monte Carlo Methods}
+
+% ---------------------------------------------------------------------
+\solution{montecarlo:exr:pi}
+$(U,V)$ is uniform on the unit square, and the quarter disc has area
+$\pi/4$, so $\E f=\pi$. $f$ takes the values $4$ and $0$, so
+$\Var f=16\cdot\frac\pi4(1-\frac\pi4)=\pi(4-\pi)\approx2.70$, a standard
+deviation of $1.64$. By the central limit theorem, the error is at most
+$1.96\cdot1.64/\sqrt N$ with probability about $0.95$, which is below
+$0.01$ for $N\ge(196\cdot1.64)^2\approx1.04\cdot10^5$. Each further
+decimal costs a factor $100$ in $N$.
+
+% ---------------------------------------------------------------------
+\solution{montecarlo:exr:rejection-normal}
+With $\gamma$ the standard normal density,
+$\frac{\gamma(x)}{q(x)}=\sqrt{\frac2\pi}\,e^{\abs x-x^2/2}$, maximal at
+$\abs x=1$, where it equals $\sqrt{2e/\pi}\approx1.315$. This is the
+smallest valid $M$, and the acceptance probability is
+$1/M\approx0.76$. The Laplace law is easy to sample: an exponential
+variable with a random sign.
+
+% ---------------------------------------------------------------------
+\solution{montecarlo:exr:rejection-dim}
+The ratio of the densities is
+$s^d\exp\bigl(-\frac{\norm x^2}2(1-s^{-2})\bigr)$, maximal at $x=0$, where
+it equals $s^d$. So $M=s^d$ and the acceptance probability is $s^{-d}$:
+with $s=1.1$ and $d=100$, one sample in about $14000$ is accepted. A
+proposal that is slightly too wide in each direction is far too wide in
+volume.
+
+% ---------------------------------------------------------------------
+\solution{montecarlo:exr:heavy}
+With $q(x)=\lambda e^{-\lambda x}$, $w(x)=e^{(\lambda-1)x}/\lambda$ and
+the second moment of the estimator's summand is
+\[
+  \E_q[X^2w(X)^2]=\int_0^\infty x^2\frac{e^{2(\lambda-1)x}}{\lambda^2}
+  \lambda e^{-\lambda x}\dd x=\frac1\lambda\int_0^\infty x^2e^{(\lambda
+  -2)x}\dd x,
+\]
+finite if and only if $\lambda<2$, and then equal to
+$\frac2{\lambda(2-\lambda)^3}$. The variance is this minus
+$(\E_pX)^2=1$. Minimising it means maximising
+$\log\lambda+3\log(2-\lambda)$, whose derivative
+$\frac1\lambda-\frac3{2-\lambda}$ vanishes at $\lambda=\frac12$, where the second moment is $\frac{2}{0.5\cdot1.5^3}
+\approx1.19$: a variance of $0.19$, against $1$ for plain Monte Carlo.
+The best proposal has heavier tails than $p$, as the optimal
+$q^*\propto xe^{-x}$ suggests; one with $\lambda\ge2$ has infinite
+variance, although each weight is finite.
+
+% ---------------------------------------------------------------------
+\solution{montecarlo:exr:ess}
+By Cauchy--Schwarz, $(\sum_iw_i)^2\le N\sum_iw_i^2$, with equality if
+and only if the $w_i$ are all equal: $\mathrm{ESS}\le N$. Since the
+weights are non-negative, $(\sum_iw_i)^2=\sum_iw_i^2+\sum_{i\ne j}w_iw_j
+\ge\sum_iw_i^2$, with equality if and only if all products $w_iw_j$,
+$i\ne j$, vanish, that is at most one weight is non-zero:
+$\mathrm{ESS}\ge1$.
+
+% ---------------------------------------------------------------------
+\solution{montecarlo:exr:stratified}
+Within stratum $k$ the $N_k$ samples are independent with mean
+$\mu_k=\E[f(X)\cond X\in A_k]$ and variance $\sigma_k^2$, and the strata
+are sampled independently. So $\E\sum_kp_k\hat I_k=\sum_kp_k\mu_k=I$,
+and $\Var\sum_kp_k\hat I_k=\sum_kp_k^2\sigma_k^2/N_k$, which is
+$\frac1N\sum_kp_k\sigma_k^2$ for $N_k=p_kN$. For any allocation with
+$\sum_kN_k=N$, Cauchy--Schwarz gives
+\[
+  \Bigl(\sum_kp_k\sigma_k\Bigr)^2=\Bigl(\sum_k\frac{p_k\sigma_k}{\sqrt
+  {N_k}}\sqrt{N_k}\Bigr)^2\le N\sum_k\frac{p_k^2\sigma_k^2}{N_k},
+\]
+with equality if and only if $N_k\propto p_k\sigma_k$. So Neyman's
+allocation is optimal, with variance $\frac1N(\sum_kp_k\sigma_k)^2\le
+\frac1N\sum_kp_k\sigma_k^2$ (Jensen): sample more where $f$ varies more.
+(We ignore that the $N_k$ must be integers.)
+
+% ---------------------------------------------------------------------
+\solution{montecarlo:exr:log}
+$\E\bar W=\mu$ and $\log$ is concave, so $\E\log\bar W\le\log\mu$ by
+Jensen's inequality. Writing $\bar W=\mu(1+D)$ with $D=(\bar W-\mu)/\mu$,
+$\log\bar W=\log\mu+D-\frac{D^2}2+R$ with $R$ of order $D^3$. Now
+$\E D=0$, $\E D^2=\frac v{\mu^2M}$, and the moments of order $3$ and more
+of a centred average of $M$ independent variables are $O(M^{-2})$; so
+$\E\log\bar W=\log\mu-\frac v{2\mu^2M}+O(M^{-2})$. In
+Figure~\ref*{book-montecarlo:fig:nested}, given $X=x$, $W=e^Y$ with
+$Y\sim\Normal(x,1)$, so $\mu=e^{x+1/2}$ and $\E W^2=e^{2x+2}$ by
+Exercise~\ref*{book-subgaussian:exr:mgf}; hence
+$v=e^{2x+1}(e-1)$ and $v/\mu^2=e-1$, independent of $x$.
+
+% ---------------------------------------------------------------------
+\solution{montecarlo:exr:antithetic}
+Here $f(1-u)=(\frac12-u)^2=f(u)$, so the antithetic pair gives the same
+value twice and $\Cov(f(U),f(1-U))=\Var f(U)>0$. The average
+$\frac12(f(U)+f(1-U))=f(U)$ has the variance of a single sample, while
+two independent samples would halve it: the antithetic estimator has
+twice the variance of the plain one with the same number of
+evaluations. $f$ is not monotone, and it is symmetric about $\frac12$,
+exactly the case where $U$ and $1-U$ carry the same information.

@@ -55,7 +55,7 @@ The PDFs are rebuilt by GitHub Actions on every push to `main`:
 | | **IV. Markov Chains and Monte Carlo** | | |
 | 10 | Markov Chains | drafted | Levin–Peres 1–2, Grimmett–Stirzaker 6 |
 | 11 | Mixing Times | drafted | Levin–Peres 4–5, 12–13 |
-| 12 | Monte Carlo Methods | planned | Rubinstein–Kroese 2, 5; Kroese–Chan 7 |
+| 12 | Monte Carlo Methods | drafted | Rubinstein–Kroese 2, 5; Kroese–Chan 7 |
 | 13 | Markov Chain Monte Carlo | planned | Rubinstein–Kroese 6, Gamerman–Lopes 5–6 |
 | | **V. Continuous Time** | | |
 | 14 | Brownian Motion | planned | Le Gall 2–3 |

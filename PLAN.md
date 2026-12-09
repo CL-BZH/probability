@@ -85,7 +85,7 @@ own.
 | 9 | Maximum Entropy and Variational Inference | `variational` | drafted (8 exercises, 2 figures) |
 | 10 | Markov Chains | `markov` | drafted (8 exercises, 3 figures) |
 | 11 | Mixing Times | `mixing` | drafted (8 exercises, 2 figures) |
-| 12 | Monte Carlo Methods | `montecarlo` | plan |
+| 12 | Monte Carlo Methods | `montecarlo` | drafted (8 exercises, 3 figures) |
 | 13 | Markov Chain Monte Carlo | `mcmc` | plan |
 | 14 | Brownian Motion | `brownian` | plan |
 | 15 | The Itô Integral | `ito` | plan |
