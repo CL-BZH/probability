@@ -46,10 +46,10 @@ in the expansion of $e^{\lambda x-\lambda^2t/2}$.
 \solution{ito:exr:product}
 The pair $(X,Y)$ is an Itô process in $\R^2$ driven by the
 one-dimensional $B$, with diffusion coefficient the column
-$h=(H,G)^{\tp}$; the matrix $hh^{\tp}$ has diagonal entries $H^2,G^2$
+$h=(H,G)\tp$; the matrix $hh\tp$ has diagonal entries $H^2,G^2$
 and off-diagonal entries $HG$. For $f(x,y)=xy$, $\nabla f=(y,x)$, and
 $\nabla^2f$ has entries $1$ off the diagonal and $0$ on it, so
-$\frac12\tr(hh^{\tp}\nabla^2f)=HG$ and
+$\frac12\tr(hh\tp\nabla^2f)=HG$ and
 $\dd(XY)=Y\dd X+X\dd Y+HG\dd t$. In the language of the multiplication
 table, the correction is $\dd X\dd Y=HG\dd t$.
 

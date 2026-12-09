@@ -31,13 +31,13 @@ second moment grows exponentially.
 
 % ---------------------------------------------------------------------
 \solution{sde:exr:kinetic}
-With $X=(Q,V)^{\tp}$,
+With $X=(Q,V)\tp$,
 $A=\begin{pmatrix}0&1\\-1&-\gamma\end{pmatrix}$, $a=0$ and
-$S=(0,\sqrt{2\gamma})^{\tp}$. The characteristic polynomial is
+$S=(0,\sqrt{2\gamma})\tp$. The characteristic polynomial is
 $\lambda^2+\gamma\lambda+1$, with roots of product $1$ and sum
 $-\gamma$: both negative if they are real, of real part $-\gamma/2$ if
-not. Then $A+A^{\tp}=\begin{pmatrix}0&0\\0&-2\gamma\end{pmatrix}$ and
-$SS^{\tp}=\begin{pmatrix}0&0\\0&2\gamma\end{pmatrix}$, so $P=I_2$ solves
+not. Then $A+A\tp=\begin{pmatrix}0&0\\0&-2\gamma\end{pmatrix}$ and
+$SS\tp=\begin{pmatrix}0&0\\0&2\gamma\end{pmatrix}$, so $P=I_2$ solves
 the Lyapunov equation, and by uniqueness $P_\infty=I_2$. If $X_0\sim
 \Normal(0,I_2)$, then $m=0$ and $P(t)=I_2$ for all $t$ (the constant
 solves the equation for $P$), so $\Normal(0,I_2)$ is stationary. The
@@ -90,10 +90,10 @@ $m=1$.
 Let $E_s=\exp(-\int_0^sV(X_r)\dd r)$, continuously differentiable in
 $s$ with $\dd E_s=-V(X_s)E_s\dd s$, an Itô process without $\dd B$ term,
 and $Y_s=u(t-s,X_s)$. By Itô's formula, $\dd Y_s=(-\partial_tu+Lu)
-(t-s,X_s)\dd s+\nabla_xu^{\tp}\sigma(X_s)\dd B_s=Vu\dd s+\nabla_xu^{\tp}
+(t-s,X_s)\dd s+\nabla_xu\tp\sigma(X_s)\dd B_s=Vu\dd s+\nabla_xu\tp
 \sigma\dd B_s$. By the product rule (Exercise~\ref*{book-ito:exr:product},
 with no correction since $E$ has no $\dd B$ term),
-$\dd(E_sY_s)=E_s\dd Y_s+Y_s\dd E_s=E_s\nabla_xu^{\tp}\sigma(X_s)\dd
+$\dd(E_sY_s)=E_s\dd Y_s+Y_s\dd E_s=E_s\nabla_xu\tp\sigma(X_s)\dd
 B_s$. As $0<E\le1$, $\nabla_xu$ is bounded and $\sigma$ has linear
 growth, the integrand is in $L^2_{\mathrm{ad}}(t)$, and
 $\E[E_tu(0,X_t)]=u(t,x)$, the formula. With $V$ a killing rate, $u$ is

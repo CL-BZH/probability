@@ -90,7 +90,7 @@ own.
 | 14 | Brownian Motion | `brownian` | drafted (7 exercises, 3 figures) |
 | 15 | The Itô Integral | `ito` | drafted (8 exercises, 3 figures) |
 | 16 | Stochastic Differential Equations | `sde` | drafted (8 exercises, 2 figures) |
-| 17 | Filtering | `filtering` | plan |
+| 17 | Filtering | `filtering` | drafted (7 exercises, 2 figures) |
 | 18 | Diffusion Models | `diffusion` | plan |
 
 "Drafted" means written, built and checked for consistency, not yet

@@ -1,0 +1,112 @@
+% Solutions to the exercises of Chapter 17: Filtering
+\solchapter{ch:filtering}{Filtering}
+
+% ---------------------------------------------------------------------
+\solution{filtering:exr:hmm}
+With counting measure on $\{1,\dots,s\}$, the recursion of the proof of
+Theorem~\ref*{book-filtering:thm:filtering} reads
+$\alpha_k(j)=g(y_k\cond j)\sum_i\alpha_{k-1}(i)P(i,j)$, with
+$\alpha_0=\mu$: in matrix form $\alpha_k=\alpha_{k-1}P\,\mathrm{diag}
+(g(y_k\cond1),\dots,g(y_k\cond s))$. And $p(y_{1:n})=\sum_j\alpha_n(j)=
+\alpha_n\mathbf1$. Each step is a vector-matrix product, $O(s^2)$
+operations, so $O(ns^2)$ in all, against $O(ns^n)$ for the sum over the
+$s^n$ paths of the joint probabilities. The entries of $\alpha_k$ are
+probabilities of $k$ observations and decrease geometrically with $k$,
+so they underflow in floating point after a few hundred steps.
+Normalising, $\hat\alpha_k=\alpha_k/c_k$ with $c_k=\alpha_k\mathbf1$
+computed from $\hat\alpha_{k-1}$, gives the filtering distributions
+directly, and $\log p(y_{1:n})=\sum_k\log c_k$.
+
+% ---------------------------------------------------------------------
+\solution{filtering:exr:scalar}
+Here $A=H=1$. The update gives $P_k=P_k^--(P_k^-)^2/(P_k^-+r)=P_k^-r/
+(P_k^-+r)$ and the prediction $P_{k+1}^-=P_k+q$, whence the recursion
+$P_{k+1}^-=\varphi(P_k^-)$ with $\varphi(M)=q+Mr/(M+r)$. The map
+$\varphi$ is increasing on $[0,\infty)$ with $0<\varphi'(M)=r^2/(M+r)^2
+\le1$, strictly below $1$ for $M>0$, and $\varphi(0)=q>0$; so the
+sequence is monotone and bounded by $q+r$, and converges to the unique
+fixed point, the positive root of $M^2-qM-qr=0$,
+$M=\frac12(q+\sqrt{q^2+4qr})$. Then $K_k\to K=M/(M+r)$ and the mean
+update is $m_k=m_{k-1}+K(y_k-m_{k-1})$ (since $m_k^-=m_{k-1}$): an
+exponentially weighted average of the observations, with weights
+$K(1-K)^j$ on $y_{k-j}$. When $q/r\to0$, $M\sim\sqrt{qr}$ and $K\sim
+\sqrt{q/r}\to0$: the state barely moves, and the filter averages over a
+long window. When $q/r\to\infty$, $M\sim q$ and $K\to1$: the state moves
+so much that only the last observation matters.
+
+% ---------------------------------------------------------------------
+\solution{filtering:exr:information}
+By Theorem~\ref*{book-filtering:thm:filtering}, the filtering density is
+proportional to $g(y_k\cond x)p(x\cond y_{1:k-1})$, the exponential of
+$-\frac12(y_k-Hx)\tp R^{-1}(y_k-Hx)-\frac12(x-m_k^-)\tp(P_k^-)^{-1}
+(x-m_k^-)$. The terms quadratic in $x$ are $-\frac12x\tp\bigl((P_k^-)^{-1}
++H\tp R^{-1}H\bigr)x$ and the linear ones $x\tp\bigl((P_k^-)^{-1}m_k^-+
+H\tp R^{-1}y_k\bigr)$. The density of $\Normal(m_k,P_k)$ is proportional
+to $\exp(-\frac12x\tp P_k^{-1}x+x\tp P_k^{-1}m_k)$; two such exponentials
+of quadratic functions are proportional only if their quadratic and
+linear terms agree, which gives both identities. In this form the
+precisions add, and the update costs an inversion of size $n$ instead of
+$l$: preferable with many observations of a small state.
+
+% ---------------------------------------------------------------------
+\solution{filtering:exr:gp}
+Let $a_k=e^{-\theta(t_k-t_{k-1})}$. By Proposition~\ref*{book-ito:prop:ou}
+(its conditional law, started at time $t_{k-1}$, and the Markov
+property), $Z_{t_k}=a_kZ_{t_{k-1}}+W_k$ with $W_k\sim\Normal(0,v(1-a_k^2))$
+independent of $Z_{t_1},\dots,Z_{t_{k-1}}$, and $Z_{t_1}\sim\Normal(0,v)$.
+With $Y_k=Z_{t_k}+V_k$ this is a linear-Gaussian state-space model with
+time-dependent $A_k=a_k$ and $Q_k=v(1-a_k^2)$; the Kalman filter and the
+RTS smoother hold with these, with the same proofs. The smoother mean
+$m_k^s$ is $\E[Z_{t_k}\cond Y_{1:n}]$, the conditional mean of one
+coordinate of the Gaussian vector $(Z_{t_1},\dots,Z_{t_n},Y_1,\dots,Y_n)$
+given the last $n$; Gaussian process regression with the kernel
+$ve^{-\theta\abs{t-s}}$ computes the conditional law of the same vector,
+so $\hat m(t_k)=m_k^s$, and the variances agree too. The smoother costs
+$O(n)$ operations (after sorting the times), against $O(n^3)$ for the
+inversion of the $n\times n$ matrix $K_\sigma$.
+
+% ---------------------------------------------------------------------
+\solution{filtering:exr:ekf}
+The EKF linearises $h(x)=x^2$ at the predicted mean $0$:
+$H=h'(0)=0$, so $S=r$, $K=0$, and the update leaves $m=0$ and $P=1$
+unchanged, whatever $y$. The posterior density is proportional to
+$e^{-\psi(x)}$ with $\psi(x)=\frac12x^2+\frac{(y-x^2)^2}{2r}$, and
+$\psi'(x)=x\bigl(1-\frac2r(y-x^2)\bigr)$. If $y\le r/2$, $\psi'$ has the
+sign of $x$ and $\psi$ has a single minimum at $0$. If $y>r/2$, $\psi'$
+also vanishes at $x=\pm\sqrt{y-r/2}$, which are minima, while $0$
+becomes a local maximum: the density has two modes, symmetric, and the
+observation carries information on $\abs X$ only.
+
+% ---------------------------------------------------------------------
+\solution{filtering:exr:resampling}
+In multinomial resampling the indices $J_j$ are independent with
+$\Prob(J_j=i)=w^i$, so $\E\frac1N\sum_j\varphi(x^{J_j})=\sum_iw^i
+\varphi(x^i)$, and $N_i=\#\{j:J_j=i\}$ is binomial with parameters
+$(N,w^i)$, of variance $Nw^i(1-w^i)$. In systematic resampling, let
+$I_i=[\sum_{l<i}w^l,\sum_{l\le i}w^l)$, of length $w^i$. The point
+$(U+j)/N$ is uniform on $[j/N,(j+1)/N)$, so
+$\E N_i=\sum_j\Prob((U+j)/N\in I_i)=\sum_jN\abs{I_i\cap[j/N,(j+1)/N)}=
+N\abs{I_i}=Nw^i$, and the estimator is unbiased as before. The points
+form a grid of step $1/N$, so an interval of length $w^i$ contains
+$\lfloor Nw^i\rfloor$ or $\lceil Nw^i\rceil$ of them: $\abs{N_i-Nw^i}<1$.
+Systematic resampling uses one random number, adds less noise, and is the
+usual choice, though its variance is harder to analyse because the $N_i$
+are dependent.
+
+% ---------------------------------------------------------------------
+\solution{filtering:exr:optimal}
+Given $X_{k-1}=x_{k-1}$, the pair $(X_k,Y_k)$ is Gaussian:
+$X_k\sim\Normal(ax_{k-1},q)$ and $Y_k=X_k+V_k$. By Gaussian conditioning
+(as in Exercise~\ref*{book-gaussian:exr:kalman}), $X_k$ given also
+$Y_k=y_k$ is
+\[
+  \Normal\Bigl(ax_{k-1}+\frac q{q+r}(y_k-ax_{k-1}),\ \frac{qr}{q+r}
+  \Bigr).
+\]
+The weight factor is $f(x_k\cond x_{k-1})g(y_k\cond x_k)/
+p(x_k\cond x_{k-1},y_k)=p(x_k,y_k\cond x_{k-1})/p(x_k\cond
+x_{k-1},y_k)=p(y_k\cond x_{k-1})$, which does not depend on $x_k$; since
+$Y_k=ax_{k-1}+W_k+V_k$, it is the density of $\Normal(ax_{k-1},q+r)$ at
+$y_k$. The weights can therefore be computed, and the particles
+resampled, before the new states are drawn: the proposal uses the
+observation, and the weights vary only through $x_{k-1}$.

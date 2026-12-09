@@ -1,14 +1,580 @@
-% Chapter 17: Filtering (plan)
+% Chapter 17: Filtering
 \chapter{Filtering}
 \label{ch:filtering}
 \chaptersubtitle{Estimating a hidden state from noisy observations}
 
-\begin{chapterplan}
+\begin{chapterintro}
+A robot knows its commands and sees its surroundings through noisy
+sensors; a tracker sees a target only through radar returns; a
+volatility model sees prices but not the volatility that drives them.
+In each case a hidden Markov process $X_k$ evolves, and at each step an
+observation $Y_k$ depends on the current state. \emph{Filtering} is the
+computation of the law of $X_k$ given $Y_1,\dots,Y_k$, online, as data
+arrive; \emph{smoothing} uses the whole record $Y_1,\dots,Y_n$. Both are
+Bayes' rule applied recursively, and the recursions are exact but
+involve integrals over the state space. For linear-Gaussian models they
+reduce to Gaussian conditioning (\cref{ch:gaussian}) and give the
+Kalman filter and the Rauch--Tung--Striebel smoother. For other models
+we approximate, by linearisation or by importance sampling with
+resampling, the particle filter, which brings \cref{ch:montecarlo} into
+the sequential setting.
+
+You will learn:
 \begin{itemize}
-  \item State-space models and the Bayesian filtering and smoothing equations.
-  \item The Kalman filter and the Rauch--Tung--Striebel smoother as Gaussian
-        conditioning.
-  \item Nonlinear models: the extended and unscented Kalman filters (briefly).
-  \item Particle filters: sequential importance sampling and resampling.
+  \item state-space models and the Bayesian filtering and smoothing
+        recursions, with the likelihood as a by-product;
+  \item the Kalman filter and the Rauch--Tung--Striebel smoother, proved
+        by Gaussian conditioning on innovations;
+  \item extended and unscented Kalman filters, and their failures;
+  \item particle filters: sequential importance sampling, weight
+        degeneracy and resampling.
 \end{itemize}
-\end{chapterplan}
+\prerequisites{Gaussian conditioning (\cref{gaussian:thm:conditioning}),
+importance sampling (\cref{montecarlo:sec:importance}), linear SDEs
+(\cref{sde:prop:linear}); conditional densities (\measure{Proposition~15.8}).}
+\end{chapterintro}
+
+\input{figures/filtering}%
+
+% =====================================================================
+\section{State-space models}
+\label{filtering:sec:models}
+% =====================================================================
+
+\begin{definition}[State-space model]
+\label{filtering:def:ssm}
+A \emph{state-space model} (or \emph{hidden Markov model}) is a pair of
+processes $(X_k)_{k\ge0}$ in $\R^n$ and $(Y_k)_{k\ge1}$ in $\R^l$ whose
+joint density factorises as
+\[
+  p(x_{0:n},y_{1:n})=p_0(x_0)\prod_{k=1}^nf(x_k\cond x_{k-1})\,
+  g(y_k\cond x_k)
+\]
+for every $n$, where $p_0$ is the initial density, $f(\cdot\cond x)$ the
+\emph{transition density} and $g(\cdot\cond x)$ the \emph{observation
+density}. Equivalently, $X$ is a Markov chain with transition density
+$f$, and given $X$ the $Y_k$ are independent with densities
+$g(\cdot\cond X_k)$.
+\end{definition}
+
+Here $x_{0:n}=(x_0,\dots,x_n)$, and $p(\cdot\cond\cdot)$ denotes
+conditional densities, defined from the joint density as in
+\measure{Proposition~15.8}; densities may be with respect to Lebesgue
+measure or counting measure (a finite state space), and $f$ and $g$ may
+depend on $k$. The \emph{filtering distribution} is the law of $X_k$
+given $Y_{1:k}$, with density $p(x_k\cond y_{1:k})$; the
+\emph{predictive distribution} is that of $X_k$ given $Y_{1:k-1}$, and
+the \emph{smoothing distribution} that of $X_k$ given $Y_{1:n}$, $n>k$.
+
+\begin{example}[Linear-Gaussian models]
+\label{filtering:ex:lg}
+$X_k=AX_{k-1}+W_k$, $Y_k=HX_k+V_k$, with $X_0\sim\Normal(m_0,P_0)$,
+$W_k\sim\Normal(0,Q)$ and $V_k\sim\Normal(0,R)$, all independent. A linear
+SDE $\dd X=FX\dd t+S\dd B$ observed at times $kh$ has this form, with
+$A=e^{Fh}$ and $Q=Q_h$ given by \cref{sde:prop:linear};
+\cref{filtering:fig:kalman} uses the \emph{constant-velocity model}, the
+exact discretisation of a position whose velocity is a Brownian motion.
+\end{example}
+
+\begin{example}[Stochastic volatility]
+\label{filtering:ex:sv}
+$X_k=\phi X_{k-1}+sW_k$, an AR(1) log-volatility with $\abs\phi<1$, and
+$Y_k=e^{X_k/2}V_k$, a return whose standard deviation is $e^{X_k/2}$,
+with $W_k,V_k$ independent standard normal. The observation density
+$g(y\cond x)=(2\pi e^x)^{-1/2}\exp(-y^2e^{-x}/2)$ is not Gaussian in
+$x$, and the filter has no closed form.
+\end{example}
+
+% =====================================================================
+\section{The filtering and smoothing recursions}
+\label{filtering:sec:recursions}
+% =====================================================================
+
+\begin{theorem}[Bayesian filtering]
+\label{filtering:thm:filtering}
+Let $\pi_0=p_0$. For $k\ge1$, the predictive and filtering densities
+satisfy
+\begin{align*}
+  p(x_k\cond y_{1:k-1})&=\int f(x_k\cond x_{k-1})\,
+  p(x_{k-1}\cond y_{1:k-1})\dd x_{k-1}
+  &&\text{(prediction)},\\
+  p(x_k\cond y_{1:k})&=\frac{g(y_k\cond x_k)\,p(x_k\cond y_{1:k-1})}
+  {p(y_k\cond y_{1:k-1})}&&\text{(update)},
+\end{align*}
+with $p(y_k\cond y_{1:k-1})=\int g(y_k\cond x)\,p(x\cond y_{1:k-1})\dd x$,
+and the likelihood of the observations is
+$p(y_{1:n})=\prod_{k=1}^np(y_k\cond y_{1:k-1})$.
+\end{theorem}
+
+\begin{proof}
+Let $\alpha_k(x_k)=p(x_k,y_{1:k})=\int p(x_{0:k},y_{1:k})\dd x_{0:k-1}$.
+Integrating the factorisation first in $x_0$, then in $x_1$, and so on
+(Tonelli), gives
+\[
+  \alpha_k(x_k)=g(y_k\cond x_k)\int f(x_k\cond x_{k-1})\,
+  \alpha_{k-1}(x_{k-1})\dd x_{k-1},\qquad\alpha_0=p_0 .
+\]
+Now $p(y_{1:k})=\int\alpha_k$, and $p(x_k\cond y_{1:k})=\alpha_k(x_k)/
+p(y_{1:k})$. Dividing the recursion by $p(y_{1:k-1})$ gives the
+prediction step (the integral, divided by $p(y_{1:k-1})$, is
+$p(x_k,y_{1:k-1})/p(y_{1:k-1})$) followed by the update, whose
+normalising constant is $p(y_{1:k})/p(y_{1:k-1})$.
+\end{proof}
+
+The recursion carries one function of $x$ from step to step, instead of
+a function of the whole path, and costs the same at every step. For a
+finite state space with $s$ states it is the \emph{forward algorithm},
+with $O(s^2)$ operations per step (\cref{filtering:exr:hmm}). The
+likelihood is a by-product, which is what parameters are fitted to.
+
+\begin{proposition}[Smoothing]
+\label{filtering:prop:smoothing}
+For $k<n$,
+\[
+  p(x_k\cond y_{1:n})=p(x_k\cond y_{1:k})\int\frac{f(x_{k+1}\cond x_k)\,
+  p(x_{k+1}\cond y_{1:n})}{p(x_{k+1}\cond y_{1:k})}\dd x_{k+1} .
+\]
+\end{proposition}
+
+\begin{proof}
+Integrating the factorisation over $x_{0:k-1}$ and $x_{k+2:n}$ gives
+\[
+  p(x_k,x_{k+1},y_{1:n})=\alpha_k(x_k)f(x_{k+1}\cond x_k)\beta(x_{k+1}),
+\]
+where $\beta(x_{k+1})=p(y_{k+1:n}\cond x_{k+1})$ collects the factors
+from time $k+1$ on. As a function of $x_k$, the conditional density of
+$X_k$ given $X_{k+1}=x_{k+1}$ and $Y_{1:n}$ is therefore proportional to
+$\alpha_k(x_k)f(x_{k+1}\cond x_k)$: it does not involve $y_{k+1:n}$, and
+normalising,
+\[
+  p(x_k\cond x_{k+1},y_{1:n})=\frac{p(x_k\cond y_{1:k})\,
+  f(x_{k+1}\cond x_k)}{p(x_{k+1}\cond y_{1:k})} .
+\]
+Integrate against $p(x_{k+1}\cond y_{1:n})$.
+\end{proof}
+
+The smoother runs backwards from $p(x_n\cond y_{1:n})$, the last
+filtering density, reusing the stored filtering and predictive
+densities. The proof also gives the \emph{two-filter} form
+$p(x_k\cond y_{1:n})\propto\alpha_k(x_k)\beta(x_k)$, the
+\emph{forward--backward algorithm} of hidden Markov models, with a
+backward recursion for $\beta$.
+
+% =====================================================================
+\section{The Kalman filter}
+\label{filtering:sec:kalman}
+% =====================================================================
+
+\begin{theorem}[Kalman filter]
+\label{filtering:thm:kalman}
+In the linear-Gaussian model of \cref{filtering:ex:lg}, with $R$
+positive definite, the filtering distribution of $X_k$ is
+$\Normal(m_k,P_k)$, where, from $(m_0,P_0)$,
+\begin{align*}
+  m_k^-&=Am_{k-1},& P_k^-&=AP_{k-1}A\tp+Q &&\text{(prediction)},\\
+  S_k&=HP_k^-H\tp+R,& K_k&=P_k^-H\tp S_k^{-1},\\
+  m_k&=m_k^-+K_k(y_k-Hm_k^-),& P_k&=P_k^--K_kS_kK_k\tp
+  &&\text{(update)}.
+\end{align*}
+Moreover $Y_k$ given $Y_{1:k-1}$ is $\Normal(Hm_k^-,S_k)$.
+\end{theorem}
+
+\begin{proof}
+The vector $(X_{0:n},Y_{1:n})$ is Gaussian, as a linear image of the
+independent Gaussian variables $X_0,W_{1:n},V_{1:n}$. We show by
+induction that $m_k$ is an affine function of $Y_{1:k}$ and that the
+error $X_k-m_k$ is independent of $Y_{1:k}$ with law $\Normal(0,P_k)$;
+then the conditional law of $X_k=m_k+(X_k-m_k)$ given $Y_{1:k}$ is
+$\Normal(m_k,P_k)$. For $k=0$ there is nothing to condition on.
+
+\emph{Prediction.} $X_k-m_k^-=A(X_{k-1}-m_{k-1})+W_k$. Both terms are
+independent of $Y_{1:k-1}$ and of each other ($W_k$ is independent of
+everything before time $k$), so the prediction error is independent of
+$Y_{1:k-1}$, with covariance $AP_{k-1}A\tp+Q=P_k^-$.
+
+\emph{Innovation.} Let $e_k=Y_k-Hm_k^-=H(X_k-m_k^-)+V_k$. The pair
+$(X_k-m_k^-,e_k)$ is Gaussian, centred, independent of $Y_{1:k-1}$ (as
+$V_k$ is independent of everything else), with $\Var e_k=S_k$, positive
+definite, and $\Cov(X_k-m_k^-,e_k)=P_k^-H\tp$. In particular
+$Y_k=Hm_k^-+e_k$ has the stated conditional law.
+
+\emph{Update.} By \cref{gaussian:thm:conditioning}, $D=X_k-m_k^--K_ke_k$
+is independent of $e_k$, with covariance $P_k^--P_k^-H\tp S_k^{-1}HP_k^-
+=P_k^--K_kS_kK_k\tp$. The vector $(D,e_k)$ is Gaussian and independent
+of $Y_{1:k-1}$, and $D$ is independent of $e_k$, so $D$ is independent
+of $(Y_{1:k-1},e_k)$, hence of $Y_{1:k}$, which is a function of it. And
+$D=X_k-m_k$, with $m_k=m_k^-+K_ke_k$ affine in $Y_{1:k}$.
+\end{proof}
+
+The innovation $e_k$ is the part of $Y_k$ that could not be predicted
+from the past; the gain $K_k$ weighs it by the ratio of the state
+uncertainty to the total uncertainty, as in \cref{gaussian:exr:kalman}.
+The covariances $P_k$ do not depend on the data and can be computed in
+advance; under mild conditions they converge to a steady state
+(\cref{filtering:exr:scalar}). The innovations are independent, which
+gives the log-likelihood
+\[
+  \log p(y_{1:n})=-\frac12\sum_{k=1}^n\Bigl(\log\det(2\pi S_k)
+  +e_k\tp S_k^{-1}e_k\Bigr),
+\]
+maximised in the parameters $A,H,Q,R$ by gradient methods or by EM
+(\cref{ch:variational}). In precision form the update adds information:
+$P_k^{-1}=(P_k^-)^{-1}+H\tp R^{-1}H$ (\cref{filtering:exr:information}).
+
+\begin{theorem}[Rauch--Tung--Striebel smoother]
+\label{filtering:thm:rts}
+In the setting of \cref{filtering:thm:kalman}, assume the $P_k^-$
+invertible. The smoothing distribution of $X_k$ given $Y_{1:n}$ is
+$\Normal(m_k^s,P_k^s)$, where $m_n^s=m_n$, $P_n^s=P_n$ and, for
+$k=n-1,\dots,0$,
+\[
+  G_k=P_kA\tp(P_{k+1}^-)^{-1},\quad
+  m_k^s=m_k+G_k(m_{k+1}^s-m_{k+1}^-),\quad
+  P_k^s=P_k+G_k(P_{k+1}^s-P_{k+1}^-)G_k\tp .
+\]
+\end{theorem}
+
+\begin{proof}
+Let $D=X_k-m_k-G_k(X_{k+1}-m_{k+1}^-)$. Given $Y_{1:k}$, the pair
+$(X_k,X_{k+1})$ has errors $(X_k-m_k,X_{k+1}-m_{k+1}^-)$ independent of
+$Y_{1:k}$, with $\Cov(X_k-m_k,X_{k+1}-m_{k+1}^-)=P_kA\tp$. By
+\cref{gaussian:thm:conditioning}, $D$ is independent of
+$(Y_{1:k},X_{k+1})$, with covariance $P_k-G_kP_{k+1}^-G_k\tp$. $D$ is a
+function of $(X_k,W_{k+1},Y_{1:k})$, so it is also uncorrelated with
+$W_{k+2:n}$ and $V_{k+1:n}$. All these variables are jointly Gaussian,
+so $D$ is independent of $(Y_{1:k},X_{k+1},W_{k+2:n},V_{k+1:n})$, and
+hence of $(Y_{1:n},X_{k+1})$, a function of it. Now
+$X_k=m_k+G_k(X_{k+1}-m_{k+1}^-)+D$: given $Y_{1:n}$, $m_k$ is fixed,
+$X_{k+1}\sim\Normal(m_{k+1}^s,P_{k+1}^s)$ by induction, and $D$ is an
+independent $\Normal(0,P_k-G_kP_{k+1}^-G_k\tp)$. Adding,
+$X_k\sim\Normal(m_k+G_k(m_{k+1}^s-m_{k+1}^-),\,G_kP_{k+1}^sG_k\tp+P_k
+-G_kP_{k+1}^-G_k\tp)$.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=1 by 2, vertical sep=1.4cm},
+    width=11cm, xmin=0, xmax=10, tick label style={font=\scriptsize},
+    label style={font=\small},
+    legend style={font=\scriptsize, draw=none, fill=none}]
+\nextgroupplot[height=5cm, ymin=-2, ymax=11, legend pos=north west,
+    title={\small position}]
+  \addplot[only marks, mark=*, mark size=0.8pt, black!45] table[x=t, y=y]
+    {figures/filtering-kalman.dat};
+  \addlegendentry{observations}
+  \addplot[black, thick] table[x=t, y=x] {figures/filtering-kalman.dat};
+  \addlegendentry{true state}
+  \addplot[bookaccent, thick] table[x=t, y=mf]
+    {figures/filtering-kalman.dat};
+  \addlegendentry{filter}
+  \addplot[bookpitfall, thick, dashed] table[x=t, y=ms]
+    {figures/filtering-kalman.dat};
+  \addlegendentry{smoother}
+\nextgroupplot[height=4.2cm, ymin=-0.9, ymax=0.9, xlabel={$t$},
+    title={\small errors, with $\pm2$ standard deviations}]
+  \addplot[name path=fhi, draw=none] table[x=t, y=bf]
+    {figures/filtering-kalman.dat};
+  \addplot[name path=flo, draw=none] table[x=t, y expr=-\thisrow{bf}]
+    {figures/filtering-kalman.dat};
+  \addplot[bookaccent!15] fill between[of=flo and fhi];
+  \addplot[bookpitfall, thin, dashed] table[x=t, y=bs]
+    {figures/filtering-kalman.dat};
+  \addplot[bookpitfall, thin, dashed] table[x=t, y expr=-\thisrow{bs}]
+    {figures/filtering-kalman.dat};
+  \addplot[bookaccent, thick] table[x=t, y=ef]
+    {figures/filtering-kalman.dat};
+  \addplot[bookpitfall, thick] table[x=t, y=es]
+    {figures/filtering-kalman.dat};
+\end{groupplot}
+\end{tikzpicture}
+\caption{Tracking with the constant-velocity model: the position is
+observed every $0.1$ time units with noise of standard deviation $0.5$.
+Top: the observations, the true position, and the means of the Kalman
+filter and of the Rauch--Tung--Striebel smoother. Bottom: their errors
+(blue: filter, red: smoother) and the bands of two predicted standard
+deviations (shaded: filter, dashed: smoother). Root mean square errors:
+$\pgfmathprintnumber[precision=2]{\rmseobs}$ for the raw observations,
+$\pgfmathprintnumber[precision=2]{\rmsefilt}$ for the filter,
+$\pgfmathprintnumber[precision=2]{\rmsesmooth}$ for the smoother, which
+also uses later observations; the smoother band is narrowest in the
+middle of the record. Data from \texttt{tools/filtering\_data.py}.}
+\label{filtering:fig:kalman}
+\end{figure}
+
+The Kalman filter has a continuous-time version, the Kalman--Bucy
+filter, for linear SDEs observed continuously, and a
+continuous-discrete version for SDEs observed at discrete times, which
+uses the moment equations of \cref{sde:prop:linear} as its prediction
+step (Särkkä--Solin, Sections~10.4--10.6). The Kalman smoother for a
+Gauss--Markov process computes Gaussian process regression in linear
+time (\cref{filtering:exr:gp}).
+
+% =====================================================================
+\section{Gaussian approximations}
+\label{filtering:sec:gaussian}
+% =====================================================================
+
+For a nonlinear model $X_k=a(X_{k-1})+W_k$, $Y_k=h(X_k)+V_k$ with
+Gaussian noise, the filtering distributions are not Gaussian, but one
+can still propagate a mean and a covariance.
+
+\begin{itemize}
+  \item The \emph{extended Kalman filter} (EKF) linearises $a$ at
+        $m_{k-1}$ and $h$ at $m_k^-$: the prediction is
+        $m_k^-=a(m_{k-1})$, $P_k^-=F_kP_{k-1}F_k\tp+Q$ with
+        $F_k=Da(m_{k-1})$, and the update is the Kalman update with
+        $H_k=Dh(m_k^-)$ and innovation $y_k-h(m_k^-)$.
+  \item The \emph{unscented Kalman filter} (UKF) replaces derivatives by
+        $2n+1$ deterministic \emph{sigma points}, $m$ and
+        $m\pm\sqrt{(n+\lambda)}\,c_i$ with $c_i$ the columns of a square
+        root of $P$, pushes them through $a$ or $h$, and fits a mean and
+        covariance to the images with fixed weights. It computes the
+        mean of the image of a Gaussian exactly for quadratic maps, and
+        needs no derivatives.
+\end{itemize}
+
+Both amount to approximating the joint law of $(X_k,Y_k)$ given the past
+by a Gaussian and conditioning it; they differ in how the moments are
+computed. They work well when the posterior is unimodal and the
+nonlinearity mild on the scale of the uncertainty.
+
+\begin{pitfall}[Gaussian filters cannot represent ambiguity]
+If $Y=X^2+V$ and $X$ has a symmetric prior, the observation does not
+tell the sign of $X$, and for large $y$ the posterior has two modes near
+$\pm\sqrt y$. The EKF linearises at the prior mean $0$, where $h'(0)=0$,
+and does not update at all (\cref{filtering:exr:ekf}); the UKF returns
+one wide Gaussian centred at $0$. Divergence also happens when the
+linearisation error is large compared with $P$: the filter becomes
+overconfident and then ignores the data. Particle filters represent
+multimodal laws, at a cost that grows with the dimension.
+\end{pitfall}
+
+% =====================================================================
+\section{Particle filters}
+\label{filtering:sec:particles}
+% =====================================================================
+
+A particle filter represents the filtering distribution by weighted
+samples, $\sum_iw_k^i\delta_{x_k^i}$ with $w_k^i\ge0$ and
+$\sum_iw_k^i=1$, and estimates $\E[\varphi(X_k)\cond y_{1:k}]$ by
+$\sum_iw_k^i\varphi(x_k^i)$. The recursion of
+\cref{filtering:thm:filtering} becomes importance sampling: if the
+particles at time $k-1$ represent $p(x_{k-1}\cond y_{1:k-1})$ and each is
+moved by the transition, $x_k^i\sim f(\cdot\cond x_{k-1}^i)$, the
+weighted cloud represents the predictive density; the update multiplies
+the density by $g(y_k\cond x_k)$, and the weights by the same factor.
+
+\paragraph{The bootstrap filter.} With $N$ particles and
+$x_0^i\sim p_0$, $w_0^i=1/N$, for $k=1,2,\dots$:
+\begin{enumerate}
+  \item \emph{propagate}: draw $x_k^i\sim f(\cdot\cond x_{k-1}^i)$
+        independently;
+  \item \emph{weight}: $\tilde w_k^i=w_{k-1}^ig(y_k\cond x_k^i)$,
+        $w_k^i=\tilde w_k^i/\sum_j\tilde w_k^j$, and record
+        $\hat p(y_k\cond y_{1:k-1})=\sum_i\tilde w_k^i$;
+  \item \emph{resample} if the effective sample size
+        $\mathrm{ESS}_k=1/\sum_i(w_k^i)^2$ falls below a threshold such
+        as $N/2$: draw $N$ indices $J_1,\dots,J_N$ independently with
+        $\Prob(J=i)=w_k^i$, replace the particles by $x_k^{J_j}$, and
+        set all weights to $1/N$.
+\end{enumerate}
+
+Without step~3 this is \emph{sequential importance sampling}: the weight of
+a particle is the importance weight of its whole path, a product of $k$
+factors, and as $k$ grows the weights degenerate, one particle carrying
+almost all the mass and the effective sample size
+(\cref{montecarlo:sec:importance}) collapsing to $1$, as for the product
+weights of \cref{montecarlo:fig:ess} in high dimension. Resampling discards
+particles of small weight and duplicates those of large weight, so that the
+computation follows the regions of high posterior probability. It is
+unbiased, $\E[\frac1N\sum_j\varphi(x^{J_j})\cond\text{particles}]=
+\sum_iw^i\varphi(x^i)$, but adds variance, which is why it is done only when
+the weights are uneven (\cref{filtering:exr:resampling}).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=1 by 2, vertical sep=1.6cm},
+    width=11cm, xmin=0, xmax=200, tick label style={font=\scriptsize},
+    label style={font=\small}]
+\nextgroupplot[height=5cm, ymin=-3.5, ymax=3,
+    title={\small log-volatility $X_k$ and its filtering distribution}]
+  \addplot[name path=lo, draw=none] table[x=k, y=lo]
+    {figures/filtering-sv.dat};
+  \addplot[name path=hi, draw=none] table[x=k, y=hi]
+    {figures/filtering-sv.dat};
+  \addplot[bookaccent!20] fill between[of=lo and hi];
+  \addplot[bookaccent, thick] table[x=k, y=m] {figures/filtering-sv.dat};
+  \addplot[black, thick] table[x=k, y=x] {figures/filtering-sv.dat};
+\nextgroupplot[height=3.6cm, ymin=0, ymax=1050, xlabel={step $k$},
+    title={\small effective sample size before resampling}]
+  \addplot[bookexample, thick, const plot] table[x=k, y=ess]
+    {figures/filtering-sv.dat};
+  \addplot[black!50, dashed, domain=0:200] {500};
+\end{groupplot}
+\end{tikzpicture}
+\caption{A bootstrap particle filter with $N=1000$ particles for the
+stochastic volatility model of \cref{filtering:ex:sv}, with $\phi=0.95$
+and $s=0.3$. Top: the true log-volatility (black), the filter mean
+(blue) and the band between the weighted $5\%$ and $95\%$ quantiles,
+which contains the true state at a fraction
+$\pgfmathprintnumber[precision=2]{\svcover}$ of the steps. Bottom: the
+effective sample size; the filter resampled at the
+$\pgfmathprintnumber[precision=0]{\nresample}$ steps where it fell below
+$N/2$ (dashed). Data from \texttt{tools/filtering\_data.py}.}
+\label{filtering:fig:sv}
+\end{figure}
+
+The particle filter is consistent: for bounded $\varphi$ and a fixed
+number of steps, $\sum_iw_k^i\varphi(x_k^i)$ converges to
+$\E[\varphi(X_k)\cond y_{1:k}]$ as $N\to\infty$, with mean square error
+of order $1/N$; when the model forgets its initial condition fast enough,
+the constant does not grow with $k$; and the product of the recorded
+$\hat p(y_k\cond y_{1:k-1})$ is an unbiased estimator of the likelihood
+$p(y_{1:n})$ (theorems of Del Moral; see Särkkä--Svensson). The last
+fact makes particle filters usable inside Metropolis--Hastings for
+parameter inference (\emph{particle MCMC}): an unbiased positive
+estimate of the likelihood can replace the likelihood in the acceptance
+ratio without changing the stationary law.
+
+\begin{pitfall}[What the particle filter does not do well]
+Proposals from the transition ignore the current observation: if the
+observation is very informative, few particles land where $g$ is large,
+and the weights degenerate in one step; better proposals use $y_k$
+(\cref{filtering:exr:optimal}). In high-dimensional states the number
+of particles needed grows exponentially, as for importance sampling in
+\cref{ch:montecarlo}. And repeated resampling makes the paths coalesce:
+the particles at time $n$ descend from few ancestors at time $k\ll n$,
+so the stored paths are a poor sample of the smoothing distribution,
+which needs dedicated particle smoothers.
+\end{pitfall}
+
+\begin{keyidea}[Predict, then correct]
+Every filter alternates two steps: push the current belief through the
+dynamics (it spreads), then reweight it by the likelihood of the new
+observation (it sharpens). The Kalman filter does both exactly for
+Gaussians, by linear algebra; the EKF and UKF do them approximately with
+Gaussians; the particle filter does them by simulation and importance
+weights, with resampling to keep the samples useful.
+\end{keyidea}
+
+\begin{mlthread}[Filtering in machine learning]
+Hidden Markov models (forward--backward and Baum--Welch, the EM
+algorithm of \cref{ch:variational}) were the workhorse of speech
+recognition and are still used for sequence labelling. Kalman filters
+and smoothers fit linear dynamical systems, and give linear-time Gaussian
+process regression for Gauss--Markov kernels, the basis of state-space
+methods for temporal GPs. Deep state-space models and deep Kalman
+filters replace $f$ and $g$ by neural networks and train them with a
+variational bound, with a structured inference network in place of the
+exact filter; particle filters supply differentiable or unbiased
+likelihood estimates for such models. Structured state-space sequence
+models (S4, Mamba) are linear state-space recursions used as layers.
+\end{mlthread}
+
+\begin{sources}
+\textbf{Särkkä--Svensson} (\emph{Bayesian Filtering and Smoothing}):
+Chapter~6 (the filtering equations and the Kalman filter), Chapters~7
+and~8 (extended, unscented and general Gaussian filters), Chapter~11
+(particle filters, with the convergence results quoted), Chapter~12
+(the smoothing equations and the Rauch--Tung--Striebel smoother).
+\textbf{Särkkä--Solin.} Sections~10.4--10.9 (continuous and
+continuous-discrete Kalman filtering and smoothing).
+\textbf{Murphy} (\emph{Advanced Topics}): state-space models and
+inference in them, including particle filters and deep state-space
+models.
+\end{sources}
+
+\begin{chaptersummary}
+\begin{itemize}
+  \item A state-space model is a hidden Markov chain $X$ with
+        conditionally independent observations $Y_k\sim g(\cdot\cond
+        X_k)$.
+  \item Filtering: predict with $f$, update with $g$ and normalise; the
+        normalising constants multiply to the likelihood. Smoothing:
+        a backward pass through the stored filtering distributions.
+  \item Linear-Gaussian models: the Kalman filter and the RTS smoother,
+        proved by conditioning on innovations; the innovations give the
+        likelihood.
+  \item EKF and UKF propagate a Gaussian through nonlinear maps; they fail
+        on multimodal posteriors.
+  \item Particle filters: propagate, weight, resample when the effective
+        sample size drops; consistent as $N\to\infty$, with an unbiased
+        likelihood estimate, but limited to moderate dimensions.
+\end{itemize}
+\end{chaptersummary}
+
+\section*{Exercises}
+
+\begin{exercise}[The forward algorithm]
+\label{filtering:exr:hmm}
+Let the state space be $\{1,\dots,s\}$, with transition matrix $P$ and
+initial law $\mu$ (row vectors). Write $\alpha_k$ of the proof of
+\cref{filtering:thm:filtering} as a row vector and show that
+$\alpha_k=\alpha_{k-1}P\,\mathrm{diag}(g(y_k\cond1),\dots,g(y_k\cond s))$
+and $p(y_{1:n})=\alpha_n\mathbf 1$. Compare the cost with that of
+summing over all $s^n$ paths. Why is it better in practice to normalise
+$\alpha_k$ at each step?
+\end{exercise}
+
+\begin{exercise}[Steady state of a scalar filter]
+\label{filtering:exr:scalar}
+Let $X_k=X_{k-1}+W_k$, $Y_k=X_k+V_k$, with $\Var W=q>0$ and $\Var
+V=r>0$. Show that the predicted variances satisfy
+$P_{k+1}^-=q+P_k^-r/(P_k^-+r)$ and converge to
+$M=\frac12(q+\sqrt{q^2+4qr})$, and that the filter becomes the
+exponential smoothing $m_k=m_{k-1}+K(y_k-m_{k-1})$ with $K=M/(M+r)$.
+How does $K$ behave when $q/r\to0$ and when $q/r\to\infty$?
+\end{exercise}
+
+\begin{exercise}[Information form]
+\label{filtering:exr:information}
+Show that in the Kalman update, when $P_k^-$ and $P_k$ are invertible,
+$P_k^{-1}=(P_k^-)^{-1}+H\tp R^{-1}H$ and $P_k^{-1}m_k=(P_k^-)^{-1}m_k^-+
+H\tp R^{-1}y_k$.
+\hint{The posterior density is proportional to the product of two
+Gaussian densities in $x$; collect the quadratic and linear terms in
+the exponent.}
+\end{exercise}
+
+\begin{exercise}[Gaussian process regression in linear time]
+\label{filtering:exr:gp}
+Let $Z$ be the stationary Ornstein--Uhlenbeck process with covariance
+$v e^{-\theta\abs{t-s}}$, and $Y_k=Z_{t_k}+V_k$ at times
+$t_1<\dots<t_n$, with independent $V_k\sim\Normal(0,\sigma^2)$. Write
+$(Z_{t_k},Y_k)$ as a linear-Gaussian state-space model, and explain why
+the RTS smoother means are the posterior means
+$\hat m(t_k)$ of Gaussian process regression with the exponential kernel
+(\cref{processes:thm:regression}). Compare the costs.
+\end{exercise}
+
+\begin{exercise}[The EKF and a sign ambiguity]
+\label{filtering:exr:ekf}
+Let $X\sim\Normal(0,1)$ and $Y=X^2+V$ with $V\sim\Normal(0,r)$. Show
+that the EKF update leaves the mean and variance of $X$ unchanged, and
+that the true posterior density, proportional to
+$e^{-x^2/2-(y-x^2)^2/(2r)}$, is bimodal when $y>r/2$.
+\end{exercise}
+
+\begin{exercise}[Resampling schemes]
+\label{filtering:exr:resampling}
+Let $w^1,\dots,w^N$ be normalised weights. Show that multinomial
+resampling is unbiased, and that the number $N_i$ of copies of particle
+$i$ has variance $Nw^i(1-w^i)$. In \emph{systematic resampling}, draw a
+single $U$ uniform on $[0,1)$ and take particle $i$ for each of the
+points $(U+j)/N$, $j=0,\dots,N-1$, falling in
+$[\sum_{l<i}w^l,\sum_{l\le i}w^l)$. Show that it is also unbiased, and
+that $N_i$ differs from $Nw^i$ by less than $1$.
+\end{exercise}
+
+\begin{exercise}[The locally optimal proposal]
+\label{filtering:exr:optimal}
+In the scalar model $X_k=aX_{k-1}+W_k$, $Y_k=X_k+V_k$, with $\Var W=q$
+and $\Var V=r$, propose $x_k$ from the law of $X_k$ given
+$X_{k-1}=x_{k-1}$ and $Y_k=y_k$ instead of from the transition. Find
+this law and the corresponding weight factor
+$f(x_k\cond x_{k-1})g(y_k\cond x_k)/q(x_k\cond x_{k-1},y_k)$, and show
+that it does not depend on $x_k$: it is $p(y_k\cond x_{k-1})$, the
+density of $\Normal(ax_{k-1},q+r)$ at $y_k$.
+\end{exercise}

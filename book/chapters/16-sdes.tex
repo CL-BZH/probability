@@ -188,15 +188,15 @@ $\dd X_t=(AX_t+a)\dd t+S\dd B_t$ is
 \]
 It is a Gaussian process, and $X_t\sim\Normal(m(t),P(t))$ with
 \[
-  m'=Am+a,\qquad P'=AP+PA^{\tp}+SS^{\tp} .
+  m'=Am+a,\qquad P'=AP+PA\tp+SS\tp .
 \]
 For $h>0$, $X_{t+h}=e^{Ah}X_t+c_h+\eps$, with
 $c_h=\int_0^he^{As}a\dd s$ and $\eps\sim\Normal(0,Q_h)$,
-$Q_h=\int_0^he^{As}SS^{\tp}e^{A^{\tp}s}\dd s$, independent of
+$Q_h=\int_0^he^{As}SS\tp e^{A\tp s}\dd s$, independent of
 $\mathcal F_t$. If every eigenvalue of $A$ has negative real part,
-$P(t)\to P_\infty=\int_0^\infty e^{As}SS^{\tp}e^{A^{\tp}s}\dd s$, the
+$P(t)\to P_\infty=\int_0^\infty e^{As}SS\tp e^{A\tp s}\dd s$, the
 unique solution of the \emph{Lyapunov equation}
-$AP+PA^{\tp}+SS^{\tp}=0$.
+$AP+PA\tp+SS\tp=0$.
 \end{proposition}
 
 \begin{proof}
@@ -208,18 +208,18 @@ coordinate of $\int_0^te^{A(t-s)}S\dd B_s$ is a sum of Wiener integrals
 against the independent $B^j$, so the process is Gaussian
 (\cref{ito:prop:wiener}, whose proof applies to several independent
 Brownian motions), and by the polarised isometry its covariance at time
-$t$ is $\int_0^te^{A(t-s)}SS^{\tp}e^{A^{\tp}(t-s)}\dd s$. So
-$P(t)=e^{At}P_0e^{A^{\tp}t}+\int_0^te^{A(t-s)}SS^{\tp}e^{A^{\tp}(t-s)}\dd
+$t$ is $\int_0^te^{A(t-s)}SS\tp e^{A\tp(t-s)}\dd s$. So
+$P(t)=e^{At}P_0e^{A\tp t}+\int_0^te^{A(t-s)}SS\tp e^{A\tp(t-s)}\dd
 s$, and differentiating in $t$ gives the equation for $P$; the mean is
 similar. The formula for $X_{t+h}$ is the solution formula started at
 time $t$; $\eps$ is built from increments of $B$ after $t$. If the
 eigenvalues of $A$ have negative real parts, $\norm{e^{As}}$ decays
-exponentially, so $P_\infty$ is finite and $e^{At}P_0e^{A^{\tp}t}\to0$.
+exponentially, so $P_\infty$ is finite and $e^{At}P_0e^{A\tp t}\to0$.
 Letting $t\to\infty$ in $P(t)$ shows $P(t)\to P_\infty$, and $P_\infty$
 solves the Lyapunov equation because $P'(t)\to0$. If $P$ is another
-solution, $R=P-P_\infty$ satisfies $AR+RA^{\tp}=0$, so
-$\frac{\dd}{\dd t}(e^{At}Re^{A^{\tp}t})=0$ and
-$R=e^{At}Re^{A^{\tp}t}\to0$.
+solution, $R=P-P_\infty$ satisfies $AR+RA\tp=0$, so
+$\frac{\dd}{\dd t}(e^{At}Re^{A\tp t})=0$ and
+$R=e^{At}Re^{A\tp t}\to0$.
 \end{proof}
 
 The Ornstein--Uhlenbeck process (\cref{ito:prop:ou}) is the case $n=d=1$,
@@ -236,7 +236,7 @@ law.
 \label{sde:sec:generator}
 % =====================================================================
 
-In this section $b$ and $\sigma$ are Lipschitz, and $a=\sigma\sigma^{\tp}$
+In this section $b$ and $\sigma$ are Lipschitz, and $a=\sigma\sigma\tp$
 is the \emph{diffusion matrix}.
 
 \begin{definition}[Generator]
@@ -263,8 +263,8 @@ $f(X_t)-f(X_0)-\int_0^tLf(X_s)\dd s$ is a martingale, so
 
 \begin{proof}
 By Itô's formula (\cref{ito:thm:ito-process}), with $\dd X\dd
-X^{\tp}=a(X)\dd t$, the process is the stochastic integral $\int_0^t\nabla
-f(X_s)^{\tp}\sigma(X_s)\dd B_s$, and the integrand is bounded since $\nabla
+X\tp=a(X)\dd t$, the process is the stochastic integral $\int_0^t\nabla
+f(X_s)\tp\sigma(X_s)\dd B_s$, and the integrand is bounded since $\nabla
 f$ has compact support and $\sigma$ is continuous. So it is a martingale
 (\cref{ito:thm:integral}). The function $s\mapsto\E Lf(X_s)$ is continuous,
 by dominated convergence ($Lf$ is bounded and continuous, $X$ is
@@ -288,7 +288,7 @@ Then $u(t,x)=\E f(X^x_t)=P_tf(x)$ for $t\le T$.
 \begin{proof}
 Fix $t$ and apply Itô's formula to $v(s,y)=u(t-s,y)$ along $X^x$, for
 $s\le t$: the $\dd s$ term is $(-\partial_tu+Lu)(t-s,X_s)=0$, so
-$u(0,X_t)=u(t,x)+\int_0^t\nabla_xu(t-s,X_s)^{\tp}\sigma(X_s)\dd B_s$.
+$u(0,X_t)=u(t,x)+\int_0^t\nabla_xu(t-s,X_s)\tp\sigma(X_s)\dd B_s$.
 The integrand is in $L^2_{\mathrm{ad}}(t)$, by the boundedness of
 $\nabla_xu$, the linear growth of $\sigma$ and the moment bound of
 \cref{sde:thm:existence}; so the integral has mean zero, and
@@ -508,7 +508,7 @@ $\abs{\E g(X^x_t)-\int g\dd\pi}\le e^{-mt}\int\norm{x-y}\,\pi(\dd y)$.
 The noise cancels in the difference: $D_t=X_t-Y_t$ satisfies
 $D_t=D_0-\int_0^t(\nabla U(X_s)-\nabla U(Y_s))\dd s$, so it is
 continuously differentiable in $t$. Strong convexity gives
-$\langle x-y,\nabla U(x)-\nabla U(y)\rangle=\int_0^1(x-y)^{\tp}
+$\langle x-y,\nabla U(x)-\nabla U(y)\rangle=\int_0^1(x-y)\tp
 \nabla^2U(y+r(x-y))(x-y)\dd r\ge m\norm{x-y}^2$, hence
 $\frac{\dd}{\dd t}\norm{D_t}^2=-2\langle D_t,\nabla U(X_t)-\nabla
 U(Y_t)\rangle\le-2m\norm{D_t}^2$, and $e^{2mt}\norm{D_t}^2$ is
@@ -617,9 +617,9 @@ weak orders).
         unique solution, by Picard iteration and Grönwall's lemma, with
         $\E\sup_{t\le T}\norm{X_t}^2<\infty$; it is a Markov process.
   \item Linear equations $\dd X=(AX+a)\dd t+S\dd B$ have Gaussian
-        solutions with $m'=Am+a$, $P'=AP+PA^{\tp}+SS^{\tp}$; the
+        solutions with $m'=Am+a$, $P'=AP+PA\tp+SS\tp$; the
         stationary covariance solves the Lyapunov equation.
-  \item The generator $L=b\cdot\nabla+\frac12\tr(\sigma\sigma^{\tp}
+  \item The generator $L=b\cdot\nabla+\frac12\tr(\sigma\sigma\tp
         \nabla^2)$ gives Dynkin's formula, the backward equation
         $\partial_tu=Lu$ for $u=P_tf$, and the Fokker--Planck equation
         $\partial_tp=L^*p$ for densities.

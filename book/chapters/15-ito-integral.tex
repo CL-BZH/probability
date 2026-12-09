@@ -424,7 +424,7 @@ Let $X$ be an Itô process in $\R^n$ as above, and $f\in C^{1,2}(
 [0,\infty)\times\R^n)$. Then $f(t,X_t)$ is an Itô process and
 \[
   \dd f(t,X_t)=\partial_tf\dd t+\nabla f\cdot\dd X_t
-  +\frac12\tr\bigl(H_tH_t^{\tp}\nabla^2f\bigr)\dd t,
+  +\frac12\tr\bigl(H_tH_t\tp\nabla^2f\bigr)\dd t,
 \]
 with the derivatives of $f$ evaluated at $(t,X_t)$.
 \end{theorem}
@@ -436,7 +436,7 @@ summarised by the multiplication table
   \dd t\cdot\dd t=0,\qquad\dd t\cdot\dd B^i=0,\qquad
   \dd B^i\cdot\dd B^j=\delta_{ij}\dd t,
 \]
-by which $\dd X^i\dd X^j=(HH^{\tp})_{ij}\dd t$: expand $f(t,X_t)$ to
+by which $\dd X^i\dd X^j=(HH\tp)_{ij}\dd t$: expand $f(t,X_t)$ to
 first order in $t$ and second order in $X$, and keep the terms of
 order $\dd t$. Two cases are used constantly: for an Itô process
 $X$ and a deterministic $C^1$ function $g$, $\dd(g(t)X_t)=g'(t)X_t\dd t
@@ -701,7 +701,7 @@ Section~6.1 (means and covariances of linear SDEs), Section~7.3
         $\E(\int_0^TH\dd B)^2=\E\int_0^TH^2\dd t$; Wiener integrals of
         deterministic functions are Gaussian.
   \item Itô's formula: $\dd f(t,X_t)=\partial_tf\dd t+\nabla f\cdot\dd
-        X_t+\frac12\tr(HH^{\tp}\nabla^2f)\dd t$, from
+        X_t+\frac12\tr(HH\tp\nabla^2f)\dd t$, from
         $\dd B^i\dd B^j=\delta_{ij}\dd t$.
   \item $Z=\exp(\int\theta\dd B-\frac12\int\theta^2)$ solves
         $\dd Z=Z\theta\dd B$; under $Z_T\cdot\Prob$, $B-\int\theta$ is a
