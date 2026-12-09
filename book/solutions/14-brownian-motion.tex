@@ -1,0 +1,91 @@
+% Solutions to the exercises of Chapter 14: Brownian Motion
+\solchapter{ch:brownian}{Brownian Motion}
+
+% ---------------------------------------------------------------------
+\solution{brownian:exr:inversion}
+For $t_1,\dots,t_n>0$, $(X_{t_i})_i$ is a linear image of the Gaussian
+vector $(B_{1/t_i})_i$, hence Gaussian and centred, and with $X_0=0$ the
+process is Gaussian. For $s,t>0$,
+$\Cov(X_s,X_t)=st\min(\frac1s,\frac1t)=\frac{st}{\max(s,t)}=\min(s,t)$,
+and the covariances with $X_0=0$ vanish, as $\min(0,t)$ does. Paths are
+continuous on $(0,\infty)$ as compositions of continuous maps. By
+Proposition~\ref*{book-brownian:prop:gaussian}, $X$ is a Brownian motion
+as soon as it is continuous at $0$, which amounts to $B_u/u\to0$ as
+$u\to\infty$.
+
+% ---------------------------------------------------------------------
+\solution{brownian:exr:integral}
+The path is continuous, so the Riemann sums
+$I_n=\frac1n\sum_{k=1}^nB_{k/n}$ converge to $I$ for every $\omega$; in
+particular $I$ is a random variable. Each $I_n$ is a linear combination
+of a Gaussian vector, hence centred normal, with variance
+$v_n=\frac1{n^2}\sum_{j,k}\min(\frac jn,\frac kn)$, a Riemann sum of
+$\int_0^1\int_0^1\min(s,t)\dd s\dd t=2\int_0^1\int_0^ts\dd s\dd t=
+\frac13$. By dominated convergence $\varphi_{I_n}(u)\to\varphi_I(u)$,
+and $\varphi_{I_n}(u)=e^{-u^2v_n/2}\to e^{-u^2/6}$. By uniqueness
+(\measure{Theorem~14.21}), $I\sim\Normal(0,\frac13)$.
+
+% ---------------------------------------------------------------------
+\solution{brownian:exr:not-differentiable}
+By Proposition~\ref*{book-brownian:prop:markov}, $B_{t+h}-B_t$ is a
+Brownian motion in $h$, so we may take $t=0$. Fix $M>0$ and let
+$A_n=\{\abs{B_{1/n}}>M/n\}$. Since $B_{1/n}\eqd Z/\sqrt n$,
+$\Prob(A_n)=\Prob(\abs Z>M/\sqrt n)\to1$. By Fatou's lemma applied to the
+indicators of the complements,
+$\Prob(\limsup_nA_n)\ge\limsup_n\Prob(A_n)=1$: almost surely
+$\abs{B_{1/n}}/(1/n)>M$ for infinitely many $n$, so the $\limsup$ of
+$\abs{B_h}/h$ is at least $M$. Take $M=1,2,\dots$ and intersect the
+events. (Differentiability fails at every $t$ simultaneously, a theorem
+of Paley, Wiener and Zygmund, but that needs more work: there are
+uncountably many $t$.)
+
+% ---------------------------------------------------------------------
+\solution{brownian:exr:maximum}
+For $a>0$, $\Prob(S_t\ge a)=\Prob(\abs{B_t}\ge a)$ by
+Theorem~\ref*{book-brownian:thm:reflection}, and both $S_t$ and
+$\abs{B_t}$ are non-negative, so they have the same law. Hence
+$\E S_t=\E\abs{B_t}=\sqrt{2t/\pi}$. Next,
+$\Prob(\tau_a>t)=\Prob(S_t<a)=\Prob(\abs Z<a/\sqrt t)\to0$, so
+$\tau_a<\infty$ almost surely. But $\Prob(\abs Z<x)\ge\frac{2x}
+{\sqrt{2\pi}}e^{-x^2/2}$, so for $t\ge a^2$,
+$\Prob(\tau_a>t)\ge c/\sqrt t$ with $c=2ae^{-1/2}/\sqrt{2\pi}$, and
+$\E\tau_a=\int_0^\infty\Prob(\tau_a>t)\dd t=\infty$. Brownian motion
+reaches every level, but it takes forever on average: compare the
+recurrent but not positive recurrent walk on $\Z$.
+
+% ---------------------------------------------------------------------
+\solution{brownian:exr:laplace}
+Let $M_t=e^{\lambda B_t-\lambda^2t/2}$. Stopped at $\tau_a$, it is a
+martingale (optional stopping), so $\E M_{\tau_a\wedge t}=1$, and
+$0<M_{\tau_a\wedge t}\le e^{\lambda a}$ since $B\le a$ before $\tau_a$.
+As $t\to\infty$, $M_{\tau_a\wedge t}\to e^{\lambda a-\lambda^2\tau_a/2}$
+on $\{\tau_a<\infty\}$, an event of probability $1$
+(Exercise~\ref*{book-brownian:exr:maximum}). By dominated convergence
+$\E e^{\lambda a-\lambda^2\tau_a/2}=1$, that is
+$\E e^{-\lambda^2\tau_a/2}=e^{-\lambda a}$; with $s=\lambda^2/2$,
+$\E e^{-s\tau_a}=e^{-a\sqrt{2s}}$. The behaviour near $s=0$,
+$1-a\sqrt{2s}$, is another sign that $\E\tau_a=\infty$.
+
+% ---------------------------------------------------------------------
+\solution{brownian:exr:qv-as}
+For the dyadic partition of mesh $t2^{-n}$, the proof of
+Theorem~\ref*{book-brownian:thm:qv} gives $\E(Q_n-t)^2\le2t^22^{-n}$. By
+Chebyshev's inequality, $\Prob(\abs{Q_n-t}>\eps)\le2t^22^{-n}/\eps^2$,
+which is summable in $n$. By Borel--Cantelli, almost surely
+$\abs{Q_n-t}\le\eps$ for all large $n$; intersecting over
+$\eps=1/k$, $Q_n\to t$ almost surely.
+
+% ---------------------------------------------------------------------
+\solution{brownian:exr:drift}
+$e^{-2\mu X_t}=\exp(-2\mu B_t-\frac{(2\mu)^2}2t)$, the exponential
+martingale with $\lambda=-2\mu$
+(Proposition~\ref*{book-brownian:prop:martingales}).
+The exit time is finite almost surely, by the argument of
+Proposition~\ref*{book-brownian:prop:exit} (the increments of $X$ over
+unit intervals are independent $\Normal(\mu,1)$). Stopped at $\tau$, the
+martingale stays in $[e^{-2\mu b},e^{2\mu a}]$, so by optional stopping
+and dominated convergence $\E e^{-2\mu X_\tau}=1$. With
+$p=\Prob(X_\tau=b)$, $pe^{-2\mu b}+(1-p)e^{2\mu a}=1$, which gives the
+formula. As $a\to\infty$, $p\to1$: with a positive drift, the level $b$
+is reached surely; and as $b\to\infty$, the probability of ever going
+below $-a$ tends to $e^{-2\mu a}$.

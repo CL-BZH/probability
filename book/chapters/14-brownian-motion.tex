@@ -1,15 +1,533 @@
-% Chapter 14: Brownian Motion (plan)
+% Chapter 14: Brownian Motion
 \chapter{Brownian Motion}
 \label{ch:brownian}
 \chaptersubtitle{The continuous limit of random walks}
 
-\begin{chapterplan}
+\begin{chapterintro}
+Add up many small independent steps, rescale space by the square root of
+time, and a random walk becomes a random continuous curve: Brownian
+motion. It is the Gaussian process with kernel $\min(s,t)$ of
+\cref{ch:processes}, made to have continuous paths, and it is the
+building block of continuous-time stochastic calculus: the noise in
+stochastic differential equations, the forward process of diffusion
+models, the limit of stochastic gradient descent with small steps. Its
+paths are continuous but nowhere smooth: they have infinite length on
+every interval, and their squared increments add up to exactly the
+elapsed time. This last fact is the origin of the extra term in Itô's
+formula (\cref{ch:ito}).
+
+You will learn:
 \begin{itemize}
-  \item Construction of Brownian motion as a Gaussian process; continuity of
-        paths (Kolmogorov's criterion) and H\"older regularity.
-  \item Nowhere differentiability and quadratic variation.
-  \item The Markov property, the strong Markov property and the reflection
-        principle.
-  \item Continuous-time martingales and optional stopping.
+  \item the definition of Brownian motion and its characterisation as a
+        Gaussian process;
+  \item Kolmogorov's continuity criterion, and the construction of
+        Brownian motion with Hölder continuous paths;
+  \item scaling, the Markov property, and the martingales of Brownian
+        motion;
+  \item quadratic variation, and why Brownian paths have infinite
+        length;
+  \item the reflection principle and exit problems.
 \end{itemize}
-\end{chapterplan}
+\prerequisites{\cref{ch:gaussian,ch:processes}; martingales in discrete
+time and the Borel--Cantelli lemmas (\measure{Chapters~13 and~16}).}
+\end{chapterintro}
+
+\input{figures/brownian}%
+
+% =====================================================================
+\section{Definition}
+\label{brownian:sec:definition}
+% =====================================================================
+
+\begin{definition}[Brownian motion]
+\label{brownian:def:bm}
+A \emph{(standard) Brownian motion} is a process $(B_t)_{t\ge0}$ such
+that
+\begin{enumerate}
+  \item $B_0=0$;
+  \item for $0\le t_0<t_1<\dots<t_n$, the increments
+        $B_{t_1}-B_{t_0},\dots,B_{t_n}-B_{t_{n-1}}$ are independent, and
+        $B_t-B_s\sim\Normal(0,t-s)$ for $s<t$;
+  \item every path $t\mapsto B_t(\omega)$ is continuous.
+\end{enumerate}
+\end{definition}
+
+\begin{proposition}[Brownian motion as a Gaussian process]
+\label{brownian:prop:gaussian}
+A process with continuous paths and $B_0=0$ is a Brownian motion if and
+only if it is a centred Gaussian process with covariance
+$\Cov(B_s,B_t)=\min(s,t)$.
+\end{proposition}
+
+\begin{proof}
+If (ii) holds, $(B_{t_1},\dots,B_{t_n})$ is a linear image of the
+vector of independent normal increments, hence Gaussian, and for
+$s\le t$, $\Cov(B_s,B_t)=\Cov(B_s,B_s+(B_t-B_s))=\Var B_s=s$.
+Conversely, if $B$ is Gaussian with this covariance, the increments are
+jointly Gaussian with $\Var(B_t-B_s)=t-2s+s=t-s$ and, for
+$t_{i-1}<t_i\le t_{j-1}<t_j$,
+$\Cov(B_{t_i}-B_{t_{i-1}},B_{t_j}-B_{t_{j-1}})=t_i-t_i-t_{i-1}+t_{i-1}
+=0$; uncorrelated jointly Gaussian increments are independent
+(\cref{gaussian:thm:independence}).
+\end{proof}
+
+So \cref{processes:thm:existence} gives a process with properties (i)
+and (ii). What it cannot give is (iii): continuity of paths is not a
+property of the finite-dimensional laws (\cref{processes:exr:modification}).
+We must construct a good version.
+
+% =====================================================================
+\section{Construction}
+\label{brownian:sec:construction}
+% =====================================================================
+
+A process $\tilde X$ is a \emph{modification} of $X$ if
+$\Prob(\tilde X_t=X_t)=1$ for every $t$; they then have the same
+finite-dimensional laws. Kolmogorov's criterion produces a continuous
+modification from a bound on the moments of increments.
+
+\begin{theorem}[Kolmogorov's continuity criterion]
+\label{brownian:thm:kolmogorov}
+Let $(X_t)_{t\in[0,1]}$ be a process with
+$\E\abs{X_t-X_s}^p\le C\abs{t-s}^{1+\beta}$ for all $s,t$, for constants
+$p,\beta,C>0$. Then for every $\gamma\in(0,\beta/p)$, $X$ has a
+modification $\tilde X$ whose paths are $\gamma$-Hölder:
+$\abs{\tilde X_t-\tilde X_s}\le K(\omega)\abs{t-s}^\gamma$ for all
+$s,t$, with $K(\omega)<\infty$.
+\end{theorem}
+
+\begin{proof}
+Let $D_n=\{k2^{-n}:0\le k\le2^n\}$ and $D=\bigcup_nD_n$, the dyadic
+points of $[0,1]$.
+
+\emph{Step 1: increments between neighbours.} By Markov's inequality,
+for each $n$ and $k$,
+\[
+  \Prob\bigl(\abs{X_{(k+1)2^{-n}}-X_{k2^{-n}}}\ge2^{-\gamma n}\bigr)\le
+  C2^{-n(1+\beta)}2^{\gamma np}.
+\]
+A union bound over the $2^n$ values of
+$k$ gives the bound $C2^{-n(\beta-\gamma p)}$, summable in $n$ since
+$\gamma p<\beta$. By the Borel--Cantelli lemma (\measure{Theorem~13.9}),
+almost surely there is $N(\omega)$ such that for every $n\ge N$, all the
+increments between neighbours of $D_n$ are smaller than $2^{-\gamma n}$.
+
+\emph{Step 2: chaining.} Fix such an $\omega$, $n\ge N$, and $s<t$ in $D$
+with $t-s\le2^{-n}$; take $q\ge n$ with $s,t\in D_q$. For $n\le j\le q$
+let $s_j$ be the smallest point of $D_j$ that is $\ge s$ and $t_j$ the
+largest that is $\le t$. Then $s_q=s$, $t_q=t$, and $s_j-s_{j+1}$ and
+$t_{j+1}-t_j$ are $0$ or $2^{-(j+1)}$: consecutive points of the chains
+are neighbours in $D_{j+1}$ or equal. The interval $[s,t]$ has length at
+most $2^{-n}$, so $s_n$ and $t_n$ are equal or neighbours in $D_n$.
+Hence
+\[
+  \abs{X_t-X_s}\le\sum_{j=n}^{q-1}\abs{X_{t_{j+1}}-X_{t_j}}+
+  \abs{X_{t_n}-X_{s_n}}+\sum_{j=n}^{q-1}\abs{X_{s_j}-X_{s_{j+1}}}
+  \le2^{-\gamma n}+2\sum_{j>n}2^{-\gamma j}=c\,2^{-\gamma n},
+\]
+with $c=1+2/(2^\gamma-1)$. Now let $s,t\in D$ with
+$\abs{t-s}\le2^{-N}$, and $n\ge N$ with
+$2^{-(n+1)}<\abs{t-s}\le2^{-n}$: then
+$\abs{X_t-X_s}\le c2^{-\gamma n}\le c2^\gamma\abs{t-s}^\gamma$. If
+$\abs{t-s}>2^{-N}$, split $[s,t]$ into at most $2^N$ pieces of length
+$\le2^{-N}$ to get a bound $K(\omega)\abs{t-s}^\gamma$ as well.
+
+\emph{Step 3: extension.} On the event of Step~1, $X$ is uniformly
+continuous on the dense set $D$, so it extends uniquely to a
+$\gamma$-Hölder function $\tilde X$ on $[0,1]$; on the null complement
+set $\tilde X=0$. For $t\in[0,1]$ and $t_k\in D$ with $t_k\to t$,
+$\E\abs{X_{t_k}-X_t}^p\to0$, so a subsequence converges almost surely;
+along it $X_{t_k}=\tilde X_{t_k}\to\tilde X_t$, so $X_t=\tilde X_t$
+almost surely.
+\end{proof}
+
+\begin{theorem}[Existence of Brownian motion]
+\label{brownian:thm:existence}
+Brownian motion exists. Its paths are $\gamma$-Hölder on every bounded
+interval, for every $\gamma<\frac12$.
+\end{theorem}
+
+\begin{proof}
+Let $X$ be a centred Gaussian process with kernel $\min(s,t)$ on
+$[0,\infty)$ (\cref{processes:thm:existence}). For $s<t$,
+$X_t-X_s\sim\Normal(0,t-s)$, so
+$\E\abs{X_t-X_s}^{2m}=(2m-1)(2m-3)\cdots1\cdot\abs{t-s}^m$
+(\cref{gaussian:exr:stein}). This is Kolmogorov's condition with $p=2m$
+and $\beta=m-1$, giving Hölder modifications for every
+$\gamma<\frac{m-1}{2m}$, a bound that tends to $\frac12$. On $[0,n]$
+the criterion applies after rescaling time; two continuous
+modifications agree almost surely on the rationals, hence everywhere,
+so the modifications on $[0,n]$ and $[0,n+1]$ agree on $[0,n]$ outside a
+null set, and together define a continuous process on $[0,\infty)$. It
+has the finite-dimensional laws of $X$, so it is a Brownian motion by
+\cref{brownian:prop:gaussian}, after setting it to $0$ on the null set
+where continuity fails.
+\end{proof}
+
+A more concrete construction comes from random walks: if $S_k$ is a
+simple random walk, the process $t\mapsto S_{\lfloor nt\rfloor}/\sqrt n$,
+interpolated linearly, converges in law to Brownian motion as
+$n\to\infty$, as random continuous functions (Donsker's invariance
+principle; Durrett, Theorem~8.1.4). \Cref{brownian:fig:paths} is drawn
+this way, with normal steps in place of the signs.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1, horizontal sep=1.2cm},
+    width=6.5cm, height=5cm, xmin=0, xmax=1, ymin=-2, ymax=2,
+    tick label style={font=\scriptsize}, label style={font=\small}]
+\nextgroupplot[xlabel={$t$}, title={\small three paths}]
+  \addplot[bookaccent] table[x=t, y=a] {figures/brownian-paths.dat};
+  \addplot[bookexample] table[x=t, y=b] {figures/brownian-paths.dat};
+  \addplot[bookdef] table[x=t, y=c] {figures/brownian-paths.dat};
+  \draw[black!50, dashed] (axis cs:0,-0.5) rectangle (axis cs:0.0625,0.5);
+\nextgroupplot[xlabel={$16t$}, title={\small first path on
+    $[0,\frac1{16}]$, times $4$}]
+  \addplot[bookaccent] table[x=t, y=z] {figures/brownian-zoom.dat};
+\end{groupplot}
+\end{tikzpicture}
+\caption{Left: three Brownian paths on $[0,1]$, computed as scaled sums
+of $2^{12}$ independent normal steps. Right: the blue path on the
+small box $[0,\frac1{16}]$, magnified $16$ times in time and $4$ times
+in space: by scaling (\cref{brownian:prop:scaling}) it is again a
+Brownian path, as rough as the original. Data from
+\texttt{tools/brownian\_data.py}.}
+\label{brownian:fig:paths}
+\end{figure}
+
+% =====================================================================
+\section{Invariances and the Markov property}
+\label{brownian:sec:markov}
+% =====================================================================
+
+\begin{proposition}[Scaling and symmetry]
+\label{brownian:prop:scaling}
+If $B$ is a Brownian motion and $c>0$, then $-B$ and
+$(c^{-1/2}B_{ct})_{t\ge0}$ are Brownian motions.
+\end{proposition}
+
+\begin{proof}
+Both are centred Gaussian processes with continuous paths, starting at
+$0$, and $\Cov(c^{-1/2}B_{cs},c^{-1/2}B_{ct})=c^{-1}\min(cs,ct)=
+\min(s,t)$; apply \cref{brownian:prop:gaussian}.
+\end{proof}
+
+Scaling says that Brownian motion has no characteristic scale: zooming
+in by a factor $c$ in time and $\sqrt c$ in space gives a Brownian
+motion again (\cref{brownian:fig:paths}). In particular the increment
+over a time $h$ is of size $\sqrt h$, much larger than $h$, which
+already suggests that paths are not differentiable
+(\cref{brownian:exr:not-differentiable}).
+
+Let $\mathcal F_t=\sigma(B_u,u\le t)$, the \emph{natural filtration}.
+
+\begin{proposition}[Markov property]
+\label{brownian:prop:markov}
+For every $s\ge0$, the process $W_t=B_{s+t}-B_s$ is a Brownian motion
+independent of $\mathcal F_s$.
+\end{proposition}
+
+\begin{proof}
+$W$ has continuous paths, $W_0=0$, and its increments are increments of
+$B$ after time $s$, so it is a Brownian motion. For times
+$u_1,\dots,u_k\le s$ and $t_1,\dots,t_l$, the vector
+$(B_{u_1},\dots,B_{u_k},W_{t_1},\dots,W_{t_l})$ is Gaussian and
+$\Cov(B_u,W_t)=\min(u,s+t)-\min(u,s)=0$; so the two blocks are
+independent (\cref{gaussian:thm:independence}). Such events generate
+$\mathcal F_s$ and $\sigma(W)$ through $\pi$-systems, so the
+$\sigma$-algebras are independent (\measure{Proposition~13.5}).
+\end{proof}
+
+In continuous time, a \emph{martingale} for a filtration
+$(\mathcal F_t)$ is an adapted integrable process with
+$\E[M_t\cond\mathcal F_s]=M_s$ for $s\le t$, and a \emph{stopping time}
+is a random time $\tau$ with $\{\tau\le t\}\in\mathcal F_t$ for every
+$t$, as in discrete time (\measure{Chapter~16}).
+
+\begin{proposition}[Brownian martingales]
+\label{brownian:prop:martingales}
+For every $\lambda\in\R$, the processes $B_t$, $B_t^2-t$ and
+$\exp(\lambda B_t-\frac{\lambda^2}2t)$ are martingales for
+$(\mathcal F_t)$.
+\end{proposition}
+
+\begin{proof}
+For $s\le t$, $B_t=B_s+(B_t-B_s)$ with the increment independent of
+$\mathcal F_s$, centred, of variance $t-s$, and with
+$\E e^{\lambda(B_t-B_s)}=e^{\lambda^2(t-s)/2}$
+(\cref{subgaussian:exr:mgf}). By the rules of conditional expectation
+(taking out what is known, independence),
+$\E[B_t\cond\mathcal F_s]=B_s$,
+$\E[B_t^2\cond\mathcal F_s]=B_s^2+2B_s\cdot0+(t-s)$, and
+$\E[e^{\lambda B_t}\cond\mathcal F_s]=e^{\lambda B_s}e^{\lambda^2(t-s)/2}$.
+\end{proof}
+
+The Markov property extends to stopping times: for a stopping time
+$\tau$ with $\Prob(\tau<\infty)>0$, given $\tau<\infty$ the process
+$(B_{\tau+t}-B_\tau)_{t\ge0}$ is a Brownian motion independent of the
+events determined before $\tau$ (the \emph{strong Markov property}; Le
+Gall, Theorem~2.20). We quote it, and also the optional stopping theorem
+for continuous martingales (Le Gall, Theorem~3.22): if $M$ is a continuous
+martingale and $\tau$ a stopping time, then $(M_{\tau\wedge t})$ is a
+martingale, in particular $\E M_{\tau\wedge t}=\E M_0$.
+
+\begin{theorem}[Reflection principle]
+\label{brownian:thm:reflection}
+Let $a>0$, $\tau_a=\inf\{t:B_t=a\}$ and $S_t=\max_{s\le t}B_s$. For
+$b\le a$,
+\[
+  \Prob(S_t\ge a,\ B_t\le b)=\Prob(B_t\ge2a-b),
+\]
+and consequently $\Prob(S_t\ge a)=2\Prob(B_t\ge a)=\Prob(\abs{B_t}\ge a)$.
+\end{theorem}
+
+\begin{proof}
+By continuity $\{S_t\ge a\}=\{\tau_a\le t\}$ and $B_{\tau_a}=a$. By the
+strong Markov property, $W=(B_{\tau_a+u}-a)_{u\ge0}$ is a Brownian
+motion independent of $\tau_a$, and so is $-W$; hence the pairs
+$(\tau_a,W)$ and $(\tau_a,-W)$ have the same law. On
+$\{\tau_a\le t\}$, $B_t=a+W_{t-\tau_a}$, so
+\begin{align*}
+  \Prob(\tau_a\le t,B_t\le b)&=\Prob(\tau_a\le t,W_{t-\tau_a}\le b-a)
+  =\Prob(\tau_a\le t,-W_{t-\tau_a}\le b-a)\\
+  &=\Prob(\tau_a\le t,B_t\ge2a-b).
+\end{align*}
+Since $2a-b\ge a$, the event $\{B_t\ge2a-b\}$ is contained in
+$\{\tau_a\le t\}$, which gives the formula. With $b=a$,
+$\Prob(S_t\ge a)=\Prob(S_t\ge a,B_t\le a)+\Prob(B_t>a)=2\Prob(B_t\ge a)$,
+since $\Prob(B_t=a)=0$.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=10cm, height=5.4cm, xmin=0, xmax=1, ymin=-0.6,
+    ymax=2.4, xlabel={$t$}, tick label style={font=\scriptsize},
+    label style={font=\small}]
+  \addplot[bookpitfall, thin] table[x=t, y=r] {figures/brownian-reflect.dat};
+  \addplot[bookaccent, thick] table[x=t, y=b] {figures/brownian-reflect.dat};
+  \draw[black!60, dashed] (axis cs:0,0.8) -- (axis cs:1,0.8)
+    node[pos=0.03, above, font=\scriptsize] {$a$};
+  \draw[black!60, dotted] (axis cs:\reflecttau,-0.6) --
+    (axis cs:\reflecttau,2.4) node[pos=0.04, right, font=\scriptsize]
+    {$\tau_a$};
+\end{axis}
+\end{tikzpicture}
+\caption{The reflection principle. A Brownian path (blue) first reaches
+$a=0.8$ at $\tau_a\approx\pgfmathprintnumber[precision=3]{\reflecttau}$;
+reflecting it about $a$ after $\tau_a$ gives another path (red) with the
+same law. Paths that reach $a$ and end below $b$ correspond one to one
+to paths that end above $2a-b$. Data from
+\texttt{tools/brownian\_data.py}.}
+\label{brownian:fig:reflection}
+\end{figure}
+
+\begin{proposition}[Exit from an interval]
+\label{brownian:prop:exit}
+Let $a,b>0$ and $\tau=\inf\{t:B_t\notin(-a,b)\}$. Then $\tau<\infty$
+almost surely, $\Prob(B_\tau=b)=\frac a{a+b}$, and $\E\tau=ab$.
+\end{proposition}
+
+\begin{proof}
+\emph{Finiteness.} $\tau>n$ implies $\abs{B_k-B_{k-1}}<a+b$ for
+$k=1,\dots,n$; these increments are independent standard normal, so
+$\Prob(\tau>n)\le q^n$ with $q=\Prob(\abs Z<a+b)<1$.
+
+\emph{Exit probability.} $B_{\tau\wedge t}$ is a martingale with values
+in $[-a,b]$, so $0=\E B_{\tau\wedge t}\to\E B_\tau$ by dominated
+convergence. Since $B_\tau\in\{-a,b\}$,
+$b\Prob(B_\tau=b)-a(1-\Prob(B_\tau=b))=0$.
+
+\emph{Exit time.} $B_{\tau\wedge t}^2-\tau\wedge t$ is a martingale, so
+$\E[\tau\wedge t]=\E B_{\tau\wedge t}^2$. Let $t\to\infty$: monotone
+convergence on the left, dominated convergence on the right, and
+$\E\tau=\E B_\tau^2=b^2\frac a{a+b}+a^2\frac b{a+b}=ab$.
+\end{proof}
+
+These are the continuous versions of the gambler's ruin
+(\cref{markov:exr:ruin,mixing:exr:gambler-time}): Brownian motion is the
+symmetric random walk with the lattice removed.
+
+% =====================================================================
+\section{Quadratic variation}
+\label{brownian:sec:variation}
+% =====================================================================
+
+A continuously differentiable function $f$ has finite length on $[0,t]$,
+and $\sum_k(f(t_{k+1})-f(t_k))^2\to0$ as the partition gets finer. For
+Brownian motion it is the opposite.
+
+\begin{theorem}[Quadratic variation]
+\label{brownian:thm:qv}
+Let $\Pi_n=\{0=t_0^n<t_1^n<\dots<t_{k_n}^n=t\}$ be partitions of
+$[0,t]$ whose mesh $\abs{\Pi_n}=\max_k(t_{k+1}^n-t_k^n)$ tends to $0$.
+Then
+\[
+  Q_n=\sum_k\bigl(B_{t_{k+1}^n}-B_{t_k^n}\bigr)^2\longrightarrow t
+  \qquad\text{in }L^2 .
+\]
+\end{theorem}
+
+\begin{proof}
+The increments $\Delta_k=B_{t_{k+1}^n}-B_{t_k^n}$ are independent with
+$\Delta_k^2$ of mean $\delta_k=t_{k+1}^n-t_k^n$ and variance $2\delta_k^2$
+(the variance of $\delta Z^2$, $\Var Z^2=2$). So $\E Q_n=\sum_k\delta_k=t$
+and
+\[
+  \E(Q_n-t)^2=\Var Q_n=2\sum_k\delta_k^2\le2\abs{\Pi_n}\sum_k\delta_k=
+  2t\abs{\Pi_n}\to0.\qedhere
+\]
+\end{proof}
+
+\begin{corollary}[Infinite length]
+\label{brownian:cor:length}
+Almost surely, the total variation $\sup_\Pi\sum_k\abs{B_{t_{k+1}}-
+B_{t_k}}$ of a Brownian path on $[0,t]$, $t>0$, is infinite.
+\end{corollary}
+
+\begin{proof}
+Take dyadic partitions $\Pi_n$ of mesh $t2^{-n}$. By
+\cref{brownian:thm:qv}, a subsequence $Q_{n_j}\to t$ almost surely. But
+$Q_n\le\max_k\abs{\Delta_k}\sum_k\abs{\Delta_k}\le\max_k\abs{\Delta_k}
+\cdot V$, where $V$ is the total variation, and
+$\max_k\abs{\Delta_k}\to0$ by uniform continuity of the path. If $V$
+were finite, $Q_n$ would tend to $0$, not $t>0$.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=9.5cm, height=5.2cm, xmin=1, xmax=12, ymode=log,
+    ymin=0.1, ymax=100, xlabel={dyadic level $n$ (mesh $2^{-n}$)},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    legend style={font=\scriptsize, draw=none, fill=none},
+    legend pos=north west]
+  \addplot[bookpitfall, thick, mark=*, mark size=1.2pt] table[x=n, y=tv]
+    {figures/brownian-variation.dat};
+  \addlegendentry{$\sum_k\abs{\Delta_k}$}
+  \addplot[bookaccent, thick, mark=square*, mark size=1.2pt] table[x=n,
+    y=qv] {figures/brownian-variation.dat};
+  \addlegendentry{$\sum_k\Delta_k^2$}
+  \addplot[black!50, dashed, domain=1:12] {1};
+\end{axis}
+\end{tikzpicture}
+\caption{For the blue path of \cref{brownian:fig:paths} on $[0,1]$, the
+sums of absolute and of squared increments over the dyadic partitions
+of mesh $2^{-n}$. The sum of squares approaches $t=1$
+($\pgfmathprintnumber[precision=3]{\qvlast}$ at $n=12$); the sum of
+absolute values grows like $2^{n/2}$
+($\pgfmathprintnumber[precision=1]{\tvlast}$ at $n=12$): the path has
+infinite length. Data from \texttt{tools/brownian\_data.py}.}
+\label{brownian:fig:variation}
+\end{figure}
+
+\begin{keyidea}[$(\dd B)^2=\dd t$]
+Over a short time $h$, $B_{t+h}-B_t$ is of order $\sqrt h$, so its
+square is of order $h$, not negligible, and the sum of these squares
+over a partition is deterministic in the limit. In a Taylor expansion
+$f(B_{t+h})-f(B_t)=f'(B_t)\Delta+\frac12f''(B_t)\Delta^2+\dots$, the
+second-order term contributes $\frac12f''(B_t)h$ on average and does not
+disappear. This is Itô's formula, $\dd f(B_t)=f'(B_t)\dd B_t+
+\frac12f''(B_t)\dd t$, the subject of \cref{ch:ito}.
+\end{keyidea}
+
+\begin{mlthread}[Brownian motion in machine learning]
+Stochastic gradient descent with a small step $h$ behaves, over many
+steps, like gradient flow plus a Brownian perturbation of size
+$\sqrt h$ times the square root of the gradient noise covariance; this
+continuous-time view explains its implicit regularisation and its escape
+from saddle points. Diffusion models (\cref{ch:diffusion}) corrupt
+data with a Brownian motion and learn to reverse it. Bayesian
+optimisation with the Brownian or Ornstein--Uhlenbeck kernels models
+rough objective functions.
+\end{mlthread}
+
+\begin{sources}
+\textbf{Le Gall.} Chapter~2 (Brownian motion: construction by
+Kolmogorov's criterion, Wiener measure, the strong Markov property and
+the reflection principle, Theorem~2.21), Chapter~3 (filtrations,
+continuous-time martingales and optional stopping, Brownian
+martingales), Section~4.4 (quadratic variation). \textbf{Särkkä--Solin.}
+Chapter~3 (Brownian motion and white noise, informally).
+\textbf{Grimmett--Stirzaker.} Sections~13.3--13.4 (the Wiener process).
+\textbf{Durrett.} Chapter~7 (Brownian motion).
+\end{sources}
+
+\begin{chaptersummary}
+\begin{itemize}
+  \item Brownian motion: $B_0=0$, independent increments
+        $\Normal(0,t-s)$, continuous paths; equivalently a centred
+        Gaussian process with kernel $\min(s,t)$ and continuous paths.
+  \item Kolmogorov: $\E\abs{X_t-X_s}^p\le C\abs{t-s}^{1+\beta}$ gives a
+        $\gamma$-Hölder modification for $\gamma<\beta/p$; Brownian paths
+        are $\gamma$-Hölder for every $\gamma<\frac12$.
+  \item Scaling: $c^{-1/2}B_{ct}$ is a Brownian motion. Markov property:
+        $B_{s+\cdot}-B_s$ is a Brownian motion independent of
+        $\mathcal F_s$. $B_t$, $B_t^2-t$ and $e^{\lambda B_t-\lambda^2t/2}$
+        are martingales.
+  \item Reflection: $\Prob(\max_{s\le t}B_s\ge a)=2\Prob(B_t\ge a)$.
+        Exit from $(-a,b)$: at $b$ with probability $a/(a+b)$, after a
+        mean time $ab$.
+  \item Squared increments sum to $t$; absolute increments sum to
+        infinity.
+\end{itemize}
+\end{chaptersummary}
+
+\section*{Exercises}
+
+\begin{exercise}[Time inversion]
+\label{brownian:exr:inversion}
+Show that $X_0=0$, $X_t=tB_{1/t}$ for $t>0$, defines a centred Gaussian
+process with kernel $\min(s,t)$, continuous on $(0,\infty)$. (Its
+continuity at $0$, which follows from the law of large numbers
+$B_n/n\to0$ and a bound on the fluctuations between integers, makes it
+a Brownian motion.)
+\end{exercise}
+
+\begin{exercise}[Integrated Brownian motion]
+\label{brownian:exr:integral}
+Show that $I=\int_0^1B_t\dd t$ (a Riemann integral of a continuous path)
+is a random variable with law $\Normal(0,\frac13)$.
+\hint{Riemann sums are Gaussian; compute their variances and pass to the
+limit with characteristic functions.}
+\end{exercise}
+
+\begin{exercise}[Not differentiable at a fixed time]
+\label{brownian:exr:not-differentiable}
+Let $t\ge0$. Show that, almost surely,
+$\limsup_{h\downarrow0}\abs{B_{t+h}-B_t}/h=\infty$.
+\hint{By the Markov property take $t=0$. For $M>0$, the events
+$\{\abs{B_{1/n}}>M/n\}$ have probabilities tending to $1$; use
+$\Prob(\limsup_nA_n)\ge\limsup_n\Prob(A_n)$.}
+\end{exercise}
+
+\begin{exercise}[The law of the maximum]
+\label{brownian:exr:maximum}
+Using \cref{brownian:thm:reflection}, show that $S_t$ has the law of
+$\abs{B_t}$, compute $\E S_t$, and show that $\tau_a<\infty$ almost
+surely but $\E\tau_a=\infty$.
+\end{exercise}
+
+\begin{exercise}[The Laplace transform of a hitting time]
+\label{brownian:exr:laplace}
+Let $a>0$ and $\lambda>0$. Apply optional stopping to the martingale
+$e^{\lambda B_t-\lambda^2t/2}$ at $\tau_a\wedge t$ and show that
+$\E e^{-\lambda^2\tau_a/2}=e^{-\lambda a}$, that is
+$\E e^{-s\tau_a}=e^{-a\sqrt{2s}}$.
+\end{exercise}
+
+\begin{exercise}[Almost sure quadratic variation]
+\label{brownian:exr:qv-as}
+Show that along the dyadic partitions of $[0,t]$, $Q_n\to t$ almost
+surely, not only in $L^2$.
+\hint{$\sum_n\E(Q_n-t)^2<\infty$ for mesh $t2^{-n}$; use Chebyshev and
+Borel--Cantelli.}
+\end{exercise}
+
+\begin{exercise}[Brownian motion with drift]
+\label{brownian:exr:drift}
+Let $X_t=B_t+\mu t$ with $\mu>0$, and $\tau$ its exit time from
+$(-a,b)$. Show that $e^{-2\mu X_t}$ is a martingale and deduce
+$\Prob(X_\tau=b)=\frac{1-e^{2\mu a}}{e^{-2\mu b}-e^{2\mu a}}$.
+\end{exercise}
