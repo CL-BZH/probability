@@ -1,0 +1,111 @@
+% Solutions to the exercises of Chapter 8: Entropy and Divergence
+\solchapter{ch:entropy}{Entropy and Divergence}
+
+% ---------------------------------------------------------------------
+\solution{entropy:exr:gaussian-kl}
+With $p,q$ the two densities,
+\[
+  \log\frac{p(X)}{q(X)}=\frac12\log\frac{\det\Sigma_0}{\det\Sigma_1}
+  -\frac12(X-m_1)\tp\Sigma_1^{-1}(X-m_1)+\frac12(X-m_0)\tp\Sigma_0^{-1}
+  (X-m_0).
+\]
+Under $P$, $X-m_1$ has mean $0$ and covariance $\Sigma_1$, and $X-m_0$
+has mean $m_1-m_0$ and covariance $\Sigma_1$. By
+Proposition~\ref*{book-vectors:prop:rules}(iv) the two quadratic forms
+have expectations $\tr(\Sigma_1^{-1}\Sigma_1)=n$ and
+$\tr(\Sigma_0^{-1}\Sigma_1)+(m_1-m_0)\tp\Sigma_0^{-1}(m_1-m_0)$, which
+gives the formula.
+
+% ---------------------------------------------------------------------
+\solution{entropy:exr:mi-gaussian}
+For densities, $I(X;Y)=\int r\log\frac r{pq}=-h(X,Y)+h(X)+h(Y)$, where
+$r$ is the joint density and $p,q$ the marginal ones (when the three
+entropies are finite). By Example~\ref*{book-entropy:ex:gaussian-entropy}
+with variances $\sigma_X^2,\sigma_Y^2$ and covariance determinant
+$\sigma_X^2\sigma_Y^2(1-\rho^2)$,
+\[
+  I(X;Y)=\tfrac12\log(2\pi e\sigma_X^2)+\tfrac12\log(2\pi e\sigma_Y^2)
+  -\tfrac12\log\bigl((2\pi e)^2\sigma_X^2\sigma_Y^2(1-\rho^2)\bigr)
+  =-\tfrac12\log(1-\rho^2).
+\]
+For $Y=X+N$, $(X,Y)$ is Gaussian with $\Cov(X,Y)=P$ and
+$\Var(Y)=P+\sigma^2$, so $\rho^2=\frac P{P+\sigma^2}$ and
+$I(X;Y)=\frac12\log\frac{P+\sigma^2}{\sigma^2}$. The information grows
+only logarithmically with the signal-to-noise ratio.
+
+% ---------------------------------------------------------------------
+\solution{entropy:exr:subadditive}
+By the chain rule and Corollary~\ref*{book-entropy:cor:entropy} applied
+with $X=(X_1,\dots,X_{k-1})$,
+$H(X_1,\dots,X_n)=\sum_kH(X_k\cond X_{<k})\le\sum_kH(X_k)$. Equality
+holds if and only if $H(X_k\cond X_{<k})=H(X_k)$, that is
+$I(X_k;X_{<k})=0$, for every $k$: each $X_k$ is independent of the
+vector of the previous ones. Then, by induction on $k$, the joint mass
+function factorises, $p(x_1,\dots,x_k)=p(x_{<k})p(x_k)=\prod_{j\le k}
+p(x_j)$, which is independence of $X_1,\dots,X_n$; the converse is
+clear.
+
+% ---------------------------------------------------------------------
+\solution{entropy:exr:products}
+If $P_i$ has density $L_i$ with respect to $Q_i$, then $P_1\otimes P_2$
+has density $L_1(x_1)L_2(x_2)$ with respect to $Q_1\otimes Q_2$ (check on
+rectangles), so its logarithm is $\log L_1(x_1)+\log L_2(x_2)$, whose
+expectation under $P_1\otimes P_2$ is $\KL{P_1}{Q_1}+\KL{P_2}{Q_2}$. If
+one of the $P_i$ has no density, neither has the product, and both sides
+are infinite. By induction $\KL{P^{\otimes n}}{Q^{\otimes n}}=
+n\KL PQ$. For Bernoulli laws with parameters $\frac12$ and
+$\frac12+\eps$,
+$\KL PQ=\frac12\log\frac1{1+2\eps}+\frac12\log\frac1{1-2\eps}=
+-\frac12\log(1-4\eps^2)$, about $2\eps^2$, and by Pinsker
+$\TV{P^{\otimes n}-Q^{\otimes n}}\le\sqrt{-\frac n4\log(1-4\eps^2)}
+\approx\eps\sqrt{n}$. A coin with bias $\eps$ cannot be told apart from a
+fair one with fewer than about $1/\eps^2$ tosses.
+
+% ---------------------------------------------------------------------
+\solution{entropy:exr:reverse}
+Let $p=(1-\delta,\delta)$ and $q=(1,0)$ on two points. Then
+$\TV{p-q}=\delta$, arbitrarily small, while $p$ charges a point where
+$q$ vanishes, so $\KL pq=\infty$. If $q>0$ wherever $p>0$, Jensen's
+inequality for the concave logarithm gives
+$\KL pq=\E_p\log\frac pq\le\log\E_p\frac pq=\log\sum_x\frac{p(x)^2}
+{q(x)}$, and $\sum_xp(x)^2/q(x)=1+\sum_x(p(x)-q(x))^2/q(x)$ (expand the
+square). Finally $\log(1+u)\le u$. (If $q(x)=0<p(x)$ for some $x$, both
+$\KL pq$ and $\chi^2$ are infinite.)
+
+% ---------------------------------------------------------------------
+\solution{entropy:exr:fano}
+Let $\bar P=\frac1M\sum_kP_k^{\otimes n}$, the law of $Y$. The joint law
+of $(\theta,Y)$ has density $\frac{\dd P_j^{\otimes n}}{\dd\bar P}(y)$
+with respect to the product of its marginals, so
+$I(\theta;Y)=\frac1M\sum_j\KL{P_j^{\otimes n}}{\bar P}$. The divergence
+is convex in its second argument (the log-sum inequality, as in
+Theorem~\ref*{book-entropy:thm:dpi}), so
+$\KL{P_j^{\otimes n}}{\bar P}\le\frac1M\sum_k\KL{P_j^{\otimes n}}
+{P_k^{\otimes n}}\le n\beta$ by Exercise~\ref*{book-entropy:exr:products}.
+By Theorem~\ref*{book-entropy:thm:fano},
+$\Prob(\hat\theta\ne\theta)\ge1-\frac{n\beta+\log2}{\log M}$, which is at
+least $\frac12$ as long as $n\beta+\log2\le\frac12\log M$. To identify
+one of $M$ hypotheses, $n$ must be of order $\log M/\beta$: the number
+of bits to learn divided by the information per sample.
+
+% ---------------------------------------------------------------------
+\solution{entropy:exr:cross-entropy}
+Wherever $p(y\cond x)>0$,
+$-\log q_\theta(y\cond x)=-\log p(y\cond x)+\log\frac{p(y\cond x)}
+{q_\theta(y\cond x)}$. Take the expectation under $p(x,y)$ (assuming
+$H(Y\cond X)<\infty$): the first term gives $H(Y\cond X)$, and the
+second is $\sum_xp(x)\sum_yp(y\cond x)\log\frac{p(y\cond x)}{q_\theta
+(y\cond x)}=\E_X\KL{p(\cdot\cond X)}{q_\theta(\cdot\cond X)}$. If
+$q_\theta(y\cond x)=0$ for some $y$ with $p(x,y)>0$, both sides are
+infinite.
+
+% ---------------------------------------------------------------------
+\solution{entropy:exr:scaling}
+$Y=AX+b$ has density $q(y)=p(A^{-1}(y-b))/\abs{\det A}$
+(Theorem~\ref*{book-vectors:thm:diffeo}). Substituting $y=Ax+b$
+(\measure{Theorem~8.17}),
+$h(Y)=-\int q\log q=-\int p(x)\bigl(\log p(x)-\log\abs{\det A}\bigr)\dd x
+=h(X)+\log\abs{\det A}$. The uniform law on $[0,a]$ has density
+$\frac1a$, so $h=-\int_0^a\frac1a\log\frac1a\dd x=\log a$, negative for
+$a<1$: differential entropy is a relative quantity, measured against
+Lebesgue measure.

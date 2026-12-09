@@ -1,18 +1,536 @@
-% Chapter 8: Entropy and Divergence (plan)
+% Chapter 8: Entropy and Divergence
 \chapter{Entropy and Divergence}
 \label{ch:entropy}
 \chaptersubtitle{Measuring uncertainty and the distance between laws}
 
-\begin{chapterplan}
+\begin{chapterintro}
+Training a classifier by minimising the cross-entropy, fitting a model
+by maximum likelihood, compressing data, bounding what any estimator
+can learn from a sample, approximating a posterior by variational
+inference: all of these are about one quantity, the Kullback--Leibler
+divergence between two laws, and its special cases, entropy and mutual
+information. This chapter defines them, proves their basic
+inequalities (Gibbs, data processing, Pinsker, Fano), and introduces the
+wider family of $f$-divergences and the differential entropy of
+continuous laws, with the Gaussian as the law of largest entropy for a
+given covariance.
+
+You will learn:
 \begin{itemize}
-  \item Entropy of a discrete law, joint and conditional entropy, chain rules.
-  \item The Kullback--Leibler divergence and its non-negativity (Gibbs);
-        mutual information.
-  \item The data processing inequality; Fano's inequality.
-  \item Pinsker's inequality; $f$-divergences and their variational forms.
-  \item Differential entropy; the Gaussian maximises the entropy for a given
-        covariance.
-  \item Machine learning: cross-entropy loss, maximum likelihood as divergence
-        minimisation.
+  \item the entropy of a discrete law, conditional entropy, the chain
+        rule and mutual information;
+  \item the Kullback--Leibler divergence, its non-negativity, its
+        asymmetry, and the divergence between two Gaussians;
+  \item the data processing inequality;
+  \item Pinsker's inequality, which compares divergence and total
+        variation, and Fano's inequality, which limits estimation;
+  \item $f$-divergences and their variational lower bounds;
+  \item differential entropy, and why the Gaussian maximises it.
 \end{itemize}
-\end{chapterplan}
+\prerequisites{Expectation, Jensen's inequality and densities
+(\measure{Chapters~11 and~14}); \cref{ch:vectors,ch:gaussian}.}
+\end{chapterintro}
+
+\input{figures/entropy-kl}%
+
+Logarithms are natural, so information is measured in \emph{nats}; with
+$\log_2$ it would be in bits, $1$ bit $=\log2$ nats. We use the
+conventions $0\log0=0$, $0\log\frac0q=0$ and $p\log\frac p0=\infty$ for
+$p>0$, which make the functions below continuous where they are finite.
+
+% =====================================================================
+\section{Entropy}
+\label{entropy:sec:entropy}
+% =====================================================================
+
+Let $X$ take values in a countable set $\mathcal X$, with probability
+mass function $p(x)=\Prob(X=x)$.
+
+\begin{definition}[Entropy]
+\label{entropy:def:entropy}
+The \emph{entropy} of $X$ is
+$H(X)=-\sum_xp(x)\log p(x)=\E[-\log p(X)]\in[0,\infty]$.
+For a pair $(X,Y)$ of discrete variables with joint mass function
+$p(x,y)$, the \emph{joint entropy} is $H(X,Y)=\E[-\log p(X,Y)]$ and the
+\emph{conditional entropy} is
+$H(Y\cond X)=\E[-\log p(Y\cond X)]=\sum_xp(x)H(Y\cond X=x)$, where
+$p(y\cond x)=p(x,y)/p(x)$ and $H(Y\cond X=x)$ is the entropy of the law
+$p(\cdot\cond x)$.
+\end{definition}
+
+The quantity $-\log p(x)$ is the \emph{surprise} of the outcome $x$, and
+the entropy is the average surprise: $0$ for a constant, $\log2$ for a
+fair coin, $\log m$ for a uniform choice among $m$ values. Shannon's
+source coding theorem, which we do not prove, says that $H(X)$ in bits
+is the smallest average number of bits per symbol needed to encode a long
+sequence of independent copies of $X$.
+
+\begin{proposition}[Chain rule]
+\label{entropy:prop:chain}
+If $H(X)<\infty$, then $H(X,Y)=H(X)+H(Y\cond X)$, and more generally
+$H(X_1,\dots,X_n)=\sum_kH(X_k\cond X_1,\dots,X_{k-1})$.
+\end{proposition}
+
+\begin{proof}
+$-\log p(X,Y)=-\log p(X)-\log p(Y\cond X)$ wherever $p(X,Y)>0$, which
+holds almost surely; take expectations of these non-negative terms. The
+general case follows by induction, grouping $(X_1,\dots,X_{k-1})$ into
+one variable.
+\end{proof}
+
+% =====================================================================
+\section{The Kullback--Leibler divergence}
+\label{entropy:sec:kl}
+% =====================================================================
+
+\begin{definition}[Kullback--Leibler divergence]
+\label{entropy:def:kl}
+Let $P$ and $Q$ be probability measures on the same space. If $P$ has a
+density $\frac{\dd P}{\dd Q}$ with respect to $Q$, the
+\emph{Kullback--Leibler divergence} (or \emph{relative entropy}) is
+\[
+  \KL PQ=\int\log\frac{\dd P}{\dd Q}\dd P=\E_P\Bigl[\log\frac{\dd P}
+  {\dd Q}\Bigr]\in[0,\infty];
+\]
+otherwise $\KL PQ=\infty$. For mass functions $p,q$ this is
+$\sum_xp(x)\log\frac{p(x)}{q(x)}$, and for densities $p,q$ on $\R^n$ it
+is $\int p\log\frac pq$.
+\end{definition}
+
+\begin{theorem}[Gibbs' inequality]
+\label{entropy:thm:gibbs}
+$\KL PQ\ge0$, with equality if and only if $P=Q$.
+\end{theorem}
+
+\begin{proof}
+Assume $L=\frac{\dd P}{\dd Q}$ exists (otherwise $\KL PQ=\infty$). The
+function $\phi(t)=t\log t$ is strictly convex on $[0,\infty)$, and
+$\KL PQ=\int L\log L\dd Q=\E_Q[\phi(L)]$ (\measure{Proposition~11.1};
+the negative part of $\phi(L)$ is bounded by $e^{-1}$, so the
+expectation exists). By Jensen's inequality
+(\measure{Theorem~14.7}),
+$\E_Q[\phi(L)]\ge\phi(\E_QL)=\phi(1)=0$. Equality in Jensen's inequality
+for a strictly convex function forces $L$ to be $Q$-almost surely
+constant, equal to $\E_QL=1$, that is $P=Q$.
+\end{proof}
+
+\begin{corollary}[Consequences for entropy]
+\label{entropy:cor:entropy}
+Let $X$ take values in a set of $m$ elements. Then
+$0\le H(X)\le\log m$, with equality on the right if and only if $X$ is
+uniform. For discrete $X,Y$ with finite entropies,
+$H(Y\cond X)\le H(Y)$: conditioning reduces entropy on average.
+\end{corollary}
+
+\begin{proof}
+With $u$ the uniform mass function, $\KL pu=\log m-H(X)\ge0$, with
+equality only for $p=u$. For the second claim, see the next definition:
+$H(Y)-H(Y\cond X)$ is a divergence.
+\end{proof}
+
+\begin{definition}[Mutual information]
+\label{entropy:def:mi}
+The \emph{mutual information} of two random vectors $X,Y$ is
+$I(X;Y)=\KL{\Prob_{(X,Y)}}{\Prob_X\otimes\Prob_Y}$.
+\end{definition}
+
+By Gibbs and \cref{vectors:prop:marginal}(ii), $I(X;Y)\ge0$ with
+equality if and only if $X$ and $Y$ are independent: mutual information
+detects all dependence, where covariance only sees the linear part. For
+discrete variables, expanding the logarithm of
+$\frac{p(x,y)}{p(x)p(y)}=\frac{p(y\cond x)}{p(y)}$,
+\[
+  I(X;Y)=H(Y)-H(Y\cond X)=H(X)-H(X\cond Y)=H(X)+H(Y)-H(X,Y)
+\]
+when the entropies are finite, which proves the second claim of
+\cref{entropy:cor:entropy}.
+
+\begin{example}[Two Gaussians]
+\label{entropy:ex:gaussians}
+For $P=\Normal(m_1,\Sigma_1)$ and $Q=\Normal(m_0,\Sigma_0)$ on $\R^n$,
+both covariances positive definite,
+\[
+  \KL PQ=\frac12\Bigl(\tr(\Sigma_0^{-1}\Sigma_1)+(m_1-m_0)\tp\Sigma_0^{-1}
+  (m_1-m_0)-n+\log\frac{\det\Sigma_0}{\det\Sigma_1}\Bigr)
+\]
+(\cref{entropy:exr:gaussian-kl}). For equal covariances it is half the
+squared Mahalanobis distance between the means. For $n=1$, $m_0=m_1$
+and $\Sigma_1=s^2\Sigma_0$, it is $\frac12(s^2-1-\log s^2)$, which is
+large both when $s\to0$ and when $s\to\infty$, but not symmetrically.
+\end{example}
+
+\begin{pitfall}[The divergence is not a distance]
+$\KL PQ\ne\KL QP$ in general, and neither satisfies the triangle
+inequality. The asymmetry matters in practice. Minimising $\KL pq$ over
+$q$ in a family (as maximum likelihood does, with $p$ the data) heavily
+penalises $q\approx0$ where $p>0$: the fit covers all the mass of $p$,
+even if it puts mass where $p$ has none. Minimising $\KL qp$ (as
+variational inference does, with $p$ the posterior) heavily penalises
+$q>0$ where $p\approx0$: the fit stays inside the mass of $p$, often on
+a single mode (\cref{entropy:fig:kl}).
+\end{pitfall}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=10cm, height=5.2cm, xmin=-6, xmax=6, ymin=0,
+    ymax=0.75, xlabel={$x$}, tick label style={font=\scriptsize},
+    label style={font=\small}, legend style={font=\scriptsize,
+    draw=none}, legend pos=north west]
+  \addplot[black, fill=black!10, thick] table[x=x, y=p]
+    {figures/entropy-kl.dat} \closedcycle;
+  \addlegendentry{$p$}
+  \addplot[bookaccent, very thick, dashed] table[x=x, y=qf]
+    {figures/entropy-kl.dat};
+  \addlegendentry{$\argmin_q\KL pq$}
+  \addplot[bookpitfall, very thick] table[x=x, y=qr]
+    {figures/entropy-kl.dat};
+  \addlegendentry{$\argmin_q\KL qp$}
+\end{axis}
+\end{tikzpicture}
+\caption{Fitting a Gaussian $q=\Normal(m,s^2)$ to the mixture
+$p=\frac12\Normal(-2,0.6^2)+\frac12\Normal(2,0.6^2)$. The forward
+divergence $\KL pq$ is minimised by matching the mean and variance of
+$p$: $m=\pgfmathprintnumber[precision=1]{\fwdm}$,
+$s=\pgfmathprintnumber[precision=2]{\fwds}$ (blue), a wide Gaussian
+covering both modes and the gap between them. The reverse divergence
+$\KL qp$ is minimised on one mode,
+$m=\pgfmathprintnumber[precision=1]{\revm}$,
+$s=\pgfmathprintnumber[precision=2]{\revs}$ (red; the other mode is an
+equally good minimum), at the value
+$\pgfmathprintnumber[precision=3]{\revkl}\approx\log2$: ignoring half
+the mass costs one bit. Data from \texttt{tools/entropy\_data.py}, by a
+grid search over $(m,s)$.}
+\label{entropy:fig:kl}
+\end{figure}
+
+\paragraph{Data processing.} Processing data cannot create information:
+a divergence can only decrease when both laws go through the same
+channel. We prove it for discrete laws; the general statement is the
+same, with the same proof written with densities.
+
+\begin{lemma}[Log-sum inequality]
+\label{entropy:lem:logsum}
+For non-negative $a_1,\dots,a_k$ and $b_1,\dots,b_k$, with
+$a=\sum_ia_i$ and $b=\sum_ib_i$,
+$\sum_ia_i\log\frac{a_i}{b_i}\ge a\log\frac ab$.
+\end{lemma}
+
+\begin{proof}
+If $b=0$ or some $b_i=0<a_i$ the left side is $\infty$; if $a=0$ both
+sides are $0$. Otherwise drop the indices with $a_i=0$ (which decrease
+$b$, hence increase the right side, so it suffices to prove the
+inequality for the remaining ones) and apply Jensen to the convex
+$\phi(t)=t\log t$ with weights $b_i/b$ at the points $a_i/b_i$:
+$\sum_i\frac{b_i}b\phi\bigl(\frac{a_i}{b_i}\bigr)\ge\phi\bigl(\frac ab
+\bigr)$; multiply by $b$.
+\end{proof}
+
+\begin{theorem}[Data processing inequality]
+\label{entropy:thm:dpi}
+Let $p,q$ be mass functions on a countable set $\mathcal X$ and
+$K(y\cond x)$ a \emph{channel}: for each $x$, a mass function on a
+countable set $\mathcal Y$. Let $pK(y)=\sum_xp(x)K(y\cond x)$ and
+likewise $qK$. Then $\KL{pK}{qK}\le\KL pq$. In particular, if $X\to Y\to
+Z$ is a Markov chain (given $Y$, $Z$ is independent of $X$), then
+$I(X;Z)\le I(X;Y)$.
+\end{theorem}
+
+\begin{proof}
+For each $y$, apply the log-sum inequality to $a_x=p(x)K(y\cond x)$ and
+$b_x=q(x)K(y\cond x)$ (a countable version, obtained from the finite one
+by monotone limits):
+$\sum_xp(x)K(y\cond x)\log\frac{p(x)}{q(x)}\ge pK(y)\log\frac{pK(y)}
+{qK(y)}$. Summing over $y$ and using $\sum_yK(y\cond x)=1$ gives the
+inequality. For the Markov chain, the joint law of $(X,Z)$ is obtained
+from that of $(X,Y)$ by the channel $(x,y)\mapsto(x,z)$ with
+probabilities $K(z\cond y)$, and the product of the marginals of
+$(X,Z)$ from the product of those of $(X,Y)$ by the same channel; apply
+the first part.
+\end{proof}
+
+A function of the data is a deterministic channel: $I(X;f(Y))\le
+I(X;Y)$. No feature extraction can increase the information that the
+data carry about the label.
+
+% =====================================================================
+\section{Total variation, Pinsker and Fano}
+\label{entropy:sec:pinsker}
+% =====================================================================
+
+The \emph{total variation distance} between two laws is
+$\TV{P-Q}=\sup_A\abs{P(A)-Q(A)}$, the largest difference in probability
+of an event; for mass functions it is $\frac12\sum_x\abs{p(x)-q(x)}$,
+the supremum being attained at $A=\{p>q\}$. It is a true distance, and
+it is what matters for tests: no test can distinguish $P$ from $Q$ with
+total error below $1-\TV{P-Q}$. The divergence controls it.
+
+\begin{theorem}[Pinsker's inequality]
+\label{entropy:thm:pinsker}
+For mass functions $p,q$ on a countable set,
+$\TV{p-q}\le\sqrt{\KL pq/2}$.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: reduction to two points.} Let $A=\{p>q\}$, $a=p(A)$ and
+$b=q(A)$, so that $\TV{p-q}=a-b$. The map $x\mapsto\ind_A(x)$ is a
+deterministic channel to $\{0,1\}$, so by \cref{entropy:thm:dpi},
+$\KL pq\ge d(a,b)$, where
+$d(a,b)=a\log\frac ab+(1-a)\log\frac{1-a}{1-b}$ is the divergence between
+Bernoulli laws.
+
+\emph{Step 2: two points.} Fix $a$ and let $g(b)=d(a,b)-2(a-b)^2$ for
+$b\in(0,1]$, $b\le a$. Then $g(a)=0$ and
+\[
+  g'(b)=-\frac ab+\frac{1-a}{1-b}+4(a-b)=(a-b)\Bigl(4-\frac1{b(1-b)}
+  \Bigr)\le0,
+\]
+since $b(1-b)\le\frac14$. So $g$ is non-increasing and $g(b)\ge g(a)=0$
+for $b\le a$: $d(a,b)\ge2(a-b)^2$. (If $b=0<a$, $d=\infty$.)
+\end{proof}
+
+The bound is useful when the divergence is small; when it is large,
+$\TV{p-q}\le1$ is better. Divergences between products add up
+(\cref{entropy:exr:products}), while total variations do not, which is
+why Pinsker is the usual way to bound the total variation between laws
+of samples.
+
+\begin{theorem}[Fano's inequality]
+\label{entropy:thm:fano}
+Let $X$ be uniform on a set of $M\ge2$ elements, $Y$ any random vector,
+and $\hat X=g(Y)$ an estimator of $X$. Then
+\[
+  \Prob(\hat X\ne X)\ge1-\frac{I(X;Y)+\log2}{\log M}.
+\]
+\end{theorem}
+
+\begin{proof}
+We give the proof for discrete $Y$; the general case only replaces sums
+over $y$ by integrals. Let $E=\ind_{\{\hat X\ne X\}}$ and
+$p_e=\Prob(E=1)$.
+
+\emph{Step 1: two chain rules.} By \cref{entropy:prop:chain} applied in
+two orders to $(E,X)$ given $Y$ (conditional versions are proved the
+same way),
+$H(X\cond Y)+H(E\cond X,Y)=H(E\cond Y)+H(X\cond E,Y)$. Here
+$H(E\cond X,Y)=0$, since $E$ is a function of $(X,Y)$, and
+$H(E\cond Y)\le H(E)\le\log2$.
+
+\emph{Step 2: the error term.} $H(X\cond E,Y)=(1-p_e)H(X\cond E=0,Y)+
+p_eH(X\cond E=1,Y)$. Given $E=0$, $X=g(Y)$ is determined by $Y$, so the
+first term is $0$; given $E=1$, $X$ takes at most $M-1$ values, so the
+second is at most $p_e\log(M-1)$ (\cref{entropy:cor:entropy}).
+
+\emph{Step 3: conclusion.} $H(X\cond Y)\le\log2+p_e\log M$, and
+$H(X\cond Y)=H(X)-I(X;Y)=\log M-I(X;Y)$. Rearrange.
+\end{proof}
+
+Fano's inequality is the standard tool for lower bounds: if the data
+carry little information about which of $M$ hypotheses is true, no
+estimator can find it. Combined with the additivity of divergences over
+independent samples, it gives the minimax rates that match the upper
+bounds of \cref{ch:generalisation} (\cref{entropy:exr:fano}).
+
+% =====================================================================
+\section{$f$-divergences}
+\label{entropy:sec:f}
+% =====================================================================
+
+The Kullback--Leibler divergence is $\E_Q[\phi(\frac{\dd P}{\dd Q})]$
+with $\phi(t)=t\log t$; other convex functions give other divergences
+with the same basic properties.
+
+\begin{definition}[$f$-divergence]
+\label{entropy:def:f}
+Let $f\colon[0,\infty)\to\R$ be convex with $f(1)=0$. For $P$ with a
+density $L$ with respect to $Q$, the \emph{$f$-divergence} is
+$D_f(P\,\Vert\,Q)=\E_Q[f(L)]$.
+\end{definition}
+
+Examples: $f(t)=t\log t$ gives $\KL PQ$; $f(t)=\frac12\abs{t-1}$ gives
+the total variation; $f(t)=(t-1)^2$ gives the $\chi^2$ divergence
+$\E_Q[L^2]-1$; $f(t)=(\sqrt t-1)^2$ gives twice the squared Hellinger
+distance; $f(t)=-\log t$ gives $\KL QP$. By Jensen,
+$D_f(P\,\Vert\,Q)\ge f(\E_QL)=f(1)=0$, and the data processing
+inequality holds for every $f$, with the same proof (the log-sum
+inequality is Jensen's inequality for $f$).
+
+\paragraph{Variational form.} The \emph{convex conjugate}
+$f^*(s)=\sup_{t\ge0}(st-f(t))$ satisfies $f(t)\ge st-f^*(s)$ for all
+$s,t$ (Fenchel--Young). Applied to $t=L(x)$ and $s=g(x)$ for a function
+$g$ and integrated against $Q$,
+\[
+  D_f(P\,\Vert\,Q)\ge\E_P[g]-\E_Q[f^*(g)]
+\]
+for every function $g$ for which both expectations make sense, with
+equality when $g$ is a subgradient of $f$ at $L$, for instance
+$g=f'(L)$ when $f$ is differentiable. For the divergence $\KL PQ$,
+$f^*(s)=e^{s-1}$, so $\KL PQ\ge\E_P[g]-\E_Q[e^{g-1}]$, a lower bound
+that can be estimated from samples of $P$ and $Q$ alone. Maximising it
+over a neural network $g$ estimates the divergence, and the generator of
+an $f$-GAN is trained to minimise the maximum. The sharper
+Donsker--Varadhan formula is the subject of \cref{ch:variational}.
+
+% =====================================================================
+\section{Differential entropy}
+\label{entropy:sec:differential}
+% =====================================================================
+
+\begin{definition}[Differential entropy]
+\label{entropy:def:differential}
+For a random vector $X$ with density $p$ on $\R^n$, the
+\emph{differential entropy} is $h(X)=-\int p\log p$, when the integral
+exists.
+\end{definition}
+
+Unlike the discrete entropy, $h$ can be negative, and it is not
+invariant under changes of variables: by \cref{vectors:thm:diffeo},
+$h(AX+b)=h(X)+\log\abs{\det A}$ for invertible $A$
+(\cref{entropy:exr:scaling}). Squeezing a law makes it more certain.
+Divergences and mutual information, which are ratios, are invariant:
+$\KL PQ$ is unchanged when both laws are pushed through the same
+diffeomorphism.
+
+\begin{example}[Gaussian entropy]
+\label{entropy:ex:gaussian-entropy}
+For $X\sim\Normal(m,\Sigma)$ with $\Sigma$ positive definite,
+$-\log p(X)=\frac n2\log(2\pi)+\frac12\log\det\Sigma+\frac12(X-m)\tp
+\Sigma^{-1}(X-m)$, and the last term has expectation
+$\frac12\tr(\Sigma^{-1}\Sigma)=\frac n2$ (\cref{vectors:prop:rules}(iv)).
+So $h(X)=\frac12\log\bigl((2\pi e)^n\det\Sigma\bigr)$.
+\end{example}
+
+\begin{theorem}[The Gaussian maximises entropy]
+\label{entropy:thm:max-gaussian}
+Let $X$ have a density $p$ on $\R^n$, mean $m$ and positive definite
+covariance $\Sigma$. Then $h(X)\le\frac12\log\bigl((2\pi e)^n
+\det\Sigma\bigr)$, with equality if and only if
+$X\sim\Normal(m,\Sigma)$.
+\end{theorem}
+
+\begin{proof}
+Let $\varphi$ be the density of $\Normal(m,\Sigma)$. As in the example,
+$\E[-\log\varphi(X)]=\frac n2\log(2\pi)+\frac12\log\det\Sigma+\frac n2$
+depends only on the mean and covariance of $X$, so it equals
+$h(\Normal(m,\Sigma))$. Then
+$0\le\KL p\varphi=\int p\log p-\int p\log\varphi=-h(X)+h(\Normal(m,
+\Sigma))$, with equality if and only if $p=\varphi$.
+\end{proof}
+
+Among all laws with a given covariance, the Gaussian is the most
+uncertain: modelling unknown noise as Gaussian assumes nothing beyond
+its first two moments. This is the first example of the maximum entropy
+principle of \cref{ch:variational}.
+
+\begin{mlthread}[Cross-entropy and maximum likelihood]
+A classifier outputs, for an input $x$, a law $q_\theta(\cdot\cond x)$ on
+the labels. Its \emph{cross-entropy loss} on a labelled example $(x,y)$
+is $-\log q_\theta(y\cond x)$. Averaged over the data law $p(x,y)$,
+\[
+  \E[-\log q_\theta(Y\cond X)]=H(Y\cond X)+\E_X\bigl[\KL{p(\cdot\cond X)}
+  {q_\theta(\cdot\cond X)}\bigr]
+\]
+(\cref{entropy:exr:cross-entropy}). The first term does not depend on
+$\theta$: minimising the cross-entropy is minimising the forward
+divergence from the true conditional law, which is maximum likelihood.
+The minimum, reached when the model is right, is the conditional
+entropy of the labels, the irreducible noise. Label smoothing and
+knowledge distillation replace the one-hot target by a softer law $p$,
+and the same identity holds.
+\end{mlthread}
+
+\begin{sources}
+\textbf{Cover--Thomas.} Chapter~2 (entropy, relative entropy, mutual
+information, chain rules, Jensen and the log-sum inequality, data
+processing, Fano's inequality), Chapter~8 (differential entropy, the
+Gaussian as maximum entropy law), Section~11.6 (Pinsker's inequality).
+\textbf{Boucheron--Lugosi--Massart.} Chapter~4 (variational formulas,
+Pinsker). \textbf{Murphy.} \emph{Advanced Topics}, Chapter~5
+(information theory for machine learning, $f$-divergences).
+\textbf{Mohri et al.} Appendix~E (entropy and divergences).
+\end{sources}
+
+\begin{chaptersummary}
+\begin{itemize}
+  \item Entropy $H(X)=\E[-\log p(X)]$, between $0$ and $\log m$ on $m$
+        values; chain rule $H(X,Y)=H(X)+H(Y\cond X)$.
+  \item $\KL PQ=\E_P\log\frac{\dd P}{\dd Q}\ge0$ (Gibbs), with equality
+        only for $P=Q$; it is asymmetric. Mutual information is the
+        divergence from independence.
+  \item Data processing: channels decrease divergences;
+        $I(X;Z)\le I(X;Y)$ for a Markov chain $X\to Y\to Z$.
+  \item Pinsker: $\TV{P-Q}\le\sqrt{\KL PQ/2}$. Fano: an estimator of a
+        uniform variable on $M$ values errs with probability at least
+        $1-(I+\log2)/\log M$.
+  \item $f$-divergences $\E_Qf(\dd P/\dd Q)$ share these properties and
+        have variational lower bounds $\E_Pg-\E_Qf^*(g)$.
+  \item Differential entropy is not invariant under changes of
+        variables; for a given covariance it is largest for the
+        Gaussian, $\frac12\log((2\pi e)^n\det\Sigma)$.
+\end{itemize}
+\end{chaptersummary}
+
+\section*{Exercises}
+
+\begin{exercise}[Divergence between Gaussians]
+\label{entropy:exr:gaussian-kl}
+Prove the formula of \cref{entropy:ex:gaussians}.
+\hint{$\log\frac pq(X)$ is a quadratic function of $X$; take its
+expectation under $P$ with \cref{vectors:prop:rules}(iv).}
+\end{exercise}
+
+\begin{exercise}[Mutual information of a Gaussian pair]
+\label{entropy:exr:mi-gaussian}
+Let $(X,Y)$ be Gaussian with correlation $\rho\in(-1,1)$. Show that
+$I(X;Y)=-\frac12\log(1-\rho^2)$. Deduce the information carried by
+$Y=X+N$ about $X$ when $X\sim\Normal(0,P)$ and $N\sim\Normal(0,\sigma^2)$
+are independent: $\frac12\log(1+P/\sigma^2)$, the capacity of the
+Gaussian channel.
+\end{exercise}
+
+\begin{exercise}[Subadditivity of entropy]
+\label{entropy:exr:subadditive}
+Show that $H(X_1,\dots,X_n)\le\sum_iH(X_i)$ for discrete variables with
+finite entropies, with equality if and only if they are independent.
+\end{exercise}
+
+\begin{exercise}[Divergences of products]
+\label{entropy:exr:products}
+Show that $\KL{P_1\otimes P_2}{Q_1\otimes Q_2}=\KL{P_1}{Q_1}+
+\KL{P_2}{Q_2}$, and deduce that for $n$ independent samples,
+$\KL{P^{\otimes n}}{Q^{\otimes n}}=n\KL PQ$. Using Pinsker, bound the
+total variation between $n$ samples from two Bernoulli laws with
+parameters $\frac12$ and $\frac12+\eps$.
+\end{exercise}
+
+\begin{exercise}[Pinsker cannot be reversed]
+\label{entropy:exr:reverse}
+Find mass functions with $\TV{p-q}$ arbitrarily small and $\KL pq=
+\infty$. Show however that $\KL pq\le\log(1+\chi^2(p,q))\le\chi^2(p,q)$,
+where $\chi^2(p,q)=\sum_x(p(x)-q(x))^2/q(x)$.
+\hint{$\KL pq=\E_p\log\frac pq\le\log\E_p\frac pq$ by Jensen.}
+\end{exercise}
+
+\begin{exercise}[A lower bound by Fano]
+\label{entropy:exr:fano}
+Let $\theta$ be uniform on $\{1,\dots,M\}$ and, given $\theta=j$, let
+$Y=(Y_1,\dots,Y_n)$ be $n$ independent samples of a law $P_j$, with
+$\KL{P_j}{P_k}\le\beta$ for all $j,k$. Show that $I(\theta;Y)\le
+n\beta$, and deduce that any estimator of $\theta$ errs with probability
+at least $\frac12$ unless $n\ge(\frac12\log M-\log2)/\beta$.
+\hint{$I(\theta;Y)=\frac1M\sum_j\KL{P_j^{\otimes n}}{\bar P}$ with
+$\bar P=\frac1M\sum_kP_k^{\otimes n}$, and the divergence is convex in
+its second argument.}
+\end{exercise}
+
+\begin{exercise}[Cross-entropy]
+\label{entropy:exr:cross-entropy}
+Prove the identity of the machine learning box at the end of the
+chapter, for discrete labels and inputs.
+\end{exercise}
+
+\begin{exercise}[Scaling]
+\label{entropy:exr:scaling}
+Show that $h(AX+b)=h(X)+\log\abs{\det A}$ for invertible $A$, and that
+$h$ of the uniform law on $[0,a]$ is $\log a$, negative for $a<1$.
+\end{exercise}

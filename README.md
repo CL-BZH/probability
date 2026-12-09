@@ -50,7 +50,7 @@ The PDFs are rebuilt by GitHub Actions on every push to `main`:
 | 6 | Concentration in High Dimension | drafted | Vershynin 3–5 |
 | 7 | Uniform Bounds and Generalisation | drafted | Shalev-Shwartz–Ben-David 4–6, 26; Mohri et al. 3 |
 | | **III. Information** | | |
-| 8 | Entropy and Divergence | planned | Cover–Thomas 2, 8, 11 |
+| 8 | Entropy and Divergence | drafted | Cover–Thomas 2, 8, 11 |
 | 9 | Maximum Entropy and Variational Inference | planned | Cover–Thomas 12, Murphy (*Advanced Topics*) 10 |
 | | **IV. Markov Chains and Monte Carlo** | | |
 | 10 | Markov Chains | planned | Levin–Peres 1–2, Grimmett–Stirzaker 6 |
