@@ -16,7 +16,8 @@ Write $a=\pi(x)q(x,y)$ and $b=\pi(y)q(y,x)$. Then
 $\pi(x)q(x,y)\beta(x,y)=\frac{ab}{a+b}$ is symmetric in $(x,y)$, and the
 proof of Theorem~\ref*{book-mcmc:thm:mh} applies unchanged. With
 $r=b/a$, $\beta=\frac r{1+r}\le\min(1,r)=\alpha$ (as $\frac r{1+r}<1$
-and $\frac r{1+r}\le r$). By Peskun's theorem, which we do not prove,
+and $\frac r{1+r}\le r$). By Peskun's theorem (Peskun, \emph{Biometrika}
+60, 1973), which we do not prove,
 fewer rejections give smaller asymptotic variances, so Metropolis's rule
 is the better one.
 
@@ -61,11 +62,18 @@ and $\abs{1-h}<1$ for $0<h<2$. If $X_k\sim\Normal(0,v)$ independent of
 $\xi_k$, then $X_{k+1}\sim\Normal(0,(1-h)^2v+2h)$
 (Proposition~\ref*{book-gaussian:prop:stability}), so $\Normal(0,v)$ is
 stationary when $v=(1-h)^2v+2h$, that is
-$v=\frac{2h}{1-(1-h)^2}=\frac{2h}{2h-h^2}=\frac1{1-h/2}$; it is the only
-stationary law, since $X_k=(1-h)^kX_0+{}$a Gaussian term whose law
-converges. The variance exceeds $1$ by about $h/2$: the discretisation
-inflates the spread. The Metropolis correction of MALA removes the bias at
-every $h$, at the price of rejections.
+$v=\frac{2h}{1-(1-h)^2}=\frac{2h}{2h-h^2}=\frac1{1-h/2}$. It is the only
+stationary law. Let $\mu$ be stationary and $X_0\sim\mu$, independent of the
+$\xi_k$. Then $X_k=(1-h)^kX_0+G_k$ with
+$G_k=\sqrt{2h}\sum_{j<k}(1-h)^{k-1-j}\xi_j\sim\Normal(0,v_k)$, independent
+of $X_0$, and $v_k=2h\sum_{j<k}(1-h)^{2j}\to v$. Since $X_k\sim\mu$, the
+characteristic functions satisfy
+$\varphi_\mu(t)=\varphi_\mu((1-h)^kt)e^{-v_kt^2/2}$ for every $k$; as
+$k\to\infty$, $(1-h)^kt\to0$ and $\varphi_\mu$ is continuous with
+$\varphi_\mu(0)=1$, so $\varphi_\mu(t)=e^{-vt^2/2}$, and $\mu=\Normal(0,v)$
+by uniqueness (\measure{Theorem~14.21}). The variance exceeds $1$ by about
+$h/2$: the discretisation inflates the spread. The Metropolis correction of
+MALA removes the bias at every $h$, at the price of rejections.
 
 % ---------------------------------------------------------------------
 \solution{mcmc:exr:augmentation} Given $\mu=(\mu_1,\mu_2)$, the pairs

@@ -44,14 +44,23 @@ uncountably many $t$.)
 For $a>0$, $\Prob(S_t\ge a)=\Prob(\abs{B_t}\ge a)$ by
 Theorem~\ref*{book-brownian:thm:reflection}, and both $S_t$ and
 $\abs{B_t}$ are non-negative, so they have the same law. Hence
-$\E S_t=\E\abs{B_t}=\sqrt{2t/\pi}$. Next,
-$\Prob(\tau_a>t)=\Prob(S_t<a)=\Prob(\abs Z<a/\sqrt t)\to0$, so
-$\tau_a<\infty$ almost surely. But $\Prob(\abs Z<x)\ge\frac{2x}
-{\sqrt{2\pi}}e^{-x^2/2}$, so for $t\ge a^2$,
-$\Prob(\tau_a>t)\ge c/\sqrt t$ with $c=2ae^{-1/2}/\sqrt{2\pi}$, and
-$\E\tau_a=\int_0^\infty\Prob(\tau_a>t)\dd t=\infty$. Brownian motion
-reaches every level, but it takes forever on average: compare the
-recurrent but not positive recurrent walk on $\Z$.
+$\E S_t=\E\abs{B_t}=\sqrt{2t/\pi}$. Next, for $t>0$, with $\gamma_1$
+the standard normal density and the substitution $z=a/\sqrt s$,
+$\dd z=-\frac a2s^{-3/2}\dd s$,
+\[
+  \Prob(\tau_a\le t)=\Prob(S_t\ge a)=2\int_{a/\sqrt t}^\infty\gamma_1(z)
+  \dd z=\int_0^t\frac a{\sqrt{2\pi s^3}}e^{-a^2/(2s)}\dd s .
+\]
+The law of $\tau_a$ and the measure with this density on $(0,\infty)$ have
+the same distribution function on $(0,\infty)$, and both give $\{0\}$ the
+mass $0$ ($\tau_a>0$ by continuity, as $B_0=0<a$), so they are equal
+(Proposition~\ref*{book-vectors:prop:cdf} in dimension $1$). The density is
+equivalent to $a/\sqrt{2\pi s^3}$ as $s\to\infty$: its integral is $1$, so
+$\tau_a<\infty$ almost surely, but $s$ times it decays like $s^{-1/2}$, not
+integrable, so $\E\tau_a=\infty$, as found in the pitfall after
+Proposition~\ref*{book-brownian:prop:exit}. Brownian motion reaches every
+level, but it takes forever on average: compare the recurrent but not
+positive recurrent walk on $\Z$.
 
 % ---------------------------------------------------------------------
 \solution{brownian:exr:laplace}

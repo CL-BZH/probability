@@ -14,9 +14,12 @@ the level sets of an energy.}
 \begin{essthm}[2]{Convergence of MCMC (quoted)}{mcmc:thm:convergence}
 Let $K$ be a transition kernel on $\R^d$ with stationary law $\pi$,
 $\pi$-irreducible (every set of positive $\pi$-measure is reached with
-positive probability from every start) and aperiodic. Then for
-$\pi$-almost every $x$, $\TV{K^n(x,\cdot)-\pi}\to0$, and for $f\in
-L^1(\pi)$, $\frac1n\sum_{k<n}f(X_k)\to\int f\dd\pi$ almost surely.
+positive probability from every start, \bk{mcmc:def:irreducible}). For
+$f\in L^1(\pi)$, $\frac1n\sum_{k<n}f(X_k)\to\int f\dd\pi$ almost surely,
+for $\pi$-almost every starting point. If moreover $K$ is aperiodic (no
+cycle of sets $E_0,\dots,E_{p-1}$, $p\ge2$, visited in turn with
+probability $1$), then $\TV{K^n(x,\cdot)-\pi}\to0$ for $\pi$-almost every
+$x$ (Tierney 1994, Theorems~1 and~3).
 \end{essthm}
 
 \begin{essdef}[3]{Metropolis--Hastings}{mcmc:def:mh}
@@ -47,8 +50,10 @@ balance.
 \end{essproof}
 
 \begin{essthm}[3]{Gibbs updates are reversible}{mcmc:prop:gibbs}
-The kernel that replaces $x_j$ by a draw from $\pi(\cdot\cond x_{-j})$
-and keeps $x_{-j}$ is reversible with respect to $\pi$: it is
+Let $\pi$ be a density of $x=(x_1,\dots,x_k)$, by blocks, with full
+conditional densities $\pi(x_j\cond x_{-j})$. The kernel that replaces
+$x_j$ by a draw from $\pi(\cdot\cond x_{-j})$ and keeps $x_{-j}$ is
+reversible with respect to $\pi$: it is
 Metropolis--Hastings with proposal $\pi(y_j\cond x_{-j})$, whose
 acceptance probability is always $1$.
 \end{essthm}
@@ -56,8 +61,9 @@ acceptance probability is always $1$.
 \begin{essex}[3]{Gibbs sampling a correlated Gaussian}{mcmc:ex:gibbs}
 For $\pi=\Normal(0,\Sigma)$ in $\R^2$ with unit variances and
 correlation $\rho$, the conditionals are $x_1\cond x_2\sim\Normal(\rho
-x_2,1-\rho^2)$ and symmetrically. After a full sweep, $x_1'=\rho^2x_1+
-\eta$ with independent $\eta\sim\Normal(0,1-\rho^4)$: an autoregressive
+x_2,1-\rho^2)$ and symmetrically. A sweep updates $x_1$, then $x_2$;
+from one sweep to the next, $x_1'=\rho^2x_1+\eta$ with $\eta\sim
+\Normal(0,1-\rho^4)$ independent of the past: an autoregressive
 sequence. For $\rho=0.95$, successive samples are almost identical; the
 sampler crosses a narrow diagonal ridge in small axis-parallel steps.
 \end{essex}
@@ -82,8 +88,9 @@ The Euler step of the Langevin diffusion $\dd X_t=\nabla\log\pi(X_t)
 $\xi\sim\Normal(0,I)$. Used as is, it is the unadjusted Langevin
 algorithm, biased by order $h$; with the Metropolis--Hastings
 correction it is MALA, exactly reversible. In high dimension MALA can
-use $h$ of order $d^{-1/3}$, against steps of size $d^{-1/2}$ for
-random walk Metropolis (quoted).
+use $h$ of order $d^{-1/3}$, that is moves of size $d^{-1/6}$, against
+moves of size $d^{-1/2}$ for random walk Metropolis (Roberts--Rosenthal
+and Roberts--Gelman--Gilks, quoted).
 \end{essdef}
 
 \begin{essthm}[2]{Leapfrog}{mcmc:lem:leapfrog}
@@ -136,7 +143,9 @@ A target $\tilde\pi$ known up to a constant.
 
 \begin{essexercises}
 \begin{tight}
-  \item \exr{mcmc:exr:finite}: Metropolis--Hastings on a finite set
+  \item \exr{mcmc:exr:finite}: on a finite set with a symmetric
+        proposal $Q$, the transition matrix of Metropolis--Hastings
+        satisfies detailed balance and is irreducible when $Q$ is
         (\stars{3}).
   \item \exr{mcmc:exr:barker}: Barker's rule is reversible but rejects
         more often (\stars{1}).

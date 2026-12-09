@@ -46,13 +46,16 @@ M, n = 20000, 2 ** 8
 dB = rng.standard_normal((M, n)) / np.sqrt(n)
 Bk = np.cumsum(dB, axis=1) - dB         # B at the left end points
 I = np.sum(Bk * dB, axis=1)
-edges = np.linspace(-0.5, 3.0, 71)
-dens = np.histogram(I, bins=edges, density=True)[0]
+edges = np.linspace(-0.75, 3.0, 76)          # bins of width 0.05
+counts = np.histogram(I, bins=edges)[0]
+dens = counts / (M * (edges[1] - edges[0]))  # normalised by all M paths
 lines = ["left d"] + ["%.4f %.4f" % (edges[j], dens[j])
                       for j in range(len(dens))]
 lines.append("%.4f 0" % edges[-1])
 open(OUT + "ito-hist.dat", "w").write("\n".join(lines) + "\n")
-macros.update({"itomean": I.mean(), "itosecond": np.mean(I ** 2)})
+macros.update({"itomean": I.mean(), "itosecond": np.mean(I ** 2),
+               "itopaths": M,
+               "itoout": np.mean((I < edges[0]) | (I >= edges[-1]))})
 
 y = np.linspace(-0.49, 3.0, 300)
 u = 2 * y + 1                           # Z^2 = 2y + 1

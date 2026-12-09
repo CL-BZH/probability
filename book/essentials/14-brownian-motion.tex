@@ -41,8 +41,11 @@ converges in law to Brownian motion (Donsker, quoted).
 If $B$ is a Brownian motion and $c>0$, then $-B$ and $(c^{-1/2}B_{ct})_t$
 are Brownian motions (\bk{brownian:prop:scaling}). For every $s\ge0$,
 $(B_{s+t}-B_s)_t$ is a Brownian motion independent of $\mathcal F_s=
-\sigma(B_u,u\le s)$. The same holds at a stopping time $\tau$, given
-$\tau<\infty$ (strong Markov property, quoted).
+\sigma(B_u,u\le s)$. At a stopping time $\tau$ with
+$\Prob(\tau<\infty)>0$: under $\Prob(\cdot\cond\tau<\infty)$,
+$(B_{\tau+t}-B_\tau)_t$ is a Brownian motion independent of
+$\mathcal F_\tau$ (strong Markov property, quoted). Hitting times of
+closed sets are stopping times (\bk{brownian:lem:hitting}).
 \end{essthm}
 
 \begin{essthm}[3]{Brownian martingales}{brownian:prop:martingales}
@@ -71,13 +74,15 @@ Let $a>0$, $\tau_a=\inf\{t:B_t=a\}$ and $S_t=\max_{s\le t}B_s$. For
 $b\le a$, $\Prob(S_t\ge a,B_t\le b)=\Prob(B_t\ge2a-b)$, and $\Prob(S_t\ge
 a)=2\Prob(B_t\ge a)=\Prob(\abs{B_t}\ge a)$. So $S_t$ has the law of
 $\abs{B_t}$, and $\tau_a<\infty$ almost surely but $\E\tau_a=\infty$
-(\exr{brownian:exr:maximum}).
+(\bk{brownian:sec:markov}, pitfall).
 \end{essthm}
 
 \begin{essproof}[2]{Reflect after the first passage}{brownian:thm:reflection}
-The setting is that of \bk{brownian:thm:reflection}. By the strong
-Markov property, $W=(B_{\tau_a+u}-a)_u$ is a Brownian motion independent
-of $\tau_a$, and so is $-W$. On $\{\tau_a\le t\}$, $B_t=a+W_{t-\tau_a}$;
+The setting is that of \bk{brownian:thm:reflection}. By the strong Markov
+property, given $\tau_a<\infty$, $W=(B_{\tau_a+u}-a)_u$ is a Brownian motion
+independent of $\tau_a$, and so is $-W$: the pairs $(\tau_a,W)$ and
+$(\tau_a,-W)$ have the same law on $[0,\infty)\times C([0,\infty))$
+(\bk{brownian:lem:path-space}). On $\{\tau_a\le t\}$, $B_t=a+W_{t-\tau_a}$;
 replacing $W$ by $-W$ maps $\{B_t\le b\}$ to $\{B_t\ge2a-b\}$, an event
 contained in $\{\tau_a\le t\}$.
 \end{essproof}
@@ -85,18 +90,21 @@ contained in $\{\tau_a\le t\}$.
 \esssection{Roughness of the paths}
 
 \begin{essthm}[3]{Quadratic variation}{brownian:thm:qv}
-Let $\Pi_n$ be partitions of $[0,t]$ with mesh $\abs{\Pi_n}\to0$, and
-$Q_n=\sum_k(B_{t_{k+1}}-B_{t_k})^2$ over $\Pi_n$. Then $Q_n\to t$ in
-$L^2$: $\E Q_n=t$ and $\Var Q_n=2\sum_k\delta_k^2\le2t\abs{\Pi_n}$, the
-increments being independent with $\Var\Delta_k^2=2\delta_k^2$. Along
+Let $\Pi_n=\{0=t_0<\dots<t_{k_n}=t\}$ be partitions of $[0,t]$ with
+mesh $\abs{\Pi_n}=\max_k\delta_k\to0$, $\delta_k=t_{k+1}-t_k$, and
+$Q_n=\sum_k\Delta_k^2$ with $\Delta_k=B_{t_{k+1}}-B_{t_k}$. Then
+$Q_n\to t$ in $L^2$: $\E Q_n=t$ and $\Var Q_n=2\sum_k\delta_k^2\le
+2t\abs{\Pi_n}$, the increments being independent with
+$\Var\Delta_k^2=2\delta_k^2$. Along
 dyadic partitions the convergence is almost sure
 (\exr{brownian:exr:qv-as}).
 \end{essthm}
 
 \begin{essthm}[3]{Infinite length}{brownian:cor:length}
 Almost surely, a Brownian path on $[0,t]$, $t>0$, has infinite total
-variation: $Q_n\le\max_k\abs{\Delta_k}\cdot V$ with $V$ the total
-variation and $\max_k\abs{\Delta_k}\to0$ by uniform continuity, so a
+variation: along dyadic partitions, $Q_n\to t$ along a subsequence
+almost surely, while $Q_n\le\max_k\abs{\Delta_k}\cdot V$ with $V$ the
+total variation and $\max_k\abs{\Delta_k}\to0$ by uniform continuity, so a
 finite $V$ would force $Q_n\to0$. At a fixed time the path is not
 differentiable (\exr{brownian:exr:not-differentiable}).
 \end{essthm}
@@ -136,8 +144,9 @@ A stopping time $\tau$ (exit from an interval, first passage).
         Gaussian with kernel $\min(s,t)$ (\stars{2}).
   \item \exr{brownian:exr:integral}: $\int_0^1B_t\dd t\sim\Normal(0,
         \frac13)$ (\stars{2}).
-  \item \exr{brownian:exr:maximum}: the law of the maximum, and
-        $\E\tau_a=\infty$ (\stars{3}).
+  \item \exr{brownian:exr:maximum}: $S_t$ has the law of $\abs{B_t}$,
+        and $\tau_a$ has the density $\frac a{\sqrt{2\pi s^3}}
+        e^{-a^2/(2s)}$ (\stars{3}).
   \item \exr{brownian:exr:laplace}: $\E e^{-s\tau_a}=e^{-a\sqrt{2s}}$ by
         an exponential martingale (\stars{2}).
   \item \exr{brownian:exr:drift}: exit probabilities with drift

@@ -85,12 +85,30 @@ the publishers' records.
   sample paths of a Gaussian process, *Zeitschrift für
   Wahrscheinlichkeitstheorie und verwandte Gebiete* 26 (1973), 309–316
   (Chapter 3; the paper credits the fact used in the text to Parzen and
-  proves the zero–one law it follows from).
+  proves the zero–one law it follows from); Z. Lukić, J. H. Beder,
+  Stochastic processes with sample paths in reproducing kernel Hilbert
+  spaces, *Transactions of the American Mathematical Society* 353(10)
+  (2001), 3945–3969; I. Steinwart, On the influence of the kernel on the
+  consistency of support vector machines, *Journal of Machine Learning
+  Research* 2 (2001), 67–93 (Chapter 3).
 - M. Kearns, L. Saul, Large deviation methods for approximate
   probabilistic inference, *Proceedings of UAI* (1998), 311–319; V. V.
   Buldygin, K. K. Moskvichova, The sub-Gaussian norm of a binary random
   variable, *Theory of Probability and Mathematical Statistics* 86
   (2013), 33–49 (Chapter 4).
+- E. Shamir, J. Spencer, Sharp concentration of the chromatic number on
+  random graphs G(n,p), *Combinatorica* 7(1) (1987), 121–129;
+  B. Bollobás, The chromatic number of random graphs, *Combinatorica*
+  8(1) (1988), 49–55; A. M. Vershik, S. V. Kerov, Asymptotics of the
+  Plancherel measure of the symmetric group and the limiting form of
+  Young tableaux, *Soviet Mathematics Doklady* 18 (1977), 527–531;
+  B. F. Logan, L. A. Shepp, A variational problem for random Young
+  tableaux, *Advances in Mathematics* 26(2) (1977), 206–222 (Chapter 5).
+- V. A. Marchenko, L. A. Pastur, Distribution of eigenvalues for some
+  sets of random matrices, *Mathematics of the USSR-Sbornik* 1(4)
+  (1967), 457–483; J. Baik, G. Ben Arous, S. Péché, Phase transition of
+  the largest eigenvalue for nonnull complex sample covariance matrices,
+  *Annals of Probability* 33(5) (2005), 1643–1697 (Chapter 6).
 - J. Baik, P. Deift, K. Johansson, On the distribution of the length of
   the longest increasing subsequence of random permutations, *Journal of
   the American Mathematical Society* 12(4) (1999), 1119–1178;
@@ -102,7 +120,12 @@ the publishers' records.
   walk Metropolis algorithms, *Annals of Applied Probability* 7(1)
   (1997), 110–120; G. O. Roberts, J. S. Rosenthal, Optimal scaling of
   discrete approximations to Langevin diffusions, *Journal of the Royal
-  Statistical Society B* 60(1) (1998), 255–268 (Chapter 13).
+  Statistical Society B* 60(1) (1998), 255–268; C. Kipnis, S. R. S.
+  Varadhan, Central limit theorem for additive functionals of reversible
+  Markov processes and applications to simple exclusions,
+  *Communications in Mathematical Physics* 104(1) (1986), 1–19;
+  P. H. Peskun, Optimum Monte-Carlo sampling using Markov chains,
+  *Biometrika* 60(3) (1973), 607–612 (Chapter 13).
 - M. Hutzenthaler, A. Jentzen, P. E. Kloeden, Strong and weak divergence
   in finite time of Euler's method for stochastic differential equations
   with non-globally Lipschitz continuous coefficients, *Proceedings of

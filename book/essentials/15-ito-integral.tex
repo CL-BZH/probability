@@ -19,10 +19,14 @@ integral uses the left point.
 \end{essthm}
 
 \begin{essdef}[3]{Simple and adapted integrands}{ito:def:simple}
-Fix $T>0$. $L^2_{\mathrm{ad}}(T)$ is the space of progressive processes
-$H$ with $\E\int_0^TH_t^2\dd t<\infty$; adapted processes with
-continuous paths are progressive. A simple process is $H=\sum_k\xi_k
-\ind_{(t_k,t_{k+1}]}$ with $\xi_k$ square integrable and $\mathcal
+Fix $T>0$. A process $H$ is progressive if $(s,\omega)\mapsto
+H_s(\omega)$ on $[0,t]\times\Omega$ is $\Borel([0,t])\otimes\mathcal
+F_t$-measurable for every $t\le T$; adapted processes with continuous
+(or left-continuous) paths are progressive. $L^2_{\mathrm{ad}}(T)$ is
+the space of progressive processes $H$ with $\E\int_0^TH_t^2\dd
+t<\infty$, a closed subspace of $L^2(\dd t\otimes\Prob)$. A simple
+process is $H=\sum_k\xi_k\ind_{(t_k,t_{k+1}]}$, for a partition
+$0=t_0<\dots<t_n=T$, with $\xi_k$ square integrable and $\mathcal
 F_{t_k}$-measurable, and $\int_0^tH\dd B=\sum_k\xi_k(B_{t_{k+1}\wedge t}-
 B_{t_k\wedge t})$. Simple processes are dense in $L^2_{\mathrm{ad}}(T)$
 (\bk{ito:lem:density}).
@@ -53,7 +57,11 @@ integral is a martingale; density extends both properties.
 \begin{essthm}[3]{Wiener integrals}{ito:prop:wiener}
 If $f_1,\dots,f_n\in L^2([0,T])$ are deterministic, the vector $(\int_0^T
 f_i\dd B)_i$ is centred Gaussian with covariance $\int_0^Tf_if_j$. In
-particular $\int_0^Tf\dd B\sim\Normal(0,\int_0^Tf^2)$.
+particular $\int_0^Tf\dd B\sim\Normal(0,\int_0^Tf^2)$. For a Brownian
+motion in $\R^d$ (independent coordinates, increments independent of
+the past), integrals against different coordinates are uncorrelated
+(\bk{ito:lem:isometry-d}), and $(\sum_j\int_0^Tf_{ij}\dd B^j)_i$ is
+centred Gaussian with covariance $\sum_j\int_0^Tf_{ij}f_{kj}$.
 \end{essthm}
 
 \esssection{Itô's formula}
@@ -83,8 +91,9 @@ Let $X$ be an Itô process in $\R^n$ and $f\in C^{1,2}([0,\infty)\times
 \]
 with derivatives at $(t,X_t)$. Mnemonic: $\dd t\cdot\dd t=\dd t\cdot
 \dd B^i=0$ and $\dd B^i\cdot\dd B^j=\delta_{ij}\dd t$, so $\dd X^i\dd X^j
-=(HH\tp)_{ij}\dd t$. For real $X,Y$ driven by the same $B$,
-$\dd(XY)=X\dd Y+Y\dd X+HG\dd t$ (\exr{ito:exr:product}).
+=(HH\tp)_{ij}\dd t$. For real $\dd X=K\dd t+H\dd B$ and $\dd Y=L\dd t+
+G\dd B$ driven by the same real $B$, $\dd(XY)=X\dd Y+Y\dd X+HG\dd t$
+(\exr{ito:exr:product}).
 \end{essthm}
 
 \esssection{Change of measure}
@@ -96,8 +105,9 @@ if $\theta$ is deterministic, $Z$ is a martingale with $\E Z_t=1$.
 \end{essthm}
 
 \begin{essthm}[3]{Cameron--Martin and Girsanov}{ito:thm:cameron-martin}
-Let $\theta\in L^2([0,T])$ be deterministic and $\mathbb Q=Z_T\cdot
-\Prob$. Under $\mathbb Q$, $W_t=B_t-\int_0^t\theta\dd s$ is a Brownian
+Let $\theta\in L^2([0,T])$ be deterministic, $Z_T$ the exponential
+martingale of \bk{ito:prop:exponential} at time $T$, and $\mathbb Q=
+Z_T\cdot\Prob$. Under $\mathbb Q$, $W_t=B_t-\int_0^t\theta\dd s$ is a Brownian
 motion; equivalently $\E F(B+\int_0^\cdot\theta)=\E[F(B)Z_T]$ for
 measurable $F\ge0$ on $C([0,T])$. Girsanov's theorem extends this to
 progressive $\theta$ with $\E\exp(\frac12\int_0^T\theta^2\dd s)<\infty$
@@ -118,6 +128,9 @@ finite-dimensional laws determine the law of the path.
 For deterministic $\theta\in L^2([0,T])$, let $\Prob_\theta$ be the law
 on $C([0,T])$ of $B+\int_0^\cdot\theta$. Then $\KL{\Prob_\theta}
 {\Prob_0}=\frac12\int_0^T\theta_t^2\dd t$: the energy of the drift.
+Under Novikov's condition and $\E_{\mathbb Q}\int_0^T\theta^2<\infty$,
+$\KL{\mathbb Q}{\Prob}=\frac12\E_{\mathbb Q}\int_0^T\theta_t^2\dd t$ on
+$\mathcal F_T$ (\bk{ito:prop:kl-girsanov}).
 \end{essthm}
 
 \begin{essthm}[3]{Ornstein--Uhlenbeck process}{ito:prop:ou}
@@ -169,14 +182,15 @@ An Itô process $\dd X=K\dd t+H\dd B$ and a smooth $f(t,x)$.
 \begin{tight}
   \item \exr{ito:exr:parts}: $\int_0^ts\dd B_s=tB_t-\int_0^tB_s\dd s$
         (\stars{2}).
-  \item \exr{ito:exr:moments}: Gaussian moments by Itô's formula
-        (\stars{3}).
+  \item \exr{ito:exr:moments}: $\E B_t^{2k}=(2k-1)(2k-3)\cdots1\cdot
+        t^k$ by Itô's formula (\stars{3}).
   \item \exr{ito:exr:harmonic}: solutions of $\partial_tf+\frac12
         \partial_{xx}f=0$ give martingales (\stars{2}).
   \item \exr{ito:exr:stratonovich}: midpoint sums converge to
         $\frac12B_t^2$ (\stars{2}).
-  \item \exr{ito:exr:ou}: the Ornstein--Uhlenbeck variance from an
-        ordinary differential equation (\stars{3}).
+  \item \exr{ito:exr:ou}: the second moment $v(t)=\E X_t^2$ of the
+        Ornstein--Uhlenbeck process solves
+        $v'=-2\theta v+\sigma^2$ (\stars{3}).
   \item \exr{ito:exr:importance}: importance sampling on paths by
         Cameron--Martin (\stars{2}).
 \end{tight}

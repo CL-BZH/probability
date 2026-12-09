@@ -54,19 +54,38 @@ from $A$ to $B$ is as likely as a step from $B$ to $A$. Taking
 $B=\R^d$ shows that a reversible $\pi$ is stationary, exactly as in
 \cref{markov:prop:reversible}.
 
-The theory of \cref{ch:markov} extends to such chains, with
-irreducibility defined with respect to $\pi$ (every set of positive
-$\pi$-measure is reached with positive probability from every
-starting point). We quote the result that justifies MCMC.
+The theory of \cref{ch:markov} extends to such chains, with the
+following definitions. $K^n$ is the $n$-step kernel,
+$K^{n+1}(x,A)=\int K(y,A)\,K^n(x,\dd y)$.
+
+\begin{definition}[Irreducibility and aperiodicity]
+\label{mcmc:def:irreducible}
+Let $\pi$ be a probability on $\R^d$. A Markov kernel $K$ is
+\emph{$\pi$-irreducible} if for every $x$ and every Borel $A$ with
+$\pi(A)>0$ there is $n\ge1$ with $K^n(x,A)>0$. A $\pi$-irreducible $K$
+with stationary law $\pi$ is \emph{periodic} if there are $p\ge2$ and
+disjoint Borel sets $E_0,\dots,E_{p-1}$ with $\pi(E_0)>0$ and
+$K(x,E_{i+1})=1$ for every $x\in E_i$, indices modulo $p$; it is
+\emph{aperiodic} otherwise.
+\end{definition}
+
+For a countable state space with $\pi>0$ everywhere, these are the
+irreducibility and aperiodicity of \cref{ch:markov}. We quote the
+result that justifies MCMC.
 
 \begin{theorem}[Convergence of MCMC]
 \label{mcmc:thm:convergence}
-Let $K$ have stationary law $\pi$, be $\pi$-irreducible and aperiodic. Then
-for $\pi$-almost every $x$, $\TV{K^n(x,\cdot)-\pi}\to0$, and for every $f$
-with $\int\abs f\dd\pi<\infty$, $\frac1n\sum_{k<n}f(X_k)\to\int f\dd\pi$
-almost surely, for $\pi$-almost every starting point. (Tierney, \emph{Annals
-of Statistics} 1994; see Gamerman--Lopes, Chapter~4, and Rosenthal, \emph{A
-First Look at Stochastic Processes}, Sections~2.6 and~4.8.)
+Let $K$ have stationary law $\pi$ and be $\pi$-irreducible.
+\begin{enumerate}
+  \item For every $f$ with $\int\abs f\dd\pi<\infty$,
+        $\frac1n\sum_{k<n}f(X_k)\to\int f\dd\pi$ almost surely, for
+        $\pi$-almost every starting point $X_0=x$.
+  \item If $K$ is aperiodic, $\TV{K^n(x,\cdot)-\pi}\to0$ for
+        $\pi$-almost every $x$.
+\end{enumerate}
+(Tierney, \emph{Annals of Statistics} 22, 1994, Theorems~1 and~3; see
+Gamerman--Lopes, Chapter~4, and Rosenthal, \emph{A First Look at
+Stochastic Processes}, Sections~2.6 and~4.8.)
 \end{theorem}
 
 For the algorithms below, irreducibility and aperiodicity hold under
@@ -166,13 +185,14 @@ from runs of $2\cdot10^6$ steps; data from \texttt{tools/mcmc\_data.py}.}
 \end{figure}
 
 \begin{pitfall}[Acceptance rate is not efficiency]
-A high acceptance rate is no sign of a good sampler: small steps are
-almost always accepted and go nowhere (\cref{mcmc:fig:rwm}). For random
-walk Metropolis on targets that are products of many identical factors,
-the optimal acceptance rate tends to $0.234$ as the dimension grows,
-with a step size of order $d^{-1/2}$ (a theorem of Roberts, Gelman and
-Gilks, which we do not prove): in high dimension, random walks must take
-small steps, and need of order $d$ steps to move across the target.
+A high acceptance rate is no sign of a good sampler: small steps are almost
+always accepted and go nowhere (\cref{mcmc:fig:rwm}). For random walk
+Metropolis on targets that are products of many identical factors, the
+optimal acceptance rate tends to $0.234$ as the dimension grows, with a step
+size of order $d^{-1/2}$ (Roberts, Gelman and Gilks, \emph{Ann. Appl.
+Probab.} 7, 1997, Theorem~1.1, which we do not prove): in high dimension,
+random walks must take small steps, and need of order $d$ steps to move
+across the target.
 \end{pitfall}
 
 % =====================================================================
@@ -221,16 +241,18 @@ on the latent variables makes the parameters conditionally conjugate
 
 \begin{example}[Gibbs sampling a correlated Gaussian]
 \label{mcmc:ex:gibbs}
-Let $\pi=\Normal(0,\Sigma)$ in $\R^2$ with unit variances and
-correlation $\rho$. By \cref{gaussian:ex:bivariate}, the conditionals
-are $x_1\cond x_2\sim\Normal(\rho x_2,1-\rho^2)$ and symmetrically.
-After a full sweep, $x_1'=\rho x_2'+\dots=\rho^2x_1+$ independent noise:
-the first coordinate is an autoregressive sequence with coefficient
-$\rho^2$ (\cref{mcmc:exr:gibbs-gauss}). For $\rho=0.95$, $\rho^2=0.9025$
-and successive samples are almost identical: the sampler moves along the
-axes, in small steps across a narrow diagonal ridge
-(\cref{mcmc:fig:gibbs}). Reparametrising to decorrelate the blocks, or
-updating them jointly, is the remedy.
+Let $\pi=\Normal(0,\Sigma)$ in $\R^2$ with unit variances and correlation
+$\rho$. By \cref{gaussian:ex:bivariate}, the conditionals are $x_1\cond
+x_2\sim\Normal(\rho x_2,1-\rho^2)$ and symmetrically. A sweep updates $x_1$,
+then $x_2$: $x_1'=\rho x_2+s\xi$ and $x_2'=\rho x_1'+s\eta$, with
+$s=\sqrt{1-\rho^2}$ and independent standard normal $\xi,\eta$. At the next
+sweep, $x_1''=\rho x_2'+s\xi'=\rho^2x_1'+\rho s\eta+s\xi'$: from sweep to
+sweep, the first coordinate is an autoregressive sequence with coefficient
+$\rho^2$ (\cref{mcmc:exr:gibbs-gauss}). For $\rho=0.95$, $\rho^2=0.9025$ and
+successive samples are almost identical: the sampler moves along the axes,
+in small steps across a narrow diagonal ridge (\cref{mcmc:fig:gibbs}).
+Reparametrising to decorrelate the blocks, or updating them jointly, is the
+remedy.
 \end{example}
 
 \begin{figure}[ht]
@@ -293,8 +315,8 @@ algorithm} (MALA), exactly reversible with respect to $\pi$ by
 \cref{mcmc:thm:mh}. In high dimension MALA can use $h$ of order
 $d^{-1/3}$, that is moves of size $d^{-1/6}$ and about $d^{1/3}$ steps
 to cross the target, against moves of size $d^{-1/2}$ and about $d$
-steps for random walk Metropolis (a result of Roberts and Rosenthal,
-quoted): gradients buy speed.
+steps for random walk Metropolis (Roberts and Rosenthal, \emph{J. R.
+Stat. Soc. B} 60, 1998, Theorem~1, quoted): gradients buy speed.
 
 % =====================================================================
 \section{How good are the averages?}
@@ -338,7 +360,8 @@ $\rho_j=a^j$ and $\tau_{\mathrm{int}}=\frac{1+a}{1-a}$
 (\cref{mcmc:exr:ar1}): about $19.5$ for the Gibbs sampler of
 \cref{mcmc:ex:gibbs} with $\rho=0.95$, where $a=\rho^2$. A central limit
 theorem holds with this variance for reversible chains with
-$\tau_{\mathrm{int}}<\infty$ (Kipnis--Varadhan; quoted), which justifies
+$\tau_{\mathrm{int}}<\infty$ (Kipnis and Varadhan, \emph{Comm. Math.
+Phys.} 104, 1986; quoted), which justifies
 error bars $\hat\sigma\sqrt{\tau_{\mathrm{int}}/N}$, with
 $\tau_{\mathrm{int}}$ estimated from the empirical autocorrelations
 truncated where they become noise.
@@ -362,8 +385,12 @@ Hamiltonian Monte Carlo makes long, nearly deterministic moves that
 still leave $\pi$ invariant. Add a \emph{momentum} $p\in\R^d$,
 independent of $x$ and $\Normal(0,I)$, and consider the joint density
 $\bar\pi(x,p)\propto e^{-H(x,p)}$ with the \emph{Hamiltonian}
-$H(x,p)=U(x)+\frac12\norm p^2$, $U=-\log\tilde\pi$. Hamilton's equations
-$\dot x=p$, $\dot p=-\nabla U(x)$ conserve $H$; their numerical
+$H(x,p)=U(x)+\frac12\norm p^2$, $U=-\log\tilde\pi$, where $\tilde\pi$
+is the target density up to a constant, assumed positive and of class
+$C^2$. Hamilton's equations $\dot x=p$, $\dot p=-\nabla U(x)$ conserve
+$H$: along a solution,
+$\frac{\dd}{\dd t}H(x,p)=\nabla U(x)\cdot\dot x+p\cdot\dot p=
+\nabla U(x)\cdot p-p\cdot\nabla U(x)=0$. Their numerical
 integration by the \emph{leapfrog} scheme with step $h$,
 \[
   p_{1/2}=p-\tfrac h2\nabla U(x),\qquad x'=x+hp_{1/2},\qquad
@@ -385,7 +412,9 @@ Each of the three substeps is a \emph{shear}: it adds to one block a
 function of the other, $(x,p)\mapsto(x,p+g(x))$ or
 $(x,p)\mapsto(x+hp,p)$; its Jacobian matrix is block triangular with
 identity blocks on the diagonal, of determinant $1$, and so is $F$ up to
-sign. By the chain rule the composition has determinant $\pm1$. For the
+sign. Each substep is $C^1$ with a $C^1$ inverse (subtract instead of
+add), so $\Phi$ is a $C^1$ diffeomorphism of $\R^{2d}$, and by the chain
+rule its Jacobian determinant is $\pm1$. For the
 involution, check one leapfrog step: starting from $(x',-p')$, the
 first half step gives $-p'-\frac h2\nabla U(x')=-p_{1/2}$, the position
 step gives $x'-hp_{1/2}=x$, and the last half step gives
@@ -396,10 +425,11 @@ $\Psi\circ F\circ\Psi=F$ for $L$ steps, that is $\Phi\circ\Phi=\id$.
 
 \begin{theorem}[Hamiltonian Monte Carlo]
 \label{mcmc:thm:hmc}
-From $x$: draw $p\sim\Normal(0,I)$, compute $(x^*,p^*)=\Phi(x,p)$, and
-move to $x^*$ with probability
-$\min(1,e^{H(x,p)-H(x^*,p^*)})$, otherwise stay at $x$. This leaves
-$\pi$ invariant.
+Let $\pi$ have a positive $C^2$ density proportional to $\tilde\pi$, and
+$\Phi$ as in \cref{mcmc:lem:leapfrog}. From $x$: draw
+$p\sim\Normal(0,I)$, compute $(x^*,p^*)=\Phi(x,p)$, and move to $x^*$
+with probability $\min(1,e^{H(x,p)-H(x^*,p^*)})$, otherwise stay at $x$.
+This leaves $\pi$ invariant.
 \end{theorem}
 
 \begin{proof}
@@ -409,8 +439,9 @@ $\alpha(z)=\min(1,\bar\pi(\Phi z)/\bar\pi(z))$ is reversible with
 respect to $\bar\pi$. Indeed, for Borel $A,B$, the moving part gives
 $\int\ind_A(z)\ind_B(\Phi z)\alpha(z)\bar\pi(z)\dd z$, and
 $\alpha(z)\bar\pi(z)=\min(\bar\pi(z),\bar\pi(\Phi z))$ is invariant
-under $z\mapsto\Phi z$. The change of variables $w=\Phi z$, with
-Jacobian $1$ and $\Phi(w)=z$ (\cref{mcmc:lem:leapfrog}), turns the
+under $z\mapsto\Phi z$. The change of variables $w=\Phi z$
+(\measure{Theorem~8.17}), with $\abs{\det D\Phi}=1$ and $\Phi(w)=z$
+(\cref{mcmc:lem:leapfrog}), turns the
 integral into $\int\ind_A(\Phi w)\ind_B(w)\alpha(w)\bar\pi(w)\dd w$,
 the same expression with $A$ and $B$ exchanged; the staying part is
 symmetric.
