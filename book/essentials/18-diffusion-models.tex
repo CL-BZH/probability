@@ -1,0 +1,166 @@
+% Essentials of Chapter 18: Diffusion Models
+\esschapter{ch:diffusion}{Diffusion Models}{A linear SDE turns data into
+Gaussian noise, with explicit Gaussian transitions. Running it backwards
+needs one unknown, the score $\nabla\log p_t$ of the noisy marginals,
+which is the conditional mean of the rescaled noise given the noisy
+point (Tweedie). Regressing the added noise on the noisy point
+(denoising score matching) learns it; the reversed SDE or the
+probability flow ODE turns fresh noise into samples, and with
+likelihood weighting the training loss bounds the divergence from the
+data law.}
+
+\esssection{Noising and the score}
+
+\begin{essthm}[3]{Variance-preserving process}{diffusion:prop:vp}
+Let $\beta\colon[0,T]\to(0,\infty)$ be continuous, $X_0\sim p_0$ with
+$\E\norm{X_0}^2<\infty$ independent of a Brownian motion $B$ in $\R^n$,
+and $\dd X_t=-\frac12\beta(t)X_t\dd t+\sqrt{\beta(t)}\dd B_t$. With
+$\alpha_t=\exp(-\frac12\int_0^t\beta)$ and $\sigma_t^2=1-\alpha_t^2$,
+$X_t=\alpha_tX_0+\sigma_tZ_t$ with $Z_t\sim\Normal(0,I_n)$ independent of
+$X_0$. As $\alpha_t\to0$, $p_t$ tends to $\Normal(0,I_n)$
+(\exr{diffusion:exr:forgetting}).
+\end{essthm}
+
+\begin{essthm}[3]{Tweedie's formula}{diffusion:prop:tweedie}
+In the setting of \bk{diffusion:prop:vp}, for $t>0$ and every $x$,
+\[
+  \nabla\log p_t(x)=-\frac1{\sigma_t}\E[Z\cond X_t=x],\qquad
+  \E[X_0\cond X_t=x]=\frac{x+\sigma_t^2\nabla\log p_t(x)}{\alpha_t} :
+\]
+the score is a denoiser. For an empirical $p_0$, the denoiser is a
+softmax-weighted average of the training points
+(\exr{diffusion:exr:memorisation}).
+\end{essthm}
+
+\begin{essthm}[3]{Time reversal}{diffusion:thm:reversal}
+For a forward equation $\dd X_t=b(t,X_t)\dd t+g(t)\dd B_t$ whose
+marginal densities $p\in C^{1,2}((0,T]\times\R^n)$ solve its
+Fokker--Planck equation and are positive, $q_s=p_{T-s}$ solves the
+Fokker--Planck equation of
+\[
+  \dd Y_s=\bigl(-b(T-s,Y_s)+g(T-s)^2\nabla\log p_{T-s}(Y_s)\bigr)\dd s
+  +g(T-s)\dd\bar B_s .
+\]
+Started from $p_T$, the reversed equation has the marginals $p_{T-s}$
+when its Fokker--Planck equation has a unique solution; that the whole
+path reverses is a theorem of Anderson, Haussmann and Pardoux (quoted).
+\end{essthm}
+
+\begin{essproof}[2]{Compare two Fokker--Planck equations}{diffusion:thm:reversal}
+The setting is that of \bk{diffusion:thm:reversal}. Reversing time gives
+$\partial_sq=\nabla\cdot(bq)-\frac12g^2\Delta q$. With drift $\tilde b=
+-b+g^2\nabla\log q$, the Fokker--Planck operator is $\nabla\cdot(bq)-
+g^2\nabla\cdot(q\nabla\log q)+\frac12g^2\Delta q$, and $q\nabla\log q=
+\nabla q$ turns it into the same expression.
+\end{essproof}
+
+\begin{essthm}[3]{Probability flow ODE}{diffusion:prop:flow}
+Under the assumptions of \bk{diffusion:thm:reversal}, $p$ solves the
+continuity equation $\partial_tp+\nabla\cdot(vp)=0$ for $v=b-\frac12g^2
+\nabla\log p_t$. When that equation determines the law, integrating
+$\dot x=v(t,x)$ backwards from a sample of $p_T$ gives a sample of
+$p_0$ with no noise (a continuous normalising flow), and $\log p_0(x_0)=
+\log p_T(x_T)+\int_0^T\nabla\cdot v(t,x_t)\dd t$ gives exact
+likelihoods.
+\end{essthm}
+
+\esssection{Learning the score}
+
+\begin{essthm}[2]{Implicit score matching}{diffusion:prop:implicit}
+If $p$ is a positive $C^1$ density and $s$ a $C^1$ field with
+$\E\norm{s(X)}^2$, $\E\norm{\nabla\log p(X)}^2$ finite and $ps$ decaying
+fast enough to integrate by parts, then $\E\norm{s(X)-\nabla\log p(X)}^2
+=\E[\norm{s(X)}^2+2\nabla\cdot s(X)]+\E\norm{\nabla\log p(X)}^2$: the
+score can be fitted without knowing it, at the cost of a divergence.
+\end{essthm}
+
+\begin{essthm}[3]{Denoising score matching}{diffusion:thm:dsm}
+Let $X_t=\alpha_tX_0+\sigma_tZ$ with $t>0$, and $s$ measurable with
+$\E\norm{s(X_t)}^2<\infty$. Then
+\[
+  \E\Bigl\|s(X_t)+\frac Z{\sigma_t}\Bigr\|^2
+  =\E\bigl\|s(X_t)-\nabla\log p_t(X_t)\bigr\|^2+C_t,
+\]
+with $C_t$ free of $s$; the minimisers are the versions of $\nabla\log
+p_t$. With $s_\theta=-\eps_\theta/\sigma_t$, the network predicts the
+noise, trained on $\E\lambda(t)\norm{\eps_\theta(t,\alpha_tX_0+\sigma_tZ)
+-Z}^2$.
+\end{essthm}
+
+\begin{essproof}[3]{Tweedie and Pythagoras}{diffusion:thm:dsm}
+The setting is that of \bk{diffusion:thm:dsm}. By Tweedie,
+$\nabla\log p_t(X_t)=\E[-Z/\sigma_t\cond X_t]$, the orthogonal
+projection of $-Z/\sigma_t$ on the square integrable functions of $X_t$.
+So $s(X_t)-\nabla\log p_t(X_t)$ is orthogonal to $\nabla\log p_t(X_t)+
+Z/\sigma_t$, and Pythagoras gives the identity.
+\end{essproof}
+
+\begin{essthm}[2]{Divergence bound}{diffusion:thm:bound}
+Let $q_\theta$ be the law at time $T$ of the reversed equation with the
+learned score $s_\theta$, started from $\pi_T$. If Girsanov's theorem
+applies to the two reversed equations and the reversed process has, as
+a path, the law of the reversed equation from $p_T$, then
+\[
+  \KL{p_0}{q_\theta}\le\KL{p_T}{\pi_T}+\frac12\int_0^Tg(t)^2\,
+  \E\bigl\|s_\theta(t,X_t)-\nabla\log p_t(X_t)\bigr\|^2\dd t .
+\]
+Chain rule for the divergence, Girsanov for the drift difference, then
+data processing to the endpoint. With weight $\frac12g^2$, denoising
+training minimises this bound.
+\end{essthm}
+
+\begin{essdef}[2]{DDPM}{diffusion:sec:ddpm}
+In discrete time, $X_k=\sqrt{1-\beta_k}X_{k-1}+\sqrt{\beta_k}Z_k$ gives
+$X_k=\sqrt{\bar\alpha_k}X_0+\sqrt{1-\bar\alpha_k}\,\eps$,
+$\bar\alpha_k=\prod_{j\le k}(1-\beta_j)$. Given $X_0$ and $X_k$, $X_{k-1}$
+is Gaussian (\exr{diffusion:exr:ddpm}); replacing $X_0$ by its Tweedie
+estimate from a noise predictor gives the ancestral sampler, to first
+order an Euler--Maruyama step of the reversed SDE.
+\end{essdef}
+
+\begin{essmethod}[3]{build a score-based generative model}
+Data from $p_0$ in $\R^n$.
+\begin{steps}
+  \item Choose a noising SDE with Gaussian transitions, such as the
+        variance-preserving one, long enough that $p_T\approx\Normal
+        (0,I)$.
+  \item Train a noise predictor $\eps_\theta(t,x)$ by regressing $Z$ on
+        $\alpha_tX_0+\sigma_tZ$ over random $t$ (denoising score
+        matching).
+  \item Sample by integrating the reversed SDE (or the probability flow
+        ODE) from $\Normal(0,I)$ with $s_\theta=-\eps_\theta/\sigma_t$.
+  \item Errors come from the initial law, the score and the
+        discretisation; likelihood weighting makes the loss a bound on
+        the divergence.
+\end{steps}
+\end{essmethod}
+
+\begin{esspitfall}
+\begin{tight}
+  \item A perfect score memorises: with $p_0$ the empirical measure of
+        $N$ training points, the exact score drives the sampler to the
+        training points themselves. Trained networks generalise because
+        they do not minimise the empirical loss perfectly.
+  \item The uniform weighting $\lambda=1$ for $\eps_\theta$ often gives
+        better samples, but it is not a bound on the divergence: the
+        likelihood weight $g^2/(2\sigma_t^2)$ is unbounded near $t=0$.
+\end{tight}
+\end{esspitfall}
+
+\begin{essexercises}
+\begin{tight}
+  \item \exr{diffusion:exr:ve}: the variance-exploding process, its
+        reversal and its probability flow (\stars{2}).
+  \item \exr{diffusion:exr:gaussian}: everything in closed form for
+        Gaussian data (\stars{3}).
+  \item \exr{diffusion:exr:forgetting}: the noised law forgets the data
+        (\stars{2}).
+  \item \exr{diffusion:exr:sliced}: sliced score matching avoids the
+        divergence of $s$ (\stars{1}).
+  \item \exr{diffusion:exr:memorisation}: the empirical score memorises
+        (\stars{3}).
+  \item \exr{diffusion:exr:guidance}: classifier-free guidance samples
+        $p_t(x)p_t(c\cond x)^\gamma$, typical of the label but less
+        diverse (\stars{2}).
+\end{tight}
+\end{essexercises}

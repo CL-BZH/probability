@@ -1,0 +1,149 @@
+% Essentials of Chapter 16: Stochastic Differential Equations
+\esschapter{ch:sde}{Stochastic Differential Equations}{With Lipschitz
+coefficients, $\dd X=b(X)\dd t+\sigma(X)\dd B$ has a unique solution,
+built by Picard iteration in the norm $\E\sup\norm\cdot^2$. Linear
+equations have Gaussian solutions with moment equations in closed form.
+A diffusion is seen through its paths (Euler--Maruyama, strong order
+$\frac12$), its expectations (the generator and the backward equation)
+and its law (Fokker--Planck). Langevin dynamics has $\pi\propto e^{-U}$
+as stationary law, and contracts exponentially when $U$ is strongly
+convex.}
+
+\esssection{Existence and linear equations}
+
+\begin{essdef}[3]{Solution of an SDE}{sde:def:solution}
+Let $b\colon\R^n\to\R^n$ and $\sigma\colon\R^n\to\R^{n\times d}$ be
+measurable and $X_0$ $\mathcal F_0$-measurable. A (strong) solution of
+$\dd X_t=b(X_t)\dd t+\sigma(X_t)\dd B_t$ on $[0,T]$ is a continuous
+adapted process with $\sigma(X)$ in $L^2_{\mathrm{ad}}(T)$,
+$\int_0^T\norm{b(X_s)}\dd s<\infty$, and $X_t=X_0+\int_0^tb(X_s)\dd s+
+\int_0^t\sigma(X_s)\dd B_s$ for every $t\le T$, almost surely.
+\end{essdef}
+
+\begin{essthm}[3]{Existence and uniqueness}{sde:thm:existence}
+Assume $\norm{b(x)-b(y)}+\norm{\sigma(x)-\sigma(y)}\le L\norm{x-y}$. For
+every $\mathcal F_0$-measurable $X_0$ with $\E\norm{X_0}^2<\infty$, the
+equation has a solution on $[0,T]$, unique up to indistinguishability,
+and $\E\sup_{t\le T}\norm{X_t}^2\le C(1+\E\norm{X_0}^2)$, with $C$
+depending only on $L$, $T$, $b(0)$ and $\sigma(0)$.
+\end{essthm}
+
+\begin{essproof}[2]{Picard iteration}{sde:thm:existence}
+The setting is that of \bk{sde:thm:existence}. Iterate $X^{k+1}_t=X_0+
+\int_0^tb(X^k)\dd s+\int_0^t\sigma(X^k)\dd B$. The maximal estimate
+$\E\sup_{s\le t}\norm{Y_s}^2\le2T\E\int_0^t\norm K^2+8\E\int_0^t
+\norm H^2$ (Doob's inequality and the isometry,
+\bk{sde:lem:estimate}) gives $D_{k+1}(t)\le C_1\int_0^tD_k$, so
+$D_k(T)\le D_0(T)(C_1T)^k/k!$ and the iterates converge. Uniqueness
+follows from the same estimate and Grönwall's lemma.
+\end{essproof}
+
+\begin{essthm}[3]{Linear SDEs}{sde:prop:linear}
+Let $X_0\sim\Normal(m_0,P_0)$ be $\mathcal F_0$-measurable. The solution
+of $\dd X_t=(AX_t+a)\dd t+S\dd B_t$ is $X_t=e^{At}X_0+\int_0^te^{A(t-s)}
+a\dd s+\int_0^te^{A(t-s)}S\dd B_s$, a Gaussian process with
+$X_t\sim\Normal(m(t),P(t))$, $m'=Am+a$, $P'=AP+PA\tp+SS\tp$. Over a step
+$h$, $X_{t+h}=e^{Ah}X_t+c_h+\eps$ with $\eps\sim\Normal(0,Q_h)$,
+$Q_h=\int_0^he^{As}SS\tp e^{A\tp s}\dd s$, independent of $\mathcal F_t$.
+If the eigenvalues of $A$ have negative real parts, $P(t)\to P_\infty$,
+the solution of $AP+PA\tp+SS\tp=0$.
+\end{essthm}
+
+\esssection{Generator, backward and forward equations}
+
+\begin{essdef}[3]{Generator}{sde:def:generator}
+With $a=\sigma\sigma\tp$, the generator of the equation is
+$Lf=b\cdot\nabla f+\frac12\tr(a\nabla^2f)=\sum_ib_i\partial_if+\frac12
+\sum_{i,j}a_{ij}\partial_{ij}f$ on $C^2(\R^n)$. For $f\in C^2$ with
+compact support, $f(X_t)-f(X_0)-\int_0^tLf(X_s)\dd s$ is a martingale,
+so $\frac{\dd}{\dd t}\E f(X^x_t)|_{t=0}=Lf(x)$ (Dynkin,
+\bk{sde:prop:dynkin}).
+\end{essdef}
+
+\begin{essthm}[3]{Backward equation}{sde:prop:backward}
+In the setting of \bk{sde:thm:existence}, let $u\in C^{1,2}([0,T]\times
+\R^n)$ with $\nabla_xu$ bounded solve $\partial_tu=Lu$ on $(0,T]\times
+\R^n$ with $u(0,\cdot)=f$. Then $u(t,x)=\E f(X^x_t)$: apply Itô's formula
+to $u(t-s,X_s)$, whose $\dd s$ term vanishes.
+\end{essthm}
+
+\begin{essthm}[3]{Forward (Fokker--Planck) equation}{sde:prop:fp}
+Assume $b\in C^1$, $a\in C^2$, and that $X_t$ has a density $p(t,x)$ of
+class $C^{1,2}$. Then $\partial_tp=L^*p=-\sum_i\partial_i(b_ip)+\frac12
+\sum_{i,j}\partial_{ij}(a_{ij}p)$. Stationary densities solve $L^*p=0$.
+\end{essthm}
+
+\begin{essthm}[3]{Euler--Maruyama: strong order one half}{sde:thm:euler}
+The scheme $\hat X_{k+1}=\hat X_k+b(\hat X_k)h+\sigma(\hat X_k)
+\Delta B_k$ on a grid of step $h$ satisfies, under the assumptions of
+\bk{sde:thm:existence}, $\E\max_{k\le N}\norm{X_{t_k}-\hat X_k}^2\le Ch$,
+with $C$ depending on $L$, $T$, $b(0)$, $\sigma(0)$ and $\E\norm{X_0}^2$.
+For expectations of smooth functions the error is of order $h$ (weak
+order $1$, quoted).
+\end{essthm}
+
+\esssection{Langevin dynamics}
+
+\begin{essthm}[3]{Langevin dynamics: stationarity and reversibility}{sde:prop:langevin}
+Let $U\in C^2(\R^n)$ with $\nabla U$ Lipschitz, $\int e^{-U}<\infty$,
+$\pi\propto e^{-U}$, and $\dd X_t=-\nabla U(X_t)\dd t+\sqrt2\dd B_t$, of
+generator $Lf=-\nabla U\cdot\nabla f+\Delta f$. Then $L^*\pi=0$, and for
+$f,g\in C^2$, one with compact support, $\int fLg\dd\pi=-\int\nabla
+f\cdot\nabla g\dd\pi=\int gLf\dd\pi$: $L$ is symmetric in $L^2(\pi)$.
+\end{essthm}
+
+\begin{essthm}[3]{Contraction}{sde:thm:contraction}
+In the setting of \bk{sde:prop:langevin}, assume $\nabla^2U\succeq mI$,
+$m>0$. Two solutions driven by the same Brownian motion satisfy
+$\norm{X_t-Y_t}\le e^{-mt}\norm{X_0-Y_0}$, and for every $1$-Lipschitz
+$g$, $\abs{\E g(X^x_t)-\int g\dd\pi}\le e^{-mt}\int\norm{x-y}\pi(\dd y)$.
+The noise cancels in $X_t-Y_t$, and strong convexity gives
+$\frac{\dd}{\dd t}\norm{X_t-Y_t}^2\le-2m\norm{X_t-Y_t}^2$.
+\end{essthm}
+
+\begin{essmethod}[3]{study a diffusion}
+An SDE $\dd X=b(X)\dd t+\sigma(X)\dd B$.
+\begin{steps}
+  \item Check Lipschitz coefficients for existence and uniqueness.
+  \item If linear, solve with the integrating factor $e^{-At}$; the
+        solution is Gaussian with $m'=Am+a$, $P'=AP+PA\tp+SS\tp$.
+  \item For expectations, write the generator and solve the backward
+        equation, or derive moment equations by Itô's formula.
+  \item For stationary laws, solve $L^*p=0$; simulate with
+        Euler--Maruyama at a step small against the stability limit.
+\end{steps}
+\end{essmethod}
+
+\begin{esspitfall}
+\begin{tight}
+  \item Explicit schemes can explode: Euler--Maruyama for $\dd X=-\theta
+        X\dd t+\sigma\dd B$ diverges in mean square when $h>2/\theta$
+        (\exr{sde:exr:euler-stability}). For drifts growing faster than
+        linearly, such as $-x^3$, the moments of $\hat X_N$ blow up
+        however small $h$ is (quoted); implicit or tamed schemes cure
+        this.
+  \item Without Lipschitz coefficients, solutions can explode or fail to
+        be unique: $\dot x=x^2$ blows up at $t=1$, and $\dot x=3\abs
+        x^{2/3}$ from $0$ has the solutions $0$ and $t^3$
+        (\exr{sde:exr:explosion}).
+  \item Without convexity, convergence can be very slow: in a double
+        well the barrier is crossed at a rate exponentially small in its
+        height (Kramers' law), and a short run may see only one well.
+\end{tight}
+\end{esspitfall}
+
+\begin{essexercises}
+\begin{tight}
+  \item \exr{sde:exr:multiplicative}: geometric Brownian motion, and
+        almost sure against mean-square decay (\stars{3}).
+  \item \exr{sde:exr:kinetic}: kinetic Langevin dynamics as a linear SDE
+        (\stars{2}).
+  \item \exr{sde:exr:exit}: $\E\tau=(r^2-\norm x^2)/d$ for the exit from
+        a ball (\stars{2}).
+  \item \exr{sde:exr:stationary}: stationary densities in one dimension
+        (\stars{2}).
+  \item \exr{sde:exr:hermite}: Hermite polynomials diagonalise the
+        Ornstein--Uhlenbeck generator (\stars{2}).
+  \item \exr{sde:exr:feynman-kac}: the Feynman--Kac formula (\stars{1}).
+\end{tight}
+\end{essexercises}

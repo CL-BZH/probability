@@ -1,0 +1,140 @@
+% Essentials of Chapter 17: Filtering
+\esschapter{ch:filtering}{Filtering}{In a state-space model a hidden Markov
+chain is observed through noise. The filtering law of the current
+state alternates prediction (push the belief through the dynamics) and
+update (Bayes' formula with the new observation), and the product of the
+one-step predictive densities is the likelihood. For linear-Gaussian
+models this is the Kalman filter and the RTS smoother, exact by linear
+algebra; the EKF and UKF approximate by Gaussians; particle filters
+approximate by weighted samples with resampling.}
+
+\esssection{State-space models and the recursions}
+
+\begin{essdef}[3]{State-space model}{filtering:def:ssm}
+A state-space (hidden Markov) model is a pair of processes $(X_k)_{k\ge0}$
+in $\R^n$ and $(Y_k)_{k\ge1}$ in $\R^l$ with joint density
+$p(x_{0:n},y_{1:n})=p_0(x_0)\prod_{k=1}^nf(x_k\cond x_{k-1})g(y_k\cond
+x_k)$: $X$ is a Markov chain with transition density $f$, and given $X$
+the $Y_k$ are independent with densities $g(\cdot\cond X_k)$. Examples:
+the linear-Gaussian model $X_k=AX_{k-1}+W_k$, $Y_k=HX_k+V_k$ (a linear
+SDE observed at discrete times has this form), and stochastic
+volatility, $Y_k=e^{X_k/2}V_k$ (\bk{filtering:ex:sv}).
+\end{essdef}
+
+\begin{essthm}[3]{Bayesian filtering}{filtering:thm:filtering}
+With $p(x_0\cond y_{1:0})=p_0$, for $k\ge1$,
+\begin{align*}
+  p(x_k\cond y_{1:k-1})&=\int f(x_k\cond x_{k-1})\,p(x_{k-1}\cond
+  y_{1:k-1})\dd x_{k-1} &&\text{(prediction)},\\
+  p(x_k\cond y_{1:k})&=\frac{g(y_k\cond x_k)\,p(x_k\cond y_{1:k-1})}
+  {p(y_k\cond y_{1:k-1})} &&\text{(update)},
+\end{align*}
+with $p(y_k\cond y_{1:k-1})=\int g(y_k\cond x)p(x\cond y_{1:k-1})\dd x$,
+and the likelihood is $p(y_{1:n})=\prod_kp(y_k\cond y_{1:k-1})$. On a
+finite state space this is the forward algorithm
+(\exr{filtering:exr:hmm}).
+\end{essthm}
+
+\begin{essthm}[2]{Smoothing}{filtering:prop:smoothing}
+In a state-space model, for $k<n$, the smoothing density is obtained
+backwards from the filtering densities:
+\[
+  p(x_k\cond y_{1:n})=p(x_k\cond y_{1:k})\int\frac{f(x_{k+1}\cond x_k)\,
+  p(x_{k+1}\cond y_{1:n})}{p(x_{k+1}\cond y_{1:k})}\dd x_{k+1} .
+\]
+\end{essthm}
+
+\esssection{The Kalman filter}
+
+\begin{essthm}[3]{Kalman filter}{filtering:thm:kalman}
+In the linear-Gaussian model with $X_0\sim\Normal(m_0,P_0)$, $W_k\sim
+\Normal(0,Q)$, $V_k\sim\Normal(0,R)$ independent and $R$ positive
+definite, the filtering law of $X_k$ is $\Normal(m_k,P_k)$ with
+\begin{align*}
+  m_k^-&=Am_{k-1},& P_k^-&=AP_{k-1}A\tp+Q,\\
+  S_k&=HP_k^-H\tp+R,& K_k&=P_k^-H\tp S_k^{-1},\\
+  m_k&=m_k^-+K_k(y_k-Hm_k^-),& P_k&=P_k^--K_kS_kK_k\tp ,
+\end{align*}
+and $Y_k$ given $Y_{1:k-1}$ is $\Normal(Hm_k^-,S_k)$, which gives the
+likelihood. The update is Gaussian conditioning of the joint law of
+$(X_k,Y_k)$ given the past.
+\end{essthm}
+
+\begin{essthm}[2]{Rauch--Tung--Striebel smoother}{filtering:thm:rts}
+In the setting of \bk{filtering:thm:kalman}, with the $P_k^-$
+invertible, the law of $X_k$ given $Y_{1:n}$ is $\Normal(m_k^s,P_k^s)$,
+where $m_n^s=m_n$, $P_n^s=P_n$ and backwards $G_k=P_kA\tp
+(P_{k+1}^-)^{-1}$, $m_k^s=m_k+G_k(m_{k+1}^s-m_{k+1}^-)$, $P_k^s=P_k+
+G_k(P_{k+1}^s-P_{k+1}^-)G_k\tp$.
+\end{essthm}
+
+\esssection{Nonlinear filters}
+
+\begin{essdef}[2]{EKF and UKF}{filtering:sec:gaussian}
+For $X_k=a(X_{k-1})+W_k$, $Y_k=h(X_k)+V_k$ with Gaussian noise, the
+extended Kalman filter linearises $a$ at $m_{k-1}$ and $h$ at $m_k^-$
+and applies the Kalman recursions with the Jacobians. The unscented
+filter pushes $2n+1$ sigma points $m$, $m\pm\sqrt{n+\lambda}\,c_i$
+($c_i$ the columns of a square root of $P$) through $a$ or $h$ and fits
+moments, with no derivatives. Both condition a Gaussian approximation
+of $(X_k,Y_k)$ given the past.
+\end{essdef}
+
+\begin{essdef}[3]{Bootstrap particle filter}{filtering:sec:particles}
+With $N$ particles $x_0^i\sim p_0$ and weights $1/N$, for each $k$:
+propagate $x_k^i\sim f(\cdot\cond x_{k-1}^i)$; weight $\tilde w_k^i=
+w_{k-1}^ig(y_k\cond x_k^i)$, normalise, and record $\sum_i\tilde w_k^i$
+as an estimate of $p(y_k\cond y_{1:k-1})$; resample when
+$\mathrm{ESS}_k=1/\sum_i(w_k^i)^2$ falls below, say, $N/2$. Without
+resampling the weights degenerate. The estimates converge at rate
+$N^{-1/2}$, and the product of the recorded factors is an unbiased
+estimate of the likelihood, usable in particle MCMC (quoted).
+\end{essdef}
+
+\begin{essmethod}[3]{choose and run a filter}
+A state-space model and observations $y_{1:n}$.
+\begin{steps}
+  \item Linear-Gaussian: Kalman filter, then RTS for smoothing;
+        likelihood from the innovations $\Normal(Hm_k^-,S_k)$.
+  \item Mildly nonlinear with a unimodal posterior: EKF (Jacobians) or
+        UKF (sigma points).
+  \item Strongly nonlinear, non-Gaussian or multimodal: a particle
+        filter, with resampling on low ESS and a proposal that uses
+        $y_k$ when observations are informative.
+  \item For parameters, maximise or sample the likelihood
+        $\prod_kp(y_k\cond y_{1:k-1})$.
+\end{steps}
+\end{essmethod}
+
+\begin{esspitfall}
+\begin{tight}
+  \item Gaussian filters cannot represent ambiguity: for $Y=X^2+V$ with
+        $X\sim\Normal(0,1)$, the posterior has two modes near $\pm\sqrt
+        y$ when $y>r/2$, but the EKF linearises at $0$ where $h'(0)=0$
+        and does not update; the UKF's cross-covariance vanishes by
+        symmetry, so it returns the prior too (\exr{filtering:exr:ekf}).
+  \item Proposals from the transition ignore the observation: if it is
+        very informative, the weights degenerate in one step. In high
+        dimension the number of particles needed grows exponentially.
+  \item Resampling makes the paths coalesce: the particles at time $n$
+        descend from few ancestors at time $k\ll n$, so stored paths
+        are a poor sample of the smoothing law.
+\end{tight}
+\end{esspitfall}
+
+\begin{essexercises}
+\begin{tight}
+  \item \exr{filtering:exr:hmm}: the forward algorithm for hidden Markov
+        models (\stars{3}).
+  \item \exr{filtering:exr:scalar}: the steady-state scalar filter is
+        exponential smoothing (\stars{3}).
+  \item \exr{filtering:exr:information}: the information form of the
+        update (\stars{2}).
+  \item \exr{filtering:exr:gp}: Gaussian process regression in linear
+        time by RTS (\stars{2}).
+  \item \exr{filtering:exr:resampling}: multinomial and systematic
+        resampling (\stars{2}).
+  \item \exr{filtering:exr:optimal}: the locally optimal proposal
+        (\stars{1}).
+\end{tight}
+\end{essexercises}

@@ -1,0 +1,142 @@
+% Essentials of Chapter 14: Brownian Motion
+\esschapter{ch:brownian}{Brownian Motion}{Brownian motion is the centred
+Gaussian process with covariance $\min(s,t)$ and continuous paths; it
+exists by Kolmogorov's continuity criterion and is the scaling limit of
+random walks. It is a martingale with independent increments, invariant
+under scaling, and its first passages are computed by the reflection
+principle and optional stopping. Its quadratic variation over $[0,t]$ is
+$t$: increments are of order $\sqrt h$, so the paths have infinite length,
+and $(\dd B)^2=\dd t$.}
+
+\esssection{Definition and construction}
+
+\begin{essdef}[3]{Brownian motion}{brownian:def:bm}
+A (standard) Brownian motion is a process $(B_t)_{t\ge0}$ with $B_0=0$,
+independent increments over disjoint intervals, $B_t-B_s\sim\Normal(0,
+t-s)$ for $s<t$, and continuous paths. Equivalently, a process with
+continuous paths and $B_0=0$ is a Brownian motion if and only if it is
+a centred Gaussian process with $\Cov(B_s,B_t)=\min(s,t)$
+(\bk{brownian:prop:gaussian}).
+\end{essdef}
+
+\begin{essthm}[2]{Kolmogorov's continuity criterion}{brownian:thm:kolmogorov}
+Let $(X_t)_{t\in[0,1]}$ satisfy $\E\abs{X_t-X_s}^p\le C\abs{t-s}^{1+\beta}$
+for all $s,t$, with constants $p,\beta,C>0$. Then for every $\gamma\in
+(0,\beta/p)$, $X$ has a modification whose paths are $\gamma$-Hölder,
+with a random constant.
+\end{essthm}
+
+\begin{essthm}[3]{Existence of Brownian motion}{brownian:thm:existence}
+Brownian motion exists, and its paths are $\gamma$-Hölder on every
+bounded interval for every $\gamma<\frac12$. The Gaussian process with
+kernel $\min(s,t)$ has $\E\abs{X_t-X_s}^{2m}=(2m-1)(2m-3)\cdots1\cdot
+\abs{t-s}^m$, so Kolmogorov applies with $p=2m$, $\beta=m-1$, for every
+$m$. A simple random walk rescaled as $S_{\lfloor nt\rfloor}/\sqrt n$
+converges in law to Brownian motion (Donsker, quoted).
+\end{essthm}
+
+\esssection{Invariances and martingales}
+
+\begin{essthm}[3]{Scaling, symmetry, Markov property}{brownian:prop:markov}
+If $B$ is a Brownian motion and $c>0$, then $-B$ and $(c^{-1/2}B_{ct})_t$
+are Brownian motions (\bk{brownian:prop:scaling}). For every $s\ge0$,
+$(B_{s+t}-B_s)_t$ is a Brownian motion independent of $\mathcal F_s=
+\sigma(B_u,u\le s)$. The same holds at a stopping time $\tau$, given
+$\tau<\infty$ (strong Markov property, quoted).
+\end{essthm}
+
+\begin{essthm}[3]{Brownian martingales}{brownian:prop:martingales}
+For every $\lambda\in\R$, $B_t$, $B_t^2-t$ and $\exp(\lambda B_t-
+\frac{\lambda^2}2t)$ are martingales for $(\mathcal F_t)$. With optional
+stopping (quoted: $M_{\tau\wedge t}$ is a martingale), they compute exit
+laws and times.
+\end{essthm}
+
+\begin{essthm}[3]{Exit from an interval}{brownian:prop:exit}
+Let $a,b>0$ and $\tau=\inf\{t:B_t\notin(-a,b)\}$. Then $\tau<\infty$
+almost surely, $\Prob(B_\tau=b)=\frac a{a+b}$ and $\E\tau=ab$.
+\end{essthm}
+
+\begin{essproof}[3]{Optional stopping, then a limit}{brownian:prop:exit}
+The setting is that of \bk{brownian:prop:exit}. $B_{\tau\wedge t}$ is a
+bounded martingale, so $0=\E B_{\tau\wedge t}\to\E B_\tau$ by dominated
+convergence, and $B_\tau\in\{-a,b\}$ gives the exit probability. From
+the martingale $B_{\tau\wedge t}^2-\tau\wedge t$, $\E[\tau\wedge t]=\E
+B_{\tau\wedge t}^2$; let $t\to\infty$ (monotone and dominated
+convergence): $\E\tau=\E B_\tau^2=ab$.
+\end{essproof}
+
+\begin{essthm}[3]{Reflection principle}{brownian:thm:reflection}
+Let $a>0$, $\tau_a=\inf\{t:B_t=a\}$ and $S_t=\max_{s\le t}B_s$. For
+$b\le a$, $\Prob(S_t\ge a,B_t\le b)=\Prob(B_t\ge2a-b)$, and $\Prob(S_t\ge
+a)=2\Prob(B_t\ge a)=\Prob(\abs{B_t}\ge a)$. So $S_t$ has the law of
+$\abs{B_t}$, and $\tau_a<\infty$ almost surely but $\E\tau_a=\infty$
+(\exr{brownian:exr:maximum}).
+\end{essthm}
+
+\begin{essproof}[2]{Reflect after the first passage}{brownian:thm:reflection}
+The setting is that of \bk{brownian:thm:reflection}. By the strong
+Markov property, $W=(B_{\tau_a+u}-a)_u$ is a Brownian motion independent
+of $\tau_a$, and so is $-W$. On $\{\tau_a\le t\}$, $B_t=a+W_{t-\tau_a}$;
+replacing $W$ by $-W$ maps $\{B_t\le b\}$ to $\{B_t\ge2a-b\}$, an event
+contained in $\{\tau_a\le t\}$.
+\end{essproof}
+
+\esssection{Roughness of the paths}
+
+\begin{essthm}[3]{Quadratic variation}{brownian:thm:qv}
+Let $\Pi_n$ be partitions of $[0,t]$ with mesh $\abs{\Pi_n}\to0$, and
+$Q_n=\sum_k(B_{t_{k+1}}-B_{t_k})^2$ over $\Pi_n$. Then $Q_n\to t$ in
+$L^2$: $\E Q_n=t$ and $\Var Q_n=2\sum_k\delta_k^2\le2t\abs{\Pi_n}$, the
+increments being independent with $\Var\Delta_k^2=2\delta_k^2$. Along
+dyadic partitions the convergence is almost sure
+(\exr{brownian:exr:qv-as}).
+\end{essthm}
+
+\begin{essthm}[3]{Infinite length}{brownian:cor:length}
+Almost surely, a Brownian path on $[0,t]$, $t>0$, has infinite total
+variation: $Q_n\le\max_k\abs{\Delta_k}\cdot V$ with $V$ the total
+variation and $\max_k\abs{\Delta_k}\to0$ by uniform continuity, so a
+finite $V$ would force $Q_n\to0$. At a fixed time the path is not
+differentiable (\exr{brownian:exr:not-differentiable}).
+\end{essthm}
+
+\begin{essmethod}[3]{compute a Brownian exit or passage quantity}
+A stopping time $\tau$ (exit from an interval, first passage).
+\begin{steps}
+  \item Choose a martingale of $B$ suited to the question: $B_t$ for
+        exit probabilities, $B_t^2-t$ for mean times, $e^{\lambda B_t-
+        \lambda^2t/2}$ for Laplace transforms.
+  \item Stop it at $\tau\wedge t$ and take expectations.
+  \item Let $t\to\infty$ with monotone or dominated convergence.
+  \item For the law of the maximum, use the reflection principle.
+\end{steps}
+\end{essmethod}
+
+\begin{esspitfall}
+\begin{tight}
+  \item Optional stopping gives $\E M_{\tau\wedge t}=\E M_0$, and the
+        limit $t\to\infty$ needs domination: $\E B_{\tau_a\wedge t}=0$
+        for every $t$, yet $B_{\tau_a}=a$. Brownian motion reaches every
+        level, but $\E\tau_a=\infty$.
+  \item Brownian paths are not functions of bounded variation, so
+        $\int f\dd B$ cannot be a Stieltjes integral, and in a Taylor
+        expansion the second-order term $\frac12f''(B_t)(\dd B_t)^2=
+        \frac12f''(B_t)\dd t$ does not vanish.
+\end{tight}
+\end{esspitfall}
+
+\begin{essexercises}
+\begin{tight}
+  \item \exr{brownian:exr:inversion}: time inversion $tB_{1/t}$ is
+        Gaussian with kernel $\min(s,t)$ (\stars{2}).
+  \item \exr{brownian:exr:integral}: $\int_0^1B_t\dd t\sim\Normal(0,
+        \frac13)$ (\stars{2}).
+  \item \exr{brownian:exr:maximum}: the law of the maximum, and
+        $\E\tau_a=\infty$ (\stars{3}).
+  \item \exr{brownian:exr:laplace}: $\E e^{-s\tau_a}=e^{-a\sqrt{2s}}$ by
+        an exponential martingale (\stars{2}).
+  \item \exr{brownian:exr:drift}: exit probabilities with drift
+        (\stars{2}).
+\end{tight}
+\end{essexercises}

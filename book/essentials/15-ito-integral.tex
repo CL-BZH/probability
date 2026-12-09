@@ -1,0 +1,176 @@
+% Essentials of Chapter 15: The Ito Integral
+\esschapter{ch:ito}{The It\^o Integral}{Brownian paths have infinite
+length, so $\int H\dd B$ is built from left-point sums of adapted
+integrands and extended by an isometry: it is a centred martingale with
+$\E(\int H\dd B)^2=\E\int H^2\dd t$. The chain rule gains a second-order
+term (Itô's formula), because $(\dd B)^2=\dd t$. Exponential martingales
+change the drift of a Brownian motion by a change of measure
+(Cameron--Martin, Girsanov), and the Ornstein--Uhlenbeck process is the
+basic Gaussian example.}
+
+\esssection{The integral}
+
+\begin{essthm}[2]{Left and right sums}{ito:prop:riemann}
+As the mesh of a partition of $[0,t]$ tends to $0$, in $L^2$,
+$\sum_kB_{t_k}\Delta_k\to\frac12(B_t^2-t)$ and $\sum_kB_{t_{k+1}}\Delta_k
+\to\frac12(B_t^2+t)$, with $\Delta_k=B_{t_{k+1}}-B_{t_k}$. The choice of
+the point matters, unlike for Riemann--Stieltjes integrals; the Itô
+integral uses the left point.
+\end{essthm}
+
+\begin{essdef}[3]{Simple and adapted integrands}{ito:def:simple}
+Fix $T>0$. $L^2_{\mathrm{ad}}(T)$ is the space of progressive processes
+$H$ with $\E\int_0^TH_t^2\dd t<\infty$; adapted processes with
+continuous paths are progressive. A simple process is $H=\sum_k\xi_k
+\ind_{(t_k,t_{k+1}]}$ with $\xi_k$ square integrable and $\mathcal
+F_{t_k}$-measurable, and $\int_0^tH\dd B=\sum_k\xi_k(B_{t_{k+1}\wedge t}-
+B_{t_k\wedge t})$. Simple processes are dense in $L^2_{\mathrm{ad}}(T)$
+(\bk{ito:lem:density}).
+\end{essdef}
+
+\begin{essthm}[3]{The Itô integral}{ito:thm:integral}
+The map $H\mapsto\int_0^TH\dd B$ extends uniquely from simple processes
+to a linear isometry $L^2_{\mathrm{ad}}(T)\to L^2(\Omega)$:
+\[
+  \E\Bigl(\int_0^TH_s\dd B_s\Bigr)^2=\E\int_0^TH_s^2\dd s,\qquad
+  \E\int_0^TH_s\dd B_s=0 .
+\]
+The process $t\mapsto\int_0^tH\dd B$ has a version that is a continuous
+martingale. With only $\int_0^TH^2\dd s<\infty$ almost surely, the
+integral is a continuous local martingale, not necessarily integrable
+(\bk{ito:rem:local}).
+\end{essthm}
+
+\begin{essproof}[3]{Isometry for simple processes}{ito:lem:simple}
+The setting is that of \bk{ito:def:simple}. Expand $\E(\sum_k\xi_k
+\Delta_k)^2$. For $j<k$, $\xi_j\xi_k\Delta_j$ is $\mathcal
+F_{t_k}$-measurable and $\Delta_k$ is independent of $\mathcal F_{t_k}$
+with mean $0$, so cross terms vanish; the diagonal terms give
+$\E\xi_k^2\,(t_{k+1}-t_k)$. The same conditioning shows that the
+integral is a martingale; density extends both properties.
+\end{essproof}
+
+\begin{essthm}[3]{Wiener integrals}{ito:prop:wiener}
+If $f_1,\dots,f_n\in L^2([0,T])$ are deterministic, the vector $(\int_0^T
+f_i\dd B)_i$ is centred Gaussian with covariance $\int_0^Tf_if_j$. In
+particular $\int_0^Tf\dd B\sim\Normal(0,\int_0^Tf^2)$.
+\end{essthm}
+
+\esssection{Itô's formula}
+
+\begin{essthm}[3]{Itô's formula for Brownian motion}{ito:thm:ito}
+Let $f\in C^2(\R)$ with $f''$ bounded. Almost surely, for every $t\ge0$,
+$f(B_t)=f(B_0)+\int_0^tf'(B_s)\dd B_s+\frac12\int_0^tf''(B_s)\dd s$.
+The extra term comes from the second-order Taylor term, which survives
+because $\sum_k\Delta_k^2\to t$; third-order terms vanish.
+\end{essthm}
+
+\begin{essdef}[3]{Itô process}{ito:def:process}
+With $B=(B^1,\dots,B^d)$ a Brownian motion in $\R^d$, an Itô process in
+$\R^n$ is $X_t=X_0+\int_0^tK_s\dd s+\int_0^tH_s\dd B_s$, written $\dd X_t=
+K_t\dd t+H_t\dd B_t$, with $X_0$ $\mathcal F_0$-measurable, a progressive
+drift $K$ with $\int_0^T\norm{K}\dd s<\infty$ almost surely, and a
+progressive diffusion coefficient $H\in\R^{n\times d}$ with entries in
+$L^2_{\mathrm{ad}}(T)$.
+\end{essdef}
+
+\begin{essthm}[3]{Itô's formula for Itô processes}{ito:thm:ito-process}
+Let $X$ be an Itô process in $\R^n$ and $f\in C^{1,2}([0,\infty)\times
+\R^n)$. Then
+\[
+  \dd f(t,X_t)=\partial_tf\dd t+\nabla f\cdot\dd X_t
+  +\frac12\tr\bigl(H_tH_t\tp\nabla^2f\bigr)\dd t,
+\]
+with derivatives at $(t,X_t)$. Mnemonic: $\dd t\cdot\dd t=\dd t\cdot
+\dd B^i=0$ and $\dd B^i\cdot\dd B^j=\delta_{ij}\dd t$, so $\dd X^i\dd X^j
+=(HH\tp)_{ij}\dd t$. For real $X,Y$ driven by the same $B$,
+$\dd(XY)=X\dd Y+Y\dd X+HG\dd t$ (\exr{ito:exr:product}).
+\end{essthm}
+
+\esssection{Change of measure}
+
+\begin{essthm}[3]{The exponential martingale}{ito:prop:exponential}
+Let $\theta\in L^2_{\mathrm{ad}}(T)$ and $Z_t=\exp(\int_0^t\theta\dd B-
+\frac12\int_0^t\theta^2\dd s)$. Then $\dd Z_t=Z_t\theta_t\dd B_t$, and
+if $\theta$ is deterministic, $Z$ is a martingale with $\E Z_t=1$.
+\end{essthm}
+
+\begin{essthm}[3]{Cameron--Martin and Girsanov}{ito:thm:cameron-martin}
+Let $\theta\in L^2([0,T])$ be deterministic and $\mathbb Q=Z_T\cdot
+\Prob$. Under $\mathbb Q$, $W_t=B_t-\int_0^t\theta\dd s$ is a Brownian
+motion; equivalently $\E F(B+\int_0^\cdot\theta)=\E[F(B)Z_T]$ for
+measurable $F\ge0$ on $C([0,T])$. Girsanov's theorem extends this to
+progressive $\theta$ with $\E\exp(\frac12\int_0^T\theta^2\dd s)<\infty$
+(Novikov's condition; quoted, \bk{ito:thm:girsanov}). Adding a drift
+changes the law of the path by the density $Z_T$.
+\end{essthm}
+
+\begin{essproof}[2]{Gaussian tilting on finitely many times}{ito:thm:cameron-martin}
+The setting is that of \bk{ito:thm:cameron-martin}. If $(X,Y)$ is a
+centred Gaussian vector and $\mathbb Q$ has density $e^{Y-\Var Y/2}$,
+then $X$ under $\mathbb Q$ has the law of $X+\Cov(X,Y)$ under $\Prob$
+(\bk{ito:lem:tilting}). Apply it to $X=(B_{t_i})_i$ and $Y=\int_0^T
+\theta\dd B$, whose covariance with $B_{t_i}$ is $\int_0^{t_i}\theta$;
+finite-dimensional laws determine the law of the path.
+\end{essproof}
+
+\begin{essthm}[3]{Divergence between path laws}{ito:cor:kl}
+For deterministic $\theta\in L^2([0,T])$, let $\Prob_\theta$ be the law
+on $C([0,T])$ of $B+\int_0^\cdot\theta$. Then $\KL{\Prob_\theta}
+{\Prob_0}=\frac12\int_0^T\theta_t^2\dd t$: the energy of the drift.
+\end{essthm}
+
+\begin{essthm}[3]{Ornstein--Uhlenbeck process}{ito:prop:ou}
+Let $\theta,\sigma>0$ and $X_0$ be $\mathcal F_0$-measurable and square
+integrable. $X_t=e^{-\theta t}X_0+\sigma\int_0^te^{-\theta(t-s)}\dd B_s$
+solves $\dd X_t=-\theta X_t\dd t+\sigma\dd B_t$. Given $X_0=x$,
+$X_t\sim\Normal(e^{-\theta t}x,\frac{\sigma^2}{2\theta}(1-e^{-2\theta
+t}))$. If $X_0\sim\Normal(0,\sigma^2/(2\theta))$ the process is
+stationary, Gaussian with $\Cov(X_s,X_t)=\frac{\sigma^2}{2\theta}
+e^{-\theta\abs{t-s}}$.
+\end{essthm}
+
+\begin{essmethod}[3]{compute with Itô's formula}
+An Itô process $\dd X=K\dd t+H\dd B$ and a smooth $f(t,x)$.
+\begin{steps}
+  \item Write $\dd f(t,X_t)$ by Itô's formula, using $\dd B^i\dd B^j=
+        \delta_{ij}\dd t$.
+  \item To compute moments, take expectations: the $\dd B$ term has
+        mean $0$ if its integrand is in $L^2_{\mathrm{ad}}$, which leaves
+        an ordinary differential equation.
+  \item To solve a linear equation, multiply by an integrating factor
+        $g(t)$: $\dd(g(t)X_t)=g'X_t\dd t+g\dd X_t$, with no correction.
+  \item To remove a drift, change the measure with the exponential
+        martingale.
+\end{steps}
+\end{essmethod}
+
+\begin{esspitfall}
+\begin{tight}
+  \item The ordinary chain rule is wrong: $\dd(B_t^2)\ne2B_t\dd B_t$,
+        since $\E B_t^2=t$ while $\E\int2B\dd B=0$. Midpoint
+        (Stratonovich) sums obey the ordinary chain rule but are not
+        martingales, and converting an equation between the two
+        conventions changes its drift.
+  \item Positive mean growth does not mean growth: geometric Brownian
+        motion with $0<\mu<\frac12\sigma^2$ has $\E S_t\to\infty$ but
+        $S_t\to0$ almost surely (\exr{ito:exr:gbm}).
+\end{tight}
+\end{esspitfall}
+
+\begin{essexercises}
+\begin{tight}
+  \item \exr{ito:exr:parts}: $\int_0^ts\dd B_s=tB_t-\int_0^tB_s\dd s$
+        (\stars{2}).
+  \item \exr{ito:exr:moments}: Gaussian moments by Itô's formula
+        (\stars{3}).
+  \item \exr{ito:exr:harmonic}: solutions of $\partial_tf+\frac12
+        \partial_{xx}f=0$ give martingales (\stars{2}).
+  \item \exr{ito:exr:stratonovich}: midpoint sums converge to
+        $\frac12B_t^2$ (\stars{2}).
+  \item \exr{ito:exr:ou}: the Ornstein--Uhlenbeck variance from an
+        ordinary differential equation (\stars{3}).
+  \item \exr{ito:exr:importance}: importance sampling on paths by
+        Cameron--Martin (\stars{2}).
+\end{tight}
+\end{essexercises}
