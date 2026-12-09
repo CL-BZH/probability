@@ -1,0 +1,141 @@
+% Essentials of Chapter 12: Monte Carlo Methods
+\esschapter{ch:montecarlo}{Monte Carlo Methods}{An expectation is estimated
+by an average of independent samples, with an error of order
+$\sigma/\sqrt N$ whatever the dimension, and a confidence interval from
+the central limit theorem. Samples come from the inverse distribution
+function, from rejection, or are replaced by weighted samples from
+another law (importance sampling). Control variates, antithetic pairs
+and stratification reduce $\sigma$. A nonlinear function of a
+conditional expectation needs nested sampling, which is biased.}
+
+\esssection{The Monte Carlo estimator}
+
+\begin{essdef}[3]{Monte Carlo estimator}{montecarlo:prop:ci}
+Let $X$ have law $p$, $f(X)$ integrable and $I=\E f(X)$. With
+independent $X_1,\dots,X_N\sim p$, $\hat I_N=\frac1N\sum_if(X_i)$ is
+unbiased and consistent. If $\sigma^2=\Var f(X)\in(0,\infty)$, its
+variance is $\sigma^2/N$, and with the sample standard deviation
+$\hat\sigma_N$, $\hat I_N\pm1.96\,\hat\sigma_N/\sqrt N$ is an asymptotic
+$95\%$ confidence interval for $I$. The rate $N^{-1/2}$ does not depend
+on the dimension of $X$.
+\end{essdef}
+
+\esssection{Sampling}
+
+\begin{essthm}[3]{Inverse transform}{montecarlo:prop:inverse}
+Let $F$ be a distribution function on $\R$ and $F^{-1}(u)=\inf\{x:F(x)
+\ge u\}$ for $u\in(0,1)$. If $U$ is uniform on $(0,1)$, then $F^{-1}(U)$
+has distribution function $F$.
+\end{essthm}
+
+\begin{essthm}[3]{Rejection sampling}{montecarlo:thm:rejection}
+Let $p,q$ be densities on $\R^d$ with $p\le Mq$, $M\ge1$. Repeat: draw
+$Y\sim q$ and an independent $U$ uniform on $(0,1)$, until $U\le
+p(Y)/(Mq(Y))$; return the last $Y$. It has density $p$, and the number
+of trials is geometric with mean $M$.
+\end{essthm}
+
+\begin{essthm}[3]{Importance sampling}{montecarlo:prop:is}
+Let $q$ be a density with $q>0$ wherever $fp\ne0$, and $w=p/q$. With
+independent $Y_i\sim q$, $\hat I_N^{\mathrm{IS}}=\frac1N\sum_if(Y_i)
+w(Y_i)$ is unbiased for $I=\E_pf$, with variance $\frac1N(\E_p[f^2w]-
+I^2)$. The variance is smallest for $q^*\propto\abs fp$, and $0$ if
+$f\ge0$.
+\end{essthm}
+
+\begin{essdef}[3]{Self-normalised weights, effective sample size}{montecarlo:sec:importance}
+If $p=\tilde p/Z$ is known only up to $Z$, let $\tilde w=\tilde p/q$
+($q>0$ wherever $p>0$). The self-normalised estimator $\tilde I_N=
+\sum_i\tilde w(Y_i)f(Y_i)/\sum_i\tilde w(Y_i)$ does not need $Z$; it is
+consistent, with a bias of order $1/N$. The effective sample size
+$\mathrm{ESS}=(\sum_i\tilde w_i)^2/\sum_i\tilde w_i^2\in[1,N]$ is $N$ for
+equal weights and $1$ when one weight carries everything.
+\end{essdef}
+
+\begin{essex}[2]{A rare event}{montecarlo:ex:rare}
+For $I=\Prob(Z>4)\approx3\cdot10^{-5}$, $Z$ standard normal, plain Monte
+Carlo has relative standard deviation $\sqrt{(1-I)/(IN)}$ and needs
+about $3\cdot10^6$ samples for $10\%$ accuracy. Sampling from
+$\Normal(4,1)$ with weights $w(y)=e^{-4y+8}$ puts half the samples in
+the event and divides the relative error by about $100$: exponential
+tilting.
+\end{essex}
+
+\esssection{Variance reduction}
+
+\begin{essthm}[2]{Control variates and antithetic variables}{montecarlo:prop:control}
+For a variable $g(X)$ of known mean, $\Var(f(X)-cg(X))$ is minimal at
+$c^*=\Cov(f,g)/\Var(g)$, where it equals $(1-\rho^2)\Var f(X)$ with
+$\rho$ the correlation of $f(X)$ and $g(X)$. If $f\colon(0,1)\to\R$ is
+monotone and $f(U)$ square integrable, $\Cov(f(U),f(1-U))\le0$, so the
+antithetic pairs $(U_i,1-U_i)$ do no worse than $2N$ independent samples
+(\bk{montecarlo:prop:antithetic}).
+\end{essthm}
+
+\begin{essthm}[2]{Stratification (\exr{montecarlo:exr:stratified})}{}
+Split the space into strata of known probabilities $p_k$ and sample
+$p_kN$ points from each conditional law. The stratified estimator is
+unbiased with variance $\frac1N\sum_kp_k\sigma_k^2\le\frac1N\Var f(X)$,
+$\sigma_k^2$ the variance within stratum $k$: the law of total variance
+removes the between-strata part. Neyman's allocation $N_k\propto
+p_k\sigma_k$ gives $\frac1N(\sum_kp_k\sigma_k)^2$.
+\end{essthm}
+
+\esssection{Nested Monte Carlo}
+
+\begin{essthm}[2]{Bias of nested Monte Carlo}{montecarlo:prop:nested}
+Let $J=\E g(\mu(X))$ with $\mu(x)=\E[h(X,Y)\cond X=x]$, and $\hat
+J_{N,M}=\frac1N\sum_ig(\hat\mu_M(X_i))$ with $M$ inner samples per outer
+sample. If $\abs{g''}\le K$ and $v(x)=\Var(h(X,Y)\cond X=x)$, then
+$\abs{\E\hat J_{N,M}-J}\le\frac K{2M}\E v(X)$ and $\E(\hat J_{N,M}-J)^2
+\le\frac1N\Var g(\hat\mu_M(X))+(\frac K{2M}\E v(X))^2$. With a budget
+$NM=C$, the best choice $M\sim C^{1/3}$ gives an error of order
+$C^{-2/3}$ instead of $C^{-1}$.
+\end{essthm}
+
+\begin{essmethod}[3]{estimate an expectation by sampling}
+$I=\E_pf$.
+\begin{steps}
+  \item If $p$ can be sampled, average $f$ and report
+        $\hat I_N\pm1.96\,\hat\sigma_N/\sqrt N$.
+  \item Otherwise sample by inversion (dimension one), rejection
+        (an envelope $Mq$ with small $M$), or weight samples of $q$,
+        self-normalised if $p$ is known up to a constant; monitor the ESS.
+  \item Reduce the variance: a correlated $g$ of known mean, antithetic
+        pairs for monotone $f$, strata, or a proposal close to
+        $\abs fp$.
+  \item For $g$ of a conditional expectation, increase $M$ with the
+        budget to control the bias.
+\end{steps}
+\end{essmethod}
+
+\begin{esspitfall}
+\begin{tight}
+  \item The error bar can be the first casualty: for an event of
+        probability $3\cdot10^{-5}$ and $N=1000$, the estimate is usually
+        $0$, with estimated standard deviation $0$ and the interval
+        $\{0\}$. A small reported error means nothing when the samples
+        have not explored the region that matters.
+  \item A proposal with lighter tails than $fp$ can give infinite
+        variance: estimating the mean of an exponential law from an
+        exponential proposal of rate $\lambda$ needs $\lambda<2$
+        (\exr{montecarlo:exr:heavy}).
+  \item Rejection fails in high dimension: sampling $\Normal(0,I_d)$ from
+        $\Normal(0,s^2I_d)$ needs $M=s^d$ (\exr{montecarlo:exr:rejection-dim}).
+  \item Antithetic variables can hurt: for $f(u)=(u-\frac12)^2$, $f(U)=
+        f(1-U)$ and the variance doubles (\exr{montecarlo:exr:antithetic}).
+\end{tight}
+\end{esspitfall}
+
+\begin{essexercises}
+\begin{tight}
+  \item \exr{montecarlo:exr:pi}: how many samples to estimate $\pi$ to
+        $0.01$ (\stars{2}).
+  \item \exr{montecarlo:exr:rejection-normal}: Gaussian samples by
+        rejection from the Laplace law (\stars{2}).
+  \item \exr{montecarlo:exr:stratified}: stratification and Neyman's
+        allocation (\stars{2}).
+  \item \exr{montecarlo:exr:log}: the bias of $\log\bar W$ is
+        $-\frac v{2\mu^2M}$ to first order (\stars{2}).
+\end{tight}
+\end{essexercises}

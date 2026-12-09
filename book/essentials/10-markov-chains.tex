@@ -1,0 +1,147 @@
+% Essentials of Chapter 10: Markov Chains
+\esschapter{ch:markov}{Markov Chains}{A Markov chain on a countable set is
+determined by its initial law and its transition matrix; given the
+present, the future forgets the past, also at stopping times. An
+irreducible finite chain has a unique stationary law, given by Kac's
+formula; detailed balance is the easy way to find it. Time averages
+converge to stationary averages (ergodic theorem), and if the chain is
+also aperiodic its law converges to $\pi$ geometrically fast in total
+variation.}
+
+\esssection{Chains and the Markov property}
+
+\begin{essdef}[3]{Markov chain}{markov:def:chain}
+A sequence $(X_n)_{n\ge0}$ with values in a countable set $S$ is a
+Markov chain with transition matrix $P$ and initial law $\mu$ if
+$\Prob(X_0=x_0,\dots,X_n=x_n)=\mu(x_0)P(x_0,x_1)\cdots P(x_{n-1},x_n)$
+for all $n$ and $x_0,\dots,x_n$. Then $\Prob_\mu(X_n=y)=\mu P^n(y)$.
+Random walks on graphs, $P(x,y)=1/\deg(x)$ for neighbours, and their
+lazy versions $\frac12(I+P)$ are the basic examples
+(\bk{markov:ex:graph}).
+\end{essdef}
+
+\begin{essthm}[3]{Markov and strong Markov properties}{markov:cor:strong}
+Let $\tau$ be a stopping time, $A$ an event determined before $\tau$,
+and $x\in S$ with $\Prob(A,\tau<\infty,X_\tau=x)>0$. Given
+$A\cap\{\tau<\infty,X_\tau=x\}$, the path $(X_{\tau+k})_{k\ge0}$ is a
+Markov chain with transition matrix $P$ started at $x$. For
+$\tau=n$ this is the Markov property (\bk{markov:prop:markov}).
+\end{essthm}
+
+\esssection{Recurrence and stationary laws}
+
+\begin{essthm}[2]{Recurrence and the number of visits}{markov:thm:recurrence}
+Let $\tau_x^+=\inf\{n\ge1:X_n=x\}$; $x$ is recurrent if $\Prob_x(\tau_x^+
+<\infty)=1$, transient otherwise. A recurrent state is visited
+infinitely often under $\Prob_x$; a transient one a geometric number of
+times. $x$ is recurrent if and only if $\sum_nP^n(x,x)=\infty$, and in
+an irreducible chain all states are of the same type. The simple random
+walk on $\Z^d$ is recurrent for $d\le2$ and transient for $d\ge3$.
+\end{essthm}
+
+\begin{essdef}[3]{Stationary law}{markov:def:stationary}
+A law $\pi$ on $S$ is stationary for $P$ if $\pi P=\pi$; a measure with
+$\mu P=\mu$ is invariant. For an irreducible recurrent chain, the
+expected number of visits to $y$ during an excursion from $x$ is an
+invariant measure, of total mass $\E_x\tau_x^+$
+(\bk{markov:thm:excursion}).
+\end{essdef}
+
+\begin{essthm}[3]{Stationary law of a finite chain}{markov:thm:stationary}
+An irreducible transition matrix $P$ on a finite set $S$ has a unique
+stationary law $\pi$. It satisfies $\pi(x)>0$ and Kac's formula
+$\pi(x)=1/\E_x\tau_x^+$ for every $x$. Return times have finite mean
+because, from any state, every state is reached within $r$ steps with
+probability at least $\delta>0$ (\bk{markov:lem:finite-return}).
+\end{essthm}
+
+\begin{essthm}[3]{Detailed balance}{markov:prop:reversible}
+If a law $\pi$ satisfies $\pi(x)P(x,y)=\pi(y)P(y,x)$ for all $x,y$, then
+$\pi$ is stationary, and under $\Prob_\pi$ the chain is reversible:
+$(X_0,\dots,X_n)\eqd(X_n,\dots,X_0)$. The simple random walk on a finite
+connected graph has $\pi(x)=\deg(x)/(2\abs E)$ and is reversible
+(\exr{markov:exr:graph}).
+\end{essthm}
+
+\esssection{Long-run behaviour}
+
+\begin{essthm}[3]{Ergodic theorem}{markov:thm:ergodic}
+Let $P$ be irreducible on a finite set $S$, with stationary law $\pi$,
+and $f\colon S\to\R$. For every initial law, $\frac1n\sum_{k<n}f(X_k)
+\to\sum_y\pi(y)f(y)$ almost surely. No aperiodicity is needed.
+\end{essthm}
+
+\begin{essproof}[2]{Cut the path into excursions}{markov:thm:ergodic}
+The setting is that of \bk{markov:thm:ergodic}, with $f\ge0$ and the
+chain started at $x$. By the strong Markov property at the successive
+visits to $x$, the excursion lengths $L_j$ and excursion sums $Y_j$ form
+i.i.d.\ pairs, with means $\E_x\tau_x^+$ and $\sum_y\mu_x(y)f(y)$. The
+strong law of large numbers applied to both, and the sandwich of
+$\frac1n\sum_{k<n}f(X_k)$ between consecutive visit times, give the limit
+$\sum_y\mu_x(y)f(y)/\E_x\tau_x^+=\sum_y\pi(y)f(y)$.
+\end{essproof}
+
+\begin{essdef}[3]{Period}{markov:def:period}
+The period of $x$ is the greatest common divisor of $\{n\ge1:P^n(x,x)
+>0\}$; it is the same for all states of an irreducible chain, which is
+aperiodic if it is $1$. One loop $P(x,x)>0$ makes an irreducible chain
+aperiodic, which is why lazy chains are used. An irreducible aperiodic
+chain on a finite set has $P^r>0$ entrywise for some $r$
+(\bk{markov:lem:positive}).
+\end{essdef}
+
+\begin{essthm}[3]{Convergence theorem}{markov:thm:convergence}
+Let $P$ be irreducible and aperiodic on a finite set $S$, with
+stationary law $\pi$, $r$ such that $P^r>0$, and $\alpha=\min_{x,x'}
+\sum_y\min(P^r(x,y),P^r(x',y))>0$. For every initial law $\mu$ and every
+$n$, $\TV{\mu P^n-\pi}\le(1-\alpha)^{\lfloor n/r\rfloor}$.
+\end{essthm}
+
+\begin{essproof}[2]{A contraction in total variation}{markov:thm:convergence}
+The setting is that of \bk{markov:thm:convergence}. For a transition
+matrix $K$, $\TV{\mu K-\nu K}\le\beta(K)\TV{\mu-\nu}$ with $\beta(K)=
+\max_{x,x'}\TV{K(x,\cdot)-K(x',\cdot)}$: write $\mu-\nu=t(a-b)$ with two
+laws $a,b$. For $K=P^r$, $\beta(K)\le1-\alpha$ since $\frac12\sum
+\abs{p-q}=1-\sum\min(p,q)$. Iterate, using $\pi P^n=\pi$.
+\end{essproof}
+
+\begin{essmethod}[3]{analyse a finite chain}
+A transition matrix $P$ on a finite set.
+\begin{steps}
+  \item Check irreducibility (a path between any two states) and
+        aperiodicity (a loop, or an odd cycle for a walk on a graph).
+  \item Look for $\pi$ by detailed balance; failing that, solve
+        $\pi P=\pi$.
+  \item Read off expected return times by Kac, $\E_x\tau_x^+=1/\pi(x)$.
+  \item Long-run averages follow from the ergodic theorem; the law of
+        $X_n$ converges to $\pi$ if the chain is aperiodic.
+\end{steps}
+\end{essmethod}
+
+\begin{esspitfall}
+\begin{tight}
+  \item Without aperiodicity the law need not converge: the simple
+        walk on a cycle of even length alternates between even and odd
+        states, and its distance to $\pi$ does not tend to $0$. Its time
+        averages still converge to $\pi$; the lazy walk converges in law.
+  \item Recurrence is not automatic on infinite sets: the simple walk on
+        $\Z^3$ is transient.
+\end{tight}
+\end{esspitfall}
+
+\begin{essexercises}
+\begin{tight}
+  \item \exr{markov:exr:construction}: every chain is driven by uniform
+        variables, $X_{n+1}=F(X_n,U_{n+1})$ (\stars{2}).
+  \item \exr{markov:exr:two-state}: the two-state chain in closed form
+        (\stars{3}).
+  \item \exr{markov:exr:graph}: random walks on graphs and the king on a
+        chessboard (\stars{3}).
+  \item \exr{markov:exr:polya}: the simple walks on $\Z$ and $\Z^2$ are
+        recurrent (\stars{2}).
+  \item \exr{markov:exr:ruin}: gambler's ruin by harmonic functions
+        (\stars{2}).
+  \item \exr{markov:exr:pagerank}: PageRank converges at rate $(1-a)^n$
+        (\stars{2}).
+\end{tight}
+\end{essexercises}

@@ -1,0 +1,150 @@
+% Essentials of Chapter 11: Mixing Times
+\esschapter{ch:mixing}{Mixing Times}{The mixing time is the first time the
+worst-case distance to stationarity drops below $\frac14$; after that it
+decays geometrically. Two copies of the chain coupled to meet quickly
+bound it from above (coupling inequality). For reversible chains, the
+spectral gap gives upper and lower bounds that differ by a factor
+$\log(1/\pi_{\min})$. The lazy walk on a cycle of $m$ states mixes in
+order $m^2$ steps, the lazy walk on the hypercube $\{0,1\}^n$ in order
+$n\log n$, with a cutoff.}
+
+\esssection{Distance to stationarity}
+
+\begin{essdef}[3]{Distance to stationarity, mixing time}{mixing:def:tmix}
+For an irreducible aperiodic chain on a finite set with stationary law
+$\pi$, let $d(t)=\max_x\TV{P^t(x,\cdot)-\pi}$ and $\bar d(t)=\max_{x,y}
+\TV{P^t(x,\cdot)-P^t(y,\cdot)}$. The mixing time is $t_{\mathrm{mix}}
+(\eps)=\min\{t:d(t)\le\eps\}$, and $t_{\mathrm{mix}}=t_{\mathrm{mix}}
+(\frac14)$.
+\end{essdef}
+
+\begin{essthm}[3]{Submultiplicativity}{mixing:prop:submult}
+$d(t)\le\bar d(t)\le2d(t)$ and $\bar d(s+t)\le\bar d(s)\bar d(t)$.
+Consequently $d(\ell t)\le\bar d(t)^\ell$ and $t_{\mathrm{mix}}(\eps)\le
+\lceil\log_2(1/\eps)\rceil t_{\mathrm{mix}}$: one mixing time halves the
+distance, and every further one halves it again.
+\end{essthm}
+
+\esssection{Coupling}
+
+\begin{essthm}[3]{Coupling and total variation}{mixing:prop:coupling}
+A coupling of two laws $\mu,\nu$ on $S$ is a pair $(X,Y)$ on one
+probability space with $X\sim\mu$ and $Y\sim\nu$. For every coupling,
+$\TV{\mu-\nu}\le\Prob(X\ne Y)$, and some coupling attains equality
+(\exr{mixing:exr:optimal}).
+\end{essthm}
+
+\begin{essthm}[3]{Coupling inequality}{mixing:thm:coupling}
+A Markovian coupling is a chain $(X_t,Y_t)$ on $S\times S$ whose
+coordinates are separately chains with transition matrix $P$ and which
+stays on the diagonal once it reaches it; $\tau=\min\{t:X_t=Y_t\}$ is
+the coupling time. If there is such a coupling from every $(x,y)$, then
+$d(t)\le\bar d(t)\le\max_{x,y}\Prob_{x,y}(\tau>t)$.
+\end{essthm}
+
+\begin{essex}[3]{The lazy walk on a cycle}{mixing:ex:cycle}
+On $\Z/m\Z$, let a fair coin decide which of two copies moves, to a
+uniform neighbour. Each copy is a lazy walk, and before meeting their
+distance is a simple random walk on $\{0,\dots,m\}$, absorbed at $0$ or
+$m$ in expected time $k(m-k)\le m^2/4$. Markov's inequality gives
+$\Prob(\tau>t)\le m^2/(4t)$, so $t_{\mathrm{mix}}\le m^2$: in $t$ steps
+the walk travels a distance of order $\sqrt t$.
+\end{essex}
+
+\begin{essex}[3]{The lazy walk on the hypercube}{mixing:ex:hypercube}
+On $\{0,1\}^n$, choose a coordinate uniformly and replace it by a fair
+bit. Couple two copies with the same coordinate and the same bit: they
+agree on every coordinate already chosen. By a union bound,
+$\Prob(\tau>t)\le n(1-\frac1n)^t\le ne^{-t/n}$, so $t_{\mathrm{mix}}\le
+n\log n+n\log4$ (coupon collector), polynomial in $n=\log_2$ of the
+number of states.
+\end{essex}
+
+\esssection{Spectral methods}
+
+\begin{essthm}[2]{Reversible chains are self-adjoint}{mixing:lem:selfadjoint}
+If $P$ satisfies detailed balance with respect to $\pi$, then
+$\inner{Pf}g_\pi=\inner f{Pg}_\pi$ in $L^2(\pi)$. So $P$ has real
+eigenvalues $1=\lambda_1>\lambda_2\ge\dots\ge\lambda_{\abs S}>-1$ (for an
+irreducible aperiodic chain) with an orthonormal basis of
+eigenfunctions $f_1=\mathbf1,f_2,\dots$.
+\end{essthm}
+
+\begin{essdef}[3]{Spectral gap, relaxation time}{mixing:def:gap}
+Let $\lambda_*=\max(\abs{\lambda_2},\abs{\lambda_{\abs S}})<1$. The
+absolute spectral gap is $\gamma_*=1-\lambda_*$ and the relaxation time
+is $t_{\mathrm{rel}}=1/\gamma_*$.
+\end{essdef}
+
+\begin{essthm}[3]{Spectral bounds}{mixing:thm:spectral}
+Let $P$ be reversible, irreducible and aperiodic, and $\pi_{\min}=
+\min_x\pi(x)$. For every $x$ and $t$,
+\[
+  \TV{P^t(x,\cdot)-\pi}\le\frac12\lambda_*^t\sqrt{\frac{1-\pi(x)}
+  {\pi(x)}},\qquad
+  t_{\mathrm{mix}}(\eps)\le t_{\mathrm{rel}}\log\frac1{2\eps
+  \sqrt{\pi_{\min}}} ,
+\]
+and conversely $d(t)\ge\frac12\lambda_*^t$ and $t_{\mathrm{mix}}(\eps)\ge
+(t_{\mathrm{rel}}-1)\log\frac1{2\eps}$.
+\end{essthm}
+
+\begin{essproof}[2]{Expand in eigenfunctions}{mixing:thm:spectral}
+The setting is that of \bk{mixing:thm:spectral}. By reversibility the
+density $h_t^x=P^t(x,\cdot)/\pi$ equals $\sum_j\lambda_j^tf_j(x)f_j$, so
+$\norm{h_t^x-1}_\pi^2=\sum_{j\ge2}\lambda_j^{2t}f_j(x)^2\le\lambda_*^{2t}
+(1/\pi(x)-1)$. The total variation is $\frac12\norm{h_t^x-1}_{L^1(\pi)}$;
+apply Cauchy--Schwarz.
+\end{essproof}
+
+\begin{essex}[2]{The two examples, spectrally}{mixing:ex:spectra}
+For the lazy walk on $\Z/m\Z$, the characters $e^{2\pi ijx/m}$ have
+eigenvalues $\frac12+\frac12\cos\frac{2\pi j}m$, so $t_{\mathrm{rel}}
+\approx m^2/\pi^2$. On $\{0,1\}^n$, the functions $(-1)^{\sum_{i\in
+I}x_i}$ have eigenvalues $1-\abs I/n$, so $t_{\mathrm{rel}}=n$.
+\end{essex}
+
+\begin{essmethod}[3]{bound a mixing time}
+A finite irreducible aperiodic chain.
+\begin{steps}
+  \item Upper bound: design a Markovian coupling and bound
+        $\Prob(\tau>t)$ (Markov's inequality on $\E\tau$, or a union
+        bound over what must happen).
+  \item If the chain is reversible, compute or bound $t_{\mathrm{rel}}$
+        and use the spectral bounds, upper and lower.
+  \item Lower bound: a bottleneck set $A$ with small escape probability
+        $\Phi(A)$ forces $t_{\mathrm{mix}}\ge1/(4\Phi(A))$
+        (\exr{mixing:exr:bottleneck}).
+  \item To reach $\eps$, multiply $t_{\mathrm{mix}}$ by
+        $\lceil\log_2(1/\eps)\rceil$.
+\end{steps}
+\end{essmethod}
+
+\begin{esspitfall}
+\begin{tight}
+  \item The relaxation time is the mixing time only up to
+        $\log(1/\pi_{\min})$, which is large on huge spaces: on the
+        hypercube $\pi_{\min}=2^{-n}$, and the spectral upper bound is
+        about $\frac12n^2\log2$ while coupling gives $n\log n$.
+  \item The distance need not decay gradually: the hypercube walk has a
+        cutoff at $\frac12n\log n$, staying near $1$ and dropping in a
+        window of order $n$; the cycle has no cutoff.
+  \item An eigenvalue $-1$ means the chain is periodic, with an even
+        period that need not be $2$ (\exr{mixing:exr:minus-one}).
+\end{tight}
+\end{esspitfall}
+
+\begin{essexercises}
+\begin{tight}
+  \item \exr{mixing:exr:optimal}: the optimal coupling attains the total
+        variation (\stars{3}).
+  \item \exr{mixing:exr:gambler-time}: the expected meeting time
+        $k(m-k)$ on the cycle (\stars{2}).
+  \item \exr{mixing:exr:cube-eigen}: the eigenfunctions of the
+        hypercube walk (\stars{2}).
+  \item \exr{mixing:exr:bottleneck}: bottlenecks slow mixing, as for
+        two complete graphs joined by one edge (\stars{2}).
+  \item \exr{mixing:exr:top-to-random}: the top-to-random shuffle mixes
+        in about $n\log n$ steps (\stars{1}).
+\end{tight}
+\end{essexercises}
