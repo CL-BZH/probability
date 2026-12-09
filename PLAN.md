@@ -99,11 +99,13 @@ reviewed. All eighteen chapters are drafted (December 2026); the
 were written. A first review pass (six independent reviewers, three
 chapters each, December 2026) checked the mathematics, the exercises
 against their solutions, the citations against the books and the
-captions against the data; its findings are fixed. Next: the
-Essentials volume.
+captions against the data; its findings are fixed. The Essentials
+volume (`book/essentials.tex`, `make essentials`, one file per chapter in
+`book/essentials/`) is drafted and its stars calibrated against the
+reference texts (`math-series/tools/terms/probability.py`, recorded in
+`math-series/SOURCES.md`).
 
 ## Later
 
-- The Essentials volume, once the book is drafted (series template in
-  `math-series/template`), with a `tools/terms/probability.py`
-  calibration module in `math-series`.
+- Publishing the Essentials in the `latest` release from the book's
+  workflow.

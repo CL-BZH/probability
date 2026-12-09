@@ -60,7 +60,7 @@ likelihood. The update is Gaussian conditioning of the joint law of
 $(X_k,Y_k)$ given the past.
 \end{essthm}
 
-\begin{essthm}[2]{Rauch--Tung--Striebel smoother}{filtering:thm:rts}
+\begin{essthm}[3]{Rauch--Tung--Striebel smoother}{filtering:thm:rts}
 In the setting of \bk{filtering:thm:kalman}, with the $P_k^-$
 invertible, the law of $X_k$ given $Y_{1:n}$ is $\Normal(m_k^s,P_k^s)$,
 where $m_n^s=m_n$, $P_n^s=P_n$ and backwards $G_k=P_kA\tp
@@ -70,7 +70,7 @@ G_k(P_{k+1}^s-P_{k+1}^-)G_k\tp$.
 
 \esssection{Nonlinear filters}
 
-\begin{essdef}[2]{EKF and UKF}{filtering:sec:gaussian}
+\begin{essdef}[3]{EKF and UKF}{filtering:sec:gaussian}
 For $X_k=a(X_{k-1})+W_k$, $Y_k=h(X_k)+V_k$ with Gaussian noise, the
 extended Kalman filter linearises $a$ at $m_{k-1}$ and $h$ at $m_k^-$
 and applies the Kalman recursions with the Jacobians. The unscented
