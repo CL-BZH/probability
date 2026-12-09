@@ -84,7 +84,8 @@ the publishers' records.
 - M. F. Driscoll, The reproducing kernel Hilbert space structure of the
   sample paths of a Gaussian process, *Zeitschrift für
   Wahrscheinlichkeitstheorie und verwandte Gebiete* 26 (1973), 309–316
-  (Chapter 3).
+  (Chapter 3; the paper credits the fact used in the text to Parzen and
+  proves the zero–one law it follows from).
 - M. Kearns, L. Saul, Large deviation methods for approximate
   probabilistic inference, *Proceedings of UAI* (1998), 311–319; V. V.
   Buldygin, K. K. Moskvichova, The sub-Gaussian norm of a binary random

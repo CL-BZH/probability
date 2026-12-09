@@ -418,15 +418,15 @@ The posterior mean is the kernel ridge regression estimator with
 regularisation $\lambda=\sigma^2$ (\funcan{Theorem~9.11}): the minimiser
 over the reproducing kernel Hilbert space $H_k$ of
 $\sum_i(y_i-h(x_i))^2+\sigma^2\norm h_{H_k}^2$, which by the representer
-theorem has the form $\sum_i\alpha_ik(\cdot,x_i)$. The Bayesian view
-adds what the regulariser does not give: a variance at every point.
-Bayesian optimisation uses it to choose where to evaluate an expensive
-function next (the hyperparameters of a network, say), by maximising an
-\emph{acquisition function} such as $\hat m(t)+\beta\sqrt{\hat k(t,t)}$,
-which trades exploitation (a large mean) against exploration (a large
-uncertainty). A warning on terms: the paths of $\mathrm{GP}(0,k)$ are
-almost surely \emph{not} in $H_k$ when $H_k$ is infinite-dimensional
-(a result of Driscoll), although the posterior mean is.
+theorem has the form $\sum_i\alpha_ik(\cdot,x_i)$. The Bayesian view adds
+what the regulariser does not give: a variance at every point. Bayesian
+optimisation uses it to choose where to evaluate an expensive function next
+(the hyperparameters of a network, say), by maximising an \emph{acquisition
+function} such as $\hat m(t)+\beta\sqrt{\hat k(t,t)}$, which trades
+exploitation (a large mean) against exploration (a large uncertainty). A
+warning on terms: the paths of $\mathrm{GP}(0,k)$ are almost surely
+\emph{not} in $H_k$ when $H_k$ is infinite-dimensional (noted by Parzen; it
+follows from Driscoll's zero--one law), although the posterior mean is.
 \end{mlthread}
 
 \begin{example}[Bayesian linear regression]
