@@ -1,21 +1,674 @@
-% Chapter 3: Gaussian Processes (plan)
+% Chapter 3: Gaussian Processes
 \chapter{Gaussian Processes}
 \label{ch:processes}
 \chaptersubtitle{Random functions defined by a mean and a kernel}
 
-\begin{chapterplan}
+\begin{chapterintro}
+To learn an unknown function $f$ from a few noisy values, a Bayesian
+puts a prior law on $f$ itself. A Gaussian process is such a law: a
+random function whose values at any finite set of points form a
+Gaussian vector. It is described by two functions, a mean $m(t)$ and a
+covariance kernel $k(s,t)$, and the kernel encodes everything we believe
+about $f$ before seeing data: how smooth it is, on which scale it
+varies, whether it is periodic. Conditioning on observations is the
+Gaussian conditioning of \cref{ch:gaussian} in finite dimension, and it
+returns another Gaussian process, with error bars that grow away from
+the data. The same objects describe Brownian motion
+(\cref{ch:brownian}) and the noise of diffusion models
+(\cref{ch:diffusion}).
+
+You will learn:
 \begin{itemize}
-  \item Stochastic processes and their finite-dimensional laws; Kolmogorov's
-        extension theorem (from \emph{Measure Theory}, Chapter~13) and the
-        existence of Gaussian processes for every positive semidefinite
-        kernel.
-  \item Kernels: squared exponential, Mat\'ern, periodic, linear; sums and
-        products; the link with reproducing kernel Hilbert spaces
-        (\emph{Functional Analysis}).
-  \item Sample paths: continuity and smoothness read from the kernel.
-  \item Gaussian process regression: the posterior mean and covariance, as
-        Gaussian conditioning in finite dimension.
-  \item The marginal likelihood and the choice of hyperparameters; Bayesian
-        linear regression as a Gaussian process with a linear kernel.
+  \item stochastic processes, their finite-dimensional laws, and
+        Kolmogorov's extension theorem for an arbitrary index set;
+  \item Gaussian processes: existence for every mean function and every
+        positive semidefinite kernel, and uniqueness of the law;
+  \item the standard kernels and the kind of functions they produce,
+        and mean-square continuity;
+  \item Bayesian linear regression as a Gaussian process with a
+        finite-dimensional kernel;
+  \item Gaussian process regression: the posterior mean and covariance,
+        and their link with kernel ridge regression;
+  \item the marginal likelihood, and how it chooses the hyperparameters
+        of a kernel.
 \end{itemize}
-\end{chapterplan}
+\prerequisites{\cref{ch:gaussian}; Kolmogorov's extension theorem on
+$\R^\N$ (\measure{Theorem~13.17}); positive definite kernels and
+reproducing kernel Hilbert spaces (\funcan{Chapter~9}).}
+\end{chapterintro}
+
+\input{figures/processes}% numbers quoted in the figures
+
+% =====================================================================
+\section{Stochastic processes}
+\label{processes:sec:processes}
+% =====================================================================
+
+\begin{definition}[Stochastic process, finite-dimensional laws]
+\label{processes:def:process}
+Let $T$ be a set. A \emph{stochastic process} indexed by $T$ is a family
+$X=(X_t)_{t\in T}$ of random variables on the same probability space.
+Its \emph{finite-dimensional laws} are the laws $\mu_F$ of the vectors
+$X_F=(X_t)_{t\in F}\in\R^F$, for the finite subsets $F\subset T$.
+\end{definition}
+
+The index set is time ($T=\N$ or $[0,\infty)$) for Markov chains and
+Brownian motion, and an input space ($T=\R^d$, or a set of graphs, of
+strings, of images) for Gaussian process regression. A process is a
+random point of the space $\R^T$ of all functions $T\to\R$, which we
+equip with the \emph{product $\sigma$-algebra} $\Borel^T$: the smallest
+one that makes every evaluation $\pi_t(x)=x_t$ measurable. A map
+$X\colon\Omega\to\R^T$ is then measurable exactly when every $X_t$ is a
+random variable (each $\pi_t\circ X$ is), and the \emph{law} of the
+process is the image measure $\Prob_X$ on $(\R^T,\Borel^T)$.
+
+The finite-dimensional laws are \emph{consistent}: if $F\subset G$ are
+finite, $\mu_F$ is the image of $\mu_G$ by the restriction
+$\pi_{G,F}\colon\R^G\to\R^F$, which forgets the coordinates in
+$G\setminus F$. They determine the law of the process, and every
+consistent family is the family of a process. This is Kolmogorov's
+theorem, proved in \emph{Measure Theory} for $T=\N$; the general case
+reduces to it, because every measurable event involves only countably
+many coordinates.
+
+\begin{lemma}[Countably many coordinates]
+\label{processes:lem:countable}
+For a countable $S\subset T$ let $\pi_S\colon\R^T\to\R^S$ be the
+restriction. Every $A\in\Borel^T$ is of the form $\pi_S^{-1}(B)$ for a
+countable $S\subset T$ and a $B\in\Borel^S$.
+\end{lemma}
+
+\begin{proof}
+Let $\mathcal A$ be the family of sets of this form. It contains the
+generators $\pi_t^{-1}(B)$, $B$ Borel (take $S=\{t\}$), and it is
+contained in $\Borel^T$, since $\pi_S$ is measurable (its coordinates
+are). It is a $\sigma$-algebra: the complement of $\pi_S^{-1}(B)$ is
+$\pi_S^{-1}(B^c)$, and a countable union $\bigcup_j\pi_{S_j}^{-1}(B_j)$
+equals $\pi_S^{-1}\bigl(\bigcup_j\pi_{S,S_j}^{-1}(B_j)\bigr)$ with
+$S=\bigcup_jS_j$, still countable. Hence $\mathcal A=\Borel^T$.
+\end{proof}
+
+\begin{theorem}[Kolmogorov's extension theorem]
+\label{processes:thm:kolmogorov}
+Let $(\mu_F)$, indexed by the finite subsets $F$ of a set $T$, be a
+consistent family of probability measures, $\mu_F$ on $\R^F$. There is a
+unique probability measure $\mu$ on $(\R^T,\Borel^T)$ whose images by
+the restrictions $\pi_F$ are the $\mu_F$. Under $\mu$, the coordinates
+$(\pi_t)_{t\in T}$ form a process with the finite-dimensional laws
+$\mu_F$.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: countable index sets.} Let $S=\{s_1,s_2,\dots\}$ be
+countable and infinite, and identify $\R^S$ with $\R^\N$ through this
+enumeration. The measures $\nu_n=\mu_{\{s_1,\dots,s_n\}}$ on $\R^n$ are
+consistent in the sense of \measure{Theorem~13.17}, which gives a
+probability $\mu_S$ on $\R^S$ with the marginals $\nu_n$. Every finite
+$F\subset S$ lies in some $\{s_1,\dots,s_n\}$, so the image of $\mu_S$ on
+$\R^F$ is the image of $\nu_n$, which is $\mu_F$ by consistency. Such a
+$\mu_S$ is unique: the sets $\pi_F^{-1}(B)$, $F$ finite, form a
+$\pi$-system generating $\Borel^S$ (\measure{Theorem~4.16}). For finite
+$S$, $\mu_S$ is given, and the same uniqueness holds.
+
+\emph{Step 2: the extension.} For $A=\pi_S^{-1}(B)\in\Borel^T$ with $S$
+countable (\cref{processes:lem:countable}), set $\mu(A)=\mu_S(B)$. This
+does not depend on the representation: if also $A=\pi_{S'}^{-1}(B')$,
+both are restrictions to $S$ and $S'$ of a description over
+$S''=S\cup S'$, and $\mu_{S''}$ has the images $\mu_S$ and $\mu_{S'}$
+(by the uniqueness in Step 1, as its finite-dimensional marginals
+are the right ones). So
+$\mu(A)=\mu_{S''}(\pi_{S'',S}^{-1}(B))=\mu_{S''}(\pi_{S'',S'}^{-1}(B'))$,
+the two sets being equal since $\pi_{S''}$ is onto. Countable additivity
+holds because countably many sets of $\Borel^T$ can be described over a
+single countable $S$, on which $\mu_S$ is countably additive.
+
+\emph{Step 3: uniqueness.} Two such measures agree on the cylinders
+$\pi_F^{-1}(B)$, a $\pi$-system generating $\Borel^T$; by
+\measure{Theorem~4.16} they are equal.
+\end{proof}
+
+\begin{pitfall}[What the product $\sigma$-algebra cannot see]
+By \cref{processes:lem:countable}, the set of continuous functions
+$C([0,1])\subset\R^{[0,1]}$ is not in $\Borel^{[0,1]}$: membership in it
+cannot be decided from countably many values (change a continuous
+function at one point outside $S$). Kolmogorov's theorem therefore says
+nothing about the regularity of paths. Two processes can have the same
+finite-dimensional laws, one with continuous paths and one with no
+continuous path at all (\cref{processes:exr:modification}). Questions
+about paths are settled by constructing a good version of the process,
+as we do for Brownian motion in \cref{ch:brownian}.
+\end{pitfall}
+
+% =====================================================================
+\section{Gaussian processes}
+\label{processes:sec:gaussian}
+% =====================================================================
+
+\begin{definition}[Gaussian process, positive semidefinite kernel]
+\label{processes:def:gp}
+A process $(X_t)_{t\in T}$ is \emph{Gaussian} if $X_F$ is a Gaussian
+vector for every finite $F\subset T$. Its \emph{mean function} is
+$m(t)=\E X_t$ and its \emph{covariance kernel}
+$k(s,t)=\Cov(X_s,X_t)$. A function $k\colon T\times T\to\R$ is a
+\emph{positive semidefinite kernel} if it is symmetric and every matrix
+$(k(t_i,t_j))_{i,j\le n}$, $t_1,\dots,t_n\in T$, is positive
+semidefinite.
+\end{definition}
+
+Positive semidefinite kernels are the \emph{positive definite kernels}
+of \funcan{Definition~9.1}: the two names are used for the same
+condition $\sum_{i,j}c_ic_jk(t_i,t_j)\ge0$. We write $\mathrm{GP}(m,k)$
+for a Gaussian process with mean $m$ and kernel $k$.
+
+\begin{theorem}[Existence of Gaussian processes]
+\label{processes:thm:existence}
+The covariance kernel of any square integrable process is positive
+semidefinite. Conversely, for every function $m\colon T\to\R$ and every
+positive semidefinite kernel $k$ on $T$ there is a Gaussian process with
+mean $m$ and covariance $k$, and its law on $(\R^T,\Borel^T)$ is
+unique.
+\end{theorem}
+
+\begin{proof}
+For a square integrable process,
+$\sum_{i,j}c_ic_jk(t_i,t_j)=\Var\bigl(\sum_ic_iX_{t_i}\bigr)\ge0$ by
+\cref{vectors:prop:rules}(i). Conversely, for finite $F$ let
+$\mu_F=\Normal(m_F,K_F)$, with $m_F=(m(t))_{t\in F}$ and
+$K_F=(k(s,t))_{s,t\in F}$, which is positive semidefinite
+(\cref{gaussian:thm:existence}). The family is consistent: the image of
+$\Normal(m_G,K_G)$ by the restriction to $F\subset G$ is Gaussian with
+the sub-vector $m_F$ and the sub-block $K_F$
+(\cref{gaussian:prop:stability}). Kolmogorov's theorem gives a process
+with these finite-dimensional laws, which is Gaussian with mean $m$ and
+kernel $k$. Any Gaussian process with mean $m$ and kernel $k$ has the
+finite-dimensional laws $\mu_F$ (\cref{gaussian:thm:existence}), so its
+law is unique by the same theorem.
+\end{proof}
+
+So a positive semidefinite kernel is exactly the covariance of a
+Gaussian process, as it is the inner product of a feature map
+(\funcan{Proposition~9.2 and Theorem~9.7}). Building kernels is
+therefore building Gaussian priors.
+
+\begin{example}[Standard kernels]
+\label{processes:ex:kernels}
+On $T=\R$ (or $\R^d$ with $\abs{s-t}$ replaced by $\norm{s-t}$), with a
+\emph{length scale} $\ell>0$ and a \emph{signal variance} $\sigma_f^2$:
+\begin{itemize}
+  \item the \emph{squared exponential} (or Gaussian) kernel
+        $\sigma_f^2\exp\bigl(-\frac{(s-t)^2}{2\ell^2}\bigr)$, whose
+        paths are very smooth;
+  \item the \emph{exponential} kernel $\sigma_f^2e^{-\abs{s-t}/\ell}$,
+        the Matérn kernel of smoothness $\frac12$, whose paths are
+        continuous but rough; on $[0,\infty)$ it is the covariance of the
+        stationary Ornstein--Uhlenbeck process (\cref{ch:ito});
+  \item the \emph{periodic} kernel
+        $\sigma_f^2\exp\bigl(-\frac2{\ell^2}\sin^2\frac{\pi(s-t)}p\bigr)$,
+        whose paths have period $p$ (\cref{processes:exr:periodic});
+  \item the \emph{linear} kernel $s\tp t$, and more generally
+        $\phi(s)\tp\Sigma_p\phi(t)$ for a feature map $\phi$ (see
+        \cref{processes:prop:weight-space});
+  \item the \emph{Brownian} kernel $\min(s,t)$ on $[0,\infty)$
+        (\cref{ch:brownian}).
+\end{itemize}
+The squared exponential, exponential, linear and Brownian kernels are
+positive semidefinite by \funcan{Example~9.4} and \funcan{Proposition~9.2},
+the periodic one by \cref{processes:exr:periodic}; and sums and products of
+such kernels are again positive semidefinite (\funcan{Proposition~9.3}). A
+sum of kernels is the covariance of a sum of independent processes
+(\cref{processes:exr:sum}), which is how additive models are built.
+\end{example}
+
+The first three are \emph{stationary}: $k(s,t)$ depends only on $s-t$,
+so the law of the process is invariant under translations of $T$. By
+Bochner's theorem (\funcan{Theorem~9.14}), a continuous stationary
+kernel is the Fourier transform of a finite measure, its \emph{spectral
+measure}; how fast that measure decays at high frequencies decides how
+rough the paths are.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=3 by 1, horizontal sep=0.9cm},
+    width=5.3cm, height=4.6cm, xmin=0, xmax=5, ymin=-3, ymax=3,
+    tick label style={font=\scriptsize}, xtick={0,1,2,3,4,5},
+    ytick={-2,0,2}]
+\def\samples{figures/processes-samples.dat}
+\nextgroupplot[title={\small squared exponential}]
+  \addplot[bookaccent, thick] table[x=t, y=se1] {\samples};
+  \addplot[bookexample, thick] table[x=t, y=se2] {\samples};
+  \addplot[bookdef, thick] table[x=t, y=se3] {\samples};
+\nextgroupplot[title={\small exponential}]
+  \addplot[bookaccent] table[x=t, y=ou1] {\samples};
+  \addplot[bookexample] table[x=t, y=ou2] {\samples};
+  \addplot[bookdef] table[x=t, y=ou3] {\samples};
+\nextgroupplot[title={\small periodic}]
+  \addplot[bookaccent, thick] table[x=t, y=pe1] {\samples};
+  \addplot[bookexample, thick] table[x=t, y=pe2] {\samples};
+  \addplot[bookdef, thick] table[x=t, y=pe3] {\samples};
+\end{groupplot}
+\end{tikzpicture}
+\caption{Three sample paths of centred Gaussian processes on $[0,5]$,
+computed at $201$ points as $LZ$ with $LL\tp$ the covariance matrix of
+the grid and $Z$ standard Gaussian. Left: squared exponential kernel,
+$\ell=0.7$. Middle: exponential kernel, $\ell=0.7$; the same length
+scale, but far rougher paths. Right: periodic kernel with period
+$p=2$ and $\ell=1$. Data from \texttt{tools/processes\_data.py}.}
+\label{processes:fig:samples}
+\end{figure}
+
+\paragraph{Mean-square regularity.} The kernel controls the regularity
+of the process in mean square, which is the regularity that the
+finite-dimensional laws can see.
+
+\begin{proposition}[Mean-square continuity]
+\label{processes:prop:ms-continuity}
+Let $(X_t)_{t\in T}$ be a square integrable process with mean $0$ and
+kernel $k$, on a metric space $T$. Then
+\[
+  \E\bigl[(X_s-X_t)^2\bigr]=k(s,s)-2k(s,t)+k(t,t).
+\]
+Hence $t\mapsto X_t$ is continuous from $T$ to $L^2(\Prob)$ if and only
+if $k$ is continuous on $T\times T$, and this holds as soon as $k$ is
+continuous at every diagonal point $(t,t)$.
+\end{proposition}
+
+\begin{proof}
+The identity is the expansion of $\E[(X_s-X_t)^2]$. If $k$ is continuous
+at $(t,t)$, the right side tends to $k(t,t)-2k(t,t)+k(t,t)=0$ as
+$s\to t$: $X$ is continuous in $L^2$. If $X$ is continuous in $L^2$,
+then $k(s,t)=\E[X_sX_t]$ is continuous on $T\times T$, the inner product
+of $L^2$ being continuous. And continuity of $k$ on $T\times T$ implies
+continuity on the diagonal.
+\end{proof}
+
+For the three stationary kernels above, $k(s,t)=\kappa(s-t)$ with
+$\kappa$ continuous, so the processes are mean-square continuous; but
+$\E[(X_s-X_t)^2]=2(\kappa(0)-\kappa(s-t))$ is of order $(s-t)^2$ for
+the squared exponential kernel and of order $\abs{s-t}$ for the
+exponential one. The first behaviour allows mean-square derivatives, the
+second does not; and the order of $\E[(X_s-X_t)^2]$ is exactly what
+Kolmogorov's continuity criterion of \cref{ch:brownian} turns into
+Hölder regularity of the paths.
+
+\paragraph{Weight space and function space.} A finite-dimensional
+feature map gives a Gaussian process whose paths are random linear
+combinations of fixed functions.
+
+\begin{proposition}[Random linear combinations]
+\label{processes:prop:weight-space}
+Let $\phi\colon T\to\R^p$, $W\sim\Normal(0,\Sigma_p)$ in $\R^p$, and
+$X_t=\phi(t)\tp W$. Then $X$ is a centred Gaussian process with kernel
+$k(s,t)=\phi(s)\tp\Sigma_p\phi(t)$.
+\end{proposition}
+
+\begin{proof}
+For $F=\{t_1,\dots,t_n\}$, $X_F=\Phi_FW$ where $\Phi_F$ has rows
+$\phi(t_i)\tp$; it is Gaussian with mean $0$ and covariance
+$\Phi_F\Sigma_p\Phi_F\tp$ (\cref{gaussian:prop:stability}).
+\end{proof}
+
+With $\phi(t)=(1,t)$ the paths are random lines; with $\phi(t)=t$ and
+$T=\R^d$, random linear functions $t\mapsto W\tp t$. This is Bayesian
+linear regression seen in \emph{function space}: instead of a prior on
+the weights $W$, a prior on the function $X$. The kernel
+$\phi(s)\tp\Sigma_p\phi(t)$ has rank at most $p$, so every Gram matrix
+of more than $p$ points is singular. The squared exponential kernel is
+the limit of such kernels with infinitely many features
+(\funcan{Exercise~9.5} gives a random-feature version), which is why it
+can fit any continuous function on a compact set.
+
+% =====================================================================
+\section{Gaussian process regression}
+\label{processes:sec:regression}
+% =====================================================================
+
+We observe $n$ noisy values of an unknown function at inputs
+$x_1,\dots,x_n\in T$:
+\[
+  Y_i=f(x_i)+\eps_i,\qquad f\sim\mathrm{GP}(0,k),\qquad
+  \eps_1,\dots,\eps_n\ \text{independent }\Normal(0,\sigma^2),
+\]
+with the noise independent of the process $f$. A non-zero prior mean
+$m$ is handled by subtracting $m(x_i)$ from the data. We write
+$K=(k(x_i,x_j))_{i,j}$ for the Gram matrix of the inputs,
+$k(t)=(k(t,x_1),\dots,k(t,x_n))\tp$ for a test point $t$, and
+$K_\sigma=K+\sigma^2I$, which is positive definite when $\sigma>0$.
+
+\begin{theorem}[Posterior Gaussian process]
+\label{processes:thm:regression}
+Let $\sigma>0$. For every finite set of test points
+$t_1,\dots,t_m\in T$, given $Y=y$ the vector
+$(f(t_1),\dots,f(t_m))$ is Gaussian with
+\[
+  \hat m(t_j)=k(t_j)\tp K_\sigma^{-1}y,\qquad
+  \hat k(t_i,t_j)=k(t_i,t_j)-k(t_i)\tp K_\sigma^{-1}k(t_j).
+\]
+So the posterior is the Gaussian process $\mathrm{GP}(\hat m,\hat k)$:
+the conditional law of the values at any finite set of points is that
+of this process. In particular the posterior variance at $t$,
+$\hat k(t,t)$, does not depend on $y$, and does not exceed the prior
+variance $k(t,t)$.
+\end{theorem}
+
+\begin{proof}
+Let $F_*=(f(t_1),\dots,f(t_m))$ and $F=(f(x_1),\dots,f(x_n))$. The vector
+$(F_*,F)$ is Gaussian (a finite-dimensional law of $f$), and
+$\eps=(\eps_i)$ is Gaussian and independent of it, so $(F_*,F,\eps)$ is
+Gaussian (\cref{gaussian:prop:stability}(ii)), and so is its linear
+image $(F_*,Y)$ with $Y=F+\eps$. Its blocks are
+$\Cov(Y)=K+\sigma^2I=K_\sigma$, $\Cov(F_*,Y)=\Cov(F_*,F)$, whose
+$j$-th row is $k(t_j)\tp$, and $\Cov(F_*)=(k(t_i,t_j))$. Since
+$K_\sigma$ is invertible, \cref{gaussian:thm:conditioning} gives the
+conditional law of $F_*$ given $Y=y$: Gaussian with the stated mean and
+covariance. The posterior variance is the Schur complement, independent
+of $y$, and $k(t)\tp K_\sigma^{-1}k(t)\ge0$.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=11cm, height=5.6cm, xmin=0, xmax=5, ymin=-2.5,
+    ymax=3.5, xlabel={$t$}, tick label style={font=\scriptsize},
+    label style={font=\small}]
+  \addplot[name path=hi, draw=none] table[x=t, y=hi]
+    {figures/processes-post.dat};
+  \addplot[name path=lo, draw=none] table[x=t, y=lo]
+    {figures/processes-post.dat};
+  \addplot[bookaccent!15] fill between[of=hi and lo];
+  \addplot[black!50, dashed, domain=0:5, samples=100]
+    {sin(deg(2*x))+0.3*x};
+  \addplot[bookexample!80] table[x=t, y=s1] {figures/processes-post.dat};
+  \addplot[bookdef!80] table[x=t, y=s2] {figures/processes-post.dat};
+  \addplot[bookaccent, thick] table[x=t, y=mean]
+    {figures/processes-post.dat};
+  \addplot[only marks, mark=*, mark size=1.6pt, bookpitfall]
+    table[x=x, y=y] {figures/processes-train.dat};
+\end{axis}
+\end{tikzpicture}
+\caption{Gaussian process regression of eight noisy observations (red)
+of $f(t)=\sin2t+0.3t$ (dashed), with the squared exponential kernel
+($\sigma_f=1$) and noise standard deviation
+$\sigma=\pgfmathprintnumber[precision=1]{\gpnoise}$. The length scale
+$\ell=\pgfmathprintnumber[precision=2]{\gpbestell}$ maximises the
+marginal likelihood (\cref{processes:fig:ml}). Blue: the posterior mean
+and the band of two posterior standard deviations; orange and green:
+two posterior sample paths. The posterior standard deviation is
+$\pgfmathprintnumber[precision=2]{\gpsdmid}$ at $t=2.5$, between data
+points, and $\pgfmathprintnumber[precision=2]{\gpsdend}$ at $t=5$, far
+from the data, where the posterior returns to the prior
+$\mathrm{GP}(0,k)$. Data from \texttt{tools/processes\_data.py}.}
+\label{processes:fig:regression}
+\end{figure}
+
+\begin{intuition}
+The posterior mean $\hat m(t)=\sum_i\alpha_ik(t,x_i)$, with
+$\alpha=K_\sigma^{-1}y$, is a combination of kernel functions centred at
+the data. The posterior variance is the prior variance minus what the
+data explain; it is small near the inputs and returns to the prior far
+from them. The data only move the mean: where the function will be
+measured matters for the uncertainty, what is measured there does not.
+\end{intuition}
+
+\begin{mlthread}[Kernel ridge regression and Bayesian optimisation]
+The posterior mean is the kernel ridge regression estimator with
+regularisation $\lambda=\sigma^2$ (\funcan{Theorem~9.11}): the minimiser
+over the reproducing kernel Hilbert space $H_k$ of
+$\sum_i(y_i-h(x_i))^2+\sigma^2\norm h_{H_k}^2$, which by the representer
+theorem has the form $\sum_i\alpha_ik(\cdot,x_i)$. The Bayesian view
+adds what the regulariser does not give: a variance at every point.
+Bayesian optimisation uses it to choose where to evaluate an expensive
+function next (the hyperparameters of a network, say), by maximising an
+\emph{acquisition function} such as $\hat m(t)+\beta\sqrt{\hat k(t,t)}$,
+which trades exploitation (a large mean) against exploration (a large
+uncertainty). A warning on terms: the paths of $\mathrm{GP}(0,k)$ are
+almost surely \emph{not} in $H_k$ when $H_k$ is infinite-dimensional,
+although the posterior mean is.
+\end{mlthread}
+
+\begin{example}[Bayesian linear regression]
+\label{processes:ex:blr}
+Let $T=\R^d$, $k(s,t)=s\tp\Sigma_pt$ (\cref{processes:prop:weight-space}
+with $\phi(t)=t$), and let $A\in\R^{n\times d}$ have rows $x_i\tp$, so
+that $K=A\Sigma_pA\tp$ and $k(t)=A\Sigma_pt$. The posterior mean is
+$\hat m(t)=t\tp\Sigma_pA\tp(A\Sigma_pA\tp+\sigma^2I)^{-1}y$, a linear
+function of $t$. It equals $t\tp\hat w$, where $\hat w$ is the posterior
+mean of the weights in the model $Y=AW+\eps$:
+\[
+  \hat w=\bigl(A\tp A+\sigma^2\Sigma_p^{-1}\bigr)^{-1}A\tp y
+\]
+when $\Sigma_p$ is invertible (\cref{processes:exr:blr}): ridge
+regression, with the prior precision as the penalty. The function-space
+formula inverts an $n\times n$ matrix, the weight-space formula a
+$d\times d$ one; which is cheaper depends on whether there are more data
+points or more features.
+\end{example}
+
+% =====================================================================
+\section{The marginal likelihood}
+\label{processes:sec:likelihood}
+% =====================================================================
+
+The kernel has hyperparameters, here $\theta=(\ell,\sigma_f,\sigma)$,
+and the data should choose them. Under the model, $Y\sim\Normal(0,
+K_\sigma)$, where $K_\sigma$ depends on $\theta$. The density of $Y$ at
+the observed $y$, as a function of $\theta$, is the \emph{marginal
+likelihood}, or \emph{evidence}: the function $f$ has been integrated
+out. Its logarithm is
+\[
+  \log p(y\cond\theta)=\underbrace{-\tfrac12y\tp K_\sigma^{-1}y}
+  _{\text{data fit}}\;\underbrace{-\tfrac12\log\det K_\sigma}
+  _{\text{complexity}}\;-\tfrac n2\log(2\pi).
+\]
+
+\begin{proposition}[The two terms]
+\label{processes:prop:occam}
+Write $K_\sigma=\sum_i\lambda_iu_iu_i\tp$ with orthonormal eigenvectors
+$u_i$ and eigenvalues $\lambda_i\ge\sigma^2$. Then
+\[
+  \log p(y\cond\theta)=-\frac12\sum_{i=1}^n\Bigl(\frac{(u_i\tp y)^2}
+  {\lambda_i}+\log\lambda_i\Bigr)-\frac n2\log(2\pi),
+\]
+and, as a function of $\lambda_i$ alone, the $i$-th term is largest
+when $\lambda_i=(u_i\tp y)^2$.
+\end{proposition}
+
+\begin{proof}
+$K_\sigma^{-1}=\sum_i\lambda_i^{-1}u_iu_i\tp$ and $\log\det K_\sigma=
+\sum_i\log\lambda_i$ (\linalg{Theorem~10.8}). The function
+$\lambda\mapsto-c/\lambda-\log\lambda$ on $(0,\infty)$, $c>0$, has
+derivative $c/\lambda^2-1/\lambda$, positive for $\lambda<c$ and
+negative for $\lambda>c$: it is largest at $\lambda=c$.
+\end{proof}
+
+\begin{intuition}
+Each direction $u_i$ of the data space has a prior variance $\lambda_i$.
+A flexible model (a short length scale) spreads its variance over many
+directions: it can fit any data, so it fits these data well, but the
+determinant penalises it for the many data sets it could also have
+fitted. A rigid model (a long length scale) puts all its variance in a
+few smooth directions; if the data do not lie there, the fit term
+collapses. The marginal likelihood is largest in between: this is the
+automatic \emph{Occam's razor} of Bayesian model selection
+(\cref{processes:fig:ml}).
+\end{intuition}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=10cm, height=5.6cm, xmode=log, xmin=0.05, xmax=5,
+    ymin=-40, ymax=12, xlabel={length scale $\ell$},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    legend style={font=\scriptsize, draw=none}, legend pos=south west]
+  \addplot[bookaccent, very thick] table[x=ell, y=logml]
+    {figures/processes-ml.dat};
+  \addlegendentry{$\log p(y\cond\ell)$}
+  \addplot[bookexample, thick, dashed] table[x=ell, y=fit]
+    {figures/processes-ml.dat};
+  \addlegendentry{data fit $-\frac12y\tp K_\sigma^{-1}y$}
+  \addplot[bookdef, thick, dotted] table[x=ell, y=comp]
+    {figures/processes-ml.dat};
+  \addlegendentry{complexity $-\frac12\log\det K_\sigma$}
+  \draw[bookpitfall, thin] (axis cs:\gpbestell,-40) --
+    (axis cs:\gpbestell,12);
+\end{axis}
+\end{tikzpicture}
+\caption{The log marginal likelihood of the data of
+\cref{processes:fig:regression}, as a function of the length scale of
+the squared exponential kernel ($\sigma_f=1$, $\sigma=0.2$ fixed), with
+its data-fit and complexity terms. Short length scales fit the data but
+pay in complexity; long ones are simple but cannot follow the data.
+The maximum, $\pgfmathprintnumber[precision=2]{\gpbestml}$, is at
+$\ell=\pgfmathprintnumber[precision=2]{\gpbestell}$ (red line). Data
+from \texttt{tools/processes\_data.py}.}
+\label{processes:fig:ml}
+\end{figure}
+
+In practice $\log p(y\cond\theta)$ is maximised by gradient ascent; its
+gradient needs one Cholesky factorisation of $K_\sigma$ per step
+(\cref{processes:exr:gradient}), which costs of order $n^3$ operations.
+This cost, and the $n^2$ memory of $K_\sigma$, are the main limits of
+Gaussian processes, and the reason for the sparse and inducing-point
+approximations used on large data sets.
+
+\begin{sources}
+\textbf{Rasmussen--Williams.} Chapter~2 (regression, weight-space and
+function-space views), Chapter~4 (covariance functions), Chapter~5
+(marginal likelihood and model selection). \textbf{Le Gall.}
+Section~1.3 (Gaussian processes and Gaussian spaces).
+\textbf{Särkkä--Solin.} Chapter~12, for the link between Gaussian
+processes and stochastic differential equations.
+\textbf{Kallenberg.} Chapter~8 (processes and Kolmogorov's extension
+theorem in general index sets). \textbf{Murphy.} \emph{Advanced
+Topics}, Chapter~18 (Gaussian processes in machine learning).
+\end{sources}
+
+\begin{chaptersummary}
+\begin{itemize}
+  \item A process is determined in law by its consistent family of
+        finite-dimensional laws, and every consistent family comes from
+        a process (Kolmogorov). The product $\sigma$-algebra only sees
+        countably many coordinates, so path properties need more work.
+  \item Covariance kernels are exactly the positive semidefinite
+        kernels, and for every mean $m$ and such $k$ there is a unique
+        law $\mathrm{GP}(m,k)$.
+  \item The kernel decides the behaviour of the paths: smooth for the
+        squared exponential, rough for the exponential, periodic,
+        linear. $\E[(X_s-X_t)^2]=k(s,s)-2k(s,t)+k(t,t)$ controls the
+        mean-square regularity.
+  \item Given noisy observations, the posterior is
+        $\mathrm{GP}(\hat m,\hat k)$ with
+        $\hat m(t)=k(t)\tp K_\sigma^{-1}y$ and
+        $\hat k(s,t)=k(s,t)-k(s)\tp K_\sigma^{-1}k(t)$; the mean is
+        kernel ridge regression, the variance does not depend on $y$.
+  \item The log marginal likelihood is a data-fit term plus a complexity
+        penalty, and its maximum chooses the hyperparameters.
+\end{itemize}
+\end{chaptersummary}
+
+\section*{Exercises}
+
+\begin{exercise}[Same finite-dimensional laws, different paths]
+\label{processes:exr:modification}
+Let $U$ be uniform on $[0,1]$, $X_t=0$ and $Y_t=\ind_{\{t=U\}}$ for
+$t\in[0,1]$. Show that $X$ and $Y$ have the same finite-dimensional
+laws, that every path of $X$ is continuous, and that no path of $Y$ is.
+\end{exercise}
+
+\begin{exercise}[Sums of independent processes]
+\label{processes:exr:sum}
+Let $f_1\sim\mathrm{GP}(0,k_1)$ and $f_2\sim\mathrm{GP}(0,k_2)$ be
+independent (as processes: every $(f_1)_F$ is independent of every
+$(f_2)_G$). Show that $f_1+f_2\sim\mathrm{GP}(0,k_1+k_2)$. Given noisy
+observations of $f=f_1+f_2$, find the posterior mean of $f_1$ at a test
+point $t$.
+\end{exercise}
+
+\begin{exercise}[The periodic kernel]
+\label{processes:exr:periodic}
+Show that if $k_0$ is a positive semidefinite kernel on a set $E$ and
+$u\colon T\to E$ is any map, then $k_0(u(s),u(t))$ is positive
+semidefinite on $T$. With $u(t)=(\cos\frac{2\pi t}p,\sin\frac{2\pi t}p)
+\in\R^2$, compute $\norm{u(s)-u(t)}^2$ and deduce that the periodic
+kernel of \cref{processes:ex:kernels} is positive semidefinite. Show
+that the corresponding process satisfies $X_{t+p}=X_t$ almost surely for
+each $t$.
+\hint{For the last point, compute $\E[(X_{t+p}-X_t)^2]$.}
+\end{exercise}
+
+\begin{exercise}[The Ornstein--Uhlenbeck process on the integers]
+\label{processes:exr:ou}
+Let $X\sim\mathrm{GP}(0,k)$ on $\R$ with $k(s,t)=e^{-\abs{s-t}}$. Show
+that $(X_0,X_1,\dots,X_n)$ is the autoregressive sequence of
+\cref{gaussian:exr:ar} with $a=e^{-1}$, up to the factor $\sqrt{1-a^2}$.
+What does this say about the conditional law of $X_t$ given
+$X_{t-1},X_{t-2},\dots$?
+\end{exercise}
+
+\begin{exercise}[The Brownian bridge]
+\label{processes:exr:bridge}
+Let $B\sim\mathrm{GP}(0,\min(s,t))$ on $[0,1]$.
+\begin{enumerate}
+  \item Show that $X_t=B_t-tB_1$ is a centred Gaussian process with
+        kernel $\min(s,t)-st$, and that $X$ is independent of $B_1$.
+  \item Deduce that, given $B_1=0$, the process $B$ has the law of $X$:
+        for every finite set of times, the conditional law of
+        $(B_{t_1},\dots,B_{t_m})$ given $B_1$ is that of
+        $(X_{t_1}+t_1B_1,\dots,X_{t_m}+t_mB_1)$ with $B_1$ frozen.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Two formulas for Bayesian linear regression]
+\label{processes:exr:blr}
+In \cref{processes:ex:blr}, show that the posterior law of $W$ given
+$Y=y$ is $\Normal(\hat w,\hat\Sigma)$ with
+$\hat\Sigma=(\sigma^{-2}A\tp A+\Sigma_p^{-1})^{-1}$ and
+$\hat w=\sigma^{-2}\hat\Sigma A\tp y$, and that $t\tp\hat w=\hat m(t)$.
+\hint{Use \cref{gaussian:thm:conditioning} for $(W,Y)$ and the identity
+$\Sigma_pA\tp(A\Sigma_pA\tp+\sigma^2I)^{-1}=(A\tp A+\sigma^2
+\Sigma_p^{-1})^{-1}A\tp$, which follows from
+$A\tp(A\Sigma_pA\tp+\sigma^2I)=(A\tp A+\sigma^2\Sigma_p^{-1})\Sigma_pA\tp$.}
+\end{exercise}
+
+\begin{exercise}[Interpolation without noise]
+\label{processes:exr:interpolation}
+Suppose $K$ is invertible. Show that as $\sigma\to0$ the posterior mean
+and variance of \cref{processes:thm:regression} converge to
+$\hat m_0(t)=k(t)\tp K^{-1}y$ and $k(t,t)-k(t)\tp K^{-1}k(t)$, that
+$\hat m_0(x_i)=y_i$, and that the limit variance vanishes at the inputs.
+\end{exercise}
+
+\begin{exercise}[More data, less variance]
+\label{processes:exr:more-data}
+Show that adding an observation never increases the posterior variance
+at any test point $t$, and give the decrease in terms of the posterior
+covariance before the new observation.
+\hint{Condition in two steps: first on the old data, then on the new
+observation, using \cref{gaussian:thm:conditioning} for the posterior
+process.}
+\end{exercise}
+
+\begin{exercise}[The gradient of the marginal likelihood]
+\label{processes:exr:gradient}
+Let $\theta\mapsto K_\sigma(\theta)$ be differentiable with values in the
+positive definite matrices. Using
+$\partial\log\det K=\tr(K^{-1}\partial K)$ and
+$\partial(K^{-1})=-K^{-1}(\partial K)K^{-1}$, show that
+\[
+  \frac{\partial}{\partial\theta_j}\log p(y\cond\theta)
+  =\frac12\tr\Bigl(\bigl(\alpha\alpha\tp-K_\sigma^{-1}\bigr)
+  \frac{\partial K_\sigma}{\partial\theta_j}\Bigr),\qquad
+  \alpha=K_\sigma^{-1}y .
+\]
+Compute it for $\theta=\sigma_f^2$ when $K_\sigma=\sigma_f^2C+\sigma^2I$
+with $C$ fixed, and find the optimal $\sigma_f^2$ when $\sigma=0$ and $C$
+is invertible.
+\end{exercise}
+
+\begin{exercise}[White noise is not continuous]
+\label{processes:exr:white}
+Let $k(s,t)=1$ if $s=t$ and $0$ otherwise, on $T=[0,1]$. Show that $k$ is
+positive semidefinite, that $\mathrm{GP}(0,k)$ is not mean-square
+continuous at any point, and that its values at distinct points are
+independent.
+\end{exercise}

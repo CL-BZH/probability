@@ -117,11 +117,11 @@ the conditional mean of $X_t$ given all the other coordinates is
   -\Lambda_{tt}^{-1}\sum_{j\ne t}\Lambda_{tj}x_j
   =\frac a{1+a^2}(x_{t-1}+x_{t+1}),
 \]
-and its conditional variance is $\frac1{1+a^2}$: the conditional law of $X_t$ depends only on its two
-neighbours, and $X_t$ is conditionally independent of every
-non-neighbour ($\Lambda_{tj}=0$ for $\abs{t-j}\ge2$). This is the Markov
-property of the sequence, read on the precision matrix, while the
-covariance matrix has no zero at all.
+and its conditional variance is $\frac1{1+a^2}$: the conditional law of
+$X_t$ depends only on its two neighbours, and $X_t$ is conditionally
+independent of every non-neighbour ($\Lambda_{tj}=0$ for $\abs{t-j}\ge2$).
+This is the Markov property of the sequence, read on the precision matrix,
+while the covariance matrix has no zero at all.
 
 % ---------------------------------------------------------------------
 \solution{gaussian:exr:stein}
@@ -201,12 +201,12 @@ the law of $e_J$, of mean $p$ and covariance $D-pp\tp$
 (Exercise~\ref*{book-vectors:exr:multinomial}). By
 Theorem~\ref*{book-gaussian:thm:clt}, $Y_N\to\Normal(0,D-pp\tp)$.
 
-(ii) By Proposition~\ref*{book-gaussian:prop:stability},
-$D^{-1/2}Y$ is Gaussian with covariance
-$D^{-1/2}(D-pp\tp)D^{-1/2}=I-ss\tp$, since $D^{-1/2}p=s$. As $\norm s^2=\sum_jp_j=1$, $P=I-ss\tp$ is the
-orthogonal projection onto $s^\perp$, of rank $c-1$, and $PP\tp=P$; so
-$D^{-1/2}Y\eqd PZ$ with $Z\sim\Normal(0,I_c)$, and
-$\norm{PZ}^2\sim\chi^2_{c-1}$ by Theorem~\ref*{book-gaussian:thm:cochran}.
+(ii) By Proposition~\ref*{book-gaussian:prop:stability}, $D^{-1/2}Y$ is
+Gaussian with covariance $D^{-1/2}(D-pp\tp)D^{-1/2}=I-ss\tp$, since
+$D^{-1/2}p=s$. As $\norm s^2=\sum_jp_j=1$, $P=I-ss\tp$ is the orthogonal
+projection onto $s^\perp$, of rank $c-1$, and $PP\tp=P$; so $D^{-1/2}Y\eqd
+PZ$ with $Z\sim\Normal(0,I_c)$, and $\norm{PZ}^2\sim\chi^2_{c-1}$ by
+Theorem~\ref*{book-gaussian:thm:cochran}.
 
 (iii) The statistic is $\norm{D^{-1/2}Y_N}^2$, a continuous function of
 $Y_N$. By the continuous mapping property it converges in distribution

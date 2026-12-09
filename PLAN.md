@@ -76,7 +76,7 @@ own.
 |---|---|---|---|
 | 1 | Random Vectors | `vectors` | drafted (14 exercises, 4 figures) |
 | 2 | Gaussian Vectors | `gaussian` | drafted (11 exercises, 3 figures) |
-| 3 | Gaussian Processes | `processes` | plan |
+| 3 | Gaussian Processes | `processes` | drafted (10 exercises, 3 figures) |
 | 4 | Sub-Gaussian and Sub-Exponential Variables | `subgaussian` | plan |
 | 5 | Martingale and Efron–Stein Methods | `differences` | plan |
 | 6 | Concentration in High Dimension | `highdim` | plan |

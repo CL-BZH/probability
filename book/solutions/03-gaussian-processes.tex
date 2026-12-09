@@ -1,0 +1,184 @@
+% Solutions to the exercises of Chapter 3: Gaussian Processes
+\solchapter{ch:processes}{Gaussian Processes}
+
+% ---------------------------------------------------------------------
+\solution{processes:exr:modification}
+For a finite $F\subset[0,1]$, $\Prob(U\in F)=0$ since $U$ has a density;
+outside this event $Y_t=0$ for every $t\in F$. So $Y_F=0=X_F$ almost
+surely, and the finite-dimensional laws agree (all are $\delta_0$). Every
+path $t\mapsto X_t(\omega)=0$ is continuous, while the path of $Y$ is the
+indicator of the point $U(\omega)\in[0,1]$, which jumps at $U(\omega)$.
+The set of continuous paths has probability $1$ under the law of $X$ and
+is not even an event for the product $\sigma$-algebra
+(Lemma~\ref*{book-processes:lem:countable}): the two laws on
+$(\R^{[0,1]},\Borel^{[0,1]})$ are equal.
+
+% ---------------------------------------------------------------------
+\solution{processes:exr:sum}
+For a finite $F$, $(f_1)_F\sim\Normal(0,K_{1,F})$ and
+$(f_2)_F\sim\Normal(0,K_{2,F})$ are independent, so the concatenation is
+Gaussian with block-diagonal covariance, and its linear image
+$(f_1+f_2)_F$ is $\Normal(0,K_{1,F}+K_{2,F})$
+(Proposition~\ref*{book-gaussian:prop:stability}). This holds for every
+$F$, so $f_1+f_2\sim\mathrm{GP}(0,k_1+k_2)$.
+
+Let $Y_i=f_1(x_i)+f_2(x_i)+\eps_i$, with noise independent of both
+processes. The vector made of $f_1(t)$, the $f_1(x_i)$, the $f_2(x_i)$
+and the $\eps_i$ is Gaussian (it has independent Gaussian blocks), hence
+so is its linear image $(f_1(t),Y)$, with
+$\Cov(Y)=K_1+K_2+\sigma^2I$ and $\Cov(f_1(t),Y)=k_1(t)\tp$, since
+$f_2$ and $\eps$ are independent of $f_1$. By
+Theorem~\ref*{book-gaussian:thm:conditioning},
+$\E[f_1(t)\mid Y=y]=k_1(t)\tp(K_1+K_2+\sigma^2I)^{-1}y$: the same
+weights $\alpha=(K_1+K_2+\sigma^2I)^{-1}y$ as for $f$, combined with the
+kernel $k_1$ only. This is how an additive model attributes the fit to
+its components.
+
+% ---------------------------------------------------------------------
+\solution{processes:exr:periodic}
+For $t_1,\dots,t_n\in T$ and $c\in\R^n$,
+$\sum_{i,j}c_ic_jk_0(u(t_i),u(t_j))\ge0$, because $u(t_1),\dots,u(t_n)$
+are points of $E$ (possibly repeated, which the definition allows); and
+symmetry is inherited. Next,
+\[
+  \norm{u(s)-u(t)}^2=2-2\cos\frac{2\pi(s-t)}p=4\sin^2\frac{\pi(s-t)}p .
+\]
+So the periodic kernel is
+$\sigma_f^2\exp\bigl(-\norm{u(s)-u(t)}^2/(2\ell^2)\bigr)$, the squared
+exponential kernel of $\R^2$ composed with $u$, which is positive
+semidefinite. Finally
+$\E[(X_{t+p}-X_t)^2]=2k(t,t)-2k(t+p,t)=2\sigma_f^2-2\sigma_f^2e^{0}=0$ by
+Proposition~\ref*{book-processes:prop:ms-continuity}, so $X_{t+p}=X_t$
+almost surely.
+
+% ---------------------------------------------------------------------
+\solution{processes:exr:ou}
+Let $a=e^{-1}$. The vector $(X_0,\dots,X_n)$ is centred Gaussian with
+covariance $a^{\abs{s-t}}$, and the autoregressive sequence
+$(Z_1,\dots,Z_{n+1})$ of Exercise~\ref*{book-gaussian:exr:ar} is centred
+Gaussian with covariance $a^{\abs{s-t}}/(1-a^2)$. So
+$(X_0,\dots,X_n)\eqd\sqrt{1-a^2}\,(Z_1,\dots,Z_{n+1})$ by
+Theorem~\ref*{book-gaussian:thm:existence}, and $X$ satisfies, in law,
+$X_t=aX_{t-1}+\sqrt{1-a^2}\,\eta_t$ with $\eta_t$ standard normal and
+independent of $(X_0,\dots,X_{t-1})$. By the freezing lemma
+(Lemma~\ref*{book-gaussian:lem:freezing}), given $X_0,\dots,X_{t-1}$ the
+variable $X_t$ is $\Normal(aX_{t-1},1-a^2)$: its conditional law depends
+on the past only through the last value. The exponential kernel is the
+kernel of a Markov process; this is the Ornstein--Uhlenbeck process of
+Chapter~\ref*{book-ch:ito}.
+
+% ---------------------------------------------------------------------
+\solution{processes:exr:bridge} (i) Fix times $t_1,\dots,t_m$. The vector
+$(X_{t_1},\dots,X_{t_m},B_1)$ is a linear image of the Gaussian vector
+$(B_{t_1},\dots,B_{t_m},B_1)$, hence Gaussian, and centred. Its covariances
+are
+\[
+  \Cov(X_s,X_t)=\min(s,t)-t\min(s,1)-s\min(t,1)+st=\min(s,t)-st,
+\]
+and $\Cov(X_t,B_1)=\min(t,1)-t=0$. By
+Theorem~\ref*{book-gaussian:thm:independence}, $(X_{t_1},\dots,X_{t_m})$
+is independent of $B_1$, for every choice of times.
+
+(ii) $B_{t_i}=X_{t_i}+t_iB_1$ with $(X_{t_i})_i$ independent of $B_1$.
+By Lemma~\ref*{book-gaussian:lem:freezing}, for bounded Borel $g$,
+$\E[g(B_{t_1},\dots,B_{t_m})\mid B_1]=h(B_1)$ with
+$h(b)=\E[g(X_{t_1}+t_1b,\dots,X_{t_m}+t_mb)]$. For $b=0$, $h(0)=
+\E[g(X_{t_1},\dots,X_{t_m})]$: given $B_1=0$, the values of $B$ have the
+law of those of $X$. The Brownian bridge is Brownian motion conditioned
+to return to $0$ at time $1$.
+
+% ---------------------------------------------------------------------
+\solution{processes:exr:blr}
+$(W,\eps)$ is Gaussian with independent blocks, so $(W,Y)$ with
+$Y=AW+\eps$ is Gaussian, with $\Cov(Y)=A\Sigma_pA\tp+\sigma^2I$ and
+$\Cov(W,Y)=\Sigma_pA\tp$. Write $M=A\tp A+\sigma^2\Sigma_p^{-1}$, which is
+positive definite, so that $M^{-1}=\sigma^{-2}\hat\Sigma$. The identity
+$A\tp(A\Sigma_pA\tp+\sigma^2I)=M\Sigma_pA\tp$ is checked by expanding;
+multiplying by $M^{-1}$ on the left and by $(A\Sigma_pA\tp+\sigma^2I)^{-1}$
+on the right gives
+$\Sigma_pA\tp(A\Sigma_pA\tp+\sigma^2I)^{-1}=M^{-1}A\tp$. By
+Theorem~\ref*{book-gaussian:thm:conditioning}, given $Y=y$:
+\[
+  \E[W\mid Y=y]=M^{-1}A\tp y=\sigma^{-2}\hat\Sigma A\tp y=\hat w ,
+\]
+and the conditional covariance is
+$\Sigma_p-M^{-1}A\tp A\Sigma_p=M^{-1}(M-A\tp A)\Sigma_p=
+M^{-1}\sigma^2=\hat\Sigma$. Finally
+$\hat m(t)=t\tp\Sigma_pA\tp(A\Sigma_pA\tp+\sigma^2I)^{-1}y=t\tp M^{-1}A\tp
+y=t\tp\hat w$. The posterior precision
+$\hat\Sigma^{-1}=\Sigma_p^{-1}+\sigma^{-2}A\tp A$ is the prior precision
+plus the information brought by the data.
+
+% ---------------------------------------------------------------------
+\solution{processes:exr:interpolation}
+$K_\sigma=K+\sigma^2I\to K$ as $\sigma\to0$, and inversion is continuous
+on invertible matrices, so $K_\sigma^{-1}\to K^{-1}$ and the posterior
+mean and variance converge to the stated limits. Since $k(x_i)$ is the
+$i$-th column of $K$, $k(x_i)=Ke_i$, so
+$\hat m_0(x_i)=e_i\tp KK^{-1}y=y_i$ and
+$k(x_i,x_i)-e_i\tp KK^{-1}Ke_i=K_{ii}-K_{ii}=0$. Without noise the
+posterior mean interpolates the data, and there is no uncertainty left
+at the inputs.
+
+% ---------------------------------------------------------------------
+\solution{processes:exr:more-data}
+\emph{The variance decreases.} By Theorem~\ref*{book-gaussian:thm:conditioning},
+the posterior variance at $t$ given observations $Y$ is the error variance
+$\E[(f(t)-\E[f(t)\mid Y])^2]$, and by
+Theorem~\ref*{book-vectors:thm:predictor} it is the smallest mean square
+error of an affine predictor $a+b\tp Y$. An affine function of
+$(Y_1,\dots,Y_n)$ is also an affine function of $(Y_1,\dots,Y_{n+1})$, so
+the minimum over the larger class is smaller.
+
+\emph{The decrease.} Let $Y$ be the old observations, $Y'=f(x')+\eps'$
+the new one, $e=f(t)-\E[f(t)\mid Y]$ and $d=Y'-\E[Y'\mid Y]$. The vector
+$(e,d,Y)$ is Gaussian, and $e,d$ are uncorrelated with $Y$, hence
+$(e,d)$ is independent of $Y$; by Theorem~\ref*{book-processes:thm:regression},
+$\Var(e)=\hat k(t,t)$, $\Cov(e,d)=\hat k(t,x')$ and
+$\Var(d)=\hat k(x',x')+\sigma^2$. As $(Y,Y')$ and $(Y,d)$ generate the
+same $\sigma$-algebra,
+\[
+  \E[f(t)\mid Y,Y']=\E[f(t)\mid Y]+\E[e\mid Y,d]
+  =\E[f(t)\mid Y]+\frac{\hat k(t,x')}{\hat k(x',x')+\sigma^2}\,d ,
+\]
+using the independence of $(e,d)$ and $Y$ and the Gaussian conditioning
+of $e$ on $d$. The new error is $e-\beta d$, of variance
+\[
+  \hat k(t,t)-\frac{\hat k(t,x')^2}{\hat k(x',x')+\sigma^2}.
+\]
+The decrease is large where $t$ is strongly correlated with $x'$ under
+the current posterior, and small where the posterior is already sure of
+$f(x')$.
+
+% ---------------------------------------------------------------------
+\solution{processes:exr:gradient}
+Write $K=K_\sigma$ and $\partial=\partial/\partial\theta_j$. Then
+$\partial(y\tp K^{-1}y)=-y\tp K^{-1}(\partial K)K^{-1}y=-\alpha\tp
+(\partial K)\alpha=-\tr(\alpha\alpha\tp\partial K)$, and
+$\partial\log\det K=\tr(K^{-1}\partial K)$. So
+\[
+  \partial\log p(y\cond\theta)=\tfrac12\tr(\alpha\alpha\tp\partial K)
+  -\tfrac12\tr(K^{-1}\partial K),
+\]
+which is the formula. For $\theta=\sigma_f^2$ and $K=\sigma_f^2C+\sigma^2I$,
+$\partial K=C$ and the derivative is
+$\frac12(\alpha\tp C\alpha-\tr(K^{-1}C))$. If $\sigma=0$, then
+$K^{-1}=\sigma_f^{-2}C^{-1}$, $\alpha=\sigma_f^{-2}C^{-1}y$, and the
+derivative is
+$\frac12\bigl(\sigma_f^{-4}y\tp C^{-1}y-n\sigma_f^{-2}\bigr)$: positive
+for $\sigma_f^2<y\tp C^{-1}y/n$ and negative beyond, so the optimum is
+$\sigma_f^2=\frac1ny\tp C^{-1}y$, the empirical variance of the data
+measured in the metric of $C$.
+
+% ---------------------------------------------------------------------
+\solution{processes:exr:white}
+For $t_1,\dots,t_n$ and $c\in\R^n$, group the indices by the distinct
+points $s$ among the $t_i$:
+$\sum_{i,j}c_ic_jk(t_i,t_j)=\sum_s\bigl(\sum_{i:t_i=s}c_i\bigr)^2\ge0$.
+For $s\ne t$, $\E[(X_s-X_t)^2]=1-0+1=2$, which does not tend to $0$ as
+$s\to t$: no point is a point of mean-square continuity
+(Proposition~\ref*{book-processes:prop:ms-continuity}). At distinct points
+the covariance matrix is the identity, so the values are independent
+standard normal (Theorem~\ref*{book-gaussian:thm:independence}). In
+continuous time, ``white noise'' is made rigorous differently, as the
+derivative of Brownian motion in the sense of distributions.

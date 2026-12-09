@@ -43,7 +43,7 @@ The PDFs are rebuilt by GitHub Actions on every push to `main`:
 | | **I. Gaussian Structure** | | |
 | 1 | Random Vectors | drafted | Grimmett–Stirzaker 2.5, 4.5–4.8, 5.7–5.9; Garet–Kurtzmann 5–6, 9 |
 | 2 | Gaussian Vectors | drafted | Le Gall 1, Garet–Kurtzmann 12, Ouvrard 13 |
-| 3 | Gaussian Processes | planned | Rasmussen–Williams 2, 4–5; Le Gall 1 |
+| 3 | Gaussian Processes | drafted | Rasmussen–Williams 2, 4–5; Le Gall 1 |
 | | **II. Concentration** | | |
 | 4 | Sub-Gaussian and Sub-Exponential Variables | planned | Vershynin 2, Boucheron–Lugosi–Massart 2 |
 | 5 | Martingale and Efron–Stein Methods | planned | Boucheron–Lugosi–Massart 3, 6 |
