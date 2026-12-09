@@ -136,7 +136,7 @@ A=\E_\theta T$; differentiating again gives
 $\nabla^2A=\E_\theta[TT\tp]-\nabla A\nabla A\tp=\Cov_\theta T$, which is
 positive semidefinite (\cref{vectors:thm:covariance}), so $A$ is convex. In
 general the same computation holds after differentiating under the integral
-sign (\measure{Theorem~6.21}), which is allowed in the interior of $\Theta$.
+sign (\measure{Theorem~6.22}), which is allowed in the interior of $\Theta$.
 For $\theta$ there, pick $r>0$ with $\theta+[-2r,2r]^k\subset\Theta$. For
 $\norm{\theta'-\theta}_\infty\le r$, since $\abs t\le e^{r\abs t}/r$ and
 $e^{r\norm T_1}\le\sum_se^{rs\tp T}$ over the sign vectors $s\in\{\pm1\}^k$,
@@ -147,7 +147,7 @@ Derivatives of every order are handled in the same way: a monomial of
 degree $j$ in the coordinates of $T$ is at most $\norm T_1^j\le
 j!\,e^{r\norm T_1}/r^j$ in absolute value (since $s^j/j!\le e^s$), so the
 same domination holds for it. By induction on the order, applying
-\measure{Theorem~6.21} in one coordinate of $\theta'$ at a time, all
+\measure{Theorem~6.22} in one coordinate of $\theta'$ at a time, all
 partial derivatives of $\theta'\mapsto\int e^{(\theta')\tp T}\dd\nu$
 exist near $\theta$ and are obtained by differentiating under the
 integral; they are continuous by dominated convergence. So $e^A$, hence
@@ -481,13 +481,13 @@ Let $q_\phi$ be a family of densities and $f$ a function.
 \end{proposition}
 
 \begin{proof}
-(i) By \measure{Theorem~6.21}, one coordinate of $\phi$ at a time,
+(i) By \measure{Theorem~6.22}, one coordinate of $\phi$ at a time,
 $\nabla_\phi\int fq_\phi=\int f\nabla_\phi q_\phi$. Where $q_\phi(z)=0$,
 $\phi\mapsto q_\phi(z)\ge0$ has a minimum, so $\nabla_\phi q_\phi(z)=0$;
 elsewhere $\nabla_\phi q_\phi=q_\phi\nabla_\phi\log q_\phi$. So the integral
 is $\int fq_\phi\nabla_\phi\log q_\phi$. (ii) The law of $\eps$ does not
 depend on $\phi$, so this is differentiation under the integral
-(\measure{Theorem~6.21}).
+(\measure{Theorem~6.22}).
 \end{proof}
 
 Both estimators are unbiased when the expectation is replaced by an

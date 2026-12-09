@@ -31,7 +31,7 @@ You will learn:
 \end{itemize}
 \prerequisites{Gaussian conditioning (\cref{gaussian:thm:conditioning}),
 importance sampling (\cref{montecarlo:sec:importance}), linear SDEs
-(\cref{sde:prop:linear}); conditional densities (\measure{Proposition~15.8}).}
+(\cref{sde:prop:linear}); conditional densities (\measure{Proposition~15.9}).}
 \end{chapterintro}
 
 \input{figures/filtering}%
@@ -101,7 +101,7 @@ conditional density of $Y_{1:n}$ is $\prod_kg(y_k\cond x_k)$, a product.
 
 Here $x_{0:n}=(x_0,\dots,x_n)$, and $p(\cdot\cond\cdot)$ denotes
 conditional densities, defined from the joint density as in
-\measure{Proposition~15.8}; densities may be with respect to Lebesgue
+\measure{Proposition~15.9}; densities may be with respect to Lebesgue
 measure or counting measure (a finite state space), and $f$ and $g$ may
 depend on $k$. The \emph{filtering distribution} is the law of $X_k$
 given $Y_{1:k}$, with density $p(x_k\cond y_{1:k})$; the

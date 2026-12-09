@@ -103,7 +103,7 @@ $(-\infty,x]\cap(-\infty,y]=(-\infty,x\wedge y]$, with $x\wedge y$ the
 coordinatewise minimum, and the orthants $(-\infty,(k,\dots,k)]$,
 $k\in\N$, increase to $\R^n$. Two finite measures that agree on such a
 $\pi$-system agree on the $\sigma$-algebra it generates
-(\measure{Theorem~4.16}), so it suffices to show that the orthants
+(\measure{Theorem~4.18}), so it suffices to show that the orthants
 generate $\Borel(\R^n)$. Let $\mathcal A$ be the $\sigma$-algebra they
 generate; it is contained in $\Borel(\R^n)$, orthants being closed.
 
@@ -128,7 +128,7 @@ $\E[g(X)]=\int g(x)p(x)\dd x$ for $g\ge0$ Borel or $g(X)$ integrable
 (\measure{Propositions~11.1 and~14.3}). The \emph{uniform law} on a Borel
 set $A$ with $0<m(A)<\infty$ has the density $\ind_A/m(A)$.
 
-The next proposition extends \measure{Proposition~14.11} from pairs of
+The next proposition extends \measure{Proposition~14.12} from pairs of
 real variables to blocks of coordinates. We write a vector of
 $\R^{k+l}$ as $(y,z)$ with $y\in\R^k$ and $z\in\R^l$.
 
@@ -158,7 +158,7 @@ means $\Prob((Y,Z)\in A\times B)=\Prob_Y(A)\Prob_Z(B)$ for all such $A,B$
 $\pi$-system generating $\Borel(\R^{k+l})$ (\measure{Proposition~8.3})
 and containing $\R^{k+l}$, and $\Prob_Y\otimes\Prob_Z$ is the measure
 that gives $A\times B$ the mass $\Prob_Y(A)\Prob_Z(B)$; by
-\measure{Theorem~4.16} the condition says exactly that
+\measure{Theorem~4.18} the condition says exactly that
 $\Prob_{(Y,Z)}=\Prob_Y\otimes\Prob_Z$.
 
 (iii) By Tonelli, the measure with density $p_Y(y)p_Z(z)$ gives the
@@ -294,7 +294,7 @@ For $A=u\tp$ this is $\Var(u\tp X)=u\tp\Sigma u$.
 (ii) Expand $(X-\E X+Y-\E Y)(X-\E X+Y-\E Y)\tp$ and take expectations;
 the transpose of $(X-\E X)(Y-\E Y)\tp$ is $(Y-\E Y)(X-\E X)\tp$.
 
-(iii) By \measure{Theorem~14.12}, $\E[(X_i-\E X_i)(Y_j-\E Y_j)]=0$ for
+(iii) By \measure{Theorem~14.13}, $\E[(X_i-\E X_i)(Y_j-\E Y_j)]=0$ for
 all $i,j$, since $X_i$ and $Y_j$ are independent. Then use (ii).
 
 (iv) $X\tp BX=\tr(BXX\tp)$ is linear in the matrix $XX\tp$, so
@@ -508,7 +508,7 @@ from \texttt{tools/vectors\_data.py}.}
 
 \paragraph{Best affine prediction.} Suppose we observe $X$ and want to
 predict $Y$. The best predictor in mean square is the conditional
-expectation $\E[Y\mid X]$ (\measure{Theorem~15.3}), but it depends on the
+expectation $\E[Y\mid X]$ (\measure{Theorem~15.4}), but it depends on the
 whole joint law. If we restrict ourselves to \emph{affine} predictors
 $a+BX$, the best one depends only on means and covariances. For square
 integrable $X$ in $\R^k$ and $Y$ in $\R^l$ we write
@@ -669,7 +669,7 @@ Then $(Z_1,Z_2)$ is a standard Gaussian vector of $\R^2$.
 $R=\sqrt{-2\log U_1}$ satisfies $\Prob(R>r)=\Prob(U_1<e^{-r^2/2})
 =e^{-r^2/2}$ for $r>0$, so it has the Rayleigh density $re^{-r^2/2}$;
 $\Theta'=2\pi U_2$ is uniform on $(0,2\pi)$, independent of $R$
-(\measure{Proposition~13.7}). Shifting the angle by $2\pi$ on
+(\measure{Proposition~13.8}). Shifting the angle by $2\pi$ on
 $(\pi,2\pi)$ does not change $\cos$ and $\sin$, and turns $\Theta'$ into
 a variable $\Theta$ uniform on $(-\pi,\pi)$, up to the null event
 $\{\Theta'=\pi\}$. So $(R,\Theta)$ has the law found in
@@ -719,7 +719,7 @@ $u_2=1$).}
 
 \paragraph{Sums.} The law of a sum of independent vectors is the
 convolution of their laws, as in one dimension
-(\measure{Theorem~14.12}).
+(\measure{Theorem~14.13}).
 
 \begin{proposition}[Density of a sum]
 \label{vectors:prop:sum}
@@ -800,7 +800,7 @@ Let $X$ be a random vector in $\R^n$.
 
 \begin{proof}
 (i) and (iii) are proved as for random variables
-(\measure{Proposition~14.18}), with $u\tp X$ in place of $tX$; for (iii),
+(\measure{Proposition~14.19}), with $u\tp X$ in place of $tX$; for (iii),
 $e^{iu\tp X}$ and $e^{iu\tp Y}$ are independent bounded complex variables.
 (ii) $e^{iv\tp(AX+b)}=e^{iv\tp b}e^{i(A\tp v)\tp X}$.
 
@@ -808,7 +808,7 @@ $e^{iu\tp X}$ and $e^{iu\tp Y}$ are independent bounded complex variables.
 $iX_je^{iu\tp X}$ and $-X_jX_ke^{iu\tp X}$, bounded in modulus by
 $\abs{X_j}$ and $\abs{X_jX_k}\le\frac12(X_j^2+X_k^2)$ uniformly in $u$;
 these bounds are integrable. Differentiation under the integral sign
-(\measure{Theorem~6.21}, for the real and imaginary parts, one variable
+(\measure{Theorem~6.22}, for the real and imaginary parts, one variable
 at a time) gives $\partial_j\varphi_X(u)=\E[iX_je^{iu\tp X}]$ and
 $\partial_j\partial_k\varphi_X(u)=-\E[X_jX_ke^{iu\tp X}]$, continuous in
 $u$ by dominated convergence. Take $u=0$.
@@ -817,9 +817,9 @@ $u$ by dominated convergence. Take $u=0$.
 \begin{example}[Gaussian vectors]
 \label{vectors:ex:gaussian-cf}
 If $Z$ is standard Gaussian in $\R^n$, its coordinates are independent
-and standard normal, so by independence (\measure{Theorem~14.12},
+and standard normal, so by independence (\measure{Theorem~14.13},
 applied to the real and imaginary parts and repeated) and
-\measure{Proposition~14.20},
+\measure{Proposition~14.21},
 \[
   \varphi_Z(u)=\E\prod_{j=1}^ne^{iu_jZ_j}=\prod_{j=1}^ne^{-u_j^2/2}
   =e^{-\norm u^2/2}.
@@ -838,7 +838,7 @@ function, they have the same law.
 \end{theorem}
 
 \begin{proof}
-We follow the proof for random variables (\measure{Theorem~14.21}):
+We follow the proof for random variables (\measure{Theorem~14.22}):
 smooth $X$ by adding a small independent Gaussian vector, recover the
 density of the smoothed vector from $\varphi_X$, and let the
 smoothing vanish.
@@ -851,7 +851,7 @@ for $Z$ standard Gaussian (affine case of
   g_\sigma(v)=(2\pi)^{-n}\int_{\R^n}e^{-it\tp v}e^{-\sigma^2\norm t^2/2}
   \dd t,\qquad v\in\R^n .
 \]
-For $n=1$ this was shown in the proof of \measure{Theorem~14.21}. The
+For $n=1$ this was shown in the proof of \measure{Theorem~14.22}. The
 integrand is the product of the functions $e^{-it_jv_j}
 e^{-\sigma^2t_j^2/2}$ of the separate variables $t_j$, each integrable,
 so by Fubini the integral is the product of the one-dimensional
@@ -861,7 +861,7 @@ of the one-dimensional densities.
 \emph{Step 2: smoothing.} Enlarging the probability space if necessary,
 let $Z$ be standard Gaussian and independent of $X$ (take the product
 of $(\Omega,\mathcal F,\Prob)$ with $(\R^n,\Borel(\R^n),\gamma_n\dd x)$,
-as in the proof of \measure{Theorem~14.21}). By
+as in the proof of \measure{Theorem~14.22}). By
 \cref{vectors:prop:sum}, $X+\sigma Z$ has the density
 \[
   p_\sigma(z)=\E\bigl[g_\sigma(z-X)\bigr]
@@ -915,7 +915,7 @@ independent if and only if
 
 \begin{proof}
 If they are independent, $\E[e^{iv\tp Y}e^{iw\tp Z}]=
-\E[e^{iv\tp Y}]\E[e^{iw\tp Z}]$ (\measure{Theorem~14.12}, applied to the
+\E[e^{iv\tp Y}]\E[e^{iw\tp Z}]$ (\measure{Theorem~14.13}, applied to the
 real and imaginary parts). Conversely, let $(Y',Z')$ be a random vector
 with law $\Prob_Y\otimes\Prob_Z$ (on the product of two copies of the
 probability space). Its coordinates $Y'$ and $Z'$ are independent with
@@ -976,7 +976,7 @@ $\Prob(X\in A\mid Y)=\int_Ar(x\cond Y)\dd x$ for Borel $A\subset\R^k$.
 \end{proposition}
 
 \begin{proof}
-This is \measure{Proposition~15.8}, whose proof uses only Tonelli's and
+This is \measure{Proposition~15.9}, whose proof uses only Tonelli's and
 Fubini's theorems and applies word for word with $x\in\R^k$ and
 $y\in\R^l$. The value of $h$ on the null set $\{q(Y)\in\{0,\infty\}\}$
 does not affect $h(Y)$ as a version of the conditional expectation.
@@ -1108,7 +1108,7 @@ $\mathcal G\subset\mathcal F$ and a part that remains. The
 \]
 with conditional expectations taken entry by entry. The entries are
 conditional expectations of integrable variables: $\E[X_i\mid\mathcal G]$
-is square integrable (\measure{Theorem~15.3}), so the products of the
+is square integrable (\measure{Theorem~15.4}), so the products of the
 centred coordinates are integrable. We write $\Cov(X\mid Y)$ for
 $\Cov(X\mid\sigma(Y))$.
 
@@ -1124,12 +1124,12 @@ $\mathcal G$,
 
 \begin{proof}
 Let $m=\E X$ and $M=\E[X\mid\mathcal G]$, a square integrable
-$\mathcal G$-measurable vector with $\E M=m$ (\measure{Theorem~15.4}(iii)).
+$\mathcal G$-measurable vector with $\E M=m$ (\measure{Theorem~15.5}(iii)).
 Split $X-m=E+D$ with $E=X-M$ and $D=M-m$. Then
 \[
   \Cov(X)=\E[EE\tp]+\E[DD\tp]+\E[ED\tp]+\E[DE\tp].
 \]
-By definition and rule (iii) of \measure{Theorem~15.4},
+By definition and rule (iii) of \measure{Theorem~15.5},
 $\E[EE\tp]=\E[\Cov(X\mid\mathcal G)]$, and $\E[DD\tp]=\Cov(M)$. For the
 cross terms, $E_iD_j$ is integrable (both factors are square
 integrable) and $D_j$ is $\mathcal G$-measurable, so taking out what is

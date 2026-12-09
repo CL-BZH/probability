@@ -330,11 +330,11 @@ Let $\phi$ be $t\mapsto t\log t$, or $f$. If $P$ has no density with
 respect to $Q$, $\KL PQ=\infty$ and there is nothing to prove. Otherwise
 let $L=\frac{\dd P}{\dd Q}$; we may assume $\E_Q\phi(L)<\infty$, so that
 $\phi(L)$ is $Q$-integrable (its negative part is, as $\phi$ lies above
-an affine function). By \measure{Lemma~15.7} there is a measurable
+an affine function). By \measure{Lemma~15.8} there is a measurable
 $\ell$ on $E$ with $\E_Q[L\cond T]=\ell(T)$. For measurable $B\subset E$,
 $P_T(B)=\E_Q[L\ind_B(T)]=\E_Q[\ell(T)\ind_B(T)]=\int_B\ell\dd Q_T$, so
 $\ell$ is a density of $P_T$ with respect to $Q_T$. By the conditional
-Jensen inequality (\measure{Theorem~15.6}),
+Jensen inequality (\measure{Theorem~15.7}),
 \[
   \int\phi(\ell)\dd Q_T=\E_Q\bigl[\phi(\E_Q[L\cond T])\bigr]\le
   \E_Q\bigl[\E_Q[\phi(L)\cond T]\bigr]=\E_Q\phi(L),

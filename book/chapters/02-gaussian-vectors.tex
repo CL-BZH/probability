@@ -39,8 +39,8 @@ $(2\pi\sigma^2)^{-1/2}e^{-(x-\mu)^2/(2\sigma^2)}$. We also call the
 constant $\mu$ normal with variance $0$, and write
 $\Normal(\mu,0)=\delta_\mu$. With this convention a variable is
 $\Normal(\mu,\sigma^2)$ exactly when its characteristic function is
-$e^{i\mu t-\sigma^2t^2/2}$ (\measure{Proposition~14.20} and
-\measure{Theorem~14.21}; for $\sigma=0$ both sides say $X=\mu$ almost
+$e^{i\mu t-\sigma^2t^2/2}$ (\measure{Proposition~14.21} and
+\measure{Theorem~14.22}; for $\sigma=0$ both sides say $X=\mu$ almost
 surely).
 
 % =====================================================================
@@ -304,7 +304,7 @@ $h(x)=\E[g(\hat y(x)+E)]$, and $\hat y(x)+E\sim\Normal(\hat y(x),S)$:
 this is (ii).
 
 \emph{Step 3: the moments.} By the rules of conditional expectation
-(\measure{Theorem~15.4}, (iv) and (vii)), applied coordinatewise,
+(\measure{Theorem~15.5}, (iv) and (vii)), applied coordinatewise,
 $\E[Y\mid X]=\hat y(X)+\E[E\mid X]=\hat y(X)+\E E=\hat y(X)$, which is
 (i). Then $Y-\E[Y\mid X]=E$, and $\E[EE\tp\mid X]=\E[EE\tp]=S$ by
 independence, which is (iii).
@@ -318,7 +318,7 @@ on the data. This is special to Gaussian laws: in
 \cref{vectors:ex:posterior} the posterior spread depends strongly on
 the observed $y$. There, too, the conditional mean of $Y=X^2+sW$ given
 $X$ is not affine: taking out what is known and using the independence
-of $W$ and $X$ (\measure{Theorem~15.4}),
+of $W$ and $X$ (\measure{Theorem~15.5}),
 $\E[Y\mid X]=X^2+s\E[W]=X^2$.
 \end{intuition}
 
@@ -582,7 +582,7 @@ orthogonal complement of their sum. By \cref{gaussian:cor:rotation},
 the coordinates $W_l=q_l\tp Z$ are independent standard normal. Now
 $P_iZ=\sum_{q_l\in E_i}W_lq_l$ (\linalg{Proposition~9.19}) depends only
 on the $W_l$ with $q_l\in E_i$; these groups are disjoint, so the $P_iZ$
-are independent (\measure{Proposition~13.7}), and
+are independent (\measure{Proposition~13.8}), and
 $\norm{P_iZ}^2=\sum_{q_l\in E_i}W_l^2\sim\chi^2_{r_i}$.
 \end{proof}
 

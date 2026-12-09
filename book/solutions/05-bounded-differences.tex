@@ -18,7 +18,7 @@ assumption of bounded increments.
 Let $\mathcal F_k=\sigma(\eps_1,\dots,\eps_k)$. The stake $H_k$ is
 $\mathcal F_{k-1}$-measurable and $\eps_k$ is independent of
 $\mathcal F_{k-1}$, so $\E[H_k\eps_k\mid\mathcal F_{k-1}]=
-H_k\E[\eps_k]=0$ (\measure{Theorem~15.4}, (v) and (vii)): $G_n$ is a
+H_k\E[\eps_k]=0$ (\measure{Theorem~15.5}, (v) and (vii)): $G_n$ is a
 martingale. Its increment $D_k=H_k\eps_k$ lies in $[-H_k,H_k]\subset
 [A_k,A_k+2]$ with $A_k=-H_k$, which is $\mathcal F_{k-1}$-measurable.
 By Theorem~\ref*{book-differences:thm:azuma} with $c_k=2$,
@@ -72,7 +72,7 @@ gives $\Var(Z)\le\frac n4$, off by a factor $n^3$.
 \solution{differences:exr:lis}
 $L_i$ is a function of the inputs other than the $i$-th, and
 $\E^{(i)}L$ is the orthogonal projection of $L$ on the square
-integrable functions of these inputs (\measure{Theorem~15.3}), so
+integrable functions of these inputs (\measure{Theorem~15.4}), so
 $\E[(L-\E^{(i)}L)^2]\le\E[(L-L_i)^2]$. Removing a point shortens the
 longest increasing subsequences by at most one, so $L-L_i\in\{0,1\}$,
 and $L-L_i=1$ only if the $i$-th point lies on every longest increasing

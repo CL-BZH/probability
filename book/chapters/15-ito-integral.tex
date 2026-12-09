@@ -250,7 +250,7 @@ and refine the partition so that $s$ and $t$ are among the $t_k$. Then
 $M_t-M_s=\sum_{s\le t_k<t}\xi_k\Delta_k$. Each $\xi_k\Delta_k$ is
 integrable (a product of two independent square-integrable variables),
 and $\E[\xi_k\Delta_k\cond\mathcal F_{t_k}]=\xi_k\E[\Delta_k]=0$ by the
-rules of conditional expectation (\measure{Theorem~15.4}), since
+rules of conditional expectation (\measure{Theorem~15.5}), since
 $\Delta_k$ is independent of $\mathcal F_{t_k}$. As $\mathcal F_s
 \subset\mathcal F_{t_k}$, the tower property gives
 $\E[M_t-M_s\cond\mathcal F_s]=0$.
@@ -400,7 +400,7 @@ $\mathcal F_t=\sigma(B_u,u\le t)$, then $B$ is a Brownian motion in
 $\R^d$: for each $j$, $B^j_t-B^j_s$ is independent of
 $\sigma(B^j_u,u\le s)$ (\cref{brownian:prop:markov}), and the $2d$
 $\sigma$-algebras so obtained are independent, so the increments are
-independent of $\mathcal F_s$ by grouping (\measure{Proposition~13.7}).
+independent of $\mathcal F_s$ by grouping (\measure{Proposition~13.8}).
 For $H\in L^2_{\mathrm{ad}}(T)$ the integral $\int H\dd B^j$ is defined
 as above.
 
@@ -462,7 +462,7 @@ converges to $v=\Var(u\tp X)$. Since $\abs{e^{ia}-e^{ib}}\le\abs{a-b}$,
 $\abs{\varphi_{u\tp X^m}(r)-\varphi_{u\tp X}(r)}\le\abs r\,\E\abs{u\tp
 X^m-u\tp X}\to0$, so $\varphi_{u\tp X}(r)=\lim_me^{-v_mr^2/2}=
 e^{-vr^2/2}$, and $u\tp X\sim\Normal(0,v)$ by uniqueness
-(\measure{Theorem~14.21}). So $X$ is Gaussian
+(\measure{Theorem~14.22}). So $X$ is Gaussian
 (\cref{gaussian:def:gaussian}), with the covariance of the statement,
 again by \cref{ito:lem:isometry-d}.
 \end{proof}

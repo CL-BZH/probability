@@ -64,7 +64,7 @@ $\lambda\in\R$,
 \begin{proof}
 \emph{Step 0: bounds.} $A$ is integrable: $A^+\le D^+$ since $A\le D$,
 and $A^-\le(c-D)^+\le c+\abs D$ since $-A\le c-D$. Taking conditional
-expectations in $A\le D\le A+c$ (\measure{Theorem~15.4}(ii)), with
+expectations in $A\le D\le A+c$ (\measure{Theorem~15.5}(ii)), with
 $\E[A\mid\mathcal G]=A$, gives $A\le0\le A+c$ almost surely; so
 $-c\le A\le D\le A+c\le c$ almost surely.
 
@@ -74,7 +74,7 @@ $e^{\lambda x}\le\frac{b-x}{b-a}e^{\lambda a}+\frac{x-a}{b-a}e^{\lambda
 b}$. With $a=A$, $b=A+c$ (assume $c>0$; for $c=0$, $D=A=0$ almost surely
 by Step~0), $x=D$, and conditional expectation given $\mathcal G$, which
 treats the bounded $\mathcal G$-measurable $A$ as a constant
-(\measure{Theorem~15.4}, (i) and (v)), and $\E[D\mid\mathcal G]=0$:
+(\measure{Theorem~15.5}, (i) and (v)), and $\E[D\mid\mathcal G]=0$:
 \[
   \E\bigl[e^{\lambda D}\bigm|\mathcal G\bigr]\le\frac{b\,e^{\lambda a}
   -a\,e^{\lambda b}}{b-a}\qquad\text{almost surely.}
@@ -323,7 +323,7 @@ integrates out the $i$-th input only.
 
 \begin{proof}
 \emph{Step 1: orthogonal increments.} With the Doob martingale
-$M_k=\E[Z\mid\mathcal F_k]$, in $L^2$ by \measure{Theorem~15.3},
+$M_k=\E[Z\mid\mathcal F_k]$, in $L^2$ by \measure{Theorem~15.4},
 $Z-\E Z=\sum_kD_k$, and for $j<k$,
 $\E[D_jD_k]=\E[D_j\E[D_k\mid\mathcal F_{k-1}]]=0$ (taking out what is
 known; $D_jD_k$ is integrable by Cauchy--Schwarz). So
@@ -342,7 +342,7 @@ Fubini's theorem for the product law of $(X_k,X_{>k})$,
 the last function of $x_{<k}$ being the one that gives
 $M_{k-1}=\E[Z\mid\mathcal F_{k-1}]$. Hence
 $D_k=M_k-M_{k-1}=\E\bigl[Z-\E^{(k)}Z\bigm|\mathcal F_k\bigr]$, and by the
-conditional Jensen inequality (\measure{Theorem~15.6}),
+conditional Jensen inequality (\measure{Theorem~15.7}),
 $D_k^2\le\E[(Z-\E^{(k)}Z)^2\mid\mathcal F_k]$. Taking expectations,
 $\E[D_k^2]\le\E[(Z-\E^{(k)}Z)^2]$.
 
@@ -516,7 +516,7 @@ $X_i$ removed. Show that
 $\E[(L-\E^{(i)}L)^2]\le\E[(L-L_i)^2]$, that $\sum_i(L-L_i)^2\le L$, and
 deduce $\Var L\le\E L$.
 \hint{$\E^{(i)}L$ is the best square-integrable function of the other
-inputs (\measure{Theorem~15.3}). $L-L_i\in\{0,1\}$, and it is $1$ only if
+inputs (\measure{Theorem~15.4}). $L-L_i\in\{0,1\}$, and it is $1$ only if
 the $i$-th point lies on every longest increasing subsequence.}
 \end{exercise}
 

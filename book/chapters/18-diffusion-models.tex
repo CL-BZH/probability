@@ -31,7 +31,7 @@ You will learn:
         discrete-time model (DDPM) with its sampler.
 \end{itemize}
 \prerequisites{\cref{ch:ito,ch:sde}; conditional expectation as an
-orthogonal projection (\measure{Theorem~15.3}); the Kullback--Leibler
+orthogonal projection (\measure{Theorem~15.4}); the Kullback--Leibler
 divergence (\cref{ch:entropy}); flows and the transport of densities
 (\acml{Theorem~26.18}).}
 \end{chapterintro}
@@ -112,7 +112,7 @@ $(x-\alpha_tx_0)/\sigma_t$ times $\sigma_t^{-n-k}\varphi_1((x-\alpha_t
 x_0)/\sigma_t)$, is bounded uniformly in $(t,x,x_0)$, and its derivative
 in $t$, by the chain rule, is bounded by $C(1+\norm{x_0})$, which is
 $p_0$-integrable. By differentiation under the integral sign
-(\measure{Theorem~6.21}), repeatedly, $p$ has the stated regularity, and
+(\measure{Theorem~6.22}), repeatedly, $p$ has the stated regularity, and
 $p_t>0$ as the integral of a positive function. By \cref{sde:prop:fp},
 whose proof holds for coefficients depending continuously on $t$
 (\cref{sde:rem:time}; here $b(t,x)=-\frac12\beta(t)x$ or $0$ and
@@ -205,7 +205,7 @@ With $X_t=\alpha_tX_0+\sigma_tZ$ as above and $t>0$, for every $x$,
 \end{proposition}
 
 \begin{proof}
-Differentiating under the integral sign (\measure{Theorem~6.21}; the
+Differentiating under the integral sign (\measure{Theorem~6.22}; the
 derivative of $\varphi_\sigma$ is bounded),
 $\nabla p_t(x)=\int-\frac{x-\alpha_tx_0}{\sigma_t^2}\varphi_{\sigma_t}
 (x-\alpha_tx_0)\,p_0(\dd x_0)$. Given $X_t=x$, $X_0$ has the law
@@ -214,7 +214,7 @@ Borel $h$ and $\psi$, by Tonelli,
 $\E[h(X_0)\psi(X_t)]=\int\psi(x)\bigl[\int h(x_0)\varphi_{\sigma_t}
 (x-\alpha_tx_0)\,p_0(\dd x_0)/p_t(x)\bigr]p_t(x)\dd x$, which is the
 defining property of $\E[h(X_0)\cond X_t]$ (the argument of
-\measure{Proposition~15.8}, with $p_0(\dd x_0)$ in place of a density;
+\measure{Proposition~15.9}, with $p_0(\dd x_0)$ in place of a density;
 it extends to $h(x_0)=x_0$, as $\E\norm{X_0}^2<\infty$). So dividing by
 $p_t(x)$,
 $\nabla\log p_t(x)=-\E[(x-\alpha_tX_0)/\sigma_t^2\cond X_t=x]$; and
@@ -396,7 +396,7 @@ p_t$.
 \begin{proof}
 By \cref{diffusion:prop:tweedie}, $\nabla\log p_t(X_t)=\E[-Z/\sigma_t
 \cond X_t]$, the orthogonal projection of $-Z/\sigma_t$ on the square
-integrable functions of $X_t$ (\measure{Theorem~15.3}; each coordinate
+integrable functions of $X_t$ (\measure{Theorem~15.4}; each coordinate
 separately). So $s(X_t)-\nabla\log p_t(X_t)$ is orthogonal to
 $\nabla\log p_t(X_t)+Z/\sigma_t$, and Pythagoras gives the identity. The
 first term on the right vanishes exactly when $s=\nabla\log p_t$

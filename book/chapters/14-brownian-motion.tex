@@ -108,7 +108,7 @@ for each $n$ and $k$,
 \]
 A union bound over the $2^n$ values of
 $k$ gives the bound $C2^{-n(\beta-\gamma p)}$, summable in $n$ since
-$\gamma p<\beta$. By the Borel--Cantelli lemma (\measure{Theorem~13.9}),
+$\gamma p<\beta$. By the Borel--Cantelli lemma (\measure{Theorem~13.10}),
 almost surely there is $N(\omega)$ such that for every $n\ge N$, all the
 increments between neighbours of $D_n$ are smaller than $2^{-\gamma n}$.
 
@@ -219,7 +219,7 @@ preimages are $\{X_t\in B\}$; so it contains $\mathcal C$. The sets
 $\{w:(w(t_1),\dots,w(t_n))\in A\}$, $A$ Borel, form a $\pi$-system that
 generates $\mathcal C$ and contains $C(I)$, and the law of $X$ on them
 is given by the finite-dimensional laws; conclude with
-\measure{Theorem~4.16}.
+\measure{Theorem~4.18}.
 
 (ii) For $n\ge1$ let $s_n=\lceil2^ns\rceil2^{-n}$, the smallest dyadic
 point of order $n$ above $s$ (with $s_n$ replaced by $T$ if it exceeds
@@ -339,7 +339,7 @@ For $s\le t$, $B_t=B_s+(B_t-B_s)$ with the increment independent of
 $\mathcal F_s$, centred, of variance $t-s$, and with
 $\E e^{\lambda(B_t-B_s)}=e^{\lambda^2(t-s)/2}$
 (\cref{subgaussian:lem:mgf}). By the rules of conditional expectation
-(taking out what is known, independence; \measure{Theorem~15.4}),
+(taking out what is known, independence; \measure{Theorem~15.5}),
 $\E[B_t\cond\mathcal F_s]=B_s$,
 $\E[B_t^2\cond\mathcal F_s]=B_s^2+2B_s\cdot0+(t-s)$, and
 $\E[e^{\lambda B_t}\cond\mathcal F_s]=e^{\lambda B_s}e^{\lambda^2(t-s)/2}$.
