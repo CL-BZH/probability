@@ -172,7 +172,8 @@ Data $(x_i,y_i)_{i\le n}$ with Gaussian noise of variance $\sigma^2$.
         (\stars{2}).
   \item \exr{processes:exr:more-data}: more data never increases the
         posterior variance (\stars{3}).
-  \item \exr{processes:exr:gradient}: the gradient of the log marginal
-        likelihood (\stars{2}).
+  \item \exr{processes:exr:gradient}: $\partial_j\log p(y\cond\theta)=
+        \frac12\tr((\alpha\alpha\tp-K_\sigma^{-1})\partial_jK_\sigma)$,
+        $\alpha=K_\sigma^{-1}y$ (\stars{2}).
 \end{tight}
 \end{essexercises}

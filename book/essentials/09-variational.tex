@@ -144,15 +144,19 @@ A model $p(x,z)$ and an observation $x$.
 \begin{tight}
   \item \exr{variational:exr:geometric}: the geometric and Poisson laws
         as maximum entropy laws on $\N$ (\stars{2}).
-  \item \exr{variational:exr:gaussian-mle}: Gaussian maximum likelihood
-        by moment matching (\stars{3}).
-  \item \exr{variational:exr:mine}: a variational lower bound on mutual
-        information (\stars{2}).
-  \item \exr{variational:exr:em-gmm}: the EM updates for a Gaussian
-        mixture (\stars{3}).
-  \item \exr{variational:exr:vae-kl}: the closed-form divergence term of
-        a VAE (\stars{3}).
-  \item \exr{variational:exr:bottleneck}: the information bottleneck and
-        data processing (\stars{1}).
+  \item \exr{variational:exr:gaussian-mle}: the Gaussian maximum likelihood
+        estimates are the sample mean and the sample variance with
+        denominator $n$ (moment matching) (\stars{3}).
+  \item \exr{variational:exr:mine}: $I(X;Y)\ge\E g(X,Y)-\log\E e^{g(X',Y)}$
+        for bounded $g$, with $X'$ an independent copy (\stars{2}).
+  \item \exr{variational:exr:em-gmm}: for a Gaussian mixture, the E-step
+        gives responsibilities $r_{ik}\propto\pi_k\varphi(x_i;m_k,s_k^2)$
+        and the M-step weighted means and variances (\stars{3}).
+  \item \exr{variational:exr:vae-kl}:
+        $\KL{\Normal(\mu,\diag\sigma^2)}{\Normal(0,I)}=
+        \frac12\sum_j(\sigma_j^2+\mu_j^2-1-\log\sigma_j^2)$ (\stars{3}).
+  \item \exr{variational:exr:bottleneck}: for $Y\to X\to T$,
+        $I(T;Y)\le\min(I(T;X),I(X;Y))$; the bottleneck objective compares
+        $T$ constant and $T=X$ (\stars{1}).
 \end{tight}
 \end{essexercises}

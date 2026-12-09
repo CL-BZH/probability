@@ -14,15 +14,19 @@ approximate by weighted samples with resampling.}
 A state-space (hidden Markov) model is a pair of processes $(X_k)_{k\ge0}$
 in $\R^n$ and $(Y_k)_{k\ge1}$ in $\R^l$ with joint density
 $p(x_{0:n},y_{1:n})=p_0(x_0)\prod_{k=1}^nf(x_k\cond x_{k-1})g(y_k\cond
-x_k)$: $X$ is a Markov chain with transition density $f$, and given $X$
-the $Y_k$ are independent with densities $g(\cdot\cond X_k)$. Examples:
+x_k)$ for every $n$, with $f$ and $g$ jointly Borel and probability
+densities in their first argument. Equivalently
+(\bk{filtering:prop:ssm}), $X$ is a Markov chain with transition density
+$f$, and given $X$ the $Y_k$ are independent with densities
+$g(\cdot\cond X_k)$. Examples:
 the linear-Gaussian model $X_k=AX_{k-1}+W_k$, $Y_k=HX_k+V_k$ (a linear
 SDE observed at discrete times has this form), and stochastic
 volatility, $Y_k=e^{X_k/2}V_k$ (\bk{filtering:ex:sv}).
 \end{essdef}
 
 \begin{essthm}[3]{Bayesian filtering}{filtering:thm:filtering}
-With $p(x_0\cond y_{1:0})=p_0$, for $k\ge1$,
+In a state-space model, with $p(x_0\cond y_{1:0})=p_0$, for $k\ge1$ and
+almost every $y_{1:k}$,
 \begin{align*}
   p(x_k\cond y_{1:k-1})&=\int f(x_k\cond x_{k-1})\,p(x_{k-1}\cond
   y_{1:k-1})\dd x_{k-1} &&\text{(prediction)},\\
@@ -47,9 +51,10 @@ backwards from the filtering densities:
 \esssection{The Kalman filter}
 
 \begin{essthm}[3]{Kalman filter}{filtering:thm:kalman}
-In the linear-Gaussian model with $X_0\sim\Normal(m_0,P_0)$, $W_k\sim
-\Normal(0,Q)$, $V_k\sim\Normal(0,R)$ independent and $R$ positive
-definite, the filtering law of $X_k$ is $\Normal(m_k,P_k)$ with
+In the linear-Gaussian model $X_k=AX_{k-1}+W_k$, $Y_k=HX_k+V_k$, with
+$X_0\sim\Normal(m_0,P_0)$, $W_k\sim\Normal(0,Q)$, $V_k\sim\Normal(0,R)$ all
+independent and $R$ positive definite, the filtering law of $X_k$ is
+$\Normal(m_k,P_k)$ with
 \begin{align*}
   m_k^-&=Am_{k-1},& P_k^-&=AP_{k-1}A\tp+Q,\\
   S_k&=HP_k^-H\tp+R,& K_k&=P_k^-H\tp S_k^{-1},\\
@@ -75,9 +80,11 @@ For $X_k=a(X_{k-1})+W_k$, $Y_k=h(X_k)+V_k$ with Gaussian noise, the
 extended Kalman filter linearises $a$ at $m_{k-1}$ and $h$ at $m_k^-$
 and applies the Kalman recursions with the Jacobians. The unscented
 filter pushes $2n+1$ sigma points $m$, $m\pm\sqrt{n+\lambda}\,c_i$
-($c_i$ the columns of a square root of $P$) through $a$ or $h$ and fits
-moments, with no derivatives. Both condition a Gaussian approximation
-of $(X_k,Y_k)$ given the past.
+($c_i$ the columns of $C$ with $CC\tp=P$) through $a$ or $h$ and fits
+moments with the weights $\lambda/(n+\lambda)$ and $1/(2(n+\lambda))$,
+with no derivatives; the weighted sigma points have mean $m$ and
+covariance $P$, so the fitted mean is exact for quadratic maps. Both
+condition a Gaussian approximation of $(X_k,Y_k)$ given the past.
 \end{essdef}
 
 \begin{essdef}[3]{Bootstrap particle filter}{filtering:sec:particles}
@@ -86,9 +93,13 @@ propagate $x_k^i\sim f(\cdot\cond x_{k-1}^i)$; weight $\tilde w_k^i=
 w_{k-1}^ig(y_k\cond x_k^i)$, normalise, and record $\sum_i\tilde w_k^i$
 as an estimate of $p(y_k\cond y_{1:k-1})$; resample when
 $\mathrm{ESS}_k=1/\sum_i(w_k^i)^2$ falls below, say, $N/2$. Without
-resampling the weights degenerate. The estimates converge at rate
-$N^{-1/2}$, and the product of the recorded factors is an unbiased
-estimate of the likelihood, usable in particle MCMC (quoted).
+resampling the weights degenerate. For bounded $\varphi$ and a fixed
+number of steps, $\sum_iw_k^i\varphi(x_k^i)$ converges to
+$\E[\varphi(X_k)\cond y_{1:k}]$ with mean square error of order $1/N$,
+uniformly in $k$ when the model forgets its initial condition fast
+enough; and the product of the recorded factors is an unbiased
+estimate of the likelihood, usable in particle MCMC (Del Moral;
+quoted).
 \end{essdef}
 
 \begin{essmethod}[3]{choose and run a filter}
@@ -100,7 +111,11 @@ A state-space model and observations $y_{1:n}$.
         UKF (sigma points).
   \item Strongly nonlinear, non-Gaussian or multimodal: a particle
         filter, with resampling on low ESS and a proposal that uses
-        $y_k$ when observations are informative.
+        $y_k$ when observations are informative (proposals from the
+        transition then make the weights degenerate in one step). Expect
+        the number of particles to grow exponentially with the state
+        dimension, and use a particle smoother for smoothing: resampling
+        makes the stored paths coalesce.
   \item For parameters, maximise or sample the likelihood
         $\prod_kp(y_k\cond y_{1:k-1})$.
 \end{steps}
@@ -109,32 +124,33 @@ A state-space model and observations $y_{1:n}$.
 \begin{esspitfall}
 \begin{tight}
   \item Gaussian filters cannot represent ambiguity: for $Y=X^2+V$ with
-        $X\sim\Normal(0,1)$, the posterior has two modes near $\pm\sqrt
-        y$ when $y>r/2$, but the EKF linearises at $0$ where $h'(0)=0$
-        and does not update; the UKF's cross-covariance vanishes by
-        symmetry, so it returns the prior too (\exr{filtering:exr:ekf}).
-  \item Proposals from the transition ignore the observation: if it is
-        very informative, the weights degenerate in one step. In high
-        dimension the number of particles needed grows exponentially.
-  \item Resampling makes the paths coalesce: the particles at time $n$
-        descend from few ancestors at time $k\ll n$, so stored paths
-        are a poor sample of the smoothing law.
+        $X\sim\Normal(0,1)$ and $V\sim\Normal(0,r)$ independent, the
+        posterior density is proportional to
+        $e^{-x^2/2-(y-x^2)^2/(2r)}$, with two modes at
+        $\pm\sqrt{y-r/2}$ when $y>r/2$ (as in \bk{vectors:ex:posterior}).
+        The EKF linearises at $0$, where $h'(0)=0$, and does not update;
+        the UKF's cross-covariance vanishes by symmetry, so it returns
+        the prior too (\bk{filtering:sec:gaussian};
+        \exr{filtering:exr:ekf}).
 \end{tight}
 \end{esspitfall}
 
 \begin{essexercises}
 \begin{tight}
-  \item \exr{filtering:exr:hmm}: the forward algorithm for hidden Markov
-        models (\stars{3}).
+  \item \exr{filtering:exr:hmm}: on $s$ states the filter is
+        $\alpha_k=\alpha_{k-1}P\,\mathrm{diag}(g(y_k\cond\cdot))$, $O(s^2)$
+        per step instead of $s^n$ paths (\stars{3}).
   \item \exr{filtering:exr:scalar}: the steady-state scalar filter is
         exponential smoothing (\stars{3}).
-  \item \exr{filtering:exr:information}: the information form of the
-        update (\stars{2}).
-  \item \exr{filtering:exr:gp}: Gaussian process regression in linear
-        time by RTS (\stars{2}).
+  \item \exr{filtering:exr:information}: $P_k^{-1}=(P_k^-)^{-1}+H\tp
+        R^{-1}H$: the update adds information (\stars{2}).
+  \item \exr{filtering:exr:gp}: Gaussian process regression with the
+        exponential kernel in $O(n)$ by the RTS smoother (\stars{2}).
   \item \exr{filtering:exr:resampling}: multinomial and systematic
-        resampling (\stars{2}).
-  \item \exr{filtering:exr:optimal}: the locally optimal proposal
-        (\stars{1}).
+        resampling are unbiased; systematic resampling keeps
+        $\abs{N_i-Nw^i}<1$ (\stars{2}).
+  \item \exr{filtering:exr:optimal}: with the locally optimal proposal,
+        the weight factor is $p(y_k\cond x_{k-1})$, independent of the
+        proposed state (\stars{1}).
 \end{tight}
 \end{essexercises}

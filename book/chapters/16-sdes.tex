@@ -94,8 +94,8 @@ $Y_t=\int_0^tK_s\dd s+\int_0^tH_s\dd B_s$. For $t\le T$,
 $\norm{u+v}^2\le2\norm u^2+2\norm v^2$. By Cauchy--Schwarz,
 $\norm{\int_0^sK}^2\le s\int_0^s\norm K^2$. The $i$-th coordinate of
 $\int_0^sH\dd B$ is a continuous martingale, and Doob's inequality
-(Step~2 of the proof of \cref{ito:thm:integral}) with the isometry and
-the independence of the $B^j$ gives
+(Step~2 of the proof of \cref{ito:thm:integral}) with the isometry in
+$\R^d$ (\cref{ito:lem:isometry-d}) gives
 $\E\sup_{s\le t}\norm{\int_0^sH\dd B}^2\le\sum_i4\E\int_0^t\sum_j
 (H^{ij}_s)^2\dd s$.
 \end{proof}
@@ -132,7 +132,10 @@ D_0(T)(C_1T)^k/k!$ by induction, with $D_0(T)<\infty$ by Step 1. Then
 $\E\sum_k\sup_{t\le T}\norm{X^{k+1}_t-X^k_t}\le\sum_k\sqrt{D_k(T)}<
 \infty$: almost surely $X^k$ converges uniformly on $[0,T]$ to a
 continuous adapted process $X$, and also in the norm
-$(\E\sup_{t\le T}\norm\cdot^2)^{1/2}$, which is complete.
+$(\E\sup_{t\le T}\norm\cdot^2)^{1/2}$, which is complete. In particular
+$\E\sup_{t\le T}\norm{X_t}^2<\infty$, so by the linear growth $b(X)$ and
+the entries of $\sigma(X)$ are in $L^2_{\mathrm{ad}}(T)$ (they are
+progressive, as continuous functions of a continuous adapted process).
 
 \emph{Step 3: $X$ is a solution.} By \cref{sde:lem:estimate} applied to
 $b(X^k)-b(X)$ and $\sigma(X^k)-\sigma(X)$,
@@ -161,17 +164,28 @@ bound.
 Without the Lipschitz condition, solutions may fail to exist for all
 times or fail to be unique, already without noise
 (\cref{sde:exr:explosion}). Locally Lipschitz coefficients with linear
-growth are enough, by stopping; Le Gall (Theorem~8.3) proves the
-theorem for coefficients that also depend on time. The solution started
-at $x$ is written $X^x$. It is a function of $x$ and of the Brownian
-path, and the solution is a \emph{Markov process}: given $\mathcal F_s$,
-the process $(X_{s+t})_{t\ge0}$ has the law of $X^y$ evaluated at
-$y=X_s$ (Le Gall, Theorem~8.6). Its transition operators
+growth are enough, by stopping (Le Gall, Theorem~8.3 and the remark
+after it; we quote this).
+
+\begin{remark}[Coefficients depending on time]
+\label{sde:rem:time}
+\Cref{sde:thm:existence} and its proof hold word for word for
+coefficients $b(t,x)$, $\sigma(t,x)$ continuous in $(t,x)$ and
+Lipschitz in $x$ with a constant $L$ independent of $t$: replace
+$b(0),\sigma(0)$ by $\sup_{t\le T}(\norm{b(t,0)}+\norm{\sigma(t,0)})$,
+finite by continuity. This is the setting of Le Gall, Theorem~8.3.
+\end{remark}
+
+The solution started at $x$ is written $X^x$. It is a function of $x$
+and of the Brownian path, and the solution is a \emph{Markov process}:
+for bounded Borel $f$, the \emph{transition operators}
 \[
   P_tf(x)=\E f(X^x_t)
 \]
-form a semigroup, $P_{s+t}=P_sP_t$, the continuous-time analogue of the
-powers of a transition matrix (\cref{ch:markov}).
+satisfy $\E[f(X_{s+t})\cond\mathcal F_s]=P_tf(X_s)$, and they form a
+semigroup, $P_{s+t}f=P_s(P_tf)$, the continuous-time analogue of the
+powers of a transition matrix (\cref{ch:markov}). We quote this (Le
+Gall, Theorem~8.6, where $P_t$ is written $Q_t$).
 
 % =====================================================================
 \section{Linear equations}
@@ -200,28 +214,54 @@ $AP+PA\tp+SS\tp=0$.
 \end{proposition}
 
 \begin{proof}
-The coefficients are Lipschitz, so the solution is unique. Itô's formula
-for the linear function $(t,x)\mapsto e^{-At}x$ has no second-order term:
+\emph{Step 1: the solution.} The coefficients are Lipschitz, so the
+solution exists and is unique (\cref{sde:thm:existence}). Itô's formula
+for $(t,x)\mapsto e^{-At}x$, linear in $x$, has no second-order term:
 $\dd(e^{-At}X_t)=-Ae^{-At}X_t\dd t+e^{-At}\dd X_t=e^{-At}(a\dd t+S\dd
-B_t)$. Integrating and multiplying by $e^{At}$ gives the formula. Each
-coordinate of $\int_0^te^{A(t-s)}S\dd B_s$ is a sum of Wiener integrals
-against the independent $B^j$, so the process is Gaussian
-(\cref{ito:prop:wiener}, whose proof applies to several independent
-Brownian motions), and by the polarised isometry its covariance at time
-$t$ is $\int_0^te^{A(t-s)}SS\tp e^{A\tp(t-s)}\dd s$. So
-$P(t)=e^{At}P_0e^{A\tp t}+\int_0^te^{A(t-s)}SS\tp e^{A\tp(t-s)}\dd
-s$, and differentiating in $t$ gives the equation for $P$; the mean is
-similar. The formula for $X_{t+h}$ is the solution formula started at
-time $t$; $\eps$ is built from increments of $B$ after $t$. If the
-eigenvalues of $A$ have negative real parts, $\norm{e^{As}}$ decays
-exponentially, so $P_\infty$ is finite and $e^{At}P_0e^{A\tp t}\to0$.
-Letting $t\to\infty$ in $P(t)$ shows $P(t)\to P_\infty$, and $P_\infty$
-solves the Lyapunov equation: differentiating the formula for $P(t)$,
-$P'(t)=e^{At}(AP_0+P_0A\tp+SS\tp)e^{A\tp t}\to0$, while
-$P'(t)=AP(t)+P(t)A\tp+SS\tp\to AP_\infty+P_\infty A\tp+SS\tp$. If $P$ is another
-solution, $R=P-P_\infty$ satisfies $AR+RA\tp=0$, so
-$\frac{\dd}{\dd t}(e^{At}Re^{A\tp t})=0$ and
-$R=e^{At}Re^{A\tp t}\to0$.
+B_t)$. Integrating from $0$ to $t$ and multiplying by $e^{At}$ gives the
+formula, with $e^{At}\int_0^te^{-As}S\dd B_s=\int_0^te^{A(t-s)}S\dd B_s$.
+
+\emph{Step 2: Gaussian law.} Fix $t_1,\dots,t_k\le T$. The vector of the
+$Y_{t_i}=\int_0^{t_i}e^{A(t_i-s)}S\dd B_s$ has coordinates
+$\sum_j\int_0^Tf_j\dd B^j$ with deterministic $f_j=\ind_{[0,t_i]}(s)
+(e^{A(t_i-s)}S)_{rj}$, so it is centred Gaussian by
+\cref{ito:prop:wiener}. It is a function of the increments of $B$, which
+are independent of $\mathcal F_0$ (\cref{ito:lem:filtration}(ii)),
+hence independent of $X_0$; so $(X_0,Y_{t_1},\dots,Y_{t_k})$ is Gaussian
+(\cref{gaussian:prop:stability}(ii)), and $(X_{t_i})_i$, an affine image
+of it, is Gaussian: $X$ is a Gaussian process.
+
+\emph{Step 3: mean and covariance.} By Step 1 and independence,
+$m(t)=e^{At}m_0+\int_0^te^{As}a\dd s$ and
+$P(t)=e^{At}P_0e^{A\tp t}+\int_0^te^{As}SS\tp e^{A\tp s}\dd s$, using
+\cref{ito:prop:wiener} for the covariance of $Y_t$ and the substitution
+$s\mapsto t-s$. Differentiating, $m'(t)=Ae^{At}m_0+e^{At}a=Am(t)+a$
+(since $A\int_0^te^{As}a\dd s=e^{At}a-a$), and
+$P'(t)=Ae^{At}P_0e^{A\tp t}+e^{At}P_0e^{A\tp t}A\tp+e^{At}SS\tp
+e^{A\tp t}=AP(t)+P(t)A\tp+SS\tp$, since $\frac{\dd}{\dd t}\int_0^t
+e^{As}SS\tp e^{A\tp s}\dd s=e^{At}SS\tp e^{A\tp t}$ equals
+$A\int_0^te^{As}SS\tp e^{A\tp s}\dd s+(\int_0^te^{As}SS\tp e^{A\tp s}\dd
+s)A\tp+SS\tp$ (differentiate $e^{As}SS\tp e^{A\tp s}$ in $s$ and
+integrate).
+
+\emph{Step 4: one step of length $h$.} Writing the formula of Step 1 at
+times $t+h$ and $t$, $X_{t+h}=e^{Ah}X_t+c_h+\eps$ with
+$\eps=\int_t^{t+h}e^{A(t+h-s)}S\dd B_s$. By \cref{ito:lem:filtration}(ii),
+$W_u=B_{t+u}-B_t$ is a Brownian motion independent of $\mathcal F_t$,
+and $\eps=\int_0^he^{A(h-u)}S\dd W_u$ (equal for step integrands, hence
+in general by density), so $\eps$ is independent of $\mathcal F_t$, and
+$\eps\sim\Normal(0,Q_h)$ by \cref{ito:prop:wiener} and $u\mapsto h-u$.
+
+\emph{Step 5: the stable case.} If the eigenvalues of $A$ have negative
+real parts, $\norm{e^{As}}\le Ce^{-\alpha s}$ for some $C,\alpha>0$, so
+the integral $P_\infty$ converges and $e^{At}P_0e^{A\tp t}\to0$: by
+Step 3, $P(t)\to P_\infty$. Letting $t\to\infty$ in the identity
+$e^{At}SS\tp e^{A\tp t}=A\int_0^t(\cdots)+(\int_0^t\cdots)A\tp+SS\tp$
+of Step 3, whose left side tends to $0$, gives
+$AP_\infty+P_\infty A\tp+SS\tp=0$. If $P$ is another solution,
+$R=P-P_\infty$ satisfies $AR+RA\tp=0$, so
+$\frac{\dd}{\dd t}(e^{At}Re^{A\tp t})=e^{At}(AR+RA\tp)e^{A\tp t}=0$ and
+$R=e^{At}Re^{A\tp t}\to0$: $R=0$.
 \end{proof}
 
 The Ornstein--Uhlenbeck process (\cref{ito:prop:ou}) is the case $n=d=1$,
@@ -297,11 +337,11 @@ $\nabla_xu$, the linear growth of $\sigma$ and the moment bound of
 $\E f(X_t)=u(t,x)$.
 \end{proof}
 
-Conversely, when $b$, $\sigma$ and $f$ are smooth with bounded
-derivatives, $P_tf$ is smooth and solves the backward equation (a
-classical result, not proved here; Särkkä--Solin, Theorem~5.11, states
-the equation for the transition density). The name comes from the variable $x$,
-the starting point, in which the equation is written.
+Conversely, when $b$, $\sigma$ and $f$ are smooth with bounded derivatives,
+$P_tf$ is smooth and solves the backward equation (a classical result, not
+proved here and not used; Särkkä--Solin, Theorem~5.11, states the equation
+for the transition density). The name comes from the variable $x$, the
+starting point, in which the equation is written.
 
 \begin{proposition}[Forward or Fokker--Planck equation]
 \label{sde:prop:fp}
@@ -402,8 +442,10 @@ smooth $f$ and coefficients (\emph{weak order} $1$; Särkkä--Solin,
 Section~8.3), because the errors of single steps have mean of order $h^2$
 and partly cancel. \Cref{sde:fig:orders} shows both orders on geometric
 Brownian motion. When $\sigma$ is constant and $b$ smooth, the strong order
-is $1$; for multiplicative noise, the Milstein scheme adds the term needed
-for strong order $1$ (Särkkä--Solin, Algorithm~8.2).
+is $1$, as the scheme then coincides with the Milstein scheme
+(Särkkä--Solin, Section~8.2); for multiplicative noise, the Milstein
+scheme adds the term needed for strong order $1$ (Särkkä--Solin,
+Algorithm~8.2).
 
 \begin{figure}[ht]
 \centering
@@ -442,7 +484,8 @@ t+\sigma\dd B$ is unstable when $h>2/\theta$
 linearly, such as $-x^3$ or the $-4x(x^2-1)$ of \cref{sde:fig:langevin},
 a large enough excursion is amplified at every step, and the moments of
 $\hat X_N$ tend to infinity as $h\to0$, although the solution has finite
-moments (a theorem of Hutzenthaler, Jentzen and Kloeden). Implicit
+moments (Hutzenthaler, Jentzen and Kloeden, \emph{Proc. R. Soc. A}
+467, 2011). Implicit
 schemes, or taming the drift, cure this; so does a step size adapted to
 the local Lipschitz constant.
 \end{pitfall}
@@ -492,8 +535,25 @@ form}, whose ratio to the variance controls the speed of convergence as
 the spectral gap did in \cref{ch:mixing}. That $\pi$ is stationary,
 $X_0\sim\pi\Rightarrow X_t\sim\pi$, follows from (ii) and the backward
 equation when $P_tg$ is regular enough: then $\frac{\dd}{\dd t}\int
-P_tg\dd\pi=\int LP_tg\dd\pi=0$. We admit this, and prove convergence
-directly when $U$ is strongly convex.
+P_tg\dd\pi=\int LP_tg\dd\pi=0$. We admit this (Pavliotis,
+\emph{Stochastic Processes and Applications}, Chapter~4), and prove
+convergence directly when $U$ is strongly convex. The distance in which
+it holds is the following.
+
+\begin{definition}[Wasserstein distance $W_1$]
+\label{sde:def:w1}
+For probabilities $\mu,\nu$ on $\R^n$ with $\int\norm x\,\mu(\dd x)$
+and $\int\norm x\,\nu(\dd x)$ finite,
+$W_1(\mu,\nu)=\sup\{\abs{\int g\dd\mu-\int g\dd\nu}:g\text{
+$1$-Lipschitz}\}$, which is finite since
+$\abs{g(x)-g(0)}\le\norm x$.
+\end{definition}
+
+It is the dual form, by the Kantorovich--Rubinstein theorem (quoted;
+Villani, \emph{Optimal Transport: Old and New}, Chapter~5), of the infimum of
+$\E\norm{X-Y}$ over couplings $(X,Y)$ of $\mu$ and $\nu$; we only use
+the easy inequality $W_1(\mu,\nu)\le\E\norm{X-Y}$ for any coupling,
+which follows from $\abs{g(X)-g(Y)}\le\norm{X-Y}$.
 
 \begin{theorem}[Contraction]
 \label{sde:thm:contraction}
@@ -503,9 +563,8 @@ almost surely, for every $t$,
 \[
   \norm{X_t-Y_t}\le e^{-mt}\norm{X_0-Y_0} .
 \]
-Consequently, admitting that $\pi$ is stationary, for every
-$1$-Lipschitz $g$ and every $x$,
-$\abs{\E g(X^x_t)-\int g\dd\pi}\le e^{-mt}\int\norm{x-y}\,\pi(\dd y)$.
+Consequently, admitting that $\pi$ is stationary, for every $x$,
+$W_1(\mathrm{law}(X^x_t),\pi)\le e^{-mt}\int\norm{x-y}\,\pi(\dd y)$.
 \end{theorem}
 
 \begin{proof}
@@ -525,17 +584,29 @@ $\abs{\E g(X_t)-\E g(Y_t)}\le\E\norm{X_t-Y_t}\le e^{-mt}\E\norm{x-Y_0}$.
 
 This is the coupling method of \cref{ch:mixing}, in its simplest form:
 run two copies with the same noise. The quantity bounded is the
-Wasserstein distance $W_1$ between the law of $X_t$ and $\pi$, not
-the total variation distance. Without convexity, convergence can be
-very slow: in a double well, the process crosses the barrier between
-the wells at a rate exponentially small in its height (Kramers' law).
+Wasserstein distance $W_1$ (\cref{sde:def:w1}), not the total variation
+distance. Without convexity, convergence can be very slow: in a double
+well, the process crosses the barrier between the wells at a rate
+exponentially small in its height (Kramers' law: Kramers,
+\emph{Physica} 7, 1940; proved by Bovier, Gayrard and Klein, \emph{J.
+Eur. Math. Soc.} 6, 2004).
 In \cref{sde:fig:langevin} the barrier has height $1$ and is crossed
 every few time units; for $U=5(x^2-1)^2$, with height $5$, crossings
 are rarer by a factor of about $10$ (the factor $e^4\approx55$ of the
 barrier, divided by $5$ because the curvatures at the wells and at the
 barrier are $5$ times larger), and an average over a short run may see
-only one well. Here $\nabla U$ is only locally Lipschitz; the solution
-still exists for all times, because the drift points inwards.
+only one well. Here $\nabla U$ is only locally Lipschitz, and the
+drift does not have linear growth; the solution still exists for all
+times, because the drift points inwards. Indeed, for $U=c(x^2-1)^2$ in
+dimension $1$, by the localisation of Le Gall (after Theorem~8.3) there
+is a unique solution up to $\zeta=\lim_m\tau_m$,
+$\tau_m=\inf\{t:\abs{X_t}\ge m\}$. With $V(x)=1+x^2$,
+$LV=-U'V'+V''=2-8cx^2(x^2-1)\le2+2c$. By Itô's formula, stopped at
+$\tau_m\wedge t$ (the stochastic integral then has a bounded integrand
+and mean $0$), $\E V(X_{\tau_m\wedge t})\le V(x)+(2+2c)t$, while
+$V(X_{\tau_m})=1+m^2$ on $\{\tau_m\le t\}$. So
+$\Prob(\tau_m\le t)\le(V(x)+(2+2c)t)/(1+m^2)\to0$: there is no
+explosion.
 
 \begin{figure}[ht]
 \centering
@@ -568,12 +639,27 @@ few time units.
 Right: histograms of $200$ independent chains of the unadjusted Langevin
 algorithm on $[10,110]$, against $\pi\propto e^{-U}$ (dashed). With
 $h=0.05$ the long-run histogram of the chain is visibly flatter than
-$\pi$: the bias of order $h$ of \cref{mcmc:exr:ula} (strictly, this
-chain has no stationary law, by the pitfall above, but it never
-reaches the region where it escapes). Data from
+$\pi$: the bias of order $h$ of \cref{mcmc:exr:ula}. (Strictly, this
+chain has no stationary law, as shown below, but over this run it never
+reaches the region where it escapes.) Data from
 \texttt{tools/sde\_data.py}.}
 \label{sde:fig:langevin}
 \end{figure}
+
+For fixed $h>0$, the chain $\hat X_{k+1}=\hat X_k-hU'(\hat X_k)+
+\sqrt{2h}\,\xi_k$ of \cref{sde:fig:langevin}, with $U'(x)=4x(x^2-1)$,
+has no stationary law. There is $R\ge2$ such that
+$\abs{x-hU'(x)}\ge3\abs x$ for $\abs x\ge R$. If $\abs{\hat X_k}\ge R$
+and $\sqrt{2h}\abs{\xi_k}\le\abs{\hat X_k}$, then
+$\abs{\hat X_{k+1}}\ge2\abs{\hat X_k}$; so from $\abs{\hat X_0}\ge R$, on
+the event $\bigcap_k\{\sqrt{2h}\abs{\xi_k}\le2^kR\}$, of positive
+probability, $\abs{\hat X_k}\ge2^kR\to\infty$. From any starting point,
+$\abs{\hat X_1}\ge R$ with positive probability, as $\xi_0$ is normal.
+If $\mu$ were stationary, with $\hat X_0\sim\mu$, then
+$\Prob(\abs{\hat X_k}\to\infty)>0$; but for every $M$,
+$\Prob(\abs{\hat X_k}\to\infty)\le\liminf_k\Prob(\abs{\hat X_k}\ge M)
+=\mu(\{\abs x\ge M\})$, which tends to $0$ as $M\to\infty$: a
+contradiction.
 
 The Euler--Maruyama scheme for the Langevin diffusion,
 $X_{k+1}=X_k-h\nabla U(X_k)+\sqrt{2h}\,\xi_k$, is the unadjusted Langevin
@@ -635,9 +721,10 @@ weak orders).
         $\partial_tu=Lu$ for $u=P_tf$, and the Fokker--Planck equation
         $\partial_tp=L^*p$ for densities.
   \item Euler--Maruyama has strong order $\frac12$ and weak order $1$.
-  \item Langevin dynamics $\dd X=-\nabla U\dd t+\sqrt2\dd B$ is
-        reversible with stationary law $\pi\propto e^{-U}$, and contracts
-        at rate $m$ when $\nabla^2U\succeq mI$.
+  \item Langevin dynamics $\dd X=-\nabla U\dd t+\sqrt2\dd B$ has a
+        generator symmetric in $L^2(\pi)$, $\pi\propto e^{-U}$, and $\pi$
+        is stationary (admitted); it contracts in $W_1$ at rate $m$ when
+        $\nabla^2U\succeq mI$.
 \end{itemize}
 \end{chaptersummary}
 

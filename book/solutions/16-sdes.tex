@@ -22,7 +22,14 @@ $\E X_t^2=x^2e^{(2a-b^2)t}\E e^{2bB_t}=x^2e^{(2a+b^2)t}$. By Itô's
 formula, $\dd(X^2)=2X\dd X+b^2X^2\dd t=(2a+b^2)X^2\dd t+2bX^2\dd B$; the
 integrand $X^2$ has bounded fourth moments on $[0,t]$, so the stochastic
 integral has mean zero and $v=\E X^2$ satisfies $v'=(2a+b^2)v$, with the
-same solution. Since $B_t/t\to0$, $\frac1t\log\abs{X_t}\to a-\frac12b^2$
+same solution. Almost surely $B_t/t\to0$: $B_n/n\to0$ by the strong law
+of large numbers (\measure{Theorem~17.5}) applied to the independent
+standard normal increments, and with $S_n=\max_{n\le t\le n+1}\abs{B_t-
+B_n}$, which has the law of $\max_{t\le1}\abs{B_t}$ by the Markov
+property, $\Prob(S_n\ge\eps n)\le2\Prob(\max_{t\le1}B_t\ge\eps n)=
+2\Prob(\abs{B_1}\ge\eps n)$ (Theorem~\ref*{book-brownian:thm:reflection}
+and symmetry), summable in $n$, so $S_n/n\to0$ by Borel--Cantelli. Hence
+$\frac1t\log\abs{X_t}\to a-\frac12b^2$
 (for $x\ne0$): $X_t\to0$ almost surely if and only if $a<\frac12b^2$
 (for $a=\frac12b^2$, $X_t=xe^{bB_t}$ keeps oscillating). But
 $\E X_t^2\to0$ if and only if $2a+b^2<0$, a stronger condition. For

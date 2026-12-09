@@ -170,7 +170,9 @@ $S=\sum_iX_i$ with independent terms.
   \item \exr{subgaussian:exr:bennett}: Bennett's inequality
         $\Prob(S\ge t)\le\exp(-\frac v{M^2}h(\frac{Mt}v))$, with
         $h(u)=(1+u)\log(1+u)-u$, which implies Bernstein's (\stars{1}).
-  \item \exr{subgaussian:exr:ucb}: upper confidence bounds for bandits
-        by Hoeffding and a union bound (\stars{2}).
+  \item \exr{subgaussian:exr:ucb}:
+        $\Prob(\mu>\hat\mu_n+\sqrt{\log(1/\delta)/(2n)})\le\delta$ by
+        Hoeffding, and $\delta=\delta_0/(KT)$ makes all the bounds valid at
+        once (\stars{2}).
 \end{tight}
 \end{essexercises}

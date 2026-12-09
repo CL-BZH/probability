@@ -52,10 +52,52 @@ joint density factorises as
 \]
 for every $n$, where $p_0$ is the initial density, $f(\cdot\cond x)$ the
 \emph{transition density} and $g(\cdot\cond x)$ the \emph{observation
-density}. Equivalently, $X$ is a Markov chain with transition density
-$f$, and given $X$ the $Y_k$ are independent with densities
-$g(\cdot\cond X_k)$.
+density}: $f(x'\cond x)$ and $g(y\cond x)$ are Borel functions of
+$(x,x')$ and of $(x,y)$, and probability densities in $x'$ and in $y$
+for each $x$.
 \end{definition}
+
+The factorisation says that the state evolves as a Markov chain and is
+observed through independent noise.
+
+\begin{proposition}[Dynamics of a state-space model]
+\label{filtering:prop:ssm}
+Let $(X_k)_{k\ge0}$ and $(Y_k)_{k\ge1}$ be processes and $p_0,f,g$ as in
+\cref{filtering:def:ssm}. They form a state-space model if and only if
+$X_0$ has the density $p_0$ and, for every $k\ge1$,
+\begin{enumerate}
+  \item given $(X_{0:k-1},Y_{1:k-1})$, $X_k$ has the conditional density
+        $f(\cdot\cond X_{k-1})$;
+  \item given $(X_{0:k},Y_{1:k-1})$, $Y_k$ has the conditional density
+        $g(\cdot\cond X_k)$.
+\end{enumerate}
+In particular $X$ is a Markov chain with transition density $f$, and
+given $X_{0:n}$ the $Y_1,\dots,Y_n$ are independent with densities
+$g(\cdot\cond X_k)$.
+\end{proposition}
+
+\begin{proof}
+Write $q_k$ for the product in \cref{filtering:def:ssm} up to the factor
+$g(y_k\cond x_k)$ included, and $q_k'$ for the same product without it.
+If $(X_{0:k},Y_{1:k})$ has the density $q_k$, integrating out $y_k$
+(\cref{vectors:prop:marginal}(i), and $\int g(y\cond x)\dd y=1$) shows
+that $(X_{0:k},Y_{1:k-1})$ has the density $q_k'$; integrating out $x_k$
+in the same way, $(X_{0:k-1},Y_{1:k-1})$ has the density $q_{k-1}$. The
+conditional density of $X_k$ given $(X_{0:k-1},Y_{1:k-1})$ is then
+$q_k'/q_{k-1}=f(x_k\cond x_{k-1})$, and that of $Y_k$ given
+$(X_{0:k},Y_{1:k-1})$ is $q_k/q_k'=g(y_k\cond x_k)$, where the
+denominators are positive and finite, which holds almost surely
+(\cref{vectors:prop:conditional} and the remark before it). Conversely,
+if (i) and (ii) hold, then by induction on $k$, using that a vector
+$(U,V)$ whose block $U$ has the density $p_U$ and whose block $V$ has the
+conditional density $q(\cdot\cond U)$ given $U$ has the density
+$p_U(u)q(v\cond u)$ (Tonelli: both sides give the same mass to every
+rectangle $A\times C$, as $\Prob(U\in A,V\in C)=\E[\ind_A(U)\int_C
+q(v\cond U)\dd v]$), $(X_{0:k},Y_{1:k})$ has the density $q_k$. For the
+last assertion, (i) gives the Markov property with transition density
+$f$, and integrating out all the $y$ shows that given $X_{0:n}$ the
+conditional density of $Y_{1:n}$ is $\prod_kg(y_k\cond x_k)$, a product.
+\end{proof}
 
 Here $x_{0:n}=(x_0,\dots,x_n)$, and $p(\cdot\cond\cdot)$ denotes
 conditional densities, defined from the joint density as in
@@ -69,7 +111,10 @@ the \emph{smoothing distribution} that of $X_k$ given $Y_{1:n}$, $n>k$.
 \begin{example}[Linear-Gaussian models]
 \label{filtering:ex:lg}
 $X_k=AX_{k-1}+W_k$, $Y_k=HX_k+V_k$, with $X_0\sim\Normal(m_0,P_0)$,
-$W_k\sim\Normal(0,Q)$ and $V_k\sim\Normal(0,R)$, all independent. A linear
+$W_k\sim\Normal(0,Q)$ and $V_k\sim\Normal(0,R)$, all independent, and
+$P_0$, $Q$, $R$ positive definite, so that the Gaussian densities exist
+and \cref{filtering:prop:ssm} applies (the Kalman filter below uses only
+Gaussian conditioning, and holds for singular $P_0$ and $Q$ too). A linear
 SDE $\dd X=FX\dd t+S\dd B$ observed at times $kh$ has this form, with
 $A=e^{Fh}$ and $Q=Q_h$ given by \cref{sde:prop:linear};
 \cref{filtering:fig:kalman} uses the \emph{constant-velocity model}, the
@@ -115,10 +160,19 @@ Integrating the factorisation first in $x_0$, then in $x_1$, and so on
   \alpha_{k-1}(x_{k-1})\dd x_{k-1},\qquad\alpha_0=p_0 .
 \]
 Now $p(y_{1:k})=\int\alpha_k$, and $p(x_k\cond y_{1:k})=\alpha_k(x_k)/
-p(y_{1:k})$. Dividing the recursion by $p(y_{1:k-1})$ gives the
-prediction step (the integral, divided by $p(y_{1:k-1})$, is
-$p(x_k,y_{1:k-1})/p(y_{1:k-1})$) followed by the update, whose
-normalising constant is $p(y_{1:k})/p(y_{1:k-1})$.
+p(y_{1:k})$ wherever $p(y_{1:k})\in(0,\infty)$, which holds for a set of
+$y_{1:k}$ of probability $1$ (as in \cref{vectors:sec:conditional}).
+Integrating the factorisation over $x_{0:k-1}$ without the factor
+$g(y_k\cond x_k)$ gives
+$p(x_k,y_{1:k-1})=\int f(x_k\cond x_{k-1})\alpha_{k-1}(x_{k-1})\dd
+x_{k-1}$; dividing by $p(y_{1:k-1})$ and using
+$\alpha_{k-1}/p(y_{1:k-1})=p(\cdot\cond y_{1:k-1})$ gives the prediction
+step. The recursion reads $\alpha_k(x_k)=g(y_k\cond x_k)\,
+p(x_k\cond y_{1:k-1})\,p(y_{1:k-1})$; integrating in $x_k$,
+$p(y_{1:k})=p(y_{1:k-1})\int g(y_k\cond x)p(x\cond y_{1:k-1})\dd x=
+p(y_{1:k-1})\,p(y_k\cond y_{1:k-1})$, which gives the product formula for
+the likelihood, and dividing $\alpha_k$ by $p(y_{1:k})$ gives the
+update.
 \end{proof}
 
 The recursion carries one function of $x$ from step to step, instead of
@@ -213,8 +267,12 @@ The innovation $e_k$ is the part of $Y_k$ that could not be predicted
 from the past; the gain $K_k$ weighs it by the ratio of the state
 uncertainty to the total uncertainty, as in \cref{gaussian:exr:kalman}.
 The covariances $P_k$ do not depend on the data and can be computed in
-advance; under mild conditions they converge to a steady state
-(\cref{filtering:exr:scalar}). The innovations are independent, which
+advance; for time-invariant models with $(A,H)$ detectable and
+$(A,Q^{1/2})$ stabilisable they converge to the unique positive
+semidefinite solution of the discrete algebraic Riccati equation, a
+steady state (Simon, \emph{Optimal State Estimation}, Section~7.3,
+Theorem~23; quoted), as \cref{filtering:exr:scalar} shows in dimension
+$1$. The innovations are independent, which
 gives the log-likelihood
 \[
   \log p(y_{1:n})=-\frac12\sum_{k=1}^n\Bigl(\log\det(2\pi S_k)
@@ -329,13 +387,26 @@ can still propagate a mean and a covariance.
         $F_k=Da(m_{k-1})$, and the update is the Kalman update with
         $H_k=Dh(m_k^-)$ and innovation $y_k-h(m_k^-)$.
   \item The \emph{unscented Kalman filter} (UKF) replaces derivatives by
-        $2n+1$ deterministic \emph{sigma points}, $m$ and
-        $m\pm\sqrt{(n+\lambda)}\,c_i$ with $c_i$ the columns of a square
-        root of $P$, pushes them through $a$ or $h$, and fits a mean and
-        covariance to the images with fixed weights. It computes the
-        mean of the image of a Gaussian exactly for quadratic maps, and
-        needs no derivatives.
+        $2n+1$ deterministic \emph{sigma points}, $\chi_0=m$ and
+        $\chi_{\pm i}=m\pm\sqrt{n+\lambda}\,c_i$, $i\le n$, with $c_i$ the
+        columns of a matrix $C$ with $CC\tp=P$ and a parameter
+        $\lambda>-n$, and weights $W_0=\lambda/(n+\lambda)$,
+        $W_{\pm i}=1/(2(n+\lambda))$. For a map $a$ it estimates the mean
+        of $a(X)$, $X\sim\Normal(m,P)$, by $\hat\mu=\sum W_ja(\chi_j)$, its
+        covariance by $\sum W_j(a(\chi_j)-\hat\mu)(a(\chi_j)-\hat\mu)\tp$
+        (plus $Q$ in the prediction), and in the update the
+        cross-covariance of $X$ and $h(X)$ by $\sum W_j(\chi_j-m)(h(\chi_j)-
+        \hat\mu_h)\tp$ (Särkkä--Svensson, Algorithm~8.17, with the weights
+        of their equation~(8.75) in the basic case). It needs no
+        derivatives.
 \end{itemize}
+
+The sigma points reproduce the first two moments of $X$: the weights sum to
+$1$, $\sum W_j(\chi_j-m)=0$ by symmetry, and $\sum W_j(\chi_j-m)
+(\chi_j-m)\tp=2\cdot\frac{n+\lambda}{2(n+\lambda)}\sum_ic_ic_i\tp=P$. So the
+UKF mean is exact for quadratic maps $a(x)=x\tp Mx+b\tp x+c$ with $M$
+symmetric (coordinatewise): with $u=x-m$, $a(x)=u\tp Mu+ (2Mm+b)\tp u+a(m)$,
+whose sigma-point average and expectation are both $\tr(MP)+a(m)$.
 
 Both amount to approximating the joint law of $(X_k,Y_k)$ given the past
 by a Gaussian and conditioning it; they differ in how the moments are

@@ -3,15 +3,19 @@
 
 % ---------------------------------------------------------------------
 \solution{diffusion:exr:ve}
-$X_t=X_0+\int_0^tg\dd B$, and the integral is independent of $X_0$ and
-$\Normal(0,\sigma_t^2I_n)$ by Proposition~\ref*{book-ito:prop:wiener}
-applied to each coordinate; so $X_t=X_0+\sigma_tZ$, with $\alpha_t=1$.
-The drift is $b=0$, so by Theorem~\ref*{book-diffusion:thm:reversal}
-the reversed equation is $\dd Y_s=g(T-s)^2\nabla\log p_{T-s}(Y_s)\dd s
-+g(T-s)\dd\bar B_s$, and the probability flow ODE is $\dot x=-\frac12
-g(t)^2\nabla\log p_t(x)$. Here $p_T$ is close to $\Normal(0,\sigma_T^2
-I_n)$ only when $\sigma_T$ is large compared with the spread of the
-data, hence the name: the prior is a wide Gaussian.
+Here $X_t=X_0+\sigma_tZ$, with $\alpha_t=1$
+(Section~\ref*{book-diffusion:sec:forward}). The drift is $b=0$, so by
+Theorem~\ref*{book-diffusion:thm:reversal} the reversed equation is $\dd
+Y_s=g(T-s)^2\nabla\log p_{T-s}(Y_s)\dd s +g(T-s)\dd\bar B_s$, and the
+probability flow ODE is $\dot x=-\frac12 g(t)^2\nabla\log p_t(x)$. Here
+$p_T$ is close to $\Normal(0,\sigma_T^2 I_n)$ only when $\sigma_T$ is large
+compared with the spread of the data, hence the name: the prior is a wide
+Gaussian. Precisely, as in the proof of
+Proposition~\ref*{book-diffusion:prop:forgetting}, $p_T$ is the mixture of
+the $\Normal(x_0,\sigma_T^2I_n)$ under $p_0(\dd x_0)$, and
+$\KL{\Normal(x_0,\sigma_T^2I_n)}{\Normal(0,\sigma_T^2I_n)}=
+\norm{x_0}^2/(2\sigma_T^2)$ by Example~\ref*{book-entropy:ex:gaussians};
+integrating in $x_0$ gives the bound $\E\norm{X_0}^2/(2\sigma_T^2)$.
 
 % ---------------------------------------------------------------------
 \solution{diffusion:exr:gaussian}
@@ -33,22 +37,6 @@ from time $t$ to time $u$. It is the increasing affine map sending
 $\Normal(m_t,v_t)$ to $\Normal(m_u,v_u)$.
 
 % ---------------------------------------------------------------------
-\solution{diffusion:exr:forgetting}
-$p_t$ is the mixture of the laws $P_{x_0}=\Normal(\alpha_tx_0,\sigma_t^2
-I_n)$ under $p_0(\dd x_0)$. With $q=\Normal(0,I_n)$ and $\phi(u)=u\log
-u$, convex and bounded below, $\KL{p_t}q=\int q\,\phi(p_t/q)$ and
-$p_t/q=\int(\dd P_{x_0}/\dd q)\,p_0(\dd x_0)$; by Jensen's inequality
-pointwise and Tonelli, $\KL{p_t}q\le\int\KL{P_{x_0}}q\,p_0(\dd x_0)$. By
-Exercise~\ref*{book-entropy:exr:gaussian-kl},
-$\KL{P_{x_0}}q=\frac12(n\sigma_t^2+\alpha_t^2\norm{x_0}^2-n-n\log
-\sigma_t^2)$, and integrating gives the bound. As $\alpha_t\to0$,
-$\sigma_t^2\to1$ and $\sigma_t^2-1-\log\sigma_t^2\sim\frac12(\sigma_t^2-
-1)^2=\frac12\alpha_t^4$; the bound is of order $\alpha_t^2\E\norm{X_0}^2$.
-With $\alpha_T=e^{-\frac12\int_0^T\beta}$, the first term of
-Theorem~\ref*{book-diffusion:thm:bound} decays exponentially in
-$\int_0^T\beta$.
-
-% ---------------------------------------------------------------------
 \solution{diffusion:exr:sliced}
 $v\tp Av=\tr(Avv\tp)$, so by linearity $\E v\tp Av=\tr(A\,\E vv\tp)=
 \tr A$. For $v$ independent of $X$, conditioning on $X$ (with enough
@@ -61,26 +49,22 @@ independent signs $v_i^2=1$ and the estimate is exact; with standard
 normal $v_i$, its variance is $\sum_iA_{ii}^2\Var(v_i^2)=2\sum_iA_{ii}^2$.
 
 % ---------------------------------------------------------------------
-\solution{diffusion:exr:ddpm}
-Given $X_0$, $X_{k-1}=\sqrt{\bar\alpha_{k-1}}X_0+\sqrt{1-\bar
-\alpha_{k-1}}\,\eps'$ and $X_k=\sqrt{1-\beta_k}X_{k-1}+\sqrt{\beta_k}Z_k$,
-with $\eps',Z_k$ independent standard normal, independent of $X_0$. So
-given $X_0$ the pair is Gaussian, with coordinates independent across
-the $n$ dimensions, means $\sqrt{\bar\alpha_{k-1}}X_0$ and
-$\sqrt{\bar\alpha_k}X_0$, variances $1-\bar\alpha_{k-1}$ and
-$(1-\beta_k)(1-\bar\alpha_{k-1})+\beta_k=1-\bar\alpha_k$ (since
-$(1-\beta_k)\bar\alpha_{k-1}=\bar\alpha_k$), and covariance
-$c=\sqrt{1-\beta_k}(1-\bar\alpha_{k-1})$. By
-Theorem~\ref*{book-gaussian:thm:conditioning}, the conditional mean is
-$\sqrt{\bar\alpha_{k-1}}X_0+\frac c{1-\bar\alpha_k}(X_k-
-\sqrt{\bar\alpha_k}X_0)$. The coefficient of $X_0$ is
-$\sqrt{\bar\alpha_{k-1}}\bigl(1-\frac{(1-\beta_k)(1-\bar\alpha_{k-1})}
-{1-\bar\alpha_k}\bigr)$, and $(1-\beta_k)(1-\bar\alpha_{k-1})=
-1-\beta_k-\bar\alpha_k$, so it equals $\sqrt{\bar\alpha_{k-1}}\beta_k/
-(1-\bar\alpha_k)$; the coefficient of $X_k$ is $c/(1-\bar\alpha_k)$. The
-conditional variance is $(1-\bar\alpha_{k-1})-\frac{c^2}{1-\bar
-\alpha_k}=\frac{1-\bar\alpha_{k-1}}{1-\bar\alpha_k}\bigl(1-\bar\alpha_k
--(1-\beta_k-\bar\alpha_k)\bigr)=\tilde\beta_k$.
+\solution{diffusion:exr:ancestral}
+Write $A=\frac{\sqrt{\bar\alpha_{k-1}}\beta_k}{1-\bar\alpha_k}$ and
+$C=\frac{\sqrt{1-\beta_k}(1-\bar\alpha_{k-1})}{1-\bar\alpha_k}$. Since
+$\bar\alpha_k=\bar\alpha_{k-1}(1-\beta_k)$,
+$A/\sqrt{\bar\alpha_k}=\frac{\beta_k}{(1-\bar\alpha_k)\sqrt{1-\beta_k}}$,
+so $A\hat x_0+Cx_k=\bigl(\frac{\beta_k}{(1-\bar\alpha_k)\sqrt{1-\beta_k}}
++C\bigr)x_k-\frac{\beta_k}{\sqrt{1-\bar\alpha_k}\sqrt{1-\beta_k}}\eps$.
+The coefficient of $x_k$ is
+$\frac{\beta_k+(1-\beta_k)(1-\bar\alpha_{k-1})}{(1-\bar\alpha_k)
+\sqrt{1-\beta_k}}=\frac{1-\bar\alpha_k}{(1-\bar\alpha_k)\sqrt{1-\beta_k}}
+=\frac1{\sqrt{1-\beta_k}}$, which gives the formula. With
+$\eps=-\sqrt{1-\bar\alpha_k}\,s$ it is $\frac{x_k+\beta_ks}
+{\sqrt{1-\beta_k}}$, and $\frac1{\sqrt{1-\beta_k}}=1+\frac12\beta_k+
+O(\beta_k^2)$, so it equals $x_k+\beta_k(\frac12x_k+s)+O(\beta_k^2)$:
+the drift part of an Euler--Maruyama step of the reversed
+variance-preserving SDE, whose drift is $\frac12\beta x+\beta s$.
 
 % ---------------------------------------------------------------------
 \solution{diffusion:exr:memorisation}

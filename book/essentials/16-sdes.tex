@@ -25,25 +25,36 @@ Assume $\norm{b(x)-b(y)}+\norm{\sigma(x)-\sigma(y)}\le L\norm{x-y}$. For
 every $\mathcal F_0$-measurable $X_0$ with $\E\norm{X_0}^2<\infty$, the
 equation has a solution on $[0,T]$, unique up to indistinguishability,
 and $\E\sup_{t\le T}\norm{X_t}^2\le C(1+\E\norm{X_0}^2)$, with $C$
-depending only on $L$, $T$, $b(0)$ and $\sigma(0)$.
+depending only on $L$, $T$, $b(0)$ and $\sigma(0)$. The same holds for
+coefficients continuous in $(t,x)$ and Lipschitz in $x$ uniformly in $t$
+(\bk{sde:rem:time}), and, by stopping, for locally Lipschitz
+coefficients with linear growth (quoted). The solution is a Markov
+process with transition operators $P_tf(x)=\E f(X^x_t)$, a semigroup
+(quoted).
 \end{essthm}
 
 \begin{essproof}[2]{Picard iteration}{sde:thm:existence}
 The setting is that of \bk{sde:thm:existence}. Iterate $X^{k+1}_t=X_0+
-\int_0^tb(X^k)\dd s+\int_0^t\sigma(X^k)\dd B$. The maximal estimate
+\int_0^tb(X^k)\dd s+\int_0^t\sigma(X^k)\dd B$. For
+$Y_t=\int_0^tK\dd s+\int_0^tH\dd B$, the maximal estimate
 $\E\sup_{s\le t}\norm{Y_s}^2\le2T\E\int_0^t\norm K^2+8\E\int_0^t
 \norm H^2$ (Doob's inequality and the isometry,
-\bk{sde:lem:estimate}) gives $D_{k+1}(t)\le C_1\int_0^tD_k$, so
+\bk{sde:lem:estimate}), applied to the differences of successive
+iterates with $D_k(t)=\E\sup_{s\le t}\norm{X^{k+1}_s-X^k_s}^2$ and
+$C_1=(2T+8)L^2$, gives $D_{k+1}(t)\le C_1\int_0^tD_k$, so
 $D_k(T)\le D_0(T)(C_1T)^k/k!$ and the iterates converge. Uniqueness
 follows from the same estimate and Grönwall's lemma.
 \end{essproof}
 
 \begin{essthm}[3]{Linear SDEs}{sde:prop:linear}
-Let $X_0\sim\Normal(m_0,P_0)$ be $\mathcal F_0$-measurable. The solution
-of $\dd X_t=(AX_t+a)\dd t+S\dd B_t$ is $X_t=e^{At}X_0+\int_0^te^{A(t-s)}
+Let $A\in\R^{n\times n}$, $a\in\R^n$, $S\in\R^{n\times d}$, $B$ a
+Brownian motion in $\R^d$, and $X_0\sim\Normal(m_0,P_0)$ be
+$\mathcal F_0$-measurable. The solution of $\dd X_t=(AX_t+a)\dd t+S\dd
+B_t$ is $X_t=e^{At}X_0+\int_0^te^{A(t-s)}
 a\dd s+\int_0^te^{A(t-s)}S\dd B_s$, a Gaussian process with
 $X_t\sim\Normal(m(t),P(t))$, $m'=Am+a$, $P'=AP+PA\tp+SS\tp$. Over a step
-$h$, $X_{t+h}=e^{Ah}X_t+c_h+\eps$ with $\eps\sim\Normal(0,Q_h)$,
+$h$, $X_{t+h}=e^{Ah}X_t+c_h+\eps$ with $c_h=\int_0^he^{As}a\dd s$,
+$\eps\sim\Normal(0,Q_h)$,
 $Q_h=\int_0^he^{As}SS\tp e^{A\tp s}\dd s$, independent of $\mathcal F_t$.
 If the eigenvalues of $A$ have negative real parts, $P(t)\to P_\infty$,
 the solution of $AP+PA\tp+SS\tp=0$.
@@ -52,7 +63,8 @@ the solution of $AP+PA\tp+SS\tp=0$.
 \esssection{Generator, backward and forward equations}
 
 \begin{essdef}[3]{Generator}{sde:def:generator}
-With $a=\sigma\sigma\tp$, the generator of the equation is
+For the equation of \bk{sde:thm:existence}, with Lipschitz $b,\sigma$
+and $a=\sigma\sigma\tp$, the generator is
 $Lf=b\cdot\nabla f+\frac12\tr(a\nabla^2f)=\sum_ib_i\partial_if+\frac12
 \sum_{i,j}a_{ij}\partial_{ij}f$ on $C^2(\R^n)$. For $f\in C^2$ with
 compact support, $f(X_t)-f(X_0)-\int_0^tLf(X_s)\dd s$ is a martingale,
@@ -68,14 +80,16 @@ to $u(t-s,X_s)$, whose $\dd s$ term vanishes.
 \end{essthm}
 
 \begin{essthm}[3]{Forward (Fokker--Planck) equation}{sde:prop:fp}
-Assume $b\in C^1$, $a\in C^2$, and that $X_t$ has a density $p(t,x)$ of
-class $C^{1,2}$. Then $\partial_tp=L^*p=-\sum_i\partial_i(b_ip)+\frac12
+For Lipschitz $b,\sigma$ with $b\in C^1$ and $a=\sigma\sigma\tp\in C^2$,
+assume that $X_t$ has a density $p(t,x)$ of class $C^{1,2}$ on
+$(0,T)\times\R^n$. Then $\partial_tp=L^*p=-\sum_i\partial_i(b_ip)+\frac12
 \sum_{i,j}\partial_{ij}(a_{ij}p)$. Stationary densities solve $L^*p=0$.
 \end{essthm}
 
 \begin{essthm}[3]{Euler--Maruyama: strong order one half}{sde:thm:euler}
 The scheme $\hat X_{k+1}=\hat X_k+b(\hat X_k)h+\sigma(\hat X_k)
-\Delta B_k$ on a grid of step $h$ satisfies, under the assumptions of
+\Delta B_k$, $\hat X_0=X_0$, on the grid $t_k=kh$ of $[0,T]$, $h=T/N$,
+with $\Delta B_k=B_{t_{k+1}}-B_{t_k}$, satisfies, under the assumptions of
 \bk{sde:thm:existence}, $\E\max_{k\le N}\norm{X_{t_k}-\hat X_k}^2\le Ch$,
 with $C$ depending on $L$, $T$, $b(0)$, $\sigma(0)$ and $\E\norm{X_0}^2$.
 For expectations of smooth functions the error is of order $h$ (weak
@@ -95,8 +109,11 @@ f\cdot\nabla g\dd\pi=\int gLf\dd\pi$: $L$ is symmetric in $L^2(\pi)$.
 \begin{essthm}[3]{Contraction}{sde:thm:contraction}
 In the setting of \bk{sde:prop:langevin}, assume $\nabla^2U\succeq mI$,
 $m>0$. Two solutions driven by the same Brownian motion satisfy
-$\norm{X_t-Y_t}\le e^{-mt}\norm{X_0-Y_0}$, and for every $1$-Lipschitz
-$g$, $\abs{\E g(X^x_t)-\int g\dd\pi}\le e^{-mt}\int\norm{x-y}\pi(\dd y)$.
+$\norm{X_t-Y_t}\le e^{-mt}\norm{X_0-Y_0}$. Admitting that $\pi$ is
+stationary (not proved in the book; Pavliotis, Chapter~4), for every
+$x$, $W_1(\mathrm{law}(X^x_t),\pi)\le e^{-mt}\int\norm{x-y}\pi(\dd y)$,
+where $W_1(\mu,\nu)=\sup_g\abs{\int g\dd\mu-\int g\dd\nu}$ over
+$1$-Lipschitz $g$ (\bk{sde:def:w1}).
 The noise cancels in $X_t-Y_t$, and strong convexity gives
 $\frac{\dd}{\dd t}\norm{X_t-Y_t}^2\le-2m\norm{X_t-Y_t}^2$.
 \end{essthm}
@@ -128,7 +145,13 @@ An SDE $\dd X=b(X)\dd t+\sigma(X)\dd B$.
         (\exr{sde:exr:explosion}).
   \item Without convexity, convergence can be very slow: in a double
         well the barrier is crossed at a rate exponentially small in its
-        height (Kramers' law), and a short run may see only one well.
+        height (Kramers' law, quoted). For $U=c(x^2-1)^2$, going from
+        $c=1$ to $c=5$ makes crossings rarer by a factor of about
+        $e^4/5\approx11$, and a short run may see only one well.
+  \item At a fixed step, the unadjusted Langevin chain for $U=(x^2-1)^2$
+        has no stationary law: beyond some level, a step multiplies
+        $\abs x$ by at least $2$ with positive probability at every step
+        (\bk{sde:sec:langevin}).
 \end{tight}
 \end{esspitfall}
 
@@ -136,14 +159,18 @@ An SDE $\dd X=b(X)\dd t+\sigma(X)\dd B$.
 \begin{tight}
   \item \exr{sde:exr:multiplicative}: geometric Brownian motion, and
         almost sure against mean-square decay (\stars{3}).
-  \item \exr{sde:exr:kinetic}: kinetic Langevin dynamics as a linear SDE
-        (\stars{2}).
+  \item \exr{sde:exr:kinetic}: kinetic Langevin dynamics is a linear SDE in
+        $\R^2$ with stationary law $\Normal(0,I_2)$ (\stars{2}).
   \item \exr{sde:exr:exit}: $\E\tau=(r^2-\norm x^2)/d$ for the exit from
         a ball (\stars{2}).
-  \item \exr{sde:exr:stationary}: stationary densities in one dimension
-        (\stars{2}).
-  \item \exr{sde:exr:hermite}: Hermite polynomials diagonalise the
-        Ornstein--Uhlenbeck generator (\stars{2}).
-  \item \exr{sde:exr:feynman-kac}: the Feynman--Kac formula (\stars{1}).
+  \item \exr{sde:exr:stationary}: in one dimension,
+        $p\propto\sigma^{-2}\exp\int2b/\sigma^2$ is stationary; for
+        $b=-x$, $\sigma^2=1+x^2$ it has a Student tail (\stars{2}).
+  \item \exr{sde:exr:hermite}: $L\mathrm{He}_n=-n\mathrm{He}_n$ for the
+        Ornstein--Uhlenbeck generator $f''-xf'$, so
+        $\E\mathrm{He}_n(X^x_t)=e^{-nt}\mathrm{He}_n(x)$ (\stars{2}).
+  \item \exr{sde:exr:feynman-kac}: the Feynman--Kac formula
+        $u(t,x)=\E[f(X^x_t)e^{-\int_0^tV(X^x_s)\dd s}]$ for
+        $\partial_tu=Lu-Vu$ (\stars{1}).
 \end{tight}
 \end{essexercises}

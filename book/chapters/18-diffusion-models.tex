@@ -59,10 +59,10 @@ With $\alpha_t=\exp(-\frac12\int_0^t\beta)$ and $\sigma_t^2=1-\alpha_t^2$,
 \end{proposition}
 
 \begin{proof}
-The equation has Lipschitz coefficients (time-dependent, which changes
-nothing in \cref{sde:thm:existence}). By Itô's formula with the
-deterministic factor $\alpha_t^{-1}$, whose derivative is
-$\frac12\beta(t)\alpha_t^{-1}$,
+The equation has coefficients continuous in $t$ and Lipschitz in $x$,
+uniformly in $t$, so it has a unique solution (\cref{sde:rem:time}). By
+Itô's formula with the deterministic factor $\alpha_t^{-1}$, whose
+derivative is $\frac12\beta(t)\alpha_t^{-1}$,
 $\dd(\alpha_t^{-1}X_t)=\alpha_t^{-1}\sqrt{\beta(t)}\dd B_t$, so
 $X_t=\alpha_tX_0+\alpha_t\int_0^t\alpha_s^{-1}\sqrt{\beta(s)}\dd B_s$. The
 integral is independent of $X_0$ and centred Gaussian with covariance
@@ -74,10 +74,13 @@ $1-\alpha_t^2$.
 
 If $\Cov X_0=I_n$, then $\Cov X_t=I_n$ for all $t$, whence the name. As
 $\int_0^T\beta\to\infty$, $\alpha_T\to0$ and the law of $X_T$ approaches
-$\Normal(0,I_n)$ whatever $p_0$ (\cref{diffusion:exr:forgetting}). The
-\emph{variance-exploding} process $\dd X=g(t)\dd B$ gives instead
-$X_t=X_0+\sigma_tZ$ with $\sigma_t^2=\int_0^tg^2$
-(\cref{diffusion:exr:ve}). In both cases $X_t=\alpha_tX_0+\sigma_tZ$, and
+$\Normal(0,I_n)$ whatever $p_0$ (\cref{diffusion:prop:forgetting}
+below). The \emph{variance-exploding} process $\dd X=g(t)\dd B$, with
+$g$ continuous and positive, gives instead $X_t=X_0+\int_0^tg\dd B=
+X_0+\sigma_tZ$ with $\sigma_t^2=\int_0^tg^2$: the integral is
+$\Normal(0,\sigma_t^2I_n)$ by \cref{ito:prop:wiener}, and independent of
+$X_0$ as a function of the increments of $B$ (\cref{ito:lem:filtration}).
+In both cases $X_t=\alpha_tX_0+\sigma_tZ$, and
 the marginal law $p_t$ of $X_t$ has the density
 \[
   p_t(x)=\int\varphi_{\sigma_t}(x-\alpha_tx_0)\,p_0(\dd x_0),\qquad
@@ -88,6 +91,66 @@ positive and infinitely differentiable even if $p_0$ is concentrated on
 a low-dimensional set or on finitely many training points
 (\cref{diffusion:fig:density}). Throughout, $p_0$ is a probability
 measure with finite second moment, and $p_t$, for $t>0$, this density.
+
+\begin{lemma}[The noised densities]
+\label{diffusion:lem:density}
+For the variance-preserving process with $\beta$ continuous and
+positive, and for the variance-exploding process with $g$ continuous
+and positive, $(t,x)\mapsto p_t(x)$ is positive on $(0,T]\times\R^n$,
+of class $C^1$ in $t$ and $C^\infty$ in $x$ (with continuous mixed
+derivatives), and it solves the Fokker--Planck equation of the forward
+process.
+\end{lemma}
+
+\begin{proof}
+$\alpha_t$ and $\sigma_t^2$ are $C^1$ (integrals of continuous
+functions, composed with $\exp$), and $\sigma_t>0$ for $t>0$. Fix
+$0<t_0<T$. For $t\in[t_0,T]$, $\sigma_t$ lies in a compact interval
+of $(0,\infty)$, so each derivative in $x$ of
+$\varphi_{\sigma_t}(x-\alpha_tx_0)$, a polynomial in
+$(x-\alpha_tx_0)/\sigma_t$ times $\sigma_t^{-n-k}\varphi_1((x-\alpha_t
+x_0)/\sigma_t)$, is bounded uniformly in $(t,x,x_0)$, and its derivative
+in $t$, by the chain rule, is bounded by $C(1+\norm{x_0})$, which is
+$p_0$-integrable. By differentiation under the integral sign
+(\measure{Theorem~6.21}), repeatedly, $p$ has the stated regularity, and
+$p_t>0$ as the integral of a positive function. By \cref{sde:prop:fp},
+whose proof holds for coefficients depending continuously on $t$
+(\cref{sde:rem:time}; here $b(t,x)=-\frac12\beta(t)x$ or $0$ and
+$a=g(t)^2I_n$), $p$ solves the Fokker--Planck equation on
+$(t_0,T)\times\R^n$, for every $t_0$.
+\end{proof}
+
+\begin{proposition}[Forgetting the data]
+\label{diffusion:prop:forgetting}
+For the variance-preserving process and $t>0$,
+\[
+  \KL{p_t}{\Normal(0,I_n)}\le\frac12\Bigl(n\bigl(\sigma_t^2-1-\log
+  \sigma_t^2\bigr)+\alpha_t^2\E\norm{X_0}^2\Bigr),
+\]
+which tends to $0$ as $\alpha_t\to0$.
+\end{proposition}
+
+\begin{proof}
+Let $q=\varphi_1$, the density of $\Normal(0,I_n)$, and
+$P_{x_0}=\Normal(\alpha_tx_0,\sigma_t^2I_n)$, with density
+$\rho_{x_0}=\varphi_{\sigma_t}(\cdot-\alpha_tx_0)$, so that
+$p_t=\int\rho_{x_0}\,p_0(\dd x_0)$. With $\phi(u)=u\log u$, convex and
+bounded below by $-e^{-1}$, $\KL{p_t}q=\int q\,\phi(p_t/q)$
+(\cref{entropy:lem:densities}). By Jensen's inequality for each $x$,
+$\phi\bigl(\int\frac{\rho_{x_0}(x)}{q(x)}p_0(\dd x_0)\bigr)\le\int
+\phi\bigl(\frac{\rho_{x_0}(x)}{q(x)}\bigr)p_0(\dd x_0)$; multiplying by
+$q(x)$ and integrating (Tonelli, after adding the constant $e^{-1}$),
+$\KL{p_t}q\le\int\KL{P_{x_0}}q\,p_0(\dd x_0)$. By
+\cref{entropy:ex:gaussians},
+$\KL{P_{x_0}}q=\frac12(n\sigma_t^2+\alpha_t^2\norm{x_0}^2-n-n\log
+\sigma_t^2)$; integrating gives the bound. As $\alpha_t\to0$,
+$\sigma_t^2=1-\alpha_t^2\to1$, and $\sigma_t^2-1-\log\sigma_t^2\to0$.
+\end{proof}
+
+More precisely $\sigma_t^2-1-\log\sigma_t^2\sim\frac12(\sigma_t^2-1)^2=
+\frac12\alpha_t^4$, so the bound is of order $\alpha_t^2\E\norm{X_0}^2$,
+and $\alpha_T=e^{-\frac12\int_0^T\beta}$ decays exponentially in
+$\int_0^T\beta$.
 
 \begin{figure}[ht]
 \centering
@@ -172,18 +235,21 @@ a scalar diffusion coefficient, as in both examples, and its reversal
 $Y_s=X_{T-s}$, $0\le s\le T$. \Cref{sde:thm:existence}, Dynkin's
 formula and \cref{sde:prop:fp} hold with the same proofs when $b$ and
 $\sigma$ also depend continuously on $t$ (Lipschitz in $x$ uniformly in
-$t$).
+$t$; \cref{sde:rem:time}).
 
 \begin{theorem}[Time reversal]
 \label{diffusion:thm:reversal}
 Assume $p\in C^{1,2}((0,T]\times\R^n)$ solves the Fokker--Planck
-equation of the forward process and is positive. Then $q_s=p_{T-s}$
+equation of the forward process and is positive (for instance the
+processes of \cref{diffusion:lem:density}). Then $q_s=p_{T-s}$, $0\le s<T$,
 solves the Fokker--Planck equation of
 \[
   \dd Y_s=\bigl(-b(T-s,Y_s)+g(T-s)^2\nabla\log p_{T-s}(Y_s)\bigr)\dd s
   +g(T-s)\dd\bar B_s ,
 \]
-for a Brownian motion $\bar B$.
+for a Brownian motion $\bar B$, on $[0,T-\delta]$ for every
+$\delta\in(0,T)$; the score drift may blow up as $s\to T$, when the data
+are concentrated.
 \end{theorem}
 
 \begin{proof}
@@ -200,8 +266,9 @@ So the reversed equation, started from $p_T$, has the marginals
 $p_{T-s}$, provided its Fokker--Planck equation has a unique solution,
 which holds under regularity conditions that we do not discuss. More is
 true: the reversed process $Y$ itself, as a path, solves the reversed
-equation for a Brownian motion $\bar B$ built from $X$ (a theorem of
-Anderson, and of Haussmann and Pardoux). The added drift
+equation for a Brownian motion $\bar B$ built from $X$ (Anderson,
+\emph{Stoch. Proc. Appl.} 12, 1982; Haussmann and Pardoux, \emph{Ann.
+Probab.} 14, 1986, under weaker assumptions; quoted). The added drift
 $g^2\nabla\log p$ is what turns the spreading of noise around: running
 the diffusion backwards, the noise still spreads, and the score drift
 concentrates more than the noise spreads.
@@ -276,10 +343,9 @@ rewritten without it, in two ways.
 
 \begin{proposition}[Implicit score matching]
 \label{diffusion:prop:implicit}
-If $p$ is a positive $C^1$ density and $s$ a $C^1$ vector field such that
-$\E\norm{s(X)}^2$ and $\E\norm{\nabla\log p(X)}^2$ are finite and
-$ps$ decays fast enough at infinity for the integration by parts below,
-then
+Let $X$ have a positive $C^1$ density $p$, and $s$ be a $C^1$ vector
+field such that $\E\norm{s(X)}^2$, $\E\norm{\nabla\log p(X)}^2$ and
+$\E\abs{\nabla\cdot s(X)}$ are finite. Then
 \[
   \E\norm{s(X)-\nabla\log p(X)}^2=\E\bigl[\norm{s(X)}^2+2\,\nabla\cdot
   s(X)\bigr]+\E\norm{\nabla\log p(X)}^2 .
@@ -287,9 +353,21 @@ then
 \end{proposition}
 
 \begin{proof}
-Expand the square. The cross term is $-2\int s\cdot\nabla\log p\,p=
--2\int s\cdot\nabla p=2\int(\nabla\cdot s)p$, by the divergence theorem
-with vanishing boundary terms.
+Expand the square; all three terms are integrable, the cross term by
+Cauchy--Schwarz. The cross term is $-2\int s\cdot\nabla\log p\,p=
+-2\int s\cdot\nabla p$, and it remains to show $\int s\cdot\nabla p=
+-\int(\nabla\cdot s)p$, that is $\int\nabla\cdot F=0$ for the $C^1$ field
+$F=ps$, with $\nabla\cdot F=p\nabla\cdot s+s\cdot\nabla p$. Both $F$ and
+$\nabla\cdot F$ are integrable: $\int\norm F=\E\norm{s(X)}$,
+$\int\abs{p\nabla\cdot s}=\E\abs{\nabla\cdot s(X)}$, and
+$\int\abs{s\cdot\nabla p}=\E\abs{s(X)\cdot\nabla\log p(X)}<\infty$ by
+Cauchy--Schwarz. Let $\chi\in C^1_c(\R^n)$ with $0\le\chi\le1$ and
+$\chi=1$ on the unit ball, and $\chi_R(x)=\chi(x/R)$. The field $\chi_RF$
+is $C^1$ with compact support, so $\int\nabla\cdot(\chi_RF)=0$
+(integrate each $\partial_i(\chi_RF_i)$ first in $x_i$, by Fubini), that
+is $\int\chi_R\nabla\cdot F=-\int F\cdot\nabla\chi_R$. As $R\to\infty$,
+the left side tends to $\int\nabla\cdot F$ by dominated convergence, and
+the right side is at most $\frac{\sup\norm{\nabla\chi}}R\int\norm F\to0$.
 \end{proof}
 
 The last term does not depend on $s$, so minimising $J$ amounts to
@@ -374,6 +452,12 @@ reversed equation started from $p_T$. Then
 \]
 \end{theorem}
 
+This is a theorem of Song, Durkan, Murray and Ermon (\emph{NeurIPS} 2021,
+Theorem~1); we sketch its proof, which uses Girsanov's theorem in
+$\R^n$ for time-dependent drifts (quoted) and the chain rule for the
+divergence of joint laws (Cover--Thomas, Theorem~2.5.3, for discrete
+laws; we do not prove its general form).
+
 \begin{proof}[Sketch]
 Let $\mathbb P$ and $\mathbb Q$ be the laws on $C([0,T],\R^n)$ of the
 reversed process and of the model. Both start with different laws and
@@ -387,13 +471,15 @@ the latter is $\frac12\E_{\mathbb P}\int_0^T\norm{g(\nabla\log
 p-s_\theta)}^2\dd s$, the drift difference being measured in units of
 the noise $g$. Under $\mathbb P$, $Y_s$ has the law $p_{T-s}$, which
 gives the integral. Finally $p_0$ and $q_\theta$ are the laws of the
-endpoint under $\mathbb P$ and $\mathbb Q$, and the data processing
-inequality (\cref{entropy:thm:dpi}) gives $\KL{p_0}{q_\theta}\le
-\KL{\mathbb P}{\mathbb Q}$.
+endpoint under $\mathbb P$ and $\mathbb Q$, the images of $\mathbb P$
+and $\mathbb Q$ by the measurable map $w\mapsto w(T)$
+(\cref{brownian:lem:path-space}), and the data processing inequality
+for measurable maps (\cref{entropy:prop:dpi-map}) gives
+$\KL{p_0}{q_\theta}\le\KL{\mathbb P}{\mathbb Q}$.
 \end{proof}
 
 The first term is small when the noising runs long enough
-(\cref{diffusion:exr:forgetting}); the second is the explicit score matching
+(\cref{diffusion:prop:forgetting}); the second is the explicit score matching
 loss with weight $\frac12g(t)^2$, which by \cref{diffusion:thm:dsm} differs
 from the denoising loss by a constant. So training by denoising with this
 \emph{likelihood weighting} minimises an upper bound on
@@ -421,14 +507,47 @@ $\beta(t)h\approx\beta_k$. By induction, $X_k=\sqrt{\bar\alpha_k}X_0+
 \sqrt{1-\bar\alpha_k}\,\eps$ with $\bar\alpha_k=\prod_{j\le k}
 (1-\beta_j)$ and $\eps$ standard normal independent of $X_0$: the
 discrete counterpart of \cref{diffusion:prop:vp}, exact for the chain.
-Given $X_0$ and $X_k$, the previous state is Gaussian
-(\cref{diffusion:exr:ddpm}):
+Given $X_0$ and $X_k$, the previous state is Gaussian.
+
+\begin{lemma}[The DDPM posterior]
+\label{diffusion:lem:ddpm}
+For $2\le k\le K$, given $(X_0,X_k)$, $X_{k-1}$ has the conditional law
 \[
-  X_{k-1}\cond X_k,X_0\sim\Normal\Bigl(\frac{\sqrt{\bar\alpha_{k-1}}
-  \beta_k}{1-\bar\alpha_k}X_0+\frac{\sqrt{1-\beta_k}(1-\bar\alpha_{k-1})}
-  {1-\bar\alpha_k}X_k,\ \tilde\beta_kI_n\Bigr),\quad
+  \Normal\Bigl(\frac{\sqrt{\bar\alpha_{k-1}}\beta_k}{1-\bar\alpha_k}X_0
+  +\frac{\sqrt{1-\beta_k}(1-\bar\alpha_{k-1})}{1-\bar\alpha_k}X_k,\
+  \tilde\beta_kI_n\Bigr),\qquad
   \tilde\beta_k=\frac{1-\bar\alpha_{k-1}}{1-\bar\alpha_k}\beta_k .
 \]
+\end{lemma}
+
+\begin{proof}
+Let $U=X_{k-1}-\sqrt{\bar\alpha_{k-1}}X_0=\sqrt{1-\bar\alpha_{k-1}}\,
+\eps'$, with $\eps'$ standard normal and independent of $X_0$ (the
+formula above at step $k-1$), and $V=X_k-\sqrt{\bar\alpha_k}X_0=
+\sqrt{1-\beta_k}\,U+\sqrt{\beta_k}Z_k$, using
+$\sqrt{1-\beta_k}\sqrt{\bar\alpha_{k-1}}=\sqrt{\bar\alpha_k}$. The pair
+$(U,V)$ is a linear image of $(\eps',Z_k)$, hence Gaussian and
+independent of $X_0$; its coordinates are independent across the $n$
+dimensions, with $\Var U_i=1-\bar\alpha_{k-1}$,
+$\Var V_i=(1-\beta_k)(1-\bar\alpha_{k-1})+\beta_k=1-\bar\alpha_k$ and
+$\Cov(U_i,V_i)=c=\sqrt{1-\beta_k}(1-\bar\alpha_{k-1})$. Let
+$E=U-\frac c{1-\bar\alpha_k}V$. It is uncorrelated with $V$, hence
+independent of $V$ (\cref{gaussian:thm:independence}), and $(U,V)$ is
+independent of $X_0$, so $E$ is independent of $(X_0,V)$, hence of
+$(X_0,X_k)$; and $E\sim\Normal(0,vI_n)$ with
+$v=(1-\bar\alpha_{k-1})-\frac{c^2}{1-\bar\alpha_k}=
+\frac{1-\bar\alpha_{k-1}}{1-\bar\alpha_k}\bigl(1-\bar\alpha_k-(1-\beta_k)
+(1-\bar\alpha_{k-1})\bigr)=\tilde\beta_k$, since
+$(1-\beta_k)(1-\bar\alpha_{k-1})=1-\beta_k-\bar\alpha_k$. Now
+$X_{k-1}=\sqrt{\bar\alpha_{k-1}}X_0+\frac c{1-\bar\alpha_k}(X_k-
+\sqrt{\bar\alpha_k}X_0)+E$; the coefficient of $X_0$ is
+$\sqrt{\bar\alpha_{k-1}}\bigl(1-\frac{(1-\beta_k)(1-\bar\alpha_{k-1})}
+{1-\bar\alpha_k}\bigr)=\frac{\sqrt{\bar\alpha_{k-1}}\beta_k}
+{1-\bar\alpha_k}$, and that of $X_k$ is $\frac c{1-\bar\alpha_k}$. By
+the freezing lemma (\cref{gaussian:lem:freezing}), the conditional law
+of $X_{k-1}$ given $(X_0,X_k)$ is that of the mean of the statement plus
+$E$.
+\end{proof}
 The generative model replaces the unknown $X_0$ by its estimate from
 $X_k$, by Tweedie's formula with the learned noise predictor:
 $\hat x_0=(x_k-\sqrt{1-\bar\alpha_k}\,\eps_\theta(k,x_k))/
@@ -443,9 +562,11 @@ $s_\theta=-\eps_\theta/\sqrt{1-\bar\alpha_k}$ this is, to first order in
 $\beta_k$, the Euler--Maruyama step of the reversed SDE (for the noise
 term, as long as $1-\bar\alpha_k$ is large compared with $\beta_k$, that
 is away from the first steps):
-$x_{k-1}\approx x_k+\beta_k(\frac12x_k+s_\theta)+\sqrt{\beta_k}\,\xi_k$.
-The evidence lower bound of the chain is a sum over $k$ of divergences
-between Gaussians, each a weighted squared error of noise predictions;
+$x_{k-1}\approx x_k+\beta_k(\frac12x_k+s_\theta)+\sqrt{\beta_k}\,\xi_k$
+(the substitution is \cref{diffusion:exr:ancestral}). The evidence lower
+bound of the chain is a sum over $k$ of divergences between Gaussians,
+each a weighted squared error of noise predictions (Murphy,
+\emph{Advanced Topics}, Section~25.2; Ho, Jain and Abbeel, 2020);
 dropping the weights gives the loss $L(\theta)$ with $\lambda=1$, the
 form in which these models were first trained successfully. Samplers
 that discretise the probability flow ODE instead (DDIM) are
@@ -509,9 +630,10 @@ framework to Song et al.\ (2021); DDPM to Ho, Jain and Abbeel (2020).
 
 \begin{exercise}[Variance exploding]
 \label{diffusion:exr:ve}
-For $\dd X_t=g(t)\dd B_t$, show that $X_t=X_0+\sigma_tZ$ with
-$\sigma_t^2=\int_0^tg^2$, and write the reversed SDE and the probability
-flow ODE.
+For the variance-exploding process $\dd X_t=g(t)\dd B_t$, write the
+reversed SDE and the probability flow ODE, and show that
+$\KL{p_T}{\Normal(0,\sigma_T^2I_n)}\le\E\norm{X_0}^2/(2\sigma_T^2)$.
+\hint{Argue as in \cref{diffusion:prop:forgetting}.}
 \end{exercise}
 
 \begin{exercise}[Gaussian data]
@@ -525,19 +647,6 @@ $x\mapsto m_u+\sqrt{v_u/v_t}\,(x-m_t)$, which carries $p_t$ to $p_u$.
 \hint{Check that $m_t'=-\frac12\beta m_t$ and $v_t'=\beta(1-v_t)$.}
 \end{exercise}
 
-\begin{exercise}[Forgetting the data]
-\label{diffusion:exr:forgetting}
-Show that for the variance-preserving process,
-\[
-  \KL{p_t}{\Normal(0,I_n)}\le\frac12\Bigl(n\bigl(\sigma_t^2-1-\log
-  \sigma_t^2\bigr)+\alpha_t^2\E\norm{X_0}^2\Bigr),
-\]
-which tends to $0$ as $\alpha_t\to0$.
-\hint{$p_t$ is a mixture of the laws $\Normal(\alpha_tx_0,\sigma_t^2I_n)$;
-the divergence is convex in its first argument, and
-\cref{entropy:exr:gaussian-kl} computes it between Gaussians.}
-\end{exercise}
-
 \begin{exercise}[Sliced score matching]
 \label{diffusion:exr:sliced}
 Let $v$ be a random vector in $\R^n$ with $\E vv\tp=I_n$, for instance
@@ -547,13 +656,15 @@ $\E[\norm{s(X)}^2+2v\tp Ds(X)v]$ equals the implicit score matching loss.
 Compare the variances of the two choices of $v$ for a diagonal $A$.
 \end{exercise}
 
-\begin{exercise}[The DDPM posterior]
-\label{diffusion:exr:ddpm}
-Prove the formula for the law of $X_{k-1}$ given $X_k$ and $X_0$.
-\hint{Given $X_0$, $(X_{k-1},X_k)$ is Gaussian: $X_{k-1}$ has mean
-$\sqrt{\bar\alpha_{k-1}}X_0$ and covariance $(1-\bar\alpha_{k-1})I$,
-and $X_k=\sqrt{1-\beta_k}X_{k-1}+\sqrt{\beta_k}Z_k$. Condition with
-\cref{gaussian:thm:conditioning}.}
+\begin{exercise}[The ancestral sampler]
+\label{diffusion:exr:ancestral}
+In the mean of \cref{diffusion:lem:ddpm}, replace $X_0$ by
+$\hat x_0=(x_k-\sqrt{1-\bar\alpha_k}\,\eps)/\sqrt{\bar\alpha_k}$ and
+$X_k$ by $x_k$. Show that the result is
+$\frac1{\sqrt{1-\beta_k}}\bigl(x_k-\frac{\beta_k}{\sqrt{1-\bar\alpha_k}}
+\eps\bigr)$, and that, with $s=-\eps/\sqrt{1-\bar\alpha_k}$, it equals
+$x_k+\beta_k(\frac12x_k+s)+O(\beta_k^2)$ for $x_k$, $s$ fixed and
+$\beta_k\to0$.
 \end{exercise}
 
 \begin{exercise}[Memorisation]

@@ -69,6 +69,12 @@ sections.
   D. Fox, *Probabilistic Robotics*, MIT Press (filtering in practice).
 - C. C. Aggarwal, *Probability and Statistics for Machine Learning*,
   Springer.
+- G. A. Pavliotis, *Stochastic Processes and Applications: Diffusion
+  Processes, the Fokker–Planck and Langevin Equations*, Springer, Texts
+  in Applied Mathematics 60, 2014 (stationarity of Langevin dynamics,
+  quoted in Chapter 16).
+- C. Villani, *Optimal Transport: Old and New*, Springer, Grundlehren
+  338, 2009 (the Kantorovich–Rubinstein duality, quoted in Chapter 16).
 
 ## Papers cited by name
 
@@ -129,7 +135,12 @@ the publishers' records.
 - M. Hutzenthaler, A. Jentzen, P. E. Kloeden, Strong and weak divergence
   in finite time of Euler's method for stochastic differential equations
   with non-globally Lipschitz continuous coefficients, *Proceedings of
-  the Royal Society A* 467 (2011), 1563–1576 (Chapter 16).
+  the Royal Society A* 467 (2011), 1563–1576; H. A. Kramers, Brownian
+  motion in a field of force and the diffusion model of chemical
+  reactions, *Physica* 7(4) (1940), 284–304; A. Bovier, V. Gayrard,
+  M. Klein, Metastability in reversible diffusion processes I: Sharp
+  asymptotics for capacities and exit times, *Journal of the European
+  Mathematical Society* 6(4) (2004), 399–424 (Chapter 16).
 - P. Del Moral, *Feynman–Kac Formulae: Genealogical and Interacting
   Particle Systems with Applications*, Springer, Probability and Its
   Applications (2004) (Chapter 17).
@@ -145,4 +156,7 @@ the publishers' records.
   Information Processing Systems* 33 (2020); Y. Song,
   J. Sohl-Dickstein, D. P. Kingma, A. Kumar, S. Ermon, B. Poole,
   Score-based generative modeling through stochastic differential
-  equations, *ICLR* (2021) (Chapter 18).
+  equations, *ICLR* (2021); Y. Song, C. Durkan, I. Murray, S. Ermon,
+  Maximum likelihood training of score-based diffusion models,
+  *Advances in Neural Information Processing Systems* 34 (2021)
+  (Chapter 18).

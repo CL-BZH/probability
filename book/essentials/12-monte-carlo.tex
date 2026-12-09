@@ -145,10 +145,12 @@ $I=\E_pf$.
 \begin{tight}
   \item \exr{montecarlo:exr:pi}: how many samples to estimate $\pi$ to
         $0.01$ (\stars{2}).
-  \item \exr{montecarlo:exr:rejection-normal}: Gaussian samples by
-        rejection from the Laplace law (\stars{2}).
-  \item \exr{montecarlo:exr:stratified}: stratification and Neyman's
-        allocation (\stars{2}).
+  \item \exr{montecarlo:exr:rejection-normal}: rejection from the Laplace
+        law $\frac12e^{-\abs x}$ samples $\Normal(0,1)$ with
+        $M=\sqrt{2e/\pi}$ (\stars{2}).
+  \item \exr{montecarlo:exr:stratified}: Neyman's allocation $N_k\propto
+        p_k\sigma_k$ gives the variance $\frac1N(\sum_kp_k\sigma_k)^2$, the
+        best possible (\stars{2}).
   \item \exr{montecarlo:exr:log}: the bias of $\log\bar W$ is
         $-\frac v{2\mu^2M}$ to first order (\stars{2}).
 \end{tight}
