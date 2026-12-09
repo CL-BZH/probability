@@ -47,7 +47,7 @@ The PDFs are rebuilt by GitHub Actions on every push to `main`:
 | | **II. Concentration** | | |
 | 4 | Sub-Gaussian and Sub-Exponential Variables | drafted | Vershynin 2, Boucheron–Lugosi–Massart 2 |
 | 5 | Martingale and Efron–Stein Methods | drafted | Boucheron–Lugosi–Massart 3, 6 |
-| 6 | Concentration in High Dimension | planned | Vershynin 3–5 |
+| 6 | Concentration in High Dimension | drafted | Vershynin 3–5 |
 | 7 | Uniform Bounds and Generalisation | planned | Shalev-Shwartz–Ben-David 4–6, 26; Mohri et al. 3 |
 | | **III. Information** | | |
 | 8 | Entropy and Divergence | planned | Cover–Thomas 2, 8, 11 |

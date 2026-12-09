@@ -1,17 +1,536 @@
-% Chapter 6: Concentration in High Dimension (plan)
+% Chapter 6: Concentration in High Dimension
 \chapter{Concentration in High Dimension}
 \label{ch:highdim}
 \chaptersubtitle{Norms, projections and random matrices}
 
-\begin{chapterplan}
+\begin{chapterintro}
+Data in machine learning live in high dimension: images with a million
+pixels, embeddings with a thousand coordinates, networks with billions
+of weights. Intuition from the plane is a poor guide there. A standard
+Gaussian vector of $\R^n$, whose density is largest at the origin, is
+almost never near the origin: it lies on a thin shell of radius
+$\sqrt n$. Two random directions are almost orthogonal. A random
+projection to a few hundred dimensions preserves all the distances
+between thousands of points. And a sample covariance matrix computed
+from fewer observations than about the dimension is a poor estimate of
+the true one. This chapter proves these facts with the tools of
+\cref{ch:subgaussian}, plus one new idea: to control a supremum over the
+whole sphere, control it on a finite net and pay a factor $e^{Cn}$ in a
+union bound.
+
+You will learn:
 \begin{itemize}
-  \item Concentration of the norm of a random vector; most of the mass of a
-        high-dimensional Gaussian is on a thin shell.
-  \item Random projections and the Johnson--Lindenstrauss lemma.
-  \item $\eps$-nets and covering numbers of the sphere.
-  \item The operator norm of a random matrix with independent sub-Gaussian
-        rows; covariance estimation.
-  \item The matrix Bernstein inequality (statement and main idea of the
-        proof).
+  \item the concentration of the norm of a Gaussian vector, and the
+        near-orthogonality of independent random vectors;
+  \item the Johnson--Lindenstrauss lemma on random projections;
+  \item $\eps$-nets of the sphere, their size, and how they control
+        operator norms;
+  \item the norm of a Gaussian random matrix, of order
+        $\sqrt m+\sqrt n$;
+  \item how many samples are needed to estimate a covariance matrix,
+        and the matrix Bernstein inequality (statement).
 \end{itemize}
-\end{chapterplan}
+\prerequisites{\cref{ch:gaussian,ch:subgaussian}; the operator norm and
+the spectral theorem (\linalg{Chapters~9 and~10}).}
+\end{chapterintro}
+
+\input{figures/highdim}%
+
+% =====================================================================
+\section{The norm of a random vector}
+\label{highdim:sec:norm}
+% =====================================================================
+
+Let $Z\sim\Normal(0,I_n)$. Then $\E\norm Z^2=n$, so $\norm Z$ is about
+$\sqrt n$; the surprise is how little it deviates from $\sqrt n$:
+the fluctuations do not grow with the dimension.
+
+\begin{theorem}[Concentration of the Gaussian norm]
+\label{highdim:thm:norm}
+Let $Z\sim\Normal(0,I_n)$. For every $t\ge0$,
+\[
+  \Prob\bigl(\abs{\norm Z-\sqrt n}\ge t\bigr)\le2e^{-t^2/8}.
+\]
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: the squared norm.} The variables $Z_j^2-1$ are independent
+and sub-exponential with parameters $(4,4)$
+(\cref{subgaussian:ex:chi2}), so $\norm Z^2-n$ is sub-exponential with
+parameters $(4n,4)$, and by \cref{subgaussian:prop:subexp-tail}, applied
+to $\pm(\norm Z^2-n)$,
+\[
+  \Prob\bigl(\abs{\norm Z^2-n}\ge nu\bigr)\le2\exp\Bigl(-\frac n8
+  \min(u^2,u)\Bigr)\qquad(u\ge0).
+\]
+
+\emph{Step 2: from the square to the norm.} For $r\ge0$,
+$\abs{r^2-n}=\abs{r-\sqrt n}(r+\sqrt n)$ and $r+\sqrt n\ge
+\max(\sqrt n,\abs{r-\sqrt n})$. So $\abs{\norm Z-\sqrt n}\ge t$ implies
+$\abs{\norm Z^2-n}\ge nu$ with $u=\max(t/\sqrt n,t^2/n)$. If
+$t\le\sqrt n$ then $u=t/\sqrt n\le1$ and $n\min(u^2,u)=t^2$; if
+$t>\sqrt n$ then $u=t^2/n>1$ and $n\min(u^2,u)=t^2$. In both cases
+Step~1 gives the bound $2e^{-t^2/8}$.
+\end{proof}
+
+The constant $8$ is not optimal; the point is that the bound does not
+depend on $n$. The same holds for vectors with independent centred
+coordinates of variance $1$ and bounded $\psi_2$ norm, with constants
+depending on that norm (Vershynin, Theorem~3.1.1); \cref{highdim:exr:cube}
+treats bounded coordinates.
+
+\begin{corollary}[Random vectors are nearly orthogonal]
+\label{highdim:cor:orthogonal}
+Let $Z,W\sim\Normal(0,I_n)$ be independent. For every $t\ge0$,
+$\Prob\bigl(\abs{Z\tp W}\ge t\norm Z\bigr)=2\Prob(G\ge t)\le2e^{-t^2/2}$,
+with $G$ standard normal. In particular the cosine of the angle between
+$Z$ and $W$ is of order $1/\sqrt n$.
+\end{corollary}
+
+\begin{proof}
+Given $Z=z\ne0$, $z\tp W/\norm z\sim\Normal(0,1)$
+(\cref{gaussian:prop:stability}); by the freezing lemma
+(\cref{gaussian:lem:freezing}) $Z\tp W/\norm Z$ is standard normal and
+independent of $Z$. The bound is the Gaussian tail. Dividing by
+$\norm W$, which is about $\sqrt n$ by \cref{highdim:thm:norm}, the
+cosine $Z\tp W/(\norm Z\norm W)$ is of order $1/\sqrt n$.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1, horizontal sep=1.2cm},
+    width=6.6cm, height=5cm, ymin=0, tick label style={font=\scriptsize},
+    label style={font=\small}, legend style={font=\scriptsize,
+    draw=none, fill=none}]
+\nextgroupplot[xmin=0, xmax=2.6, xlabel={$\norm Z/\sqrt n$},
+    legend pos=north west]
+  \addplot[const plot, bookexample, thick] table[x=left, y=d0]
+    {figures/highdim-norm.dat};
+  \addlegendentry{$n=2$}
+  \addplot[const plot, bookdef, thick] table[x=left, y=d1]
+    {figures/highdim-norm.dat};
+  \addlegendentry{$n=20$}
+  \addplot[const plot, bookaccent, thick] table[x=left, y=d2]
+    {figures/highdim-norm.dat};
+  \addlegendentry{$n=200$}
+\nextgroupplot[xmin=-1, xmax=1, xlabel={$\cos(Z,W)$}]
+  \addplot[const plot, bookexample, thick] table[x=left, y=d0]
+    {figures/highdim-cos.dat};
+  \addplot[const plot, bookdef, thick] table[x=left, y=d1]
+    {figures/highdim-cos.dat};
+  \addplot[const plot, bookaccent, thick] table[x=left, y=d2]
+    {figures/highdim-cos.dat};
+\end{groupplot}
+\end{tikzpicture}
+\caption{Histograms of $4000$ samples, for $n=2,20,200$. Left: the
+normalised norm $\norm Z/\sqrt n$ of a standard Gaussian vector, which
+concentrates at $1$ with fluctuations of order $1/\sqrt n$ in this
+scale (of order $1$ for $\norm Z$ itself). Right: the cosine between
+two independent standard Gaussian vectors, which concentrates at $0$
+with fluctuations of order $1/\sqrt n$. Data from
+\texttt{tools/highdim\_data.py}.}
+\label{highdim:fig:norm}
+\end{figure}
+
+\begin{intuition}
+The density of $\Normal(0,I_n)$ is largest at $0$, but the volume of
+the shell $\{r\le\norm x\le r+\dd r\}$ grows like $r^{n-1}$. The product
+of $e^{-r^2/2}$ and $r^{n-1}$ peaks at $r=\sqrt{n-1}$, and has width of
+order $1$ (\acml{Section~20.5} computes this density). Most of the mass
+sits where neither factor is extreme. In high dimension a Gaussian
+vector behaves like a uniform point on the sphere of radius $\sqrt n$,
+and two such points are at distance about $\sqrt{2n}$ from each other,
+at right angles.
+\end{intuition}
+
+\begin{mlthread}[Distances lose contrast]
+For $N$ independent Gaussian points and a query point, all the $N$
+distances to the query are $\sqrt{2n}(1+O(1/\sqrt n))$ by
+\cref{highdim:thm:norm}: their ratios tend to $1$
+(\cref{highdim:exr:knn}). Nearest-neighbour methods with Euclidean
+distance work in high dimension only because real data are not like
+this: they lie near low-dimensional structures, where distances keep
+their contrast. The same computation explains why random initial
+weights of a wide network produce nearly orthogonal features, and why
+the inner products in attention layers are divided by $\sqrt n$.
+\end{mlthread}
+
+% =====================================================================
+\section{Random projections}
+\label{highdim:sec:jl}
+% =====================================================================
+
+Can $N$ points of $\R^n$ be mapped to a much lower dimension $k$
+without changing their distances much? A random linear map does it,
+with $k$ of order $\log N$, independent of $n$.
+
+
+\begin{theorem}[Johnson--Lindenstrauss]
+\label{highdim:thm:jl}
+Let $x_1,\dots,x_N\in\R^n$ with $N\ge2$, $\eps\in(0,1)$, and
+$k\ge24\log N/\eps^2$. Let $A=G/\sqrt k$, where $G$ is a $k\times n$
+matrix with independent $\Normal(0,1)$ entries. With probability at
+least $1-1/N$, for all $i,j$,
+\[
+  (1-\eps)\norm{x_i-x_j}^2\le\norm{Ax_i-Ax_j}^2\le(1+\eps)
+  \norm{x_i-x_j}^2.
+\]
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: one vector.} Let $v\ne0$ and $u=v/\norm v$. The rows
+$g_l$ of $G$ are independent $\Normal(0,I_n)$, so the $g_l\tp u$ are
+independent standard normal (\cref{gaussian:prop:stability}), and
+$\norm{Av}^2/\norm v^2=\frac1k\sum_{l\le k}(g_l\tp u)^2$ has the law of
+$\norm W^2/k$ with $W\sim\Normal(0,I_k)$. By Step~1 of the proof of
+\cref{highdim:thm:norm}, in dimension $k$ and with $u=\eps<1$,
+\[
+  \Prob\Bigl(\Bigl|\frac{\norm{Av}^2}{\norm v^2}-1\Bigr|\ge\eps\Bigr)
+  \le2e^{-k\eps^2/8}\le2N^{-3}.
+\]
+
+\emph{Step 2: union bound.} There are $\binom N2<N^2/2$ differences
+$x_i-x_j$ (those equal to $0$ are preserved exactly). The probability
+that one of them is distorted by $\eps$ or more is at most
+$\frac{N^2}2\cdot2N^{-3}=\frac1N$.
+\end{proof}
+
+The target dimension depends on the number of points and the accuracy,
+not on $n$: $10^4$ points of $\R^{10^6}$ fit in a few thousand
+dimensions with distances preserved to $10\%$. The constant $24$ is not
+optimal, and the map need not be Gaussian: independent signs $\pm1$, or
+sparse matrices, work too, which makes the projection fast.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=10cm, height=5cm, xmin=0.6, xmax=1.4, ymin=0,
+    xlabel={$\norm{Ax_i-Ax_j}^2/\norm{x_i-x_j}^2$}, ylabel={density},
+    tick label style={font=\scriptsize}, label style={font=\small}]
+  \addplot[const plot, fill=bookaccent!30, draw=bookaccent]
+    table[x=left, y=d0] {figures/highdim-jl.dat} \closedcycle;
+\end{axis}
+\end{tikzpicture}
+\caption{A random Gaussian projection of $N=100$ points of $\R^{5000}$
+to $\R^{300}$: the distortion of the $4950$ squared distances. They all
+lie in $[\pgfmathprintnumber[precision=3]{\jlmin},
+\pgfmathprintnumber[precision=3]{\jlmax}]$; the theorem guarantees the
+interval $1\pm\eps$ with $\eps=\sqrt{24\log N/k}\approx
+\pgfmathprintnumber[precision=2]{\jleps}$, outside the range shown,
+with probability $0.99$: the theorem is pessimistic by a constant
+factor. The spread of each ratio is $\sqrt{2/k}\approx0.08$, the
+standard deviation of $\chi^2_k/k$. Data from
+\texttt{tools/highdim\_data.py}.}
+\label{highdim:fig:jl}
+\end{figure}
+
+\begin{mlthread}[Sketching]
+Random projections are used to make large problems small: approximate
+nearest-neighbour search on projected data, least squares on a sketch
+$SA$, $Sb$ of a tall system, random features for kernel methods
+(\funcan{Section~9.5}), and compressed gradients in distributed
+training. The Johnson--Lindenstrauss lemma is the guarantee behind
+them: a random map to $O(\log N/\eps^2)$ dimensions is, with high
+probability, an $\eps$-isometry on any fixed set of $N$ points, chosen
+before the map is drawn.
+\end{mlthread}
+
+% =====================================================================
+\section{Nets and the norm of random matrices}
+\label{highdim:sec:matrices}
+% =====================================================================
+
+The operator norm $\norm A=\max_{\norm x=1}\norm{Ax}$ of a random matrix
+is a supremum over the whole sphere, an uncountable family of random
+variables. The idea is to replace the sphere by a finite set dense
+enough to see the supremum up to a constant factor.
+
+\begin{definition}[Net]
+\label{highdim:def:net}
+Let $S\subset\R^n$ and $\eps>0$. A subset $\mathcal N\subset S$ is an
+\emph{$\eps$-net} of $S$ if every point of $S$ is within distance $\eps$
+of a point of $\mathcal N$.
+\end{definition}
+
+\begin{lemma}[Size of nets of the sphere]
+\label{highdim:lem:net}
+For $\eps\in(0,1]$, the unit sphere $S^{n-1}$ of $\R^n$ has an
+$\eps$-net with at most $(1+2/\eps)^n$ points.
+\end{lemma}
+
+\begin{proof}
+Call a set $\eps$-\emph{separated} if its points are at mutual distance
+greater than $\eps$. If $\{y_1,\dots,y_p\}\subset S^{n-1}$ is
+$\eps$-separated, the balls $B(y_i,\eps/2)$ are disjoint and contained
+in the ball $B(0,1+\eps/2)$. Comparing volumes, which scale like the
+$n$-th power of the radius (\measure{Theorem~8.15}),
+$p(\eps/2)^n\le(1+\eps/2)^n$, that is $p\le(1+2/\eps)^n$. So there is
+an $\eps$-separated subset of the sphere with the largest possible
+number of points. It is an $\eps$-net: a point of the sphere at distance
+greater than $\eps$ from all its points could be added to it.
+\end{proof}
+
+\begin{lemma}[Norms on nets]
+\label{highdim:lem:norm-net}
+Let $A$ be an $m\times n$ matrix, $\eps\in[0,\frac12)$, $\mathcal N$ an
+$\eps$-net of $S^{n-1}$ and $\mathcal M$ an $\eps$-net of $S^{m-1}$.
+Then
+\[
+  \norm A\le\frac1{1-2\eps}\max_{x\in\mathcal N,\,y\in\mathcal M}y\tp Ax .
+\]
+If $m=n$ and $A$ is symmetric,
+$\norm A\le\frac1{1-2\eps}\max_{x\in\mathcal N}\abs{x\tp Ax}$.
+\end{lemma}
+
+\begin{proof}
+$\norm A=\max\{y\tp Ax:\norm x=\norm y=1\}$, a maximum of a continuous
+function on a compact set, attained at some $(x_*,y_*)$. Choose
+$x\in\mathcal N$, $y\in\mathcal M$ with $\norm{x-x_*}\le\eps$,
+$\norm{y-y_*}\le\eps$. Then
+\[
+  \norm A-y\tp Ax=y_*\tp A(x_*-x)+(y_*-y)\tp Ax\le\eps\norm A+
+  \eps\norm A,
+\]
+so $y\tp Ax\ge(1-2\eps)\norm A$. For symmetric $A$, $\norm A=
+\max_{\norm x=1}\abs{x\tp Ax}$ by the spectral theorem
+(\linalg{Theorem~10.8}), attained at some $x_*$, and
+$\abs{x_*\tp Ax_*}-\abs{x\tp Ax}\le\abs{(x_*-x)\tp Ax_*}+
+\abs{x\tp A(x_*-x)}\le2\eps\norm A$.
+\end{proof}
+
+\begin{theorem}[Norm of a Gaussian matrix]
+\label{highdim:thm:gaussian-matrix}
+Let $G$ be an $m\times n$ matrix with independent $\Normal(0,1)$
+entries, and $c=\sqrt{2\log9}\approx2.10$. For every $t\ge0$,
+\[
+  \Prob\bigl(\norm G\ge2c(\sqrt m+\sqrt n)+2\sqrt2\,t\bigr)\le e^{-t^2}.
+\]
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: nets.} Take $\frac14$-nets $\mathcal N$ of $S^{n-1}$ and
+$\mathcal M$ of $S^{m-1}$ with at most $9^n$ and $9^m$ points
+(\cref{highdim:lem:net}). By \cref{highdim:lem:norm-net},
+$\norm G\le2\max_{x\in\mathcal N,y\in\mathcal M}y\tp Gx$.
+
+\emph{Step 2: a fixed pair.} For unit $x,y$,
+$y\tp Gx=\sum_{i,j}y_ix_jG_{ij}$ is normal with variance
+$\sum_{i,j}y_i^2x_j^2=1$, so $\Prob(y\tp Gx\ge u)\le e^{-u^2/2}$
+(\cref{subgaussian:ex:gaussian}).
+
+\emph{Step 3: union bound.} Let $u=c(\sqrt m+\sqrt n)+\sqrt2\,t$. Then
+$u^2/2\ge\log9\,(m+n)+t^2$ (expand the square; the cross terms are
+non-negative), so
+$\Prob(\max y\tp Gx\ge u)\le9^{m+n}e^{-u^2/2}\le e^{-t^2}$, and outside
+this event $\norm G\le2u$.
+\end{proof}
+
+The constant is far from optimal: $\E\norm G\le\sqrt m+\sqrt n$, a
+theorem of Gordon based on Gaussian comparison inequalities (Vershynin,
+Section~7.3), and this is sharp as $m,n\to\infty$. But the order
+$\sqrt m+\sqrt n$ is right, and the net argument works for any
+matrix with independent sub-Gaussian entries. A Gaussian matrix with
+$m\ge n$ thus has all its singular values within $O(\sqrt n)$ of
+$\sqrt m$ (\cref{highdim:exr:singular}): a tall random matrix is nearly
+a multiple of an isometry.
+
+\paragraph{Covariance estimation.} Let $X_1,\dots,X_N$ be independent
+$\Normal(0,\Sigma)$ vectors of $\R^n$, and
+$\hat\Sigma=\frac1N\sum_iX_iX_i\tp$ their sample covariance (the mean
+is known to be $0$). By the law of large numbers $\hat\Sigma\to\Sigma$
+entry by entry; how large must $N$ be for $\hat\Sigma$ to be close to
+$\Sigma$ in operator norm?
+
+\begin{theorem}[Sample covariance]
+\label{highdim:thm:covariance}
+In this setting, let $t\ge0$ and
+$\delta=\sqrt{8(n\log9+t^2)/N}$. With probability at least
+$1-2e^{-t^2}$,
+\[
+  \norm{\hat\Sigma-\Sigma}\le2\norm\Sigma\max(\delta,\delta^2).
+\]
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: whitening.} We may take $X_i=\Sigma^{1/2}Z_i$ with
+$Z_i\sim\Normal(0,I_n)$ independent, since only the joint law matters.
+Then $\hat\Sigma-\Sigma=\Sigma^{1/2}(S-I)\Sigma^{1/2}$ with
+$S=\frac1N\sum_iZ_iZ_i\tp$, and $\norm{\hat\Sigma-\Sigma}\le
+\norm\Sigma\norm{S-I}$.
+
+\emph{Step 2: a fixed direction.} For a unit $x$,
+$x\tp(S-I)x=\frac1N\sum_i\bigl((x\tp Z_i)^2-1\bigr)$, where the
+$x\tp Z_i$ are independent standard normal. As in Step~1 of the proof
+of \cref{highdim:thm:norm},
+$\Prob(\abs{x\tp(S-I)x}\ge u)\le2\exp(-\frac N8\min(u^2,u))$.
+
+\emph{Step 3: net and union bound.} Take a $\frac14$-net $\mathcal N$
+of $S^{n-1}$ with at most $9^n$ points; by \cref{highdim:lem:norm-net},
+$\norm{S-I}\le2\max_{x\in\mathcal N}\abs{x\tp(S-I)x}$. With
+$u=\max(\delta,\delta^2)$ we have $\min(u^2,u)=\delta^2$ (check the cases
+$\delta\le1$ and $\delta>1$), so
+$\frac N8\min(u^2,u)=n\log9+t^2$, and the probability that some
+$x\in\mathcal N$ has $\abs{x\tp(S-I)x}\ge u$ is at most
+$2\cdot9^ne^{-n\log9-t^2}=2e^{-t^2}$.
+\end{proof}
+
+So $N$ of order $n/\eps^2$ samples give a relative error $\eps$ in
+operator norm, and fewer than about $n$ samples give nothing: with
+$N<n$, $\hat\Sigma$ has rank at most $N$, and its kernel is a whole
+subspace on which it estimates the variance as $0$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=10cm, height=5cm, xmin=0, xmax=2.6, ymin=0,
+    xlabel={eigenvalue}, ylabel={density},
+    tick label style={font=\scriptsize}, label style={font=\small}]
+  \addplot[const plot, fill=bookaccent!30, draw=bookaccent]
+    table[x=left, y=d0] {figures/highdim-mp.dat} \closedcycle;
+  \addplot[bookpitfall, thick, domain=0.2501:2.2499, samples=200]
+    {sqrt((2.25-x)*(x-0.25))/(2*pi*0.25*x)};
+  \draw[black!60, dashed] (axis cs:1,0) -- (axis cs:1,1.2);
+\end{axis}
+\end{tikzpicture}
+\caption{The eigenvalues of the sample covariance of $N=800$ standard
+Gaussian vectors of $\R^{200}$. The true covariance is $I$ (all eigenvalues
+equal to $1$, dashed), but the sample eigenvalues spread from
+$\pgfmathprintnumber[precision=3]{\mpmin}$ to
+$\pgfmathprintnumber[precision=3]{\mpmax}$, so that
+$\norm{\hat\Sigma-I}=\pgfmathprintnumber[precision=2]{\mpnorm}$. As
+$n,N\to\infty$ with $n/N=\gamma$, their histogram tends to the
+Marchenko--Pastur density (red), supported on
+$[(1-\sqrt\gamma)^2,(1+\sqrt\gamma)^2]=
+[\pgfmathprintnumber[precision=2]{\mpa},
+\pgfmathprintnumber[precision=2]{\mpb}]$, a theorem we do not prove;
+\cref{highdim:thm:covariance} gives the order $\sqrt{n/N}$ of the spread.
+Data from \texttt{tools/highdim\_data.py}.}
+\label{highdim:fig:mp}
+\end{figure}
+
+\begin{pitfall}[Principal components from too few samples]
+Principal component analysis diagonalises $\hat\Sigma$. When $N$ is not
+much larger than $n$, the top eigenvalues of $\hat\Sigma$ are inflated
+and the bottom ones deflated even when all true variances are equal
+(\cref{highdim:fig:mp}): an apparent ``structure'' made of noise. The
+leading sample eigenvector is informative only if the corresponding true
+eigenvalue stands out from the noise level by more than about
+$\sqrt{n/N}$ times $\norm\Sigma$.
+\end{pitfall}
+
+\paragraph{Sums of random matrices.} Many random matrices are sums of
+independent pieces: a sample covariance is $\sum_iX_iX_i\tp/N$, a
+random graph Laplacian is a sum over edges, a sketched matrix is a sum
+over sampled rows. The scalar Bernstein inequality has a matrix
+version, which we quote.
+
+\begin{theorem}[Matrix Bernstein inequality]
+\label{highdim:thm:matrix-bernstein}
+Let $Y_1,\dots,Y_N$ be independent, centred, symmetric $n\times n$
+random matrices with $\norm{Y_i}\le K$ almost surely, and
+$\sigma^2=\norm{\sum_i\E[Y_i^2]}$. For every $t\ge0$,
+\[
+  \Prob\Bigl(\Bigl\|\sum_iY_i\Bigr\|\ge t\Bigr)\le2n\exp\Bigl(
+  -\frac{t^2/2}{\sigma^2+Kt/3}\Bigr).
+\]
+(Tropp; see Vershynin, Theorem~5.4.1.)
+\end{theorem}
+
+The proof follows the Chernoff method: $\Prob(\lambda_{\max}(S)\ge t)
+\le e^{-\lambda t}\E\tr e^{\lambda S}$. The difficulty is that
+$e^{A+B}\ne e^Ae^B$ for matrices that do not commute, so the moment
+generating function of a sum does not factorise; Lieb's concavity
+theorem replaces the factorisation, at the price of the factor $n$, the
+trace of the identity. That factor is why the bound is in terms of
+$\log n$: it controls the norm once $t$ is of order
+$\sigma\sqrt{\log n}+K\log n$.
+
+\begin{sources}
+\textbf{Vershynin.} Chapter~3 (concentration of the norm, Section~3.1;
+random vectors in high dimension), Chapter~4 (nets and covering numbers,
+Section~4.2; random matrices, Section~4.4; covariance estimation,
+Section~4.7), Chapter~5 (Johnson--Lindenstrauss, Section~5.3; matrix
+Bernstein, Section~5.4). \textbf{Blum--Hopcroft--Kannan.} Chapter~2
+(the geometry of high dimension, the Gaussian annulus theorem, random
+projections). \textbf{Boucheron--Lugosi--Massart.} Chapter~5
+(Gaussian concentration). \textbf{Murphy.} \emph{Advanced Topics},
+Section~6.6 on random projections and sketching.
+\end{sources}
+
+\begin{chaptersummary}
+\begin{itemize}
+  \item $\norm Z$ is within $O(1)$ of $\sqrt n$ for
+        $Z\sim\Normal(0,I_n)$: $\Prob(\abs{\norm Z-\sqrt n}\ge t)\le
+        2e^{-t^2/8}$. Independent random vectors are nearly orthogonal.
+  \item A Gaussian random map to $k\ge24\log N/\eps^2$ dimensions
+        preserves all squared distances among $N$ points up to $1\pm\eps$
+        (Johnson--Lindenstrauss).
+  \item The sphere has $\eps$-nets of size $(1+2/\eps)^n$, and a
+        $\frac14$-net sees the operator norm up to a factor $2$; union
+        bounds over nets cost $e^{Cn}$.
+  \item An $m\times n$ Gaussian matrix has norm of order
+        $\sqrt m+\sqrt n$; a sample covariance from $N$ Gaussian vectors
+        has relative error of order $\sqrt{n/N}+n/N$.
+  \item Matrix Bernstein bounds the norm of a sum of independent random
+        matrices, with a factor $n$ in front.
+\end{itemize}
+\end{chaptersummary}
+
+\section*{Exercises}
+
+\begin{exercise}[The cube]
+\label{highdim:exr:cube}
+Let $X$ be uniform on $[-1,1]^n$. Show that $\E\norm X^2=n/3$ and that
+$\Prob(\abs{\norm X^2/n-\frac13}\ge t)\le2e^{-2nt^2}$. Where does most of
+the volume of the cube lie, compared with its inscribed ball?
+\end{exercise}
+
+\begin{exercise}[The volume of the ball is near its surface]
+\label{highdim:exr:ball}
+Show that the fraction of the volume of the unit ball of $\R^n$ in the
+shell $\{1-\eps\le\norm x\le1\}$ is $1-(1-\eps)^n$, and find the width
+$\eps$ of the shell holding half the volume.
+\end{exercise}
+
+\begin{exercise}[Many nearly orthogonal vectors]
+\label{highdim:exr:orthogonal}
+Let $Z_1,\dots,Z_N$ be independent $\Normal(0,I_n)$. Show that with
+probability at least $1-1/N$, all the cosines between distinct $Z_i$
+are at most $\eps$ in absolute value, provided
+$n\ge C\log N/\eps^2$ for an absolute constant $C$ that you make
+explicit. So $\R^n$ contains exponentially many nearly orthogonal
+directions.
+\hint{Combine \cref{highdim:cor:orthogonal} and \cref{highdim:thm:norm}.}
+\end{exercise}
+
+\begin{exercise}[Nets cannot be much smaller]
+\label{highdim:exr:net-lower}
+Show that every $\eps$-net of the unit ball of $\R^n$ has at least
+$(1/\eps)^n$ points.
+\end{exercise}
+
+\begin{exercise}[Inner products under random projections]
+\label{highdim:exr:inner}
+In the setting of \cref{highdim:thm:jl}, suppose the conclusion holds
+for the $2N$ points $\pm x_1,\dots,\pm x_N$, all of norm $1$. Show that
+$\abs{(Ax_i)\tp(Ax_j)-x_i\tp x_j}\le\eps$ for all $i,j$.
+\hint{Polarisation: $4u\tp v=\norm{u+v}^2-\norm{u-v}^2$, and
+$x_i+x_j=x_i-(-x_j)$.}
+\end{exercise}
+
+\begin{exercise}[Singular values of a tall matrix]
+\label{highdim:exr:singular}
+Let $G$ be $m\times n$ with independent $\Normal(0,1)$ entries, $m\ge n$.
+Using \cref{highdim:thm:covariance} with $\Sigma=I$ and $N=m$, show that
+with probability at least $1-2e^{-t^2}$, every singular value $s$ of
+$G$ satisfies $\abs{s^2/m-1}\le2\max(\delta,\delta^2)$ with
+$\delta=\sqrt{8(n\log9+t^2)/m}$.
+\end{exercise}
+
+\begin{exercise}[Nearest neighbours in high dimension]
+\label{highdim:exr:knn}
+Let $Q,X_1,\dots,X_N$ be independent $\Normal(0,I_n)$, with $N$ fixed.
+Show that $\max_i\norm{X_i-Q}/\min_i\norm{X_i-Q}\to1$ in probability as
+$n\to\infty$.
+\end{exercise}

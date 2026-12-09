@@ -331,15 +331,15 @@ fluctuations, while the actual variance may be much smaller.
 \centering
 \begin{tikzpicture}
 \begin{axis}[width=10.5cm, height=5.4cm, xmin=10, xmax=106,
-    ymin=0, ymax=0.17, xlabel={$L$}, ylabel={density},
+    ymin=0, ymax=0.24, xlabel={$L$}, ylabel={density},
     tick label style={font=\scriptsize}, label style={font=\small}]
   \addplot[const plot, fill=bookaccent!30, draw=bookaccent]
     table[x=left, y=density] {figures/differences-lis.dat} \closedcycle;
-  \draw[bookpitfall, thick, <->] (axis cs:\lismean-\lismcd,0.14) --
-    (axis cs:\lismean+\lismcd,0.14) node[pos=0.5, above,
+  \draw[bookpitfall, thick, <->] (axis cs:\lismean-\lismcd,0.21) --
+    (axis cs:\lismean+\lismcd,0.21) node[pos=0.5, above,
     font=\scriptsize] {$95\%$ bounded differences interval};
-  \draw[bookdef, thick, <->] (axis cs:\lismean-\lisesbound,0.10) --
-    (axis cs:\lismean+\lisesbound,0.10) node[pos=0.5, above,
+  \draw[bookdef, thick, <->] (axis cs:\lismean-\lisesbound,0.175) --
+    (axis cs:\lismean+\lisesbound,0.175) node[pos=0.5, above,
     font=\scriptsize] {$\pm$ Efron--Stein bound on the sd};
 \end{axis}
 \end{tikzpicture}

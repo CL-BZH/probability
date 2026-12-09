@@ -1,0 +1,92 @@
+% Solutions to the exercises of Chapter 6: Concentration in High Dimension
+\solchapter{ch:highdim}{Concentration in High Dimension}
+
+% ---------------------------------------------------------------------
+\solution{highdim:exr:cube}
+The coordinates $X_i$ are independent and uniform on $[-1,1]$
+(Proposition~\ref*{book-vectors:prop:marginal}(iii)), with
+$\E X_i^2=\frac12\int_{-1}^1x^2\dd x=\frac13$, so $\E\norm X^2=\frac n3$.
+The $X_i^2$ are independent with values in $[0,1]$; by
+Theorem~\ref*{book-subgaussian:thm:hoeffding},
+$\Prob(\abs{\norm X^2-\frac n3}\ge nt)\le2\exp(-2n^2t^2/n)=2e^{-2nt^2}$.
+So most of the volume of the cube lies at distance about
+$\sqrt{n/3}$ from the centre, far outside the inscribed unit ball once
+$n>3$: for $n\ge4$, taking $t=\frac13-\frac1n$,
+$\Prob(\norm X\le1)\le2e^{-2n(1/3-1/n)^2}\to0$. In high dimension the
+volume of a cube is in its corners.
+
+% ---------------------------------------------------------------------
+\solution{highdim:exr:ball}
+The ball of radius $r$ has volume $r^nv_n$, where $v_n$ is the volume of
+the unit ball (\measure{Theorem~8.15} with the map $x\mapsto rx$). The
+shell has volume $v_n(1-(1-\eps)^n)$, a fraction $1-(1-\eps)^n$ of the
+ball. It is $\frac12$ for $\eps=1-2^{-1/n}\approx\frac{\log2}n$: half
+the volume of the unit ball of $\R^{100}$ is within $0.007$ of its
+surface.
+
+% ---------------------------------------------------------------------
+\solution{highdim:exr:orthogonal}
+Fix $\eps\in(0,1]$ and let $t=\eps\sqrt n/2$. For $i\ne j$ consider the
+events $E_{ij}=\{\abs{Z_i\tp Z_j}\ge t\norm{Z_i}\}$ and
+$F_j=\{\norm{Z_j}\le\sqrt n/2\}$. By
+Corollary~\ref*{book-highdim:cor:orthogonal},
+$\Prob(E_{ij})\le2e^{-t^2/2}=2e^{-\eps^2n/8}$, and by
+Theorem~\ref*{book-highdim:thm:norm} with $t=\sqrt n/2$,
+$\Prob(F_j)\le2e^{-n/32}$. Outside all these events, every cosine
+satisfies $\abs{Z_i\tp Z_j}/(\norm{Z_i}\norm{Z_j})<t/(\sqrt n/2)=\eps$.
+By a union bound, the probability of the bad events is at most
+$N^2e^{-\eps^2n/8}+2Ne^{-n/32}$. If $N\ge2$ and $n\ge128\log N/\eps^2$,
+then $\eps^2n/8\ge16\log N\ge3\log N+\log2$ and $n/32\ge4\log N\ge
+2\log N+\log4$, so each term is at most $\frac1{2N}$. Thus $\R^n$ holds
+$N=e^{\eps^2n/128}$ directions with pairwise cosines below $\eps$, while
+it holds only $n$ exactly orthogonal ones.
+
+% ---------------------------------------------------------------------
+\solution{highdim:exr:net-lower}
+If $\mathcal N$ is an $\eps$-net of the unit ball $B$, the balls
+$B(y,\eps)$, $y\in\mathcal N$, cover $B$. Comparing volumes,
+$\abs{\mathcal N}\eps^nv_n\ge v_n$, so $\abs{\mathcal N}\ge\eps^{-n}$.
+Together with Lemma~\ref*{book-highdim:lem:net} (whose proof works for
+the ball as well), the size of the best net is $\eps^{-n}$ up to a factor
+$e^{O(n)}$: exponential in the dimension, which is why union bounds over
+nets need exponentially small failure probabilities.
+
+% ---------------------------------------------------------------------
+\solution{highdim:exr:inner}
+$A$ is linear, so by polarisation
+$4(Ax_i)\tp(Ax_j)=\norm{A(x_i+x_j)}^2-\norm{A(x_i-x_j)}^2$, and
+$A(x_i+x_j)=Ax_i-A(-x_j)$ is the difference of the images of two points
+of the set. Both squared distances are preserved up to a factor
+$1\pm\eps$, so
+\[
+  \bigl|4(Ax_i)\tp(Ax_j)-4x_i\tp x_j\bigr|\le\eps\bigl(\norm{x_i+x_j}^2+
+  \norm{x_i-x_j}^2\bigr)=\eps(2\norm{x_i}^2+2\norm{x_j}^2)=4\eps .
+\]
+Inner products, and hence angles between unit vectors, are preserved up
+to an additive $\eps$.
+
+% ---------------------------------------------------------------------
+\solution{highdim:exr:singular}
+Let $g_1,\dots,g_m$ be the rows of $G$, independent $\Normal(0,I_n)$.
+Then $\frac1mG\tp G=\frac1m\sum_ig_ig_i\tp$ is the sample covariance $S$
+of Theorem~\ref*{book-highdim:thm:covariance} with $\Sigma=I$ and $N=m$,
+and its eigenvalues are the $s^2/m$, for the singular values $s$ of $G$.
+For a symmetric matrix each eigenvalue $\mu$ satisfies
+$\abs{\mu-1}\le\norm{S-I}$, and the theorem bounds $\norm{S-I}$ by
+$2\max(\delta,\delta^2)$ with probability at least $1-2e^{-t^2}$. For
+$m\gg n$ this gives $s=\sqrt m(1+O(\sqrt{n/m}))$, that is
+$s=\sqrt m+O(\sqrt n)$ for all singular values at once.
+
+% ---------------------------------------------------------------------
+\solution{highdim:exr:knn}
+$X_i-Q\sim\Normal(0,2I_n)$ (Proposition~\ref*{book-gaussian:prop:stability}),
+so $D_i=\norm{X_i-Q}=\sqrt2\norm{W_i}$ with $W_i\sim\Normal(0,I_n)$; the
+$W_i$ are not independent, but this does not matter for a union bound.
+By Theorem~\ref*{book-highdim:thm:norm} with $t=n^{1/4}$, the event
+\[
+  \Bigl|\frac{D_i}{\sqrt{2n}}-1\Bigr|\le n^{-1/4}\quad\text{for all }
+  i\le N
+\]
+has probability at least $1-2Ne^{-\sqrt n/8}\to1$. On it,
+$\max_iD_i/\min_iD_i\le(1+n^{-1/4})/(1-n^{-1/4})$, which tends to $1$.
+The nearest and the farthest neighbours are almost equally far.
