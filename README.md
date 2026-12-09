@@ -59,7 +59,7 @@ The PDFs are rebuilt by GitHub Actions on every push to `main`:
 | 13 | Markov Chain Monte Carlo | drafted | Rubinstein–Kroese 6, Gamerman–Lopes 5–6 |
 | | **V. Continuous Time** | | |
 | 14 | Brownian Motion | drafted | Le Gall 2–3 |
-| 15 | The Itô Integral | planned | Le Gall 4–5, Särkkä–Solin 4 |
+| 15 | The Itô Integral | drafted | Le Gall 4–5, Särkkä–Solin 4 |
 | 16 | Stochastic Differential Equations | planned | Le Gall 8, Särkkä–Solin 4–8 |
 | 17 | Filtering | planned | Särkkä–Svensson 6–8, 11–12 |
 | 18 | Diffusion Models | planned | Murphy (*Advanced Topics*) 25, Särkkä–Solin |

@@ -88,7 +88,7 @@ own.
 | 12 | Monte Carlo Methods | `montecarlo` | drafted (8 exercises, 3 figures) |
 | 13 | Markov Chain Monte Carlo | `mcmc` | drafted (7 exercises, 3 figures) |
 | 14 | Brownian Motion | `brownian` | drafted (7 exercises, 3 figures) |
-| 15 | The Itô Integral | `ito` | plan |
+| 15 | The Itô Integral | `ito` | drafted (8 exercises, 3 figures) |
 | 16 | Stochastic Differential Equations | `sde` | plan |
 | 17 | Filtering | `filtering` | plan |
 | 18 | Diffusion Models | `diffusion` | plan |

@@ -1,14 +1,792 @@
-% Chapter 15: The Ito Integral (plan)
+% Chapter 15: The Ito Integral
 \chapter{The It\^o Integral}
 \label{ch:ito}
 \chaptersubtitle{Integrating against Brownian motion}
 
-\begin{chapterplan}
+\begin{chapterintro}
+A stochastic differential equation $\dd X_t=b(X_t)\dd t+\sigma(X_t)\dd
+B_t$ is shorthand for an integral equation, and its noise term
+$\int\sigma(X_s)\dd B_s$ is an integral against a function of infinite
+length (\cref{brownian:cor:length}). Classical Stieltjes integration
+does not apply, and Riemann sums converge to different limits depending
+on where in each interval the integrand is evaluated. Itô's choice, the
+left end point, makes the integral a martingale with an isometry for
+its second moment, and the integral is then built by completion, as the
+Lebesgue integral is. The price is a new chain rule, Itô's formula,
+with a second-order term coming from $(\dd B)^2=\dd t$. With it we can
+solve linear equations such as the Ornstein--Uhlenbeck equation, and
+change the drift of a Brownian motion by a change of measure
+(Girsanov), which gives the Kullback--Leibler divergence between path
+laws used by diffusion models.
+
+You will learn:
 \begin{itemize}
-  \item The It\^o integral of simple processes and the It\^o isometry;
-        extension to square-integrable adapted processes.
-  \item It\^o processes and It\^o's formula.
-  \item The exponential martingale and Girsanov's theorem (statement).
-  \item The Ornstein--Uhlenbeck process.
+  \item why Riemann sums against $B$ depend on the evaluation point;
+  \item the Itô integral of square-integrable adapted processes, the Itô
+        isometry, and the martingale property;
+  \item Itô's formula, for Brownian motion and for Itô processes;
+  \item the exponential martingale, the Cameron--Martin and Girsanov
+        theorems, and the divergence between path laws;
+  \item the Ornstein--Uhlenbeck process.
 \end{itemize}
-\end{chapterplan}
+\prerequisites{\cref{ch:brownian}; $L^2$ spaces and their completeness,
+conditional expectation, and discrete martingales
+(\measure{Chapters~12, 15 and~16}).}
+\end{chapterintro}
+
+\input{figures/ito}%
+
+Throughout, $B$ is a Brownian motion and $(\mathcal F_t)_{t\ge0}$ a
+filtration such that $B$ is adapted and $B_t-B_s$ is independent of
+$\mathcal F_s$ for $s<t$; the natural filtration of $B$ is the main
+example (\cref{brownian:prop:markov}), and a larger one is useful to
+start equations from a random initial condition independent of $B$.
+Everything in \cref{brownian:sec:markov} holds for such a filtration.
+
+% =====================================================================
+\section{Riemann sums against Brownian motion}
+\label{ito:sec:riemann}
+% =====================================================================
+
+For a partition $0=t_0<t_1<\dots<t_n=t$, write
+$\Delta_k=B_{t_{k+1}}-B_{t_k}$ and $\delta_k=t_{k+1}-t_k$. For a
+continuously differentiable $g$, sums $\sum_kg(s_k)(g(t_{k+1})-g(t_k))$
+with $s_k\in[t_k,t_{k+1}]$ tend to $\frac12(g(t)^2-g(0)^2)$ whatever the
+choice of $s_k$. Not so for $B$.
+
+\begin{proposition}[Left and right sums]
+\label{ito:prop:riemann}
+As the mesh of the partition tends to $0$, in $L^2$,
+\[
+  \sum_kB_{t_k}\Delta_k\longrightarrow\tfrac12(B_t^2-t),\qquad
+  \sum_kB_{t_{k+1}}\Delta_k\longrightarrow\tfrac12(B_t^2+t).
+\]
+\end{proposition}
+
+\begin{proof}
+From $B_{t_{k+1}}^2-B_{t_k}^2=(B_{t_k}+\Delta_k)^2-B_{t_k}^2$,
+\[
+  B_{t_k}\Delta_k=\tfrac12\bigl(B_{t_{k+1}}^2-B_{t_k}^2\bigr)
+  -\tfrac12\Delta_k^2,\qquad
+  B_{t_{k+1}}\Delta_k=\tfrac12\bigl(B_{t_{k+1}}^2-B_{t_k}^2\bigr)
+  +\tfrac12\Delta_k^2 .
+\]
+Summing, the first terms telescope to $\frac12B_t^2$ and
+$\sum_k\Delta_k^2\to t$ in $L^2$ (\cref{brownian:thm:qv}).
+\end{proof}
+
+The two limits differ by $t$, the quadratic variation, and
+\cref{ito:fig:sums} shows them on one path. Midpoint sums give a third
+limit, $\frac12B_t^2$ (\cref{ito:exr:stratonovich}). The left sums have
+a decisive advantage: $B_{t_k}$ is known at time $t_k$ and $\Delta_k$ is
+independent of it, so each term has mean zero and the sum is a
+martingale transform (\measure{Proposition~16.4}). A gambler who stakes
+$B_{t_k}$ on the next increment cannot see that increment; one who
+stakes $B_{t_{k+1}}$ can.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=10cm, height=5.4cm, xmin=1, xmax=13, ymin=-0.6,
+    ymax=1.25, xlabel={dyadic level $n$ (mesh $2^{-n}$)},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    legend style={font=\scriptsize, draw=none, fill=none},
+    legend pos=north east, legend columns=3]
+  \addplot[bookpitfall, thick, mark=*, mark size=1.2pt] table[x=n,
+    y=right] {figures/ito-sums.dat};
+  \addlegendentry{right}
+  \addplot[bookexample, thick, mark=triangle*, mark size=1.4pt]
+    table[x=n, y=mid] {figures/ito-sums.dat};
+  \addlegendentry{midpoint}
+  \addplot[bookaccent, thick, mark=square*, mark size=1.2pt] table[x=n,
+    y=left] {figures/ito-sums.dat};
+  \addlegendentry{left}
+  \addplot[black!50, dashed, domain=1:13] {\itoright};
+  \addplot[black!50, dashed, domain=1:13] {\itomid};
+  \addplot[black!50, dashed, domain=1:13] {\itoleft};
+\end{axis}
+\end{tikzpicture}
+\caption{Riemann sums $\sum_kB_{s_k}\Delta_k$ along one Brownian path on
+$[0,1]$, over dyadic partitions, with $s_k$ the right end point, the
+midpoint or the left end point of each interval. They converge to three
+different limits (dashed): $\frac12(B_1^2+1)\approx
+\pgfmathprintnumber[precision=3]{\itoright}$, $\frac12B_1^2\approx
+\pgfmathprintnumber[precision=3]{\itomid}$ and $\frac12(B_1^2-1)\approx
+\pgfmathprintnumber[precision=3]{\itoleft}$. Data from
+\texttt{tools/ito\_data.py}.}
+\label{ito:fig:sums}
+\end{figure}
+
+% =====================================================================
+\section{The Itô integral}
+\label{ito:sec:integral}
+% =====================================================================
+
+Fix $T>0$. A process $(H_t)_{t\le T}$ is \emph{progressive} if for every
+$t\le T$ the map $(s,\omega)\mapsto H_s(\omega)$ on $[0,t]\times\Omega$
+is $\Borel([0,t])\otimes\mathcal F_t$-measurable. Adapted processes
+with continuous (or left-continuous) paths are progressive (Le Gall,
+Proposition~3.4); progressivity is the measurability needed to integrate
+in $t$ and still be adapted. Let $L^2_{\mathrm{ad}}(T)$ be the space of
+progressive processes with
+\[
+  \norm H_{L^2_{\mathrm{ad}}}^2=\E\int_0^TH_t^2\dd t<\infty,
+\]
+a closed subspace of $L^2([0,T]\times\Omega,\dd t\otimes\Prob)$, as an
+$L^2$ limit of progressive processes has a progressive representative.
+
+\begin{definition}[Simple processes]
+\label{ito:def:simple}
+A \emph{simple process} is $H_t=\sum_{k=0}^{n-1}\xi_k
+\ind_{(t_k,t_{k+1}]}(t)$, with $0=t_0<\dots<t_n=T$ and each $\xi_k$
+square integrable and $\mathcal F_{t_k}$-measurable. Its \emph{Itô
+integral} is the process
+\[
+  \int_0^tH_s\dd B_s=\sum_{k=0}^{n-1}\xi_k
+  \bigl(B_{t_{k+1}\wedge t}-B_{t_k\wedge t}\bigr),\qquad t\le T.
+\]
+\end{definition}
+
+The value of $\xi_k$ is decided at time $t_k$, before the increment it
+multiplies: this is the left end point rule. The integral does not
+depend on the representation of $H$, since refining the partition does
+not change it.
+
+\begin{lemma}[Isometry for simple processes]
+\label{ito:lem:simple}
+For a simple process $H$, $M_t=\int_0^tH_s\dd B_s$ is a continuous
+martingale, and
+\[
+  \E M_t^2=\E\int_0^tH_s^2\dd s .
+\]
+\end{lemma}
+
+\begin{proof}
+\emph{Step 1: martingale.} $M$ is continuous and adapted. Let $s<t$,
+and refine the partition so that $s$ and $t$ are among the $t_k$. Then
+$M_t-M_s=\sum_{s\le t_k<t}\xi_k\Delta_k$. Each $\xi_k\Delta_k$ is
+integrable (a product of two independent square-integrable variables),
+and $\E[\xi_k\Delta_k\cond\mathcal F_{t_k}]=\xi_k\E[\Delta_k]=0$ by the
+rules of conditional expectation (\measure{Theorem~15.4}), since
+$\Delta_k$ is independent of $\mathcal F_{t_k}$. As $\mathcal F_s
+\subset\mathcal F_{t_k}$, the tower property gives
+$\E[M_t-M_s\cond\mathcal F_s]=0$.
+
+\emph{Step 2: isometry.} With $t$ among the $t_k$,
+$M_t^2=\sum_k\xi_k^2\Delta_k^2+2\sum_{j<k}\xi_j\Delta_j\xi_k\Delta_k$,
+the sums running over $t_k<t$. For $j<k$, $\xi_j\Delta_j\xi_k$ is
+$\mathcal F_{t_k}$-measurable and integrable, and $\Delta_k$ is
+independent of $\mathcal F_{t_k}$ with mean $0$, so the cross term has
+mean $0$. By independence, $\E[\xi_k^2\Delta_k^2]=\E[\xi_k^2]\delta_k$,
+and $\sum_k\E[\xi_k^2]\delta_k=\E\int_0^tH_s^2\dd s$.
+\end{proof}
+
+\begin{lemma}[Simple processes are dense]
+\label{ito:lem:density}
+The simple processes are dense in $L^2_{\mathrm{ad}}(T)$.
+\end{lemma}
+
+\begin{proof}
+Let $H\in L^2_{\mathrm{ad}}(T)$ and $\eps>0$; all distances are in
+$L^2_{\mathrm{ad}}$.
+
+\emph{Step 1: truncation.} $H^{(m)}=\max(-m,\min(H,m))$ is progressive
+and tends to $H$ pointwise, with $\abs{H^{(m)}-H}\le\abs H$; by
+dominated convergence (\measure{Theorem~6.18}) on
+$[0,T]\times\Omega$, $H^{(m)}\to H$. So we may assume $\abs H\le m$.
+
+\emph{Step 2: regularisation.} Extend $H$ by $0$ outside $[0,T]$ and
+set $H^h_t=\frac1h\int_{t-h}^tH_s\dd s$. Then $H^h$ is bounded by $m$,
+continuous in $t$, and adapted: by progressivity and Fubini's theorem
+(\measure{Theorem~8.6}) the integral is $\mathcal F_t$-measurable; so
+$H^h$ is progressive. For each $\omega$ and almost every $t$,
+$\abs{H^h_t-H_t}\le\frac1h\int_{t-h}^{t+h}\abs{H_s-H_t}\dd s\to0$ as
+$h\to0$, by the Lebesgue differentiation theorem
+(\measure{Theorem~10.6}). By dominated convergence again, $H^h\to H$.
+
+\emph{Step 3: sampling.} Let $K$ be progressive, bounded and continuous
+in $t$, and $K^n_t=K_{t_k}$ for $t\in(t_k,t_{k+1}]$, with
+$t_k=kT/n$. Then $K^n$ is simple, bounded, and $K^n_t\to K_t$ for every
+$t>0$ by continuity; by dominated convergence $K^n\to K$. Applied to
+$K=H^h$, the three steps give a simple process within $\eps$ of $H$.
+\end{proof}
+
+\begin{theorem}[The Itô integral]
+\label{ito:thm:integral}
+The map $H\mapsto\int_0^TH_s\dd B_s$ extends uniquely from simple
+processes to a linear isometry $L^2_{\mathrm{ad}}(T)\to L^2(\Omega)$:
+\[
+  \E\Bigl(\int_0^TH_s\dd B_s\Bigr)^2=\E\int_0^TH_s^2\dd s,\qquad
+  \E\int_0^TH_s\dd B_s=0 .
+\]
+Moreover there is a continuous martingale $(M_t)_{t\le T}$, unique up to
+indistinguishability, with $M_t=\int_0^TH_s\ind_{s\le t}\dd B_s$ almost
+surely for every $t$. It is written $\int_0^tH_s\dd B_s$.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: the isometry.} On simple processes the map is linear and
+isometric (\cref{ito:lem:simple}). Simple processes are dense
+(\cref{ito:lem:density}) and $L^2(\Omega)$ is complete
+(\measure{Theorem~12.10}), so the map extends uniquely by continuity: if
+$H^n\to H$ with $H^n$ simple, $\int H^n\dd B$ is Cauchy in
+$L^2(\Omega)$, and its limit does not depend on the sequence. The
+isometry and the zero mean pass to the limit.
+
+\emph{Step 2: Doob's inequality in continuous time.} If $N$ is a
+continuous martingale on $[0,T]$, then
+$\E\sup_{t\le T}N_t^2\le4\E N_T^2$. Indeed, on the finite sets
+$D_j=\{kT2^{-j}\}$, $(N_t)_{t\in D_j}$ is a discrete martingale, so
+$\E\max_{t\in D_j}N_t^2\le4\E N_T^2$ (\measure{Theorem~16.11}); let
+$j\to\infty$ by monotone convergence, and use continuity to replace the
+supremum over $\bigcup_jD_j$ by the supremum over $[0,T]$.
+
+\emph{Step 3: the continuous version.} Let $H^n$ be simple with
+$\norm{H^n-H}_{L^2_{\mathrm{ad}}}\le2^{-n}$, and
+$M^n_t=\int_0^tH^n_s\dd B_s$, continuous martingales. By Step 2 and the
+isometry applied to $H^{n+1}-H^n$,
+$\E\sup_{t\le T}\abs{M^{n+1}_t-M^n_t}^2\le4\cdot(3\cdot2^{-n-1})^2$, so
+$\E\sum_n\sup_t\abs{M^{n+1}_t-M^n_t}<\infty$, and almost surely $M^n$
+converges uniformly on $[0,T]$ to a continuous limit $M$. For each $t$,
+$M^n_t\to\int_0^TH_s\ind_{s\le t}\dd B_s$ in $L^2$ (Step 1, as
+$H^n\ind_{\cdot\le t}$ is simple and converges to $H\ind_{\cdot\le t}$),
+so $M_t$ is this integral almost surely. $L^2$ limits of martingales are
+martingales, as conditional expectation is a contraction in $L^2$.
+Two continuous versions agree at rational times almost surely, hence
+everywhere.
+\end{proof}
+
+By polarisation, the isometry gives
+$\E[\int_0^TH\dd B\int_0^TK\dd B]=\E\int_0^TH_sK_s\dd s$. By
+\cref{ito:prop:riemann}, whose left sums are integrals of the simple
+processes $\sum_kB_{t_k}\ind_{(t_k,t_{k+1}]}$, which converge to $B$ in
+$L^2_{\mathrm{ad}}$,
+\[
+  \int_0^tB_s\dd B_s=\tfrac12\bigl(B_t^2-t\bigr).
+\]
+The $-\frac t2$ is what makes the right-hand side a martingale
+(\cref{brownian:prop:martingales}). The same argument shows that for
+continuous $H\in L^2_{\mathrm{ad}}(T)$ with $\E\sup_{t\le T}H_t^2<\infty$,
+left Riemann sums $\sum_kH_{t_k}\Delta_k$ converge to the integral in
+$L^2$. \Cref{ito:fig:law} checks the isometry and the law of
+$\int_0^1B\dd B$ on simulated paths.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=10cm, height=5.2cm, xmin=-0.5, xmax=3, ymin=0,
+    ymax=1.6, xlabel={$\int_0^1B\dd B$}, ylabel={density},
+    tick label style={font=\scriptsize}, label style={font=\small}]
+  \addplot[const plot, fill=bookaccent!30, draw=bookaccent]
+    table[x=left, y=d] {figures/ito-hist.dat} \closedcycle;
+  \addplot[bookpitfall, thick] table[x=y, y=f] {figures/ito-dens.dat};
+\end{axis}
+\end{tikzpicture}
+\caption{Histogram of the left Riemann sums of $\int_0^1B\dd B$ at mesh
+$2^{-8}$, over $20000$ simulated paths, and the density of
+$\frac12(Z^2-1)$, $Z$ standard normal (red), the law of
+$\frac12(B_1^2-1)$. The sample mean is
+$\pgfmathprintnumber[precision=3]{\itomean}$ and the sample second
+moment $\pgfmathprintnumber[precision=3]{\itosecond}$, against $0$ and
+$\E\int_0^1B_s^2\dd s=\frac12$ for the isometry. Data from
+\texttt{tools/ito\_data.py}.}
+\label{ito:fig:law}
+\end{figure}
+
+\begin{proposition}[Wiener integrals]
+\label{ito:prop:wiener}
+If $f\in L^2([0,T])$ is deterministic, then $\int_0^Tf\dd B\sim
+\Normal\bigl(0,\int_0^Tf^2\bigr)$. More generally, for
+$f_1,\dots,f_n\in L^2([0,T])$, the vector $(\int_0^Tf_i\dd B)_i$ is
+centred Gaussian with covariance $\int_0^Tf_if_j$.
+\end{proposition}
+
+\begin{proof}
+For step functions $f_i$, the integrals are linear combinations of
+increments of $B$, so the vector is Gaussian, with the stated covariance
+by the polarised isometry. Step functions are dense in $L^2([0,T])$
+(\measure{Proposition~12.11}). For general $f_i$, a linear combination
+$\sum_iu_i\int f_i\dd B$ is the $L^2$ limit of centred normal variables
+whose variances converge; their characteristic functions
+$e^{-v_nu^2/2}$ converge to that of the limit, which is therefore normal
+(as in \cref{brownian:exr:integral}), and the vector is Gaussian by
+\cref{gaussian:def:gaussian}.
+\end{proof}
+
+\begin{remark}[Beyond $L^2$]
+\label{ito:rem:local}
+The integral extends to progressive $H$ with $\int_0^TH_s^2\dd s<\infty$
+almost surely, by stopping at the times
+$\tau_m=\inf\{t:\int_0^tH_s^2\dd s\ge m\}$. The result is a continuous
+\emph{local martingale}: a martingale up to each $\tau_m$, but not
+necessarily integrable (Le Gall, Theorem~5.6). We use this extension
+only in statements, to apply Itô's formula to all $C^2$ functions.
+\end{remark}
+
+% =====================================================================
+\section{Itô's formula}
+\label{ito:sec:formula}
+% =====================================================================
+
+\begin{theorem}[Itô's formula for Brownian motion]
+\label{ito:thm:ito}
+Let $f\in C^2(\R)$ with $f''$ bounded. Then almost surely, for every
+$t\ge0$,
+\[
+  f(B_t)=f(B_0)+\int_0^tf'(B_s)\dd B_s+\frac12\int_0^tf''(B_s)\dd s .
+\]
+\end{theorem}
+
+\begin{proof}
+Fix $t$ and a sequence of partitions of $[0,t]$ with mesh tending to
+$0$. Let $C=\sup\abs{f''}$, so $\abs{f'(x)}\le\abs{f'(0)}+C\abs x$, and
+$S=\max_{u\le t}\abs{B_u}$, with $\E S^2\le4t$ by Step 2 of
+\cref{ito:thm:integral}. Taylor's formula with the Lagrange remainder
+gives
+\[
+  f(B_t)-f(B_0)=\underbrace{\sum_kf'(B_{t_k})\Delta_k}_{U_n}
+  +\frac12\underbrace{\sum_kf''(B_{t_k})\Delta_k^2}_{V_n}
+  +\underbrace{\frac12\sum_k\bigl(f''(c_k)-f''(B_{t_k})\bigr)
+  \Delta_k^2}_{R_n},
+\]
+with $c_k$ between $B_{t_k}$ and $B_{t_{k+1}}$.
+
+\emph{Step 1: $U_n\to\int_0^tf'(B_s)\dd B_s$ in $L^2$.} $U_n$ is the
+integral of the simple process $H^n=\sum_kf'(B_{t_k})
+\ind_{(t_k,t_{k+1}]}$. $H^n_s\to f'(B_s)$ for every $s>0$, and
+$\abs{H^n_s-f'(B_s)}\le2(\abs{f'(0)}+CS)$, which is square integrable on
+$[0,t]\times\Omega$. By dominated convergence and the isometry, $U_n$
+converges to the integral.
+
+\emph{Step 2: $V_n\to\int_0^tf''(B_s)\dd s$ in probability.} Write
+$V_n=\sum_kf''(B_{t_k})\delta_k+\sum_kf''(B_{t_k})(\Delta_k^2-\delta_k)$.
+The first sum is a Riemann sum of the continuous function
+$s\mapsto f''(B_s)$ and converges for every $\omega$. In the square of
+the second, the cross terms have mean zero (condition on
+$\mathcal F_{t_k}$ for the later index, as in \cref{ito:lem:simple}),
+so its second moment is
+$\sum_k\E[f''(B_{t_k})^2]\,\E(\Delta_k^2-\delta_k)^2\le
+C^2\sum_k2\delta_k^2\to0$.
+
+\emph{Step 3: $R_n\to0$ in probability.} Let $\omega_S(r)$ be the
+modulus of continuity of $f''$ on $[-S,S]$: the supremum of
+$\abs{f''(x)-f''(y)}$ over $\abs x,\abs y\le S$, $\abs{x-y}\le r$. It
+tends to $0$ as $r\to0$ by uniform continuity on compact sets. Then
+$\abs{R_n}\le\frac12\omega_S(\max_k\abs{\Delta_k})\sum_k\Delta_k^2$; the
+first factor tends to $0$ by uniform continuity of the path, and the
+second to $t$ in $L^2$ (\cref{brownian:thm:qv}).
+
+\emph{Step 4: conclusion.} Along a subsequence all three convergences
+hold almost surely (\measure{Theorem~9.6}), so the formula holds almost
+surely for each fixed $t$, hence for all rational $t$ simultaneously.
+Both sides are continuous in $t$, so it holds for all $t$.
+\end{proof}
+
+\begin{keyidea}[The second-order term]
+Itô's formula is the chain rule with one extra term:
+$\dd f(B_t)=f'(B_t)\dd B_t+\frac12f''(B_t)\dd t$. It comes from the
+second-order Taylor term, which does not vanish because $(\dd B)^2=\dd
+t$; third-order terms are of size $(\dd t)^{3/2}$ and disappear. The
+expected value of the $\dd B$ term is $0$, so $\E f(B_t)=f(0)+\frac12
+\int_0^t\E f''(B_s)\dd s$: $\frac12f''$ is the rate of change of
+$\E f(B_t)$, the generator of Brownian motion (\cref{ch:sde}).
+\end{keyidea}
+
+For $f(x)=x^2$ the formula gives back $B_t^2=2\int_0^tB\dd B+t$. The
+boundedness of $f''$ is not needed: by the localisation of
+\cref{ito:rem:local} the formula holds for every $f\in C^2$ (Le Gall,
+Theorem~5.10), for instance for $f(x)=e^x$.
+
+\begin{definition}[Itô process]
+\label{ito:def:process}
+Let $B=(B^1,\dots,B^d)$ be a Brownian motion in $\R^d$: independent
+Brownian motions, with the same filtration. An \emph{Itô process} in
+$\R^n$ is a process
+\[
+  X_t=X_0+\int_0^tK_s\dd s+\int_0^tH_s\dd B_s,\qquad\text{written}\quad
+  \dd X_t=K_t\dd t+H_t\dd B_t,
+\]
+with $X_0$ $\mathcal F_0$-measurable, $K$ progressive in $\R^n$ with
+$\int_0^T\norm{K_s}\dd s<\infty$ almost surely, and $H$ progressive in
+$\R^{n\times d}$ with entries in $L^2_{\mathrm{ad}}(T)$; the $i$-th
+coordinate of $\int H\dd B$ is $\sum_j\int H^{ij}\dd B^j$. $K$ is the
+\emph{drift} and $H$ the \emph{diffusion coefficient}.
+\end{definition}
+
+The drift and diffusion coefficient are determined by $X$: a
+continuous martingale such as $\int_0^tH\dd B$ that is also of finite
+variation, like $\int_0^tK\dd s$, is constant (Le Gall, Theorem~4.8),
+and then $\E\int_0^t\norm{H_s}^2\dd s=0$ by the isometry.
+
+\begin{theorem}[Itô's formula for Itô processes]
+\label{ito:thm:ito-process}
+Let $X$ be an Itô process in $\R^n$ as above, and $f\in C^{1,2}(
+[0,\infty)\times\R^n)$. Then $f(t,X_t)$ is an Itô process and
+\[
+  \dd f(t,X_t)=\partial_tf\dd t+\nabla f\cdot\dd X_t
+  +\frac12\tr\bigl(H_tH_t^{\tp}\nabla^2f\bigr)\dd t,
+\]
+with the derivatives of $f$ evaluated at $(t,X_t)$.
+\end{theorem}
+
+The proof is that of \cref{ito:thm:ito}, with a time variable and a
+second-order Taylor expansion in $\R^n$ (Le Gall, Theorem~5.10). It is
+summarised by the multiplication table
+\[
+  \dd t\cdot\dd t=0,\qquad\dd t\cdot\dd B^i=0,\qquad
+  \dd B^i\cdot\dd B^j=\delta_{ij}\dd t,
+\]
+by which $\dd X^i\dd X^j=(HH^{\tp})_{ij}\dd t$: expand $f(t,X_t)$ to
+first order in $t$ and second order in $X$, and keep the terms of
+order $\dd t$. Two cases are used constantly: for an Itô process
+$X$ and a deterministic $C^1$ function $g$, $\dd(g(t)X_t)=g'(t)X_t\dd t
++g(t)\dd X_t$, with no correction since $f(t,x)=g(t)x$ is linear in
+$x$; and for two real Itô processes, the product rule
+(\cref{ito:exr:product}).
+
+\begin{pitfall}[The ordinary chain rule is wrong]
+$\dd(B_t^2)\ne2B_t\dd B_t$, $\dd e^{B_t}\ne e^{B_t}\dd B_t$. Taking
+expectations is the quickest test: $\E B_t^2=t$, while the expectation of
+$2\int B\dd B$ is $0$. The ordinary chain rule does hold for the
+Stratonovich integral, defined by midpoint sums
+(\cref{ito:exr:stratonovich}), which is why physicists and some papers
+on neural SDEs prefer it; but it is not a martingale, and converting an
+equation from one convention to the other changes its drift.
+\end{pitfall}
+
+% =====================================================================
+\section{Changing the drift}
+\label{ito:sec:girsanov}
+% =====================================================================
+
+\begin{proposition}[The exponential martingale]
+\label{ito:prop:exponential}
+Let $\theta\in L^2_{\mathrm{ad}}(T)$ and
+\[
+  Z_t=\exp\Bigl(\int_0^t\theta_s\dd B_s-\frac12\int_0^t\theta_s^2
+  \dd s\Bigr).
+\]
+Then $\dd Z_t=Z_t\theta_t\dd B_t$. If $\theta$ is deterministic, $Z$ is
+a martingale with $\E Z_t=1$.
+\end{proposition}
+
+\begin{proof}
+$X_t=\int_0^t\theta\dd B-\frac12\int_0^t\theta^2\dd s$ is an Itô process
+with $\dd X\,\dd X=\theta^2\dd t$; Itô's formula for $e^x$ gives
+$\dd Z=Z\dd X+\frac12Z\theta^2\dd t=Z\theta\dd B$. If $\theta$ is
+deterministic, $\int_s^t\theta\dd B$ is independent of $\mathcal F_s$
+(it is an $L^2$ limit of combinations of increments after $s$) and
+$\Normal(0,\int_s^t\theta^2)$ by \cref{ito:prop:wiener}, so
+$\E[Z_t/Z_s\cond\mathcal F_s]=e^{\frac12\int_s^t\theta^2-\frac12
+\int_s^t\theta^2}=1$, using $\E e^{Y}=e^{v/2}$ for $Y\sim\Normal(0,v)$.
+\end{proof}
+
+For a general $\theta$, $Z$ is a local martingale, and a martingale
+under \emph{Novikov's condition} $\E\exp(\frac12\int_0^T\theta_s^2\dd
+s)<\infty$ (Le Gall, Theorem~5.23). The next lemma is a
+finite-dimensional version of the change of drift: reweighting a
+Gaussian vector by an exponential of a linear function shifts its mean
+and keeps its covariance, as with exponential tilting in
+\cref{montecarlo:ex:rare}.
+
+\begin{lemma}[Gaussian tilting]
+\label{ito:lem:tilting}
+Let $(X,Y)$ be a centred Gaussian vector in $\R^n\times\R$, with
+$\sigma^2=\Var Y$ and $c=\Cov(X,Y)\in\R^n$, and let $\mathbb Q$ have
+density $e^{Y-\sigma^2/2}$ with respect to $\Prob$. Then the law of $X$
+under $\mathbb Q$ is the law of $X+c$ under $\Prob$.
+\end{lemma}
+
+\begin{proof}
+If $\sigma=0$, $Y=0$ and $c=0$. Otherwise write $X=\frac c{\sigma^2}Y+E$;
+then $\Cov(E,Y)=0$, so $E$ is independent of $Y$
+(\cref{gaussian:thm:independence}). For bounded measurable $g,h$,
+$\E_{\mathbb Q}[g(E)h(Y)]=\E[g(E)]\,\E[h(Y)e^{Y-\sigma^2/2}]$: under
+$\mathbb Q$, $E$ keeps its law and stays independent of $Y$. The density
+of $Y$ under $\mathbb Q$ is
+$e^{y-\sigma^2/2}e^{-y^2/(2\sigma^2)}/\sqrt{2\pi\sigma^2}=
+e^{-(y-\sigma^2)^2/(2\sigma^2)}/\sqrt{2\pi\sigma^2}$: $Y$ has the law of
+$Y+\sigma^2$ under $\Prob$. So $X$ has under $\mathbb Q$ the law of
+$\frac c{\sigma^2}(Y+\sigma^2)+E=X+c$ under $\Prob$.
+\end{proof}
+
+\begin{theorem}[Cameron--Martin]
+\label{ito:thm:cameron-martin}
+Let $\theta\in L^2([0,T])$ be deterministic, $Z_T$ as in
+\cref{ito:prop:exponential}, and $\mathbb Q=Z_T\cdot\Prob$. Under
+$\mathbb Q$, the process $W_t=B_t-\int_0^t\theta_s\dd s$, $t\le T$, is a
+Brownian motion. Equivalently, for every measurable $F\ge0$ on
+$C([0,T])$,
+\[
+  \E\Bigl[F\Bigl(B+\int_0^\cdot\theta\Bigr)\Bigr]=\E\bigl[F(B)Z_T\bigr].
+\]
+\end{theorem}
+
+\begin{proof}
+$\mathbb Q$ is a probability since $\E Z_T=1$. Let $t_1<\dots<t_n\le T$,
+$X=(B_{t_i})_i$ and $Y=\int_0^T\theta\dd B$. Then $(X,Y)$ is centred
+Gaussian by \cref{ito:prop:wiener} (as $B_{t_i}=\int\ind_{[0,t_i]}\dd
+B$), with $\Var Y=\int_0^T\theta^2$ and
+$\Cov(B_{t_i},Y)=\int_0^{t_i}\theta_s\dd s$ by the polarised isometry.
+By \cref{ito:lem:tilting}, $(B_{t_i})_i$ has under $\mathbb Q$ the law of
+$(B_{t_i}+\int_0^{t_i}\theta)_i$ under $\Prob$, that is,
+$(W_{t_i})_i$ has under $\mathbb Q$ the law of $(B_{t_i})_i$ under
+$\Prob$. $W$ is continuous with $W_0=0$, so it is a Brownian motion under
+$\mathbb Q$ (\cref{brownian:prop:gaussian}). In other words the law of
+$B$ under $\mathbb Q$ is the law of $B+\int\theta$ under $\Prob$, which
+is the displayed identity (finite-dimensional distributions determine
+the law on $C([0,T])$, by \measure{Theorem~4.16}).
+\end{proof}
+
+\begin{theorem}[Girsanov]
+\label{ito:thm:girsanov}
+Let $\theta$ be progressive with $\E\exp(\frac12\int_0^T\theta_s^2
+\dd s)<\infty$, $Z$ as in \cref{ito:prop:exponential}, and $\mathbb
+Q=Z_T\cdot\Prob$. Under $\mathbb Q$, $W_t=B_t-\int_0^t\theta_s\dd s$,
+$t\le T$, is a Brownian motion for $(\mathcal F_t)$.
+\end{theorem}
+
+We do not prove this (Le Gall, Theorems~5.22 and~5.23; Särkkä--Solin,
+Section~7.3). It says that adding a drift $\theta_t\dd t$ to a Brownian
+motion, even a drift that depends on the past of the path, changes its
+law by the density $Z_T$; in particular the laws of $B$ and of
+$B+\int\theta$ on $[0,T]$ are mutually absolutely continuous. Changing
+the \emph{diffusion coefficient} cannot be done this way: by
+\cref{brownian:thm:qv}, the quadratic variation of $\sigma B$ on
+$[0,t]$ is $\sigma^2t$, read off a single path, so the laws of $B$ and
+$\sigma B$ are mutually singular for $\sigma\ne1$.
+
+\begin{corollary}[Divergence between path laws]
+\label{ito:cor:kl}
+For deterministic $\theta\in L^2([0,T])$, let $\Prob_\theta$ be the law
+on $C([0,T])$ of $B+\int_0^\cdot\theta$. Then
+\[
+  \KL{\Prob_\theta}{\Prob_0}=\frac12\int_0^T\theta_t^2\dd t .
+\]
+\end{corollary}
+
+\begin{proof}
+By \cref{ito:thm:cameron-martin}, $\Prob_\theta(A)=\E[\ind_A(B)Z_T]$
+for Borel sets $A\subset C([0,T])$. So $\Prob_\theta\ll\Prob_0$, with a
+density $\rho$ (\measure{Theorem~11.11}), and $\rho(B)=Z_T$ almost
+surely: both are $\sigma(B)$-measurable ($Z_T$ as a limit of functions
+of increments of $B$) and have the same integral over every event
+$\{B\in A\}$. So $\KL{\Prob_\theta}{\Prob_0}=\E_{\mathbb Q}\log Z_T=\E_{\mathbb
+Q}[Y]-\frac12\sigma^2$ with $Y=\int_0^T\theta\dd B$ and
+$\sigma^2=\int_0^T\theta^2$. By \cref{ito:lem:tilting} with $X=Y$, $Y$
+has mean $\sigma^2$ under $\mathbb Q$, and the divergence is
+$\frac12\sigma^2$.
+\end{proof}
+
+Under Novikov's condition the same computation, with $\int\theta\dd B=
+\int\theta\dd W+\int\theta^2\dd t$ and the $\dd W$ term of mean zero
+under $\mathbb Q$, gives $\KL{\mathbb Q}{\Prob}=\frac12\E_{\mathbb Q}
+\int_0^T\theta_t^2\dd t$: the divergence between the laws of two
+diffusions with the same noise is half the expected squared difference
+of their drifts, integrated in time. This is the form in which the
+divergence appears in the training objective of diffusion models
+(\cref{ch:diffusion}).
+
+% =====================================================================
+\section{The Ornstein--Uhlenbeck process}
+\label{ito:sec:ou}
+% =====================================================================
+
+Brownian motion wanders off; adding a restoring drift towards $0$ gives
+the simplest stationary diffusion.
+
+\begin{proposition}[Ornstein--Uhlenbeck process]
+\label{ito:prop:ou}
+Let $\theta,\sigma>0$ and $X_0$ be $\mathcal F_0$-measurable and square
+integrable. The process
+\[
+  X_t=e^{-\theta t}X_0+\sigma\int_0^te^{-\theta(t-s)}\dd B_s
+\]
+satisfies $X_t=X_0-\theta\int_0^tX_s\dd s+\sigma B_t$, that is,
+$\dd X_t=-\theta X_t\dd t+\sigma\dd B_t$. Given $X_0=x$,
+\[
+  X_t\sim\Normal\Bigl(e^{-\theta t}x,\ \frac{\sigma^2}{2\theta}
+  \bigl(1-e^{-2\theta t}\bigr)\Bigr).
+\]
+If $X_0\sim\Normal(0,\sigma^2/(2\theta))$, the process is stationary:
+a centred Gaussian process with
+$\Cov(X_s,X_t)=\frac{\sigma^2}{2\theta}e^{-\theta\abs{t-s}}$.
+\end{proposition}
+
+\begin{proof}
+Let $Y_t=\int_0^te^{\theta s}\dd B_s$, so $X_t=e^{-\theta t}(X_0+\sigma
+Y_t)$, and $\dd Y_t=e^{\theta t}\dd B_t$. By the rule for a
+deterministic $C^1$ factor,
+$\dd X_t=-\theta e^{-\theta t}(X_0+\sigma Y_t)\dd t+e^{-\theta t}\sigma
+e^{\theta t}\dd B_t=-\theta X_t\dd t+\sigma\dd B_t$. The integral
+$\int_0^te^{-\theta(t-s)}\dd B_s$ is independent of $\mathcal F_0$ and
+$\Normal(0,\int_0^te^{-2\theta(t-s)}\dd s)$ by \cref{ito:prop:wiener},
+which gives the conditional law. If $X_0\sim\Normal(0,v)$ with
+$v=\sigma^2/(2\theta)$, independent of $B$, the process is centred
+Gaussian, with $\Var X_t=e^{-2\theta t}v+v(1-e^{-2\theta t})=v$ and,
+for $s\le t$, by the polarised isometry,
+\[
+  \Cov(X_s,X_t)=e^{-\theta(s+t)}v+\sigma^2\int_0^se^{-\theta(s-u)}
+  e^{-\theta(t-u)}\dd u=ve^{-\theta(t-s)}.\qedhere
+\]
+\end{proof}
+
+The stationary covariance is the exponential kernel of
+\cref{processes:ex:kernels} with length scale $1/\theta$, and sampling
+the process at integer times gives the autoregressive sequence of
+\cref{processes:exr:ou}. The Ornstein--Uhlenbeck process is the
+continuous-time AR(1) model: exactly, $X_{t+h}=e^{-\theta h}X_t
++\sqrt{v(1-e^{-2\theta h})}\,\xi$ with $\xi\sim\Normal(0,1)$ independent
+of $\mathcal F_t$, which is how \cref{ito:fig:ou} is simulated. That the
+equation has no other solution is shown in \cref{ch:sde}.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=10cm, height=5.4cm, xmin=0, xmax=3, ymin=-2,
+    ymax=2.6, xlabel={$t$}, tick label style={font=\scriptsize},
+    label style={font=\small}]
+  \addplot[name path=lo, draw=none] table[x=t, y=lo] {figures/ito-ou.dat};
+  \addplot[name path=hi, draw=none] table[x=t, y=hi] {figures/ito-ou.dat};
+  \addplot[bookaccent!15] fill between[of=lo and hi];
+  \addplot[bookaccent, dashed] table[x=t, y=m] {figures/ito-ou.dat};
+  \addplot[bookaccent, thick] table[x=t, y=a] {figures/ito-ou.dat};
+  \addplot[bookexample, thick] table[x=t, y=b] {figures/ito-ou.dat};
+  \addplot[bookdef, thick] table[x=t, y=c] {figures/ito-ou.dat};
+\end{axis}
+\end{tikzpicture}
+\caption{Three paths of the Ornstein--Uhlenbeck process $\dd X=-2X\dd t+\dd
+B$ started at $2$, $0$ and $-1.5$, simulated exactly on a grid of step
+$0.005$. For the path started at $2$: the mean $2e^{-2t}$ (dashed) and the
+band of two standard deviations, which widens to the stationary $\pm1$ (two
+standard deviations of $\Normal(0,\frac14)$) in a time of order
+$1/\theta=\frac12$. After that the three paths are draws from the same
+stationary law. Data from \texttt{tools/ito\_data.py}.}
+\label{ito:fig:ou}
+\end{figure}
+
+\begin{mlthread}[The Itô integral in machine learning]
+Itô's formula is the tool behind every continuous-time analysis of
+stochastic optimisation and sampling: it gives the generator of the
+Langevin diffusion (\cref{ch:sde}), the evolution of the density of a
+diffusion (the Fokker--Planck equation), and the score-matching
+identities of diffusion models (\cref{ch:diffusion}). Girsanov's theorem
+turns the Kullback--Leibler divergence between two diffusions into a
+time integral of squared drift differences, the form of the
+variational bound used to train neural SDEs and of the
+denoising objective of diffusion models. The Ornstein--Uhlenbeck process
+is the forward noising process of the variance-preserving diffusion
+models, and the Gaussian process prior with the exponential kernel.
+\end{mlthread}
+
+\begin{sources}
+\textbf{Le Gall.} Chapter~5: construction of the stochastic integral
+(Section~5.1, with Proposition~5.3 for density and Theorem~5.4),
+local martingales (Theorem~5.6), Itô's formula (Theorem~5.10), Girsanov's
+theorem and Novikov's criterion (Theorems~5.22 and~5.23), the
+Cameron--Martin formula (Proposition~5.24). Le Gall works with general
+continuous semimartingales; we stay with Brownian motion.
+\textbf{Särkkä--Solin.} Chapter~4 (the Itô integral and formula, from
+the applied side, and explicit solutions of linear equations),
+Section~6.1 (means and covariances of linear SDEs), Section~7.3
+(Girsanov).
+\end{sources}
+
+\begin{chaptersummary}
+\begin{itemize}
+  \item Riemann sums against $B$ depend on the evaluation point; left
+        sums give $\int_0^tB\dd B=\frac12(B_t^2-t)$.
+  \item For progressive $H$ with $\E\int_0^TH^2<\infty$, the Itô
+        integral is a continuous martingale with
+        $\E(\int_0^TH\dd B)^2=\E\int_0^TH^2\dd t$; Wiener integrals of
+        deterministic functions are Gaussian.
+  \item Itô's formula: $\dd f(t,X_t)=\partial_tf\dd t+\nabla f\cdot\dd
+        X_t+\frac12\tr(HH^{\tp}\nabla^2f)\dd t$, from
+        $\dd B^i\dd B^j=\delta_{ij}\dd t$.
+  \item $Z=\exp(\int\theta\dd B-\frac12\int\theta^2)$ solves
+        $\dd Z=Z\theta\dd B$; under $Z_T\cdot\Prob$, $B-\int\theta$ is a
+        Brownian motion (Cameron--Martin, Girsanov), and the divergence
+        between the path laws is $\frac12\int\theta^2$.
+  \item The Ornstein--Uhlenbeck process $\dd X=-\theta X\dd t+\sigma\dd
+        B$ is Gaussian, with stationary law $\Normal(0,\sigma^2/(2\theta))$
+        and exponential covariance.
+\end{itemize}
+\end{chaptersummary}
+
+\section*{Exercises}
+
+\begin{exercise}[Integration by parts]
+\label{ito:exr:parts}
+Show that $\int_0^ts\dd B_s=tB_t-\int_0^tB_s\dd s$. Deduce again that
+$\int_0^1B_s\dd s\sim\Normal(0,\frac13)$
+(\cref{brownian:exr:integral}).
+\end{exercise}
+
+\begin{exercise}[Moments by Itô's formula]
+\label{ito:exr:moments}
+Apply Itô's formula to $B_t^4$ and take expectations to show that
+$\E B_t^4=3t^2$. More generally, show that $m_k(t)=\E B_t^k$ satisfies
+$m_k'=\frac{k(k-1)}2m_{k-2}$, and deduce $\E B_t^{2k}=(2k-1)!!\,t^k$.
+\hint{Use the general $C^2$ form of the formula; $B^3\in
+L^2_{\mathrm{ad}}(t)$, so the stochastic integral has mean zero.}
+\end{exercise}
+
+\begin{exercise}[Space-time harmonic functions]
+\label{ito:exr:harmonic}
+Let $f\in C^{1,2}$ with $\partial_tf+\frac12\partial_{xx}f=0$ and
+$\partial_xf(t,B_t)\in L^2_{\mathrm{ad}}(T)$. Show that $f(t,B_t)$ is a
+martingale on $[0,T]$. Check the equation for $x^2-t$, $x^3-3tx$ and
+$e^{\lambda x-\lambda^2t/2}$, and find the polynomial of degree $4$ of
+the family.
+\end{exercise}
+
+\begin{exercise}[Product rule]
+\label{ito:exr:product}
+For real Itô processes $\dd X=K\dd t+H\dd B$ and $\dd Y=L\dd t+G\dd B$
+(the same one-dimensional $B$), show that $\dd(XY)=X\dd Y+Y\dd X+HG\dd
+t$.
+\hint{Apply \cref{ito:thm:ito-process} to the pair $(X,Y)$ and
+$f(x,y)=xy$.}
+\end{exercise}
+
+\begin{exercise}[Stratonovich sums]
+\label{ito:exr:stratonovich}
+For partitions of $[0,t]$ with mesh tending to $0$, show that the
+midpoint sums $\sum_kB_{(t_k+t_{k+1})/2}\Delta_k$ converge in $L^2$ to
+$\frac12B_t^2$, as the ordinary chain rule would predict.
+\hint{With $m_k$ the midpoint, $a_k=B_{t_{k+1}}-B_{m_k}$ and
+$b_k=B_{m_k}-B_{t_k}$, $B_{m_k}\Delta_k=\frac12(B_{t_{k+1}}^2-B_{t_k}^2)
+-\frac12(a_k^2-b_k^2)$.}
+\end{exercise}
+
+\begin{exercise}[Geometric Brownian motion]
+\label{ito:exr:gbm}
+Let $\mu\in\R$, $\sigma>0$ and $S_t=\exp((\mu-\frac12\sigma^2)t+\sigma
+B_t)$. Show that $\dd S_t=\mu S_t\dd t+\sigma S_t\dd B_t$, compute $\E
+S_t$, and show that $S_t\to0$ almost surely when $\mu<\frac12\sigma^2$,
+even if $\mu>0$ and $\E S_t\to\infty$.
+\hint{$B_t/t\to0$ almost surely, by the law of large numbers along
+integers and \cref{brownian:thm:reflection} between them.}
+\end{exercise}
+
+\begin{exercise}[Ornstein--Uhlenbeck moments]
+\label{ito:exr:ou}
+For the Ornstein--Uhlenbeck process started at $x$, apply Itô's formula
+to $X_t^2$ to show that $v(t)=\E X_t^2$ satisfies
+$v'=-2\theta v+\sigma^2$, and recover the variance of
+\cref{ito:prop:ou}.
+\end{exercise}
+
+\begin{exercise}[Importance sampling on paths]
+\label{ito:exr:importance}
+Let $\theta\in L^2([0,T])$ be deterministic. Show that for measurable
+$F\ge0$ on $C([0,T])$,
+\[
+  \E[F(B)]=\E\Bigl[F\Bigl(B+\int_0^\cdot\theta\Bigr)\exp\Bigl(-\int_0^T
+  \theta\dd B-\frac12\int_0^T\theta^2\Bigr)\Bigr].
+\]
+For $F(B)=\ind_{B_T\ge a}$ and constant $\theta=a/T$, write the
+weight as a function of $B_T$ and compare with \cref{montecarlo:ex:rare}.
+\hint{By \cref{ito:thm:cameron-martin} with $-\theta$, $B+\int\theta$
+is a Brownian motion under $Z_T^{(-\theta)}\cdot\Prob$.}
+\end{exercise}

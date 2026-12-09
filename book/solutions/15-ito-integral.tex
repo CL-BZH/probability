@@ -1,0 +1,112 @@
+% Solutions to the exercises of Chapter 15: The Ito Integral
+\solchapter{ch:ito}{The It\^o Integral}
+
+% ---------------------------------------------------------------------
+\solution{ito:exr:parts}
+By the rule for a deterministic $C^1$ factor (here $g(s)=s$),
+$\dd(sB_s)=B_s\dd s+s\dd B_s$, so $tB_t=\int_0^tB_s\dd s+\int_0^ts\dd
+B_s$. For $t=1$, $\int_0^1B_s\dd s=B_1-\int_0^1s\dd B_s=\int_0^1(1-s)
+\dd B_s$, a Wiener integral, hence centred normal with variance
+$\int_0^1(1-s)^2\dd s=\frac13$
+(Proposition~\ref*{book-ito:prop:wiener}).
+
+% ---------------------------------------------------------------------
+\solution{ito:exr:moments}
+Itô's formula for $x^k$, $k\ge2$, gives
+$B_t^k=k\int_0^tB_s^{k-1}\dd B_s+\frac{k(k-1)}2\int_0^tB_s^{k-2}\dd s$.
+Gaussian variables have moments of all orders and
+$\E B_s^{2k-2}=s^{k-1}\E Z^{2k-2}$, so $\E\int_0^tB_s^{2k-2}\dd s<\infty$:
+$B^{k-1}\in L^2_{\mathrm{ad}}(t)$, the stochastic integral is the $L^2$
+integral, and it has mean zero. Taking expectations (with Fubini for the
+$\dd s$ term),
+$m_k(t)=\frac{k(k-1)}2\int_0^tm_{k-2}(s)\dd s$, so
+$m_k'=\frac{k(k-1)}2m_{k-2}$ and $m_k(0)=0$. For $k=4$,
+$m_4(t)=6\int_0^ts\dd s=3t^2$. Since $m_0=1$ and $m_1=0$, the odd
+moments vanish, and by induction $m_{2k}(t)=c_kt^k$ with
+$kc_k=\frac{2k(2k-1)}2c_{k-1}$, that is $c_k=(2k-1)c_{k-1}$ and
+$c_k=(2k-1)!!$.
+
+% ---------------------------------------------------------------------
+\solution{ito:exr:harmonic} By Theorem~\ref*{book-ito:thm:ito-process} with
+$X=B$, $f(t,B_t)=f(0,0)+\int_0^t\partial_xf(s,B_s)\dd
+B_s+\int_0^t(\partial_tf +\frac12\partial_{xx}f)(s,B_s)\dd s$, and the last
+integral vanishes. What remains is an Itô integral of a process of
+$L^2_{\mathrm{ad}}(T)$, a martingale (Theorem~\ref*{book-ito:thm:integral}).
+Checks: for $x^2-t$, $\partial_tf=-1$ and $\frac12\partial_{xx}f=1$; for
+$x^3-3tx$, $-3x$ and $3x$; for $e^{\lambda x-\lambda^2t/2}$,
+$-\frac{\lambda^2}2f$ and $\frac{\lambda^2}2f$. In each case
+$\partial_xf(s,B_s)$ is a polynomial in $B_s$ or $\lambda f$, square
+integrable on $[0,T]\times\Omega$. For degree $4$, try $x^4+atx^2+bt^2$:
+$\partial_tf=ax^2+2bt$ and $\frac12\partial_{xx}f=6x^2+at$, so $a=-6$ and
+$b=3$: $x^4-6tx^2+3t^2$. These are $t^{n/2}\mathrm{He}_n(x/\sqrt t)$, with
+$\mathrm{He}_n$ the Hermite polynomials, the coefficients of $\lambda^n/n!$
+in the expansion of $e^{\lambda x-\lambda^2t/2}$.
+
+% ---------------------------------------------------------------------
+\solution{ito:exr:product}
+The pair $(X,Y)$ is an Itô process in $\R^2$ driven by the
+one-dimensional $B$, with diffusion coefficient the column
+$h=(H,G)^{\tp}$; the matrix $hh^{\tp}$ has diagonal entries $H^2,G^2$
+and off-diagonal entries $HG$. For $f(x,y)=xy$, $\nabla f=(y,x)$, and
+$\nabla^2f$ has entries $1$ off the diagonal and $0$ on it, so
+$\frac12\tr(hh^{\tp}\nabla^2f)=HG$ and
+$\dd(XY)=Y\dd X+X\dd Y+HG\dd t$. In the language of the multiplication
+table, the correction is $\dd X\dd Y=HG\dd t$.
+
+% ---------------------------------------------------------------------
+\solution{ito:exr:stratonovich}
+With $B_{t_{k+1}}=B_{m_k}+a_k$ and $B_{t_k}=B_{m_k}-b_k$,
+$B_{t_{k+1}}^2-B_{t_k}^2=2B_{m_k}(a_k+b_k)+a_k^2-b_k^2$ and
+$\Delta_k=a_k+b_k$, which gives the identity of the hint. Summing,
+$\sum_kB_{m_k}\Delta_k=\frac12B_t^2-\frac12\sum_k(a_k^2-b_k^2)$. The
+variables $a_k,b_k$ are independent $\Normal(0,\delta_k/2)$, so the terms
+$a_k^2-b_k^2$ are independent and centred, with variance
+$2\cdot2(\delta_k/2)^2=\delta_k^2$. The second moment of the sum is
+$\sum_k\delta_k^2\le t\max_k\delta_k\to0$.
+
+% ---------------------------------------------------------------------
+\solution{ito:exr:gbm}
+$S_t=e^{X_t}$ with $\dd X_t=(\mu-\frac12\sigma^2)\dd t+\sigma\dd B_t$, so
+by Itô's formula $\dd S=S\dd X+\frac12S\sigma^2\dd t=\mu S\dd t+\sigma
+S\dd B$. Next, $\E S_t=e^{(\mu-\sigma^2/2)t}\E e^{\sigma B_t}=e^{\mu t}$.
+Finally, $\frac1t\log S_t=\mu-\frac12\sigma^2+\sigma B_t/t$. By the
+strong law of large numbers (\measure{Theorem~17.5}), $B_n/n\to0$. Let
+$M_n=\max_{s\le1}\abs{B_{n+s}-B_n}$; by the Markov property and
+Theorem~\ref*{book-brownian:thm:reflection} applied to $B$ and $-B$,
+$\Prob(M_n\ge\eps n)\le4\Prob(B_1\ge\eps n)$, which is summable, so
+$M_n/n\to0$ by Borel--Cantelli. Hence $B_t/t\to0$, and
+$\frac1t\log S_t\to\mu-\frac12\sigma^2<0$: $S_t\to0$ almost surely,
+although its mean $e^{\mu t}$ tends to infinity when $\mu>0$. The mean
+is carried by rarer and rarer, larger and larger values.
+
+% ---------------------------------------------------------------------
+\solution{ito:exr:ou}
+By Proposition~\ref*{book-ito:prop:ou}, $X$ is Gaussian with bounded
+variance on $[0,t]$, so $X\in L^2_{\mathrm{ad}}(t)$. Itô's formula gives
+$\dd(X^2)=2X\dd X+\sigma^2\dd t=(\sigma^2-2\theta X^2)\dd t+2\sigma X\dd
+B$, and the stochastic integral has mean zero, so
+$v(t)=x^2+\int_0^t(\sigma^2-2\theta v(s))\dd s$: $v'=-2\theta v+
+\sigma^2$, $v(0)=x^2$. The solution is
+$v(t)=\frac{\sigma^2}{2\theta}+(x^2-\frac{\sigma^2}{2\theta})e^{-2\theta
+t}$. In the same way $m(t)=\E X_t$ satisfies $m'=-\theta m$, so
+$m(t)=xe^{-\theta t}$, and $\Var X_t=v-m^2=\frac{\sigma^2}{2\theta}
+(1-e^{-2\theta t})$.
+
+% ---------------------------------------------------------------------
+\solution{ito:exr:importance}
+Let $\mathbb Q'=Z^{(-\theta)}_T\cdot\Prob$, with
+$Z^{(-\theta)}_T=\exp(-\int_0^T\theta\dd B-\frac12\int_0^T\theta^2)$.
+By Theorem~\ref*{book-ito:thm:cameron-martin} applied to $-\theta$,
+$W'=B+\int_0^\cdot\theta$ is a Brownian motion under $\mathbb Q'$, so
+$\E[F(B)]=\E_{\mathbb Q'}[F(W')]=\E[F(B+\int_0^\cdot\theta)
+Z^{(-\theta)}_T]$. For $F(B)=\ind_{B_T\ge a}$ and $\theta=a/T$:
+$\int_0^T\theta\dd B=aB_T/T$ and $\int_0^T\theta^2=a^2/T$, so
+\[
+  \Prob(B_T\ge a)=\E\bigl[\ind_{B_T\ge0}\,e^{-aB_T/T-a^2/(2T)}\bigr].
+\]
+Half of the samples land in the event instead of a fraction
+$\Prob(B_T\ge a)$. With $T=1$, $a=4$ and $Y=B_1+4\sim\Normal(4,1)$, the
+weight is $e^{-4(Y-4)-8}=e^{-4Y+8}$ on $\{Y\ge4\}$: this is the
+importance sampling estimator of
+Example~\ref*{book-montecarlo:ex:rare}, which is
+the Cameron--Martin formula seen at the final time only.
