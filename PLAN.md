@@ -84,7 +84,7 @@ own.
 | 8 | Entropy and Divergence | `entropy` | drafted (8 exercises, 1 figures) |
 | 9 | Maximum Entropy and Variational Inference | `variational` | drafted (8 exercises, 2 figures) |
 | 10 | Markov Chains | `markov` | drafted (8 exercises, 3 figures) |
-| 11 | Mixing Times | `mixing` | plan |
+| 11 | Mixing Times | `mixing` | drafted (8 exercises, 2 figures) |
 | 12 | Monte Carlo Methods | `montecarlo` | plan |
 | 13 | Markov Chain Monte Carlo | `mcmc` | plan |
 | 14 | Brownian Motion | `brownian` | plan |
