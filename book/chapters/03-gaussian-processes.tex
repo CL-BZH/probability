@@ -59,8 +59,13 @@ random point of the space $\R^T$ of all functions $T\to\R$, which we
 equip with the \emph{product $\sigma$-algebra} $\Borel^T$: the smallest
 one that makes every evaluation $\pi_t(x)=x_t$ measurable. A map
 $X\colon\Omega\to\R^T$ is then measurable exactly when every $X_t$ is a
-random variable (each $\pi_t\circ X$ is), and the \emph{law} of the
-process is the image measure $\Prob_X$ on $(\R^T,\Borel^T)$.
+random variable. If $X$ is measurable, so is each $X_t=\pi_t\circ X$.
+Conversely, if every $X_t$ is a random variable, the sets
+$A\subset\R^T$ with $X^{-1}(A)\in\mathcal F$ form a $\sigma$-algebra
+that contains the generators $\pi_t^{-1}(B)$, since
+$X^{-1}(\pi_t^{-1}(B))=\{X_t\in B\}$; so it contains $\Borel^T$. The
+\emph{law} of the process is the image measure $\Prob_X$ on
+$(\R^T,\Borel^T)$.
 
 The finite-dimensional laws are \emph{consistent}: if $F\subset G$ are
 finite, $\mu_F$ is the image of $\mu_G$ by the restriction
@@ -118,9 +123,16 @@ $S''=S\cup S'$, and $\mu_{S''}$ has the images $\mu_S$ and $\mu_{S'}$
 (by the uniqueness in Step 1, as its finite-dimensional marginals
 are the right ones). So
 $\mu(A)=\mu_{S''}(\pi_{S'',S}^{-1}(B))=\mu_{S''}(\pi_{S'',S'}^{-1}(B'))$,
-the two sets being equal since $\pi_{S''}$ is onto. Countable additivity
-holds because countably many sets of $\Borel^T$ can be described over a
-single countable $S$, on which $\mu_S$ is countably additive.
+the two sets being equal since $\pi_{S''}$ is onto. Clearly
+$\mu(\R^T)=\mu_S(\R^S)=1$. For countable additivity, let
+$A_j=\pi_{S_j}^{-1}(B_j)$, $j\in\N$, be disjoint, and
+$S=\bigcup_jS_j$, countable. Then $A_j=\pi_S^{-1}(B_j')$ with
+$B_j'=\pi_{S,S_j}^{-1}(B_j)\in\Borel^S$, and the $B_j'$ are disjoint:
+a point of $B_j'\cap B_{j'}'$ is $\pi_S(x)$ for some $x\in\R^T$, as
+$\pi_S$ is onto, and $x$ would lie in $A_j\cap A_{j'}$. So
+$\bigcup_jA_j=\pi_S^{-1}(\bigcup_jB_j')$ and
+$\mu(\bigcup_jA_j)=\mu_S(\bigcup_jB_j')=\sum_j\mu_S(B_j')=
+\sum_j\mu(A_j)$, by the countable additivity of $\mu_S$.
 
 \emph{Step 3: uniqueness.} Two such measures agree on the cylinders
 $\pi_F^{-1}(B)$, a $\pi$-system generating $\Borel^T$; by
@@ -204,8 +216,7 @@ On $T=\R$ (or $\R^d$ with $\abs{s-t}$ replaced by $\norm{s-t}$), with a
         stationary Ornstein--Uhlenbeck process (\cref{ch:ito});
   \item the \emph{periodic} kernel
         $\sigma_f^2\exp\bigl(-\frac2{\ell^2}\sin^2\frac{\pi(s-t)}p\bigr)$,
-        for which $X_{t+p}=X_t$ almost surely for every $t$
-        (\cref{processes:exr:periodic});
+        of period $p>0$;
   \item the \emph{linear} kernel $s\tp t$, and more generally
         $\phi(s)\tp\Sigma_p\phi(t)$ for a feature map $\phi$ (see
         \cref{processes:prop:weight-space});
@@ -213,9 +224,19 @@ On $T=\R$ (or $\R^d$ with $\abs{s-t}$ replaced by $\norm{s-t}$), with a
         (\cref{ch:brownian}).
 \end{itemize}
 The squared exponential, exponential, linear and Brownian kernels are
-positive semidefinite by \funcan{Example~9.4} and \funcan{Proposition~9.2},
-the periodic one by \cref{processes:exr:periodic}; and sums and products of
-such kernels are again positive semidefinite (\funcan{Proposition~9.3}). A
+positive semidefinite by \funcan{Example~9.4} and \funcan{Proposition~9.2};
+and sums and products of such kernels are again positive semidefinite
+(\funcan{Proposition~9.3}). For the periodic kernel, note first that if
+$k_0$ is a positive semidefinite kernel on a set $E$ and $u\colon T\to E$
+is any map, then $k_0(u(s),u(t))$ is positive semidefinite on $T$: its
+matrices $(k_0(u(t_i),u(t_j)))_{i,j}$ are matrices of $k_0$ at the
+points $u(t_1),\dots,u(t_n)$ (possibly repeated, which the definition
+allows). With $u(t)=(\cos\frac{2\pi t}p,\sin\frac{2\pi t}p)\in\R^2$,
+$\norm{u(s)-u(t)}^2=2-2\cos\frac{2\pi(s-t)}p=4\sin^2\frac{\pi(s-t)}p$,
+so the periodic kernel is
+$\sigma_f^2\exp\bigl(-\norm{u(s)-u(t)}^2/(2\ell^2)\bigr)$, the squared
+exponential kernel of $\R^2$ composed with $u$, which is positive
+semidefinite. A
 sum of kernels is the covariance of a sum of independent processes
 (\cref{processes:exr:sum}), which is how additive models are built.
 \end{example}
@@ -284,8 +305,11 @@ of $L^2$ being continuous. And continuity of $k$ on $T\times T$ implies
 continuity on the diagonal.
 \end{proof}
 
-For the three stationary kernels above, $k(s,t)=\kappa(s-t)$ with
-$\kappa$ continuous, so the processes are mean-square continuous; but
+For the periodic kernel, $k(t+p,t+p)=k(t+p,t)=k(t,t)=\sigma_f^2$, so the
+identity gives $\E[(X_{t+p}-X_t)^2]=0$: $X_{t+p}=X_t$ almost surely, for
+every $t$. For the three stationary kernels above, $k(s,t)=\kappa(s-t)$
+with $\kappa$ continuous, so the processes are mean-square continuous;
+but
 $\E[(X_s-X_t)^2]=2(\kappa(0)-\kappa(s-t))$ is of order $(s-t)^2$ for
 the squared exponential kernel and of order $\abs{s-t}$ for the
 exponential one. The first behaviour allows mean-square derivatives, the
@@ -311,14 +335,16 @@ $\Phi_F\Sigma_p\Phi_F\tp$ (\cref{gaussian:prop:stability}).
 \end{proof}
 
 With $\phi(t)=(1,t)$ the paths are random lines; with $\phi(t)=t$ and
-$T=\R^d$, random linear functions $t\mapsto W\tp t$. This is Bayesian
-linear regression seen in \emph{function space}: instead of a prior on
-the weights $W$, a prior on the function $X$. The kernel
-$\phi(s)\tp\Sigma_p\phi(t)$ has rank at most $p$, so every Gram matrix
-of more than $p$ points is singular. The squared exponential kernel is
-the limit of such kernels with infinitely many features
-(\funcan{Exercise~9.5} gives a random-feature version), which is why it
-can fit any continuous function on a compact set.
+$T=\R^d$, random linear functions $t\mapsto W\tp t$. This is Bayesian linear
+regression seen in \emph{function space}: instead of a prior on the weights
+$W$, a prior on the function $X$. The kernel $\phi(s)\tp\Sigma_p\phi(t)$ has
+rank at most $p$, so every Gram matrix of more than $p$ points is singular.
+The squared exponential kernel is the limit of such kernels with infinitely
+many features (\funcan{Exercise~9.5} gives a random-feature version). Its
+reproducing kernel Hilbert space is dense in the continuous functions on
+every compact subset of $\R^d$, for the uniform norm: the kernel is
+\emph{universal} (Steinwart, 2001, \emph{J. Mach. Learn. Res.} 2), which we
+do not prove.
 
 % =====================================================================
 \section{Gaussian process regression}
@@ -363,8 +389,13 @@ $\Cov(Y)=K+\sigma^2I=K_\sigma$, $\Cov(F_*,Y)=\Cov(F_*,F)$, whose
 $j$-th row is $k(t_j)\tp$, and $\Cov(F_*)=(k(t_i,t_j))$. Since
 $K_\sigma$ is invertible, \cref{gaussian:thm:conditioning} gives the
 conditional law of $F_*$ given $Y=y$: Gaussian with the stated mean and
-covariance. The posterior variance is the Schur complement, independent
-of $y$, and $k(t)\tp K_\sigma^{-1}k(t)\ge0$.
+covariance. The function $\hat k$ is a positive semidefinite kernel: it
+is symmetric, and its matrix at any finite set of points is the
+covariance matrix of a conditional law just computed. So
+$\mathrm{GP}(\hat m,\hat k)$ exists (\cref{processes:thm:existence}),
+and it has these finite-dimensional laws. The posterior variance is the
+Schur complement, independent of $y$, and $k(t)\tp K_\sigma^{-1}k(t)\ge0$
+since $K_\sigma^{-1}$ is positive definite.
 \end{proof}
 
 \begin{figure}[ht]
@@ -424,9 +455,13 @@ optimisation uses it to choose where to evaluate an expensive function next
 (the hyperparameters of a network, say), by maximising an \emph{acquisition
 function} such as $\hat m(t)+\beta\sqrt{\hat k(t,t)}$, which trades
 exploitation (a large mean) against exploration (a large uncertainty). A
-warning on terms: the paths of $\mathrm{GP}(0,k)$ are almost surely
-\emph{not} in $H_k$ when $H_k$ is infinite-dimensional (noted by Parzen; it
-follows from Driscoll's zero--one law), although the posterior mean is.
+warning on terms: for a continuous kernel on a separable metric space
+$T$, and a version of $\mathrm{GP}(0,k)$ with measurable paths, the
+paths are almost surely \emph{not} in $H_k$ when $H_k$ is
+infinite-dimensional, although the posterior mean is. This follows from
+Driscoll's zero--one law (Driscoll, 1973, \emph{Z.
+Wahrscheinlichkeitstheorie verw. Gebiete} 26; see Lukić and Beder,
+2001, \emph{Trans. Amer. Math. Soc.} 353), which we do not prove.
 \end{mlthread}
 
 \begin{example}[Bayesian linear regression]
@@ -435,13 +470,24 @@ Let $T=\R^d$, $k(s,t)=s\tp\Sigma_pt$ (\cref{processes:prop:weight-space}
 with $\phi(t)=t$), and let $A\in\R^{n\times d}$ have rows $x_i\tp$, so
 that $K=A\Sigma_pA\tp$ and $k(t)=A\Sigma_pt$. The posterior mean is
 $\hat m(t)=t\tp\Sigma_pA\tp(A\Sigma_pA\tp+\sigma^2I)^{-1}y$, a linear
-function of $t$. It equals $t\tp\hat w$, where $\hat w$ is the posterior
-mean of the weights in the model $Y=AW+\eps$:
+function of $t$. When $\Sigma_p$ is invertible,
+$A\tp A+\sigma^2\Sigma_p^{-1}$ is positive definite, hence invertible,
+and multiplying out gives
+$(A\tp A+\sigma^2\Sigma_p^{-1})\Sigma_pA\tp=A\tp A\Sigma_pA\tp+
+\sigma^2A\tp=A\tp(A\Sigma_pA\tp+\sigma^2I)$; multiplying on the left by
+$(A\tp A+\sigma^2\Sigma_p^{-1})^{-1}$ and on the right by
+$(A\Sigma_pA\tp+\sigma^2I)^{-1}$,
 \[
-  \hat w=\bigl(A\tp A+\sigma^2\Sigma_p^{-1}\bigr)^{-1}A\tp y
+  \Sigma_pA\tp(A\Sigma_pA\tp+\sigma^2I)^{-1}=(A\tp A+\sigma^2
+  \Sigma_p^{-1})^{-1}A\tp .
 \]
-when $\Sigma_p$ is invertible (\cref{processes:exr:blr}): ridge
-regression, with the prior precision as the penalty. The function-space
+So $\hat m(t)=t\tp\hat w$ with
+\[
+  \hat w=\bigl(A\tp A+\sigma^2\Sigma_p^{-1}\bigr)^{-1}A\tp y ,
+\]
+the ridge regression estimator, with the prior precision as the penalty;
+$\hat w$ is also the posterior mean of the weights in the model
+$Y=AW+\eps$ (\cref{processes:exr:blr}). The function-space
 formula inverts an $n\times n$ matrix, the weight-space formula a
 $d\times d$ one; which is cheaper depends on whether there are more data
 points or more features.
@@ -519,12 +565,14 @@ marginal likelihood is largest in between: this is the automatic
 \end{tikzpicture}
 \caption{The log marginal likelihood of the data of
 \cref{processes:fig:regression}, as a function of the length scale of
-the squared exponential kernel ($\sigma_f=1$, $\sigma=0.2$ fixed), with
-its data-fit and complexity terms. The complexity term increases with
-the length scale. The data-fit term is best near $\ell=0.5$, stays
-moderate for shorter length scales ($\sigma_f=1$ is fixed, so
-$K_\sigma$ tends to $(1+\sigma^2)I$), and collapses for $\ell>1$, where
-the model cannot follow the data.
+the squared exponential kernel ($\sigma_f=1$ and
+$\sigma=\pgfmathprintnumber[precision=1]{\gpnoise}$ fixed), with its
+data-fit and complexity terms. The complexity term increases with the
+length scale. The data-fit term is largest at
+$\ell=\pgfmathprintnumber[precision=2]{\gpbestfitell}$, stays moderate
+for shorter length scales ($\sigma_f=1$ is fixed, so $K_\sigma$ tends to
+$(1+\sigma^2)I$), and collapses for long ones, where the model cannot
+follow the data.
 The maximum, $\pgfmathprintnumber[precision=2]{\gpbestml}$, is at
 $\ell=\pgfmathprintnumber[precision=2]{\gpbestell}$ (red line). Data
 from \texttt{tools/processes\_data.py}.}
@@ -593,14 +641,14 @@ point $t$.
 
 \begin{exercise}[The periodic kernel]
 \label{processes:exr:periodic}
-Show that if $k_0$ is a positive semidefinite kernel on a set $E$ and
-$u\colon T\to E$ is any map, then $k_0(u(s),u(t))$ is positive
-semidefinite on $T$. With $u(t)=(\cos\frac{2\pi t}p,\sin\frac{2\pi t}p)
-\in\R^2$, compute $\norm{u(s)-u(t)}^2$ and deduce that the periodic
-kernel of \cref{processes:ex:kernels} is positive semidefinite. Show
-that the corresponding process satisfies $X_{t+p}=X_t$ almost surely for
-each $t$.
-\hint{For the last point, compute $\E[(X_{t+p}-X_t)^2]$.}
+Let $X$ be a centred process on $\R$ with a stationary kernel
+$k(s,t)=\kappa(s-t)$, and $p>0$. Show that $X_{t+p}=X_t$ almost surely
+for every $t$ if and only if $\kappa(p)=\kappa(0)$, and that $\kappa$ is
+then $p$-periodic. Is the product of the periodic kernel of
+\cref{processes:ex:kernels} with a squared exponential kernel periodic
+in this sense?
+\hint{Use the identity of \cref{processes:prop:ms-continuity}, and
+$\kappa(s+p)=\Cov(X_{s+p},X_0)$.}
 \end{exercise}
 
 \begin{exercise}[The Ornstein--Uhlenbeck process on the integers]
@@ -632,9 +680,7 @@ $Y=y$ is $\Normal(\hat w,\hat\Sigma)$ with
 $\hat\Sigma=(\sigma^{-2}A\tp A+\Sigma_p^{-1})^{-1}$ and
 $\hat w=\sigma^{-2}\hat\Sigma A\tp y$, and that $t\tp\hat w=\hat m(t)$.
 \hint{Use \cref{gaussian:thm:conditioning} for $(W,Y)$ and the identity
-$\Sigma_pA\tp(A\Sigma_pA\tp+\sigma^2I)^{-1}=(A\tp A+\sigma^2
-\Sigma_p^{-1})^{-1}A\tp$, which follows from
-$A\tp(A\Sigma_pA\tp+\sigma^2I)=(A\tp A+\sigma^2\Sigma_p^{-1})\Sigma_pA\tp$.}
+proved in \cref{processes:ex:blr}.}
 \end{exercise}
 
 \begin{exercise}[Interpolation without noise]

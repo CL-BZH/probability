@@ -13,6 +13,7 @@ Writes, in book/figures/:
 
 Run from the repository root:  python3 tools/gaussian_data.py
 """
+import math
 import numpy as np
 
 OUT = "book/figures/"
@@ -42,10 +43,13 @@ if U[0, 0] < 0:
     U[:, 0] = -U[:, 0]
 macros = {"cltaxisone": np.sqrt(c2 * lam[0]),
           "cltaxistwo": np.sqrt(c2 * lam[1]),
-          "cltangle": np.degrees(np.arctan2(U[1, 0], U[0, 0]))}
+          "cltangle": np.degrees(np.arctan2(U[1, 0], U[0, 0])),
+          "cltlevel": 100 * (1 - np.exp(-c2 / 2)),   # percent, chi2_2 law
+          "cltlimit": 0.5 * math.erfc(1 / math.sqrt(2)),  # P(N(0,1) < -1)
+          "cltn": 500}
 names = {1: "one", 4: "four", 64: "sixtyfour"}
 for N in (1, 4, 64):
-    E = rng.exponential(1.0, size=(500, N, 2))
+    E = rng.exponential(1.0, size=(int(macros["cltn"]), N, 2))
     xi = np.stack([E[..., 0] - 1, E[..., 0] + E[..., 1] - 2], axis=-1)
     S = xi.sum(axis=1) / np.sqrt(N)
     macros["cltbelow" + names[N]] = np.mean(S[:, 0] < -1.0)

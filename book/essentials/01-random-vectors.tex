@@ -24,7 +24,10 @@ Let $Y$ and $Z$ be random vectors in $\R^k$ and $\R^l$. If $(Y,Z)$ has a
 density $r$, then $Y$ has the density $y\mapsto\int r(y,z)\dd z$. $Y$
 and $Z$ are independent if and only if the law of $(Y,Z)$ is the product
 of their laws; when $Y$ and $Z$ have densities $p_Y$ and $p_Z$, this
-holds if and only if $(Y,Z)$ has the density $p_Y(y)p_Z(z)$.
+holds if and only if $(Y,Z)$ has the density $p_Y(y)p_Z(z)$. By
+induction, $X_1,\dots,X_n$ with densities $p_i$ are independent if and
+only if $(X_1,\dots,X_n)$ has the density $\prod_ip_i(x_i)$
+(\bk{vectors:cor:densities}).
 \end{essthm}
 
 \begin{essex}[2]{Same marginals, different laws}{vectors:ex:marginals}
@@ -154,12 +157,16 @@ $\varphi_{(Y,Z)}(v,w)=\varphi_Y(v)\varphi_Z(w)$ for all $v,w$
 
 \begin{essthm}[3]{Conditional densities and Bayes' formula}{vectors:prop:conditional}
 Let $(X,Y)$ have a density $r(x,y)$ on $\R^k\times\R^l$, $Y$ the density
-$q$, and set $r(x\cond y)=r(x,y)/q(y)$ when $0<q(y)<\infty$. For Borel
-$g$ with $g(X)$ integrable, $\E[g(X)\cond Y]=h(Y)$ with $h(y)=\int
-g(x)r(x\cond y)\dd x$. If $X$ has the density $p$ and $r(y\cond x)$ is
-the conditional density of $Y$ given $X$, then for almost every $y$,
+$q$, and set $r(x\cond y)=r(x,y)/q(y)$ when $0<q(y)<\infty$, a fixed
+probability density otherwise (a set of $y$ of probability $0$). For
+Borel $g$ with $g(X)$ integrable, $\E[g(X)\cond Y]=h(Y)$ with $h(y)=\int
+g(x)r(x\cond y)\dd x$ where this converges absolutely, $0$ elsewhere.
+If $X$ has the density $p$ and $r(y\cond x)$ is the conditional density
+of $Y$ given $X$, then $r(x,y)=p(x)r(y\cond x)$ almost everywhere, and
+for almost every $y$ with $q(y)>0$,
 $r(x\cond y)=p(x)r(y\cond x)/\int p(x')r(y\cond x')\dd x'$ for almost
-every $x$: posterior $\propto$ prior $\times$ likelihood.
+every $x$ (\bk{vectors:prop:bayes}): posterior $\propto$ prior $\times$
+likelihood.
 \end{essthm}
 
 \begin{essthm}[3]{Law of total covariance}{vectors:thm:total}
@@ -180,9 +187,11 @@ discriminant.
 \begin{essex}[2]{A posterior with two modes}{vectors:ex:posterior}
 Let $X$ be standard normal and $Y=X^2+\frac12W$ with $W$ standard normal
 independent of $X$. The posterior density of $X$ given $Y=y$ is
-proportional to $\exp(-\frac{x^2}2-2(y-x^2)^2)$: even in $x$, with two
-modes near $\pm\sqrt y$ for large $y$. The posterior mean $\E[X\cond
-Y]=0$ is a value the posterior considers very unlikely.
+proportional to $\exp(-\frac{x^2}2-2(y-x^2)^2)$: even in $x$, with a
+single mode at $0$ for $y\le\frac18$ and two modes at
+$\pm\sqrt{y-\frac18}$ for $y>\frac18$. The posterior mean $\E[X\cond
+Y]=0$ is a value the posterior considers very unlikely when $y$ is
+large.
 \end{essex}
 
 \begin{essmethod}[3]{find the law of a transformed vector}
@@ -192,9 +201,11 @@ The vector $X$ has a known law, and $Y=g(X)$ is wanted.
         (\bk{vectors:prop:rules}) and, for Gaussians, the characteristic
         function (\bk{vectors:prop:cf}).
   \item If $g$ is a diffeomorphism between open sets carrying the mass,
-        apply the Jacobian formula (\bk{vectors:thm:diffeo}); complete
-        $g$ by extra coordinates if $Y$ has fewer coordinates than $X$,
-        then integrate them out (\bk{vectors:prop:marginal}).
+        apply the Jacobian formula (\bk{vectors:thm:diffeo}), as for
+        polar coordinates (\bk{vectors:ex:polar}). If $g$ is not
+        injective, compute the distribution function of $Y$ and
+        recognise a density (\bk{vectors:prop:cdf}), as for the square
+        of a normal variable (\bk{gaussian:prop:chi-square}).
   \item For a sum of independent terms, convolve densities
         (\bk{vectors:prop:sum}) or multiply characteristic functions.
   \item Check independence of the new coordinates by factorising the
@@ -213,7 +224,7 @@ The vector $X$ has a known law, and $Y=g(X)$ is wanted.
   \item $\varphi_{X+Y}=\varphi_X\varphi_Y$ does not imply independence:
         for $X$ standard Cauchy and $Y=X$,
         $\varphi_{2X}(t)=e^{-2\abs t}=\varphi_X(t)^2$
-        (\exr{vectors:exr:cauchy-cf}).
+        (\bk{vectors:cor:independence}).
 \end{tight}
 \end{esspitfall}
 

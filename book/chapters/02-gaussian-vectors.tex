@@ -66,7 +66,8 @@ $\Sigma$, and then $u\tp X\sim\Normal(u\tp m,u\tp\Sigma u)$ by
 
 \begin{proposition}[Characteristic function]
 \label{gaussian:prop:cf}
-A random vector $X$ in $\R^n$ is Gaussian with mean $m$ and covariance
+Let $m\in\R^n$ and let $\Sigma$ be a symmetric $n\times n$ matrix. A
+random vector $X$ in $\R^n$ is Gaussian with mean $m$ and covariance
 $\Sigma$ if and only if
 \[
   \varphi_X(u)=\exp\Bigl(iu\tp m-\tfrac12u\tp\Sigma u\Bigr)\qquad
@@ -170,10 +171,23 @@ the converse, $(Y,V)\sim\Normal(m,\Sigma)$ is equal in law to $m+LZ$
 with $Z$ standard Gaussian (\cref{gaussian:thm:existence}), and
 \cref{vectors:exr:blocks} shows that the blocks of such a vector are
 independent when $\Sigma_{YV}=0$. Directly: the characteristic function
-of $(Y,V)$ is $\varphi_Y(v)\varphi_V(w)e^{-v\tp\Sigma_{YV}w}$, which
-factorises when $\Sigma_{YV}=0$; conclude with
-\cref{vectors:cor:independence}. Applied to the blocks $X_1$ and
-$(X_2,\dots,X_n)$, then inductively, this gives the statement about
+of $(Y,V)$ is, by \cref{gaussian:prop:cf} with the blocks
+$m=(m_Y,m_V)$ and $\Sigma=\bigl(\begin{smallmatrix}\Sigma_{YY}&
+\Sigma_{YV}\\\Sigma_{VY}&\Sigma_{VV}\end{smallmatrix}\bigr)$,
+$\Sigma_{VY}=\Sigma_{YV}\tp$,
+\begin{align*}
+  \varphi_{(Y,V)}(v,w)&=\exp\Bigl(i(v\tp m_Y+w\tp m_V)-\tfrac12\bigl(
+  v\tp\Sigma_{YY}v+2v\tp\Sigma_{YV}w+w\tp\Sigma_{VV}w\bigr)\Bigr)\\
+  &=\varphi_Y(v)\varphi_V(w)e^{-v\tp\Sigma_{YV}w},
+\end{align*}
+since $Y\sim\Normal(m_Y,\Sigma_{YY})$ and $V\sim\Normal(m_V,\Sigma_{VV})$
+(\cref{gaussian:prop:stability}(i)). It factorises when
+$\Sigma_{YV}=0$; conclude with \cref{vectors:cor:independence}. For the
+coordinates of $X\sim\Normal(m,\Sigma)$ with $\Sigma$ diagonal, argue by
+induction on $n$: $(X_1,\dots,X_{n-1})$ is Gaussian with a diagonal
+covariance, so its coordinates are independent, and it is uncorrelated
+with $X_n$, hence independent of it; \cref{vectors:lem:grouping}
+concludes. The converse is the first part, applied to pairs of
 coordinates.
 \end{proof}
 
@@ -302,7 +316,10 @@ shrinks its covariance from $\Sigma_{YY}$ to the Schur complement $S$,
 by the same amount whatever value was observed. Only the mean depends
 on the data. This is special to Gaussian laws: in
 \cref{vectors:ex:posterior} the posterior spread depends strongly on
-the observed $y$.
+the observed $y$. There, too, the conditional mean of $Y=X^2+sW$ given
+$X$ is not affine: taking out what is known and using the independence
+of $W$ and $X$ (\measure{Theorem~15.4}),
+$\E[Y\mid X]=X^2+s\E[W]=X^2$.
 \end{intuition}
 
 \begin{example}[Two correlated normal variables]
@@ -318,7 +335,12 @@ conditional variance is a fraction $1-\rho^2$ of the variance of $Y$.
 The regression line is not the major axis of the ellipses of constant
 density: it passes through the points where the ellipses have vertical
 tangents (\cref{gaussian:fig:conditioning} and
-\cref{gaussian:exr:tangent}). Galton called the effect ``regression to
+\cref{gaussian:exr:tangent}). Nor is it the regression line of $X$ on
+$Y$: exchanging the roles, given $Y=y$ the mean of $X$ is
+$m_X+\rho\frac{\sigma_X}{\sigma_Y}(y-m_Y)$; with $m=0$,
+$\sigma_X=\sigma_Y=1$ and $\rho=0.7$, the two lines are $y=0.7x$ and
+$x=0.7y$, on either side of the major axis $y=x$. Galton called the
+effect ``regression to
 the mean'': with $\abs\rho<1$, the predicted $Y$ is fewer standard
 deviations from its mean than the observed $X$.
 \end{example}
@@ -399,8 +421,12 @@ and
 \]
 So $\Lambda_{YY}=S^{-1}$ and $\Lambda_{YX}=-S^{-1}B$, that is
 $B=-\Lambda_{YY}^{-1}\Lambda_{YX}$, which gives $\hat y$. For the last
-statement take $Y=(V_i,V_j)$ and $X$ the other coordinates of $V$: the
-conditional covariance $\Lambda_{YY}^{-1}$ is the inverse of
+statement take $Y=(V_i,V_j)$ and $X$ the other coordinates of $V$, after
+a permutation of the coordinates that puts $X$ first: if $P$ is the
+permutation matrix, $PV\sim\Normal(Pm,P\Sigma P\tp)$, and
+$(P\Sigma P\tp)^{-1}=P\Lambda P\tp$ since $P^{-1}=P\tp$, so the precision
+matrix of $PV$ has the same entries as $\Lambda$, permuted in the same
+way. The conditional covariance $\Lambda_{YY}^{-1}$ is the inverse of
 $\bigl(\begin{smallmatrix}\Lambda_{ii}&\Lambda_{ij}\\\Lambda_{ij}&
 \Lambda_{jj}\end{smallmatrix}\bigr)$, diagonal if and only if
 $\Lambda_{ij}=0$. Under the conditional law
@@ -440,6 +466,26 @@ Gaussian observation is from its mean, in units of standard deviation.
 Its law appears in confidence regions, in tests, and in the geometry of
 high dimension (\cref{ch:highdim}).
 
+\begin{lemma}[Gaussian moments]
+\label{gaussian:lem:moments}
+Let $Z$ be standard normal. For every integer $k\ge0$,
+$\E[Z^{2k+1}]=0$ and $\E[Z^{2k}]=(2k-1)(2k-3)\cdots3\cdot1$ (the empty
+product $1$ for $k=0$). In particular $\E[Z^2]=1$ and $\E[Z^4]=3$.
+\end{lemma}
+
+\begin{proof}
+All moments are finite, since $\abs z^je^{-z^2/2}$ is integrable. The
+odd moments vanish because $\gamma_1$ is even and $z^{2k+1}$ odd. For
+$k\ge0$, since $\gamma_1'(z)=-z\gamma_1(z)$, an integration by parts on
+$[-R,R]$, letting $R\to\infty$ (the boundary terms
+$\mp R^{2k+1}\gamma_1(\pm R)$ tend to $0$), gives
+\[
+  \E[Z^{2k+2}]=\int_\R z^{2k+1}\bigl(z\gamma_1(z)\bigr)\dd z
+  =\int_\R(2k+1)z^{2k}\gamma_1(z)\dd z=(2k+1)\E[Z^{2k}].
+\]
+With $\E[Z^0]=1$, induction gives the formula.
+\end{proof}
+
 \begin{definition}[Chi-square law]
 \label{gaussian:def:chi-square}
 For $k\ge1$, the \emph{chi-square law with $k$ degrees of freedom},
@@ -462,13 +508,19 @@ For $a>0$ let $g^{(a)}(x)=x^{a-1}e^{-x/2}/(2^a\Gamma(a))$ for $x>0$ and
 $0$ otherwise; it is a probability density (substitute $x=2s$). We show
 that $\chi^2_k$ has the density $g^{(k/2)}$.
 
-\emph{Step 1: $k=1$.} For $x>0$,
-$\Prob(Z_1^2\le x)=\Prob(-\sqrt x\le Z_1\le\sqrt x)=2\int_0^{\sqrt x}
-\gamma_1(t)\dd t$, with $\gamma_1$ the standard normal density.
-Differentiating, $Z_1^2$ has the density
-$2\gamma_1(\sqrt x)\cdot\frac1{2\sqrt x}=(2\pi x)^{-1/2}e^{-x/2}$. This
-is a multiple of $g^{(1/2)}$, and both integrate to $1$, so it is
-$g^{(1/2)}$ (and $\Gamma(\frac12)=\sqrt\pi$).
+\emph{Step 1: $k=1$.} For $x>0$, with $\gamma_1$ the standard normal
+density, evenness and the substitution $t=\sqrt u$, $\dd t=\frac{\dd
+u}{2\sqrt u}$, give
+\[
+  \Prob(Z_1^2\le x)=\Prob(-\sqrt x\le Z_1\le\sqrt x)=2\int_0^{\sqrt x}
+  \gamma_1(t)\dd t=\int_0^x\frac{e^{-u/2}}{\sqrt{2\pi u}}\dd u .
+\]
+Also $\Prob(Z_1^2\le x)=0$ for $x\le0$, as $\Prob(Z_1=0)=0$. So the law
+of $Z_1^2$ and the measure with density $h(u)=(2\pi u)^{-1/2}e^{-u/2}$ on
+$(0,\infty)$ (and $0$ elsewhere) have the same distribution function,
+and they are equal (\cref{vectors:prop:cdf}). The function $h$ is a
+multiple of $g^{(1/2)}$, and both integrate to $1$, so $h=g^{(1/2)}$
+(and $\Gamma(\frac12)=\sqrt\pi$).
 
 \emph{Step 2: sums.} For $a,b>0$ and $x>0$,
 \[
@@ -482,10 +534,9 @@ $g^{(a+b)}$, which is proportional to the same function: they are equal.
 By \cref{vectors:prop:sum} and independence, $Z_1^2+\dots+Z_k^2$ has the
 density $g^{(1/2)}*\dots*g^{(1/2)}=g^{(k/2)}$.
 
-\emph{Step 3: moments.} $\E[Z_1^2]=1$ (\measure{Example~14.4}), and
-the same integration by parts, with $z^3$ in place of $z$, gives
-$\E[Z_1^4]=3\E[Z_1^2]=3$. So $\Var(Z_1^2)=2$; add over the $k$
-independent coordinates.
+\emph{Step 3: moments.} $\E[Z_1^2]=1$ and $\E[Z_1^4]=3$
+(\cref{gaussian:lem:moments}), so $\Var(Z_1^2)=3-1^2=2$;
+add over the $k$ independent coordinates.
 \end{proof}
 
 For $k=2$, $g_2(x)=\frac12e^{-x/2}$: the exponential law of mean $2$, as
@@ -558,7 +609,8 @@ So $Q/(N-1)$ is an unbiased estimator of $\sigma^2$
 (\cref{vectors:exr:quadratic}), and for Gaussian data it carries no
 information about $\bar X$. The independence fails for every other law
 with finite variance; this is a classical characterisation of the
-normal law (due to Geary and to Lukacs), which we do not prove.
+normal law (Geary, 1936, \emph{J. Roy. Statist. Soc. Suppl.} 3; Lukacs,
+1942, \emph{Ann. Math. Statist.} 13), which we do not prove.
 
 \begin{corollary}[Mahalanobis distance]
 \label{gaussian:cor:mahalanobis}
@@ -648,17 +700,20 @@ the law of a vector, prove it for every linear form.
 \end{axis}
 }
 \end{tikzpicture}
-\caption{The central limit theorem in $\R^2$: $500$ samples of
+\caption{The central limit theorem in $\R^2$:
+$\pgfmathprintnumber[precision=0]{\cltn}$ samples of
 $N^{-1/2}\sum_{k\le N}\xi_k$, with
 $\xi=(E_1-1,E_1+E_2-2)$, $E_1,E_2$ independent exponential with mean
 $1$, so that $\Sigma=\bigl(\begin{smallmatrix}1&1\\1&2\end{smallmatrix}
-\bigr)$. The ellipse contains $90\%$ of the limit law
+\bigr)$. The ellipse contains
+$\pgfmathprintnumber[precision=0]{\cltlevel}\%$ of the limit law
 $\Normal(0,\Sigma)$ (\cref{gaussian:cor:mahalanobis}). For $N=1$ the
 cloud is skewed and cut off at $x=-1$; the fraction of points with
 $x<-1$ is $\pgfmathprintnumber[precision=3]{\cltbelowone}$,
 $\pgfmathprintnumber[precision=3]{\cltbelowfour}$ and
 $\pgfmathprintnumber[precision=3]{\cltbelowsixtyfour}$ for
-$N=1,4,64$, against $0.159$ for the limit. Data from
+$N=1,4,64$, against $\Prob(G<-1)=\pgfmathprintnumber[precision=3]%
+{\cltlimit}$ for the limit, $G$ standard normal. Data from
 \texttt{tools/gaussian\_data.py}.}
 \label{gaussian:fig:clt}
 \end{figure}
@@ -770,7 +825,7 @@ independent $\Normal(0,1)$ and independent of $X_1$.
 \begin{enumerate}
   \item Let $Z$ be standard normal and $f\colon\R\to\R$ of class $C^1$
         with $f$ and $f'$ of at most polynomial growth. Show that
-        $\E[Zf(Z)]=\E[f'(Z)]$. Deduce $\E[Z^{2k}]=(2k-1)(2k-3)\cdots1$.
+        $\E[Zf(Z)]=\E[f'(Z)]$, and recover \cref{gaussian:lem:moments}.
   \item Let $X\sim\Normal(0,\Sigma)$ in $\R^n$ and $f\colon\R^n\to\R$ of
         class $C^1$ with $f$ and $\nabla f$ of at most polynomial growth.
         Show that $\E[Xf(X)]=\Sigma\,\E[\nabla f(X)]$.

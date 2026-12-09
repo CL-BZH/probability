@@ -67,7 +67,8 @@ write_macros("vectors-cloud.tex", {
     "cloudangle": np.degrees(np.arctan2(U[1, 0], U[0, 0])),
     "cloudc": c, "cloudaxisone": c * np.sqrt(lam[0]),
     "cloudaxistwo": c * np.sqrt(lam[1]),
-    "cloudinside": np.sum(q <= c * c),
+    "cloudinside": np.sum(q <= c * c), "cloudn": len(x),
+    "cloudprob": 1 - np.exp(-c * c / 2),
     "cloudsxx": S_x[0, 0], "cloudsxy": S_x[0, 1], "cloudsyy": S_x[1, 1],
     "cloudwxx": S_w[0, 0], "cloudwxy": S_w[0, 1], "cloudwyy": S_w[1, 1]})
 

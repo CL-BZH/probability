@@ -45,14 +45,15 @@ $(\R^T,\Borel^T)$ is unique.
 \end{essthm}
 
 \begin{essex}[3]{Standard kernels}{processes:ex:kernels}
-On $\R$, with length scale $\ell>0$ and signal variance $\sigma_f^2$:
-the squared exponential kernel $\sigma_f^2e^{-(s-t)^2/(2\ell^2)}$ (very
-smooth paths); the exponential kernel $\sigma_f^2e^{-\abs{s-t}/\ell}$
-(continuous rough paths, the stationary Ornstein--Uhlenbeck process);
-the periodic kernel $\sigma_f^2\exp(-\frac2{\ell^2}\sin^2\frac{\pi(s-t)}
-p)$; the linear kernel $s\tp t$ and $\phi(s)\tp\Sigma_p\phi(t)$ for a
-feature map $\phi$; the Brownian kernel $\min(s,t)$ on $[0,\infty)$.
-Sums and products of kernels are kernels.
+On $\R$, with length scale $\ell>0$ and signal variance $\sigma_f^2$: the
+squared exponential kernel $\sigma_f^2e^{-(s-t)^2/(2\ell^2)}$ (very smooth
+paths); the exponential kernel $\sigma_f^2e^{-\abs{s-t}/\ell}$ (continuous
+rough paths, the stationary Ornstein--Uhlenbeck process); the periodic
+kernel $\sigma_f^2\exp(-\frac2{\ell^2}\sin^2\frac{\pi(s-t)} p)$, the squared
+exponential kernel composed with $t\mapsto(\cos\frac{2\pi t}p,\sin\frac{2\pi
+t}p)$, for which $X_{t+p}=X_t$ almost surely; the linear kernel $s\tp t$ and
+$\phi(s)\tp\Sigma_p\phi(t)$ for a feature map $\phi$; the Brownian kernel
+$\min(s,t)$ on $[0,\infty)$. Sums and products of kernels are kernels.
 \end{essex}
 
 \begin{essthm}[2]{Mean-square continuity}{processes:prop:ms-continuity}
@@ -82,7 +83,8 @@ of test points are jointly Gaussian with
   \hat m(t)=k(t)\tp K_\sigma^{-1}y,\qquad
   \hat k(s,t)=k(s,t)-k(s)\tp K_\sigma^{-1}k(t):
 \]
-the posterior is $\mathrm{GP}(\hat m,\hat k)$. The posterior variance
+$\hat k$ is a positive semidefinite kernel and the posterior is
+$\mathrm{GP}(\hat m,\hat k)$. The posterior variance
 does not depend on $y$, and the mean is the kernel ridge regression
 estimator with regularisation $\sigma^2$.
 \end{essthm}
@@ -101,19 +103,22 @@ With the linear kernel $k(s,t)=s\tp\Sigma_pt$ on $\R^d$ and inputs the
 rows of $A\in\R^{n\times d}$, the posterior mean is linear, $\hat
 m(t)=t\tp\hat w$ with $\hat w=(A\tp A+\sigma^2\Sigma_p^{-1})^{-1}A\tp y$
 when $\Sigma_p$ is invertible: ridge regression. The function-space and
-weight-space formulas agree (\exr{processes:exr:blr}).
+weight-space formulas agree by the identity
+$\Sigma_pA\tp(A\Sigma_pA\tp+\sigma^2I)^{-1}=(A\tp A+\sigma^2
+\Sigma_p^{-1})^{-1}A\tp$.
 \end{essex}
 
 \begin{essthm}[2]{Marginal likelihood and Occam's razor}{processes:prop:occam}
 In the regression model of \bk{processes:thm:regression}, with kernel
-hyperparameters $\theta$, $Y\sim\Normal(0,K_\sigma)$ and the log
-marginal likelihood is $\log p(y\cond\theta)=-\frac12y\tp K_\sigma^{-1}y
+hyperparameters $\theta$, $Y\sim\Normal(0,K_\sigma)$ and the log marginal
+likelihood is $\log p(y\cond\theta)=-\frac12y\tp K_\sigma^{-1}y
 -\frac12\log\det K_\sigma-\frac n2\log(2\pi)$: data fit plus complexity.
 With $K_\sigma=\sum_i\lambda_iu_iu_i\tp$, it is $-\frac12\sum_i((u_i\tp
-y)^2/\lambda_i+\log\lambda_i)$ up to a constant, and the $i$-th term is
-largest at $\lambda_i=(u_i\tp y)^2$: variance should be put where the
-data are. It is maximised over $\theta$ by gradient ascent
-(\exr{processes:exr:gradient}).
+y)^2/\lambda_i+\log\lambda_i)$ up to a constant, and, as a function of
+$\lambda_i$ alone, the $i$-th term is largest at $\lambda_i=(u_i\tp y)^2$
+when this is positive (decreasing in $\lambda_i$ when it is $0$): variance
+should be put where the data are. It is maximised over $\theta$ by gradient
+ascent (\exr{processes:exr:gradient}).
 \end{essthm}
 
 \begin{essmethod}[3]{do Gaussian process regression}
@@ -127,8 +132,9 @@ Data $(x_i,y_i)_{i\le n}$ with Gaussian noise of variance $\sigma^2$.
         y$; predict $\hat m(t)=k(t)\tp\alpha$ and $\hat k(t,t)$
         (\bk{processes:thm:regression}).
   \item Report the mean with bands of two posterior standard deviations;
-        the cost is $O(n^3)$ once, then $O(n)$ per test point for the
-        mean.
+        the cost is $O(n^3)$ once, then $O(n)$ kernel evaluations and
+        operations per test point for the mean and $O(n^2)$ for the
+        variance (a triangular solve with the Cholesky factor).
 \end{steps}
 \end{essmethod}
 
@@ -138,13 +144,17 @@ Data $(x_i,y_i)_{i\le n}$ with Gaussian noise of variance $\sigma^2$.
         uniform on $[0,1]$, $X_t=0$ and $Y_t=\ind_{\{t=U\}}$ have the same
         finite-dimensional laws, all paths of $X$ are continuous and none
         of $Y$ is (\exr{processes:exr:modification}).
-  \item Mean-square continuity is not path continuity: white noise,
-        $k(s,t)=\ind_{s=t}$, is not even mean-square continuous
-        (\exr{processes:exr:white}); continuity of the paths needs a
-        separate argument (Kolmogorov's criterion, Chapter~\bk{ch:brownian}).
-  \item The paths of $\mathrm{GP}(0,k)$ are almost surely not in the
-        reproducing kernel Hilbert space of $k$ when it is
-        infinite-dimensional, although the posterior mean is.
+  \item Mean-square continuity is not path continuity: $Y_t=
+        \ind_{\{t=U\}}$ above has $\E(Y_s-Y_t)^2=0$ for all $s,t$, and
+        no continuous path. Continuity of the paths needs a separate
+        argument (Kolmogorov's criterion, Chapter~\bk{ch:brownian}).
+  \item White noise, $k(s,t)=\ind_{s=t}$, is not even mean-square
+        continuous (\exr{processes:exr:white}).
+  \item For a continuous kernel on a separable metric space, the paths
+        of a measurable version of $\mathrm{GP}(0,k)$ are almost surely
+        not in the reproducing kernel Hilbert space of $k$ when it is
+        infinite-dimensional (Driscoll's zero--one law), although the
+        posterior mean is.
 \end{tight}
 \end{esspitfall}
 
@@ -152,8 +162,9 @@ Data $(x_i,y_i)_{i\le n}$ with Gaussian noise of variance $\sigma^2$.
 \begin{tight}
   \item \exr{processes:exr:sum}: independent processes add their kernels;
         posterior of one component of an additive model (\stars{2}).
-  \item \exr{processes:exr:periodic}: kernels composed with a map are
-        kernels; the periodic kernel (\stars{2}).
+  \item \exr{processes:exr:periodic}: a stationary process satisfies
+        $X_{t+p}=X_t$ almost surely if and only if $\kappa(p)=\kappa(0)$;
+        locally periodic kernels (\stars{2}).
   \item \exr{processes:exr:bridge}: the Brownian bridge is Brownian
         motion conditioned on $B_1=0$ (\stars{2}).
   \item \exr{processes:exr:interpolation}: as $\sigma\to0$ the posterior

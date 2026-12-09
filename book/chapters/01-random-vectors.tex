@@ -100,7 +100,8 @@ $(-\infty,x]$ are equal. In particular $F_X=F_Y$ implies $X\eqd Y$.
 \begin{proof}
 The orthants form a $\pi$-system:
 $(-\infty,x]\cap(-\infty,y]=(-\infty,x\wedge y]$, with $x\wedge y$ the
-coordinatewise minimum. Two probability measures that agree on a
+coordinatewise minimum, and the orthants $(-\infty,(k,\dots,k)]$,
+$k\in\N$, increase to $\R^n$. Two finite measures that agree on such a
 $\pi$-system agree on the $\sigma$-algebra it generates
 (\measure{Theorem~4.16}), so it suffices to show that the orthants
 generate $\Borel(\R^n)$. Let $\mathcal A$ be the $\sigma$-algebra they
@@ -112,9 +113,11 @@ $x^{(k)}_i=b$ and $x^{(k)}_j=k$ for $j\ne i$; so it is in $\mathcal A$.
 
 \emph{Step 2: boxes.} A box $\prod_i(a_i,b_i]$ is the intersection over
 $i$ of the slabs $\{y:y_i\le b_i\}\setminus\{y:y_i\le a_i\}$, hence in
-$\mathcal A$. The boxes generate $\Borel(\R^n)$ (every open set is a
-countable union of boxes with rational corners, see
-\measure{Proposition~8.3}), so $\mathcal A=\Borel(\R^n)$.
+$\mathcal A$. Every open set $O\subset\R^n$ is the union of the boxes
+$\prod_i(a_i,b_i]$ with rational corners contained in $O$: for $x\in O$,
+take $r>0$ with the cube of centre $x$ and side $2r$ inside $O$, and
+rational $a_i\in(x_i-r,x_i)$, $b_i\in[x_i,x_i+r)$. There are countably
+many such boxes, so $O\in\mathcal A$, and $\mathcal A=\Borel(\R^n)$.
 \end{proof}
 
 \paragraph{Densities.} A random vector $X$ \emph{has the density} $p$ if
@@ -152,21 +155,69 @@ z\bigr)\dd y$, and $q$ is Borel by the same theorem.
 $\pi$-systems generating $\sigma(Y)$ and $\sigma(Z)$, so independence
 means $\Prob((Y,Z)\in A\times B)=\Prob_Y(A)\Prob_Z(B)$ for all such $A,B$
 (\measure{Proposition~13.5}). The rectangles $A\times B$ form a
-$\pi$-system generating $\Borel(\R^{k+l})$, and $\Prob_Y\otimes\Prob_Z$ is
-the measure that gives $A\times B$ the mass $\Prob_Y(A)\Prob_Z(B)$; by
+$\pi$-system generating $\Borel(\R^{k+l})$ (\measure{Proposition~8.3})
+and containing $\R^{k+l}$, and $\Prob_Y\otimes\Prob_Z$ is the measure
+that gives $A\times B$ the mass $\Prob_Y(A)\Prob_Z(B)$; by
 \measure{Theorem~4.16} the condition says exactly that
 $\Prob_{(Y,Z)}=\Prob_Y\otimes\Prob_Z$.
 
-(iii) By Tonelli, the measure with density $p(y)q(z)$ gives the
-rectangle $A\times B$ the mass $\int_Ap\cdot\int_Bq$, which is
+(iii) By Tonelli, the measure with density $p_Y(y)p_Z(z)$ gives the
+rectangle $A\times B$ the mass $\int_Ap_Y\cdot\int_Bp_Z$, which is
 $\Prob_Y(A)\Prob_Z(B)$; so it is $\Prob_Y\otimes\Prob_Z$. Conclude with
 (ii).
 \end{proof}
 
-Applied repeatedly, (iii) shows that $X_1,\dots,X_n$ with densities
-$p_1,\dots,p_n$ are independent if and only if $X$ has the density
-$p_1(x_1)\cdots p_n(x_n)$. A vector of $n$ independent standard normal
-variables, which has the density
+For more than two blocks, independence can be checked one block at a
+time.
+
+\begin{lemma}[Grouping]
+\label{vectors:lem:grouping}
+Let $X_1,\dots,X_n$ be random vectors, $n\ge2$, and
+$X'=(X_1,\dots,X_{n-1})$. Then $X_1,\dots,X_n$ are independent if and
+only if $X_1,\dots,X_{n-1}$ are independent and $X'$ is independent of
+$X_n$.
+\end{lemma}
+
+\begin{proof}
+Independence of $X_1,\dots,X_n$ means
+$\Prob(\bigcap_{i\le n}\{X_i\in A_i\})=\prod_{i\le n}\Prob(X_i\in A_i)$
+for all Borel sets $A_i$ (\measure{Definition~13.4}; taking $A_i$ the
+whole space removes the index $i$). If it holds, then
+$X_1,\dots,X_{n-1}$ are independent, and the events
+$\{X'\in A_1\times\dots\times A_{n-1}\}$, which form a $\pi$-system
+generating $\sigma(X')$ (the boxes $A_1\times\dots\times A_{n-1}$
+generate the Borel sets, \measure{Proposition~8.3}), are independent of
+the events $\{X_n\in A_n\}$; so $\sigma(X')$ and $\sigma(X_n)$ are
+independent (\measure{Proposition~13.5}). Conversely,
+$\Prob(\bigcap_{i\le n}\{X_i\in A_i\})=\Prob(X'\in A_1\times\dots\times
+A_{n-1})\Prob(X_n\in A_n)$, and the first factor is
+$\prod_{i<n}\Prob(X_i\in A_i)$.
+\end{proof}
+
+\begin{corollary}[Independence with densities]
+\label{vectors:cor:densities}
+Let $X_1,\dots,X_n$ be random vectors with densities $p_1,\dots,p_n$.
+They are independent if and only if $X=(X_1,\dots,X_n)$ has the
+density $p_1(x_1)\cdots p_n(x_n)$.
+\end{corollary}
+
+\begin{proof}
+By induction on $n$; $n=1$ is empty and $n=2$ is
+\cref{vectors:prop:marginal}(iii). Let $n\ge3$ and
+$X'=(X_1,\dots,X_{n-1})$. If the $X_i$ are independent, then by
+\cref{vectors:lem:grouping} and induction $X'$ has the density
+$p'(x')=\prod_{i<n}p_i(x_i)$ and is independent of $X_n$, so $X$ has the
+density $p'(x')p_n(x_n)$ by \cref{vectors:prop:marginal}(iii).
+Conversely, if $X$ has the density $\prod_ip_i(x_i)$, then by
+\cref{vectors:prop:marginal}(i) and Tonelli $X'$ has the density
+$\prod_{i<n}p_i(x_i)\int p_n=\prod_{i<n}p_i(x_i)$, so
+$X_1,\dots,X_{n-1}$ are independent by induction, and $X'$ is
+independent of $X_n$ by \cref{vectors:prop:marginal}(iii); conclude with
+\cref{vectors:lem:grouping}.
+\end{proof}
+
+A vector of $n$ independent standard normal variables, which has the
+density
 \[
   \gamma_n(x)=(2\pi)^{-n/2}e^{-\norm x^2/2},
 \]
@@ -287,11 +338,12 @@ $\Ker\Sigma$, that is $X-m\in\Img\Sigma$.
 \emph{Step 2: no density.} If $\Sigma$ is singular, $\Img\Sigma$ is
 contained in a hyperplane $H=\{x:u\tp x=0\}$ with $u\ne0$. Choose an
 invertible linear map $T$ sending the coordinate hyperplane
-$H_0=\R^{n-1}\times\{0\}$ onto $H$. By Tonelli,
-$m(H_0)=\int_{\R^{n-1}}m^1(\{0\})\dd x'=0$, so
-$m(H)=\abs{\det T}\,m(H_0)=0$ (\measure{Theorem~8.15}), and $m(m+H)=0$
-by translation invariance. A vector with a density gives this null set
-probability $0$, whereas $\Prob(X\in m+H)=1$ by Step 1.
+$H_0=\R^{n-1}\times\{0\}$ onto $H$. Write $\lambda_n$ for Lebesgue measure
+on $\R^n$ in this step, $m$ being the mean. By Tonelli,
+$\lambda_n(H_0)=\int_{\R^{n-1}}\lambda_1(\{0\})\dd x'=0$, so
+$\lambda_n(H)=\abs{\det T}\,\lambda_n(H_0)=0$ (\measure{Theorem~8.15}), and
+$\lambda_n(m+H)=0$ by translation invariance. A vector with a density gives
+this null set probability $0$, whereas $\Prob(X\in m+H)=1$ by Step 1.
 
 (iv) Let $\Sigma\psd0$. By the spectral theorem it has a positive
 semidefinite square root $\Sigma^{1/2}$, symmetric with
@@ -381,7 +433,8 @@ vector $W$, for instance a standard Gaussian one, and return $m+LW$.
     [radius=\cloudc];
 \end{axis}
 \end{tikzpicture}
-\caption{Left: $400$ samples of $X=m+LZ$, with $m=(1,0.5)$,
+\caption{Left: $\pgfmathprintnumber[precision=0]{\cloudn}$ samples of
+$X=m+LZ$, with $m=(1,0.5)$,
 $\Sigma=LL\tp=\bigl(\begin{smallmatrix}2&1.2\\1.2&1\end{smallmatrix}
 \bigr)$, $L$ its Cholesky factor and $Z$ standard Gaussian. The
 eigenvalues of $\Sigma$ are $\pgfmathprintnumber[precision=1]%
@@ -390,9 +443,12 @@ the arrows are the eigenvectors scaled by $\sqrt{\lambda_i}$, the
 standard deviations along them, and the ellipse is
 $(x-m)\tp\Sigma^{-1}(x-m)=\pgfmathprintnumber[precision=0]{\cloudc}^2$.
 Right: the whitened points, for which the ellipse becomes the circle of
-radius $2$. It contains $\pgfmathprintnumber[precision=0]{\cloudinside}$
-of the $400$ points; for a Gaussian vector the expected fraction is
-$\Prob(\norm Z^2\le4)=1-e^{-2}\approx0.865$ (\cref{vectors:ex:polar}).
+radius $c=\pgfmathprintnumber[precision=0]{\cloudc}$. It contains
+$\pgfmathprintnumber[precision=0]{\cloudinside}$ of the
+$\pgfmathprintnumber[precision=0]{\cloudn}$ points; for a Gaussian
+vector the expected fraction is $\Prob(\norm Z^2\le c^2)=1-e^{-c^2/2}
+\approx\pgfmathprintnumber[precision=3]{\cloudprob}$
+(\cref{vectors:ex:polar}).
 The sample covariance of the whitened points is
 $\bigl(\begin{smallmatrix}\pgfmathprintnumber[precision=2]{\cloudwxx}&
 \pgfmathprintnumber[precision=2]{\cloudwxy}\\
@@ -882,7 +938,11 @@ forms.
 \Cref{vectors:cor:independence} needs the joint characteristic function
 $\varphi_{(Y,Z)}(v,w)$ for \emph{all} pairs $(v,w)$. The identity
 $\varphi_{Y+Z}=\varphi_Y\varphi_Z$, which only involves the pairs $v=w$,
-does not imply independence: see \cref{vectors:exr:cauchy-cf}.
+does not imply independence. If $Y$ is standard Cauchy, with the
+characteristic function $e^{-\abs t}$ (Grimmett--Stirzaker,
+Example~5.8.4), and $Z=Y$, then $\varphi_{Y+Z}(t)=\varphi_Y(2t)=
+e^{-2\abs t}=\varphi_Y(t)\varphi_Z(t)$, although $Y$ and $Z$ are as
+dependent as can be (\cref{vectors:exr:cauchy-cf}).
 \end{pitfall}
 
 % =====================================================================
@@ -922,13 +982,43 @@ $y\in\R^l$. The value of $h$ on the null set $\{q(Y)\in\{0,\infty\}\}$
 does not affect $h(Y)$ as a version of the conditional expectation.
 \end{proof}
 
-\paragraph{Bayes' formula.} Exchanging the roles of $X$ and $Y$, if $X$
-has the density $p$, then $r(x,y)=p(x)r(y\cond x)$ for almost every
-$(x,y)$, and for almost every $y$ (in particular $0<q(y)<\infty$), for
-almost every $x$,
-\[
-  r(x\cond y)=\frac{p(x)\,r(y\cond x)}{\int p(x')\,r(y\cond x')\dd x'}.
-\]
+\paragraph{Bayes' formula.} Exchanging the roles of $X$ and $Y$, let
+$p(x)=\int r(x,y)\dd y$ be the density of $X$ and $r(y\cond x)$ the
+conditional density of $Y$ given $X=x$, defined in the same way.
+
+\begin{proposition}[Bayes' formula]
+\label{vectors:prop:bayes}
+\leavevmode
+\begin{enumerate}
+  \item $r(x,y)=p(x)\,r(y\cond x)$ for almost every $(x,y)$.
+  \item For almost every $y$ with $q(y)>0$, a set of $y$ of probability
+        $1$ under the law of $Y$, $q(y)=\int p(x')\,r(y\cond x')\dd x'
+        \in(0,\infty)$, and for almost every $x$,
+        \[
+          r(x\cond y)=\frac{p(x)\,r(y\cond x)}{\int p(x')\,
+          r(y\cond x')\dd x'}.
+        \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) Where $0<p(x)<\infty$, $p(x)r(y\cond x)=r(x,y)$ by definition. The
+set $\{p=\infty\}$ is Lebesgue-null since $\int p=1$, so
+$\{p=\infty\}\times\R^l$ is null (Tonelli). On $\{p=0\}$,
+$p(x)r(y\cond x)=0$, and $\int_{\{p=0\}}\bigl(\int r(x,y)\dd y\bigr)\dd
+x=\int_{\{p=0\}}p=0$, so $r=0$ almost everywhere on
+$\{p=0\}\times\R^l$.
+
+(ii) Let $N$ be the null set where (i) fails. By Tonelli,
+$\int\bigl(\int\ind_N(x,y)\dd x\bigr)\dd y=0$, so for almost every $y$
+the section $\{x:(x,y)\in N\}$ is null, and then
+$q(y)=\int r(x,y)\dd x=\int p(x')r(y\cond x')\dd x'$. Also $q<\infty$
+almost everywhere since $\int q=1$. For such a $y$ with $q(y)>0$,
+$r(x\cond y)=r(x,y)/q(y)=p(x)r(y\cond x)/q(y)$ for almost every $x$.
+Finally $\Prob(q(Y)=0)=\int_{\{q=0\}}q=0$, and a Lebesgue-null set of
+$y$ has probability $0$ under the law of $Y$, which has a density.
+\end{proof}
+
 A Bayesian model is usually specified in this order: a \emph{prior}
 density $p$ for $X$, and a \emph{likelihood} $\ell(y\cond x)$, a Borel
 function of $(x,y)$ that is a probability density in $y$ for each $x$.
@@ -943,13 +1033,22 @@ it.
 \label{vectors:ex:posterior}
 Let $X$ be standard normal, and given $X=x$ let $Y$ be normal with mean
 $x^2$ and standard deviation $s=\frac12$: $Y=X^2+sW$ with $W$ standard
-normal and independent of $X$. The posterior is
+normal and independent of $X$. The map $g(x,w)=(x,x^2+sw)$ is a $C^1$
+diffeomorphism of $\R^2$, with inverse $(x,y)\mapsto(x,(y-x^2)/s)$ and
+Jacobian determinant $s$, and $(X,W)$ has the density
+$\gamma_1(x)\gamma_1(w)$ (\cref{vectors:prop:marginal}(iii)). By
+\cref{vectors:thm:diffeo}, $(X,Y)=g(X,W)$ has the density
+$r(x,y)=\gamma_1(x)\gamma_1((y-x^2)/s)/s$, so the posterior is
 \[
   r(x\cond y)\propto\exp\Bigl(-\frac{x^2}2-\frac{(y-x^2)^2}{2s^2}\Bigr).
 \]
-It is even in $x$, since the observation only reveals $X^2$. For $y$
-small or negative it has a single mode at $0$; for larger $y$ it has two
-modes near $\pm\sqrt y$, and almost no mass in between
+It is even in $x$, since the observation only reveals $X^2$. The
+derivative of the exponent is $x\bigl(-1+2(y-x^2)/s^2\bigr)$, which
+vanishes at $0$ and, when $y>s^2/2$, at $\pm\sqrt{y-s^2/2}$. So for
+$y\le s^2/2=\frac18$ the posterior has a single mode, at $0$ (the
+exponent increases on $(-\infty,0]$ and decreases on $[0,\infty)$); for
+$y>\frac18$ it has two, at $\pm\sqrt{y-\frac18}$, and $0$ is a local
+minimum, with almost no mass around it when $y$ is large
 (\cref{vectors:fig:posterior}). By symmetry $\E[X\mid Y]=0$: the
 posterior mean is a value of $X$ that the posterior considers very
 unlikely. A single number cannot summarise a multimodal posterior.
@@ -1212,12 +1311,11 @@ uniform on $(-\pi,\pi)$.}
 
 \begin{exercise}[A factorisation that does not mean independence]
 \label{vectors:exr:cauchy-cf}
-The standard Cauchy law of \cref{vectors:exr:cauchy} has the
-characteristic function $e^{-\abs t}$ (we take this as known). Let $X$
-be standard Cauchy and $Y=X$. Show that
-$\varphi_{X+Y}=\varphi_X\varphi_Y$, although $X$ and $Y$ are not
-independent. Which pairs $(v,w)$ violate the criterion of
-\cref{vectors:cor:independence}?
+The standard Cauchy law of \cref{vectors:exr:cauchy} has the characteristic
+function $e^{-\abs t}$ (Grimmett--Stirzaker, Example~5.8.4). Let $X$ be
+standard Cauchy and $Y=X$. Show that $\varphi_{X+Y}=\varphi_X\varphi_Y$,
+although $X$ and $Y$ are not independent. Which pairs $(v,w)$ violate the
+criterion of \cref{vectors:cor:independence}?
 \end{exercise}
 
 \begin{exercise}[A scale mixture of Gaussians]

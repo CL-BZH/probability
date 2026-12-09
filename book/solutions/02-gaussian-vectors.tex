@@ -28,16 +28,21 @@ Gaussian vector.
 
 % ---------------------------------------------------------------------
 \solution{gaussian:exr:tangent}
-Take $m=0$ and write $Q(x,y)=(x,y)\Sigma^{-1}(x,y)\tp$. The density of
-$(X,Y)$ is $C\,e^{-Q/2}$, and also the product of the density of $X$,
-$C_1e^{-x^2/(2\sigma_X^2)}$, and of the conditional density of $Y$ given
-$X=x$, which is $\Normal(\hat y(x),S)$ by
-Theorem~\ref*{book-gaussian:thm:conditioning} with
-$\hat y(x)=\rho\frac{\sigma_Y}{\sigma_X}x$ and $S=\sigma_Y^2(1-\rho^2)$.
-Comparing the exponents (two quadratic forms that differ by a constant
-and both vanish at $0$ are equal),
+Take $m=0$ and write $Q(x,y)=(x,y)\Sigma^{-1}(x,y)\tp$, so that the
+ellipses are $\{Q=c^2\}$. With
+$\Sigma=\bigl(\begin{smallmatrix}\sigma_X^2&\rho\sigma_X\sigma_Y\\
+\rho\sigma_X\sigma_Y&\sigma_Y^2\end{smallmatrix}\bigr)$, of determinant
+$D=\sigma_X^2\sigma_Y^2(1-\rho^2)>0$,
+$\Sigma^{-1}=D^{-1}\bigl(\begin{smallmatrix}\sigma_Y^2&
+-\rho\sigma_X\sigma_Y\\-\rho\sigma_X\sigma_Y&\sigma_X^2
+\end{smallmatrix}\bigr)$ and
+$Q(x,y)=D^{-1}(\sigma_Y^2x^2-2\rho\sigma_X\sigma_Yxy+\sigma_X^2y^2)$.
+Let $\hat y(x)=\rho\frac{\sigma_Y}{\sigma_X}x$, the regression line, and
+$S=\sigma_Y^2(1-\rho^2)$. Expanding,
 \[
-  Q(x,y)=\frac{x^2}{\sigma_X^2}+\frac{(y-\hat y(x))^2}{S}.
+  \frac{x^2}{\sigma_X^2}+\frac{(y-\hat y(x))^2}{S}
+  =\frac{\sigma_Y^2(1-\rho^2)x^2+\sigma_X^2y^2-2\rho\sigma_X\sigma_Yxy
+  +\rho^2\sigma_Y^2x^2}{D}=Q(x,y).
 \]
 On the ellipse $Q=c^2$, $x^2\le c^2\sigma_X^2$, with equality exactly at
 the two points $x=\pm c\sigma_X$, $y=\hat y(x)$. These are the points of
@@ -109,7 +114,13 @@ $(X_1,\eps)$, $X$ has the density proportional to
 \]
 Expanding, the only products of different coordinates are the
 $-2ax_tx_{t-1}$: $\Lambda$ is tridiagonal, with $\Lambda_{t,t-1}=-a$,
-$\Lambda_{11}=\Lambda_{nn}=1$ and $\Lambda_{tt}=1+a^2$ otherwise.
+$\Lambda_{11}=\Lambda_{nn}=1$ and $\Lambda_{tt}=1+a^2$ otherwise. This
+$\Lambda$ is the precision matrix $\Sigma^{-1}$: $X\sim\Normal(0,\Sigma)$
+with $\Sigma$ invertible (a density exists) has a density proportional
+to $\exp(-\frac12x\tp\Sigma^{-1}x)$, so the two quadratic forms differ by
+a constant (take logarithms; densities agree almost everywhere, hence
+everywhere for these continuous functions), which is $0$ at $x=0$; and
+a symmetric matrix is determined by its quadratic form (polarisation).
 
 (iii) By Proposition~\ref*{book-gaussian:prop:precision}, for $1<t<n$
 the conditional mean of $X_t$ given all the other coordinates is

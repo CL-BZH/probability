@@ -100,6 +100,7 @@ write_table("processes-post.dat", ["t", "mean", "lo", "hi", "s1", "s2"],
 i_mid = np.argmin(np.abs(t - 2.5))
 write_macros("processes.tex", {
     "gpbestell": best, "gpbestml": ml[:, 0].max(),
+    "gpbestfitell": ells[np.argmax(ml[:, 1])],
     "gpsdmid": sd[i_mid], "gpsdend": sd[-1], "gpnoise": sigma})
 print("best length scale %.3f, log ML %.3f, sd(2.5) %.3f, sd(5) %.3f"
       % (best, ml[:, 0].max(), sd[i_mid], sd[-1]))
