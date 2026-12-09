@@ -1,15 +1,567 @@
-% Chapter 18: Diffusion Models (plan)
+% Chapter 18: Diffusion Models
 \chapter{Diffusion Models}
 \label{ch:diffusion}
 \chaptersubtitle{Generating data by reversing a noising process}
 
-\begin{chapterplan}
+\begin{chapterintro}
+Take a data distribution $p_0$ on $\R^n$, images for instance, and add
+Gaussian noise gradually, by a linear SDE, until nothing but noise is
+left. The noising is easy: its transitions are Gaussian
+(\cref{ch:sde}). The remarkable fact is that the reversed process is
+again a diffusion, whose drift involves one unknown function, the
+\emph{score} $\nabla\log p_t$ of the noisy marginals. The score can be
+learned by regression: predict the noise that was added to a data point
+from the noisy point. Then running the reversed SDE, or a deterministic
+ODE with the same marginals, from pure noise generates new samples.
+This chapter assembles the tools of Part~V into this method: Gaussian
+transitions of linear SDEs, the Fokker--Planck equation, conditional
+expectations as projections, and Girsanov's theorem for the training
+objective.
+
+You will learn:
 \begin{itemize}
-  \item The forward noising SDE and its Gaussian transition laws.
-  \item Anderson's time reversal of a diffusion and the score function.
-  \item Score matching: denoising and sliced versions.
-  \item The probability flow ODE and its link with normalising flows
-        (\emph{Advanced Calculus for Machine Learning}, Chapter~26).
-  \item Discretisation and the denoising diffusion probabilistic model.
+  \item the forward noising processes and their Gaussian transitions;
+  \item the score, Tweedie's formula, and the time reversal of a
+        diffusion;
+  \item the probability flow ODE, which transports the same marginals
+        deterministically;
+  \item score matching: explicit, implicit, sliced and denoising, and
+        why denoising works;
+  \item the bound on the divergence between data and model, and the
+        discrete-time model (DDPM) with its sampler.
 \end{itemize}
-\end{chapterplan}
+\prerequisites{\cref{ch:ito,ch:sde}; conditional expectation as an
+orthogonal projection (\measure{Theorem~15.3}); the Kullback--Leibler
+divergence (\cref{ch:entropy}); flows and the transport of densities
+(\acml{Theorem~26.18}).}
+\end{chapterintro}
+
+\input{figures/diffusion}%
+
+% =====================================================================
+\section{Noising processes}
+\label{diffusion:sec:forward}
+% =====================================================================
+
+\begin{proposition}[Variance-preserving process]
+\label{diffusion:prop:vp}
+Let $\beta:[0,T]\to(0,\infty)$ be continuous, $X_0\sim p_0$ with
+$\E\norm{X_0}^2<\infty$ independent of a Brownian motion $B$ in $\R^n$,
+and
+\[
+  \dd X_t=-\tfrac12\beta(t)X_t\dd t+\sqrt{\beta(t)}\dd B_t .
+\]
+With $\alpha_t=\exp(-\frac12\int_0^t\beta)$ and $\sigma_t^2=1-\alpha_t^2$,
+\[
+  X_t=\alpha_tX_0+\sigma_tZ_t,\qquad Z_t\sim\Normal(0,I_n)\text{
+  independent of }X_0 .
+\]
+\end{proposition}
+
+\begin{proof}
+The equation has Lipschitz coefficients (time-dependent, which changes
+nothing in \cref{sde:thm:existence}). By Itô's formula with the
+deterministic factor $\alpha_t^{-1}$, whose derivative is
+$\frac12\beta(t)\alpha_t^{-1}$,
+$\dd(\alpha_t^{-1}X_t)=\alpha_t^{-1}\sqrt{\beta(t)}\dd B_t$, so
+$X_t=\alpha_tX_0+\alpha_t\int_0^t\alpha_s^{-1}\sqrt{\beta(s)}\dd B_s$. The
+integral is independent of $X_0$ and centred Gaussian with covariance
+$\int_0^t\beta(s)\alpha_s^{-2}\dd s\,I_n=(\alpha_t^{-2}-1)I_n$
+(\cref{ito:prop:wiener}), as $\frac{\dd}{\dd s}\alpha_s^{-2}=\beta(s)
+\alpha_s^{-2}$. Multiplying by $\alpha_t^2$ gives the variance
+$1-\alpha_t^2$.
+\end{proof}
+
+If $\Cov X_0=I_n$, then $\Cov X_t=I_n$ for all $t$, whence the name. As
+$\int_0^T\beta\to\infty$, $\alpha_T\to0$ and the law of $X_T$ approaches
+$\Normal(0,I_n)$ whatever $p_0$ (\cref{diffusion:exr:forgetting}). The
+\emph{variance-exploding} process $\dd X=g(t)\dd B$ gives instead
+$X_t=X_0+\sigma_tZ$ with $\sigma_t^2=\int_0^tg^2$
+(\cref{diffusion:exr:ve}). In both cases $X_t=\alpha_tX_0+\sigma_tZ$, and
+the marginal law $p_t$ of $X_t$ has the density
+\[
+  p_t(x)=\int\varphi_{\sigma_t}(x-\alpha_tx_0)\,p_0(\dd x_0),\qquad
+  \varphi_\sigma(u)=(2\pi\sigma^2)^{-n/2}e^{-\norm u^2/(2\sigma^2)},
+\]
+for $t>0$: a Gaussian smoothing of a scaled copy of $p_0$. It is
+positive and infinitely differentiable even if $p_0$ is concentrated on
+a low-dimensional set or on finitely many training points
+(\cref{diffusion:fig:density}). Throughout, $p_0$ is a probability
+measure with finite second moment, and $p_t$, for $t>0$, this density.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=10cm, height=5.2cm, xmin=-3.5, xmax=3.5, ymin=0,
+    ymax=0.9, xlabel={$x$}, tick label style={font=\scriptsize},
+    label style={font=\small},
+    legend style={font=\scriptsize, draw=none, fill=none},
+    legend pos=north west]
+  \addplot[black, thick] table[x=x, y=p0] {figures/diffusion-density.dat};
+  \addlegendentry{$t=0$}
+  \addplot[bookaccent, thick] table[x=x, y=p1]
+    {figures/diffusion-density.dat};
+  \addlegendentry{$t=0.1$}
+  \addplot[bookexample, thick] table[x=x, y=p2]
+    {figures/diffusion-density.dat};
+  \addlegendentry{$t=0.2$}
+  \addplot[bookdef, thick] table[x=x, y=p3]
+    {figures/diffusion-density.dat};
+  \addlegendentry{$t=0.3$}
+  \addplot[bookpitfall, thick, dashed] table[x=x, y=p10]
+    {figures/diffusion-density.dat};
+  \addlegendentry{$t=1$}
+\end{axis}
+\end{tikzpicture}
+\caption{The marginals $p_t$ of the variance-preserving process with
+$\beta(t)=0.1+19.9t$ on $[0,1]$, for data $p_0=0.3\,\Normal(-2,0.3^2)+
+0.5\,\Normal(0.5,0.5^2)+0.2\,\Normal(2.5,0.25^2)$. The modes merge and
+move to $0$; at $t=1$, $\alpha_1\approx
+\pgfmathprintnumber[precision=4]{\alphaone}$ and $p_1$ is
+indistinguishable from $\Normal(0,1)$. Data from
+\texttt{tools/diffusion\_data.py}.}
+\label{diffusion:fig:density}
+\end{figure}
+
+% =====================================================================
+\section{The score and the reversed process}
+\label{diffusion:sec:reversal}
+% =====================================================================
+
+The \emph{score} of a positive differentiable density $p$ is
+$\nabla\log p=\nabla p/p$, a vector field pointing towards higher
+density; it does not depend on the normalising constant of $p$.
+
+\begin{proposition}[Tweedie's formula]
+\label{diffusion:prop:tweedie}
+With $X_t=\alpha_tX_0+\sigma_tZ$ as above and $t>0$, for every $x$,
+\[
+  \nabla\log p_t(x)=-\frac1{\sigma_t}\E[Z\cond X_t=x],\qquad
+  \E[X_0\cond X_t=x]=\frac{x+\sigma_t^2\nabla\log p_t(x)}{\alpha_t} .
+\]
+\end{proposition}
+
+\begin{proof}
+Differentiating under the integral sign (\measure{Theorem~6.21}; the
+derivative of $\varphi_\sigma$ is bounded),
+$\nabla p_t(x)=\int-\frac{x-\alpha_tx_0}{\sigma_t^2}\varphi_{\sigma_t}
+(x-\alpha_tx_0)\,p_0(\dd x_0)$. Given $X_t=x$, $X_0$ has the law
+$\varphi_{\sigma_t}(x-\alpha_tx_0)p_0(\dd x_0)/p_t(x)$ (Bayes' formula,
+\measure{Proposition~15.8}), so dividing by $p_t(x)$,
+$\nabla\log p_t(x)=-\E[(x-\alpha_tX_0)/\sigma_t^2\cond X_t=x]$; and
+$(X_t-\alpha_tX_0)/\sigma_t=Z$. The second formula is the first with
+$Z=(X_t-\alpha_tX_0)/\sigma_t$.
+\end{proof}
+
+So the score is, up to the factor $-1/\sigma_t$, the best prediction of
+the noise from the noisy point, and $x+\sigma_t^2\nabla\log p_t(x)$ is
+the best denoised estimate: \emph{denoising and score estimation are
+the same problem}. For a single training point $p_0=\delta_{x_0}$, the
+score is $-(x-\alpha_tx_0)/\sigma_t^2$, pointing back to the scaled data
+point; for many points it is a weighted average of such pulls
+(\cref{diffusion:exr:memorisation}).
+
+Consider now a forward equation $\dd X_t=b(t,X_t)\dd t+g(t)\dd B_t$ with
+a scalar diffusion coefficient, as in both examples, and its reversal
+$Y_s=X_{T-s}$, $0\le s\le T$.
+
+\begin{theorem}[Time reversal]
+\label{diffusion:thm:reversal}
+Assume $p\in C^{1,2}((0,T]\times\R^n)$ solves the Fokker--Planck
+equation of the forward process and is positive. Then $q_s=p_{T-s}$
+solves the Fokker--Planck equation of
+\[
+  \dd Y_s=\bigl(-b(T-s,Y_s)+g(T-s)^2\nabla\log p_{T-s}(Y_s)\bigr)\dd s
+  +g(T-s)\dd\bar B_s ,
+\]
+for a Brownian motion $\bar B$: the reversed equation, started from
+$p_T$, has marginals $p_{T-s}$.
+\end{theorem}
+
+\begin{proof}
+By \cref{sde:prop:fp}, $\partial_tp=-\nabla\cdot(bp)+\frac12g^2\Delta p$.
+So $\partial_sq=-(\partial_tp)(T-s)=\nabla\cdot(bq)-\frac12g^2\Delta q$.
+The Fokker--Planck operator of the reversed equation, with drift
+$\tilde b=-b+g^2\nabla\log q$, applied to $q$ is
+$-\nabla\cdot(\tilde bq)+\frac12g^2\Delta q=\nabla\cdot(bq)-g^2\nabla
+\cdot(q\nabla\log q)+\frac12g^2\Delta q$, and $q\nabla\log q=\nabla q$,
+so it equals $\nabla\cdot(bq)-\frac12g^2\Delta q=\partial_sq$.
+\end{proof}
+
+The theorem says that the marginals are right, provided the
+Fokker--Planck equation of the reversed process has a unique solution,
+which holds under regularity conditions that we do not discuss. More is
+true: the reversed process $Y$ itself, as a path, solves the reversed
+equation for a Brownian motion $\bar B$ built from $X$ (a theorem of
+Anderson, and of Haussmann and Pardoux). The added drift
+$g^2\nabla\log p$ is what turns the spreading of noise around: running
+the diffusion backwards, the noise still spreads, and the score drift
+concentrates more than the noise spreads.
+
+\begin{proposition}[Probability flow ODE]
+\label{diffusion:prop:flow}
+Under the assumptions of \cref{diffusion:thm:reversal}, $p$ solves the
+continuity equation $\partial_tp+\nabla\cdot(vp)=0$ for the vector field
+\[
+  v(t,x)=b(t,x)-\tfrac12g(t)^2\nabla\log p_t(x) .
+\]
+\end{proposition}
+
+\begin{proof}
+$-\nabla\cdot(vp)=-\nabla\cdot(bp)+\frac12g^2\nabla\cdot(p\nabla\log p)
+=-\nabla\cdot(bp)+\frac12g^2\Delta p=\partial_tp$.
+\end{proof}
+
+By \acml{Theorem~26.18}, the flow of the ODE $\dot x=v(t,x)$ transports a
+law by the continuity equation; when that equation determines the law,
+moving the points of $p_s$ along the flow from time $s$ to time $t$
+gives $p_t$. Integrating the ODE backwards from a sample of $p_T$ gives
+a sample of $p_0$, with no noise: a deterministic map from noise to
+data, a \emph{continuous normalising flow}. The same theorem gives the
+log-density along a trajectory, $\log p_0(x_0)=\log p_T(x_T)+\int_0^T
+\nabla\cdot v(t,x_t)\dd t$, so the likelihood of a data point can be
+computed exactly, which the SDE sampler cannot do.
+\Cref{diffusion:fig:paths} shows both samplers with the exact score.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1, horizontal sep=1.2cm},
+    width=6.6cm, height=5.6cm, xmin=0, xmax=1, ymin=-3.5, ymax=3.5,
+    x dir=reverse, xlabel={$t$ (time runs right to left)},
+    tick label style={font=\scriptsize}, label style={font=\small}]
+\nextgroupplot[title={\small reversed SDE}]
+  \pgfplotsinvokeforeach{0,...,19}{
+    \addplot[bookaccent, thin] table[x=t, y=s#1]
+      {figures/diffusion-paths.dat};}
+\nextgroupplot[title={\small probability flow ODE}]
+  \pgfplotsinvokeforeach{0,...,19}{
+    \addplot[bookpitfall, thin] table[x=t, y=o#1]
+      {figures/diffusion-paths.dat};}
+\end{groupplot}
+\end{tikzpicture}
+\caption{Twenty samples from $\Normal(0,1)$ at $t=1$ carried to $t=0$ by
+the reversed SDE (left, Euler--Maruyama) and by the probability flow
+ODE (right, Heun's method), both with $500$ steps and the exact score
+of the mixture of \cref{diffusion:fig:density}. The ODE paths do not
+cross: the flow is a bijection. Both end in the three modes, in the
+proportions of $p_0$: over $20000$ samples, the Kolmogorov--Smirnov
+distance to $p_0$ is $\pgfmathprintnumber[precision=4]{\kssde}$ for the
+SDE and $\pgfmathprintnumber[precision=4]{\ksode}$ for the ODE, at the
+level of sampling noise. Data from \texttt{tools/diffusion\_data.py}.}
+\label{diffusion:fig:paths}
+\end{figure}
+
+% =====================================================================
+\section{Score matching}
+\label{diffusion:sec:matching}
+% =====================================================================
+
+The score of $p_t$ is unknown, since $p_0$ is known only through
+samples. It is approximated by a neural network $s_\theta(t,x)$, trained
+to minimise the \emph{explicit score matching} loss
+\[
+  J(\theta)=\E\norm{s_\theta(X)-\nabla\log p(X)}^2,\qquad X\sim p,
+\]
+at each noise level. The loss involves the unknown score, but can be
+rewritten without it, in two ways.
+
+\begin{proposition}[Implicit score matching]
+\label{diffusion:prop:implicit}
+If $p$ is a positive $C^1$ density and $s$ a $C^1$ vector field such that
+$\E\norm{s(X)}^2$ and $\E\norm{\nabla\log p(X)}^2$ are finite and
+$ps$ decays fast enough at infinity for the integration by parts below,
+then
+\[
+  \E\norm{s(X)-\nabla\log p(X)}^2=\E\bigl[\norm{s(X)}^2+2\,\nabla\cdot
+  s(X)\bigr]+\E\norm{\nabla\log p(X)}^2 .
+\]
+\end{proposition}
+
+\begin{proof}
+Expand the square. The cross term is $-2\int s\cdot\nabla\log p\,p=
+-2\int s\cdot\nabla p=2\int(\nabla\cdot s)p$, by the divergence theorem
+with vanishing boundary terms.
+\end{proof}
+
+The last term does not depend on $s$, so minimising $J$ amounts to
+minimising $\E[\norm{s}^2+2\nabla\cdot s]$, which needs only samples of
+$p$; this is Hyvärinen's score matching. The divergence $\nabla\cdot
+s=\tr Ds$ costs $n$ backward passes of automatic differentiation;
+\emph{sliced score matching} replaces it by $v\tp Ds\,v$ for a random
+direction $v$ with $\E vv\tp=I$, an unbiased estimate of the trace
+(\cref{diffusion:exr:sliced}). The identity is a form of Stein's lemma:
+for $p$ Gaussian it is \cref{gaussian:exr:stein}. The second way uses
+the noise directly.
+
+\begin{theorem}[Denoising score matching]
+\label{diffusion:thm:dsm}
+Let $X_t=\alpha_tX_0+\sigma_tZ$ with $t>0$, and $s$ measurable with
+$\E\norm{s(X_t)}^2<\infty$. Then
+\[
+  \E\Bigl\|s(X_t)+\frac Z{\sigma_t}\Bigr\|^2=\E\bigl\|s(X_t)-\nabla\log
+  p_t(X_t)\bigr\|^2+C_t,
+\]
+where $C_t=\E\norm{\nabla\log p_t(X_t)+Z/\sigma_t}^2$ does not depend on
+$s$. The minimisers over all such $s$ are the versions of $\nabla\log
+p_t$.
+\end{theorem}
+
+\begin{proof}
+By \cref{diffusion:prop:tweedie}, $\nabla\log p_t(X_t)=\E[-Z/\sigma_t
+\cond X_t]$, the orthogonal projection of $-Z/\sigma_t$ on the square
+integrable functions of $X_t$ (\measure{Theorem~15.3}; each coordinate
+separately). So $s(X_t)-\nabla\log p_t(X_t)$ is orthogonal to
+$\nabla\log p_t(X_t)+Z/\sigma_t$, and Pythagoras gives the identity. The
+first term on the right vanishes exactly when $s=\nabla\log p_t$
+almost everywhere for the law of $X_t$.
+\end{proof}
+
+This is the identity that makes diffusion models trainable: draw a data
+point $x_0$, a time $t$ and a noise $z$, form $x_t=\alpha_tx_0+\sigma_tz$,
+and regress $-z/\sigma_t$ on $x_t$. Writing $s_\theta=-\eps_\theta/
+\sigma_t$, the network $\eps_\theta$ \emph{predicts the noise}, and the
+loss summed over noise levels becomes
+\[
+  L(\theta)=\E_{t,X_0,Z}\Bigl[\lambda(t)\,\bigl\|\eps_\theta(t,\alpha_t
+  X_0+\sigma_tZ)-Z\bigr\|^2\Bigr],
+\]
+with a weight $\lambda(t)>0$ and $t$ drawn uniformly, say. The target $Z$
+is noisy, but its conditional mean is the right answer, and the
+variance of the target, $C_t$, only adds a constant.
+
+\begin{pitfall}[A perfect score memorises]
+If $p_0$ is replaced by the empirical measure of $N$ training points,
+its noisy marginals have an explicit score, and a sampler driven by it
+reproduces the training points exactly
+(\cref{diffusion:exr:memorisation}). Trained networks generalise because
+they do not minimise the empirical loss perfectly: limited capacity,
+architecture and early stopping make $s_\theta$ smoother than the
+empirical score, especially at small noise levels. The theory of this
+section explains what the loss targets, not why the result generalises.
+\end{pitfall}
+
+% =====================================================================
+\section{The training objective and the likelihood}
+\label{diffusion:sec:likelihood}
+% =====================================================================
+
+Replace the score by $s_\theta$ in the reversed equation, and start it
+from the prior $\Normal(0,I_n)$ instead of $p_T$: the model generates
+$\dd Y_s=(-b+g^2s_\theta)(T-s,Y_s)\dd s+g(T-s)\dd\bar B_s$, $Y_0\sim
+\Normal(0,I_n)$, and its output $Y_T$ has some law $q_\theta$. How far is
+$q_\theta$ from $p_0$?
+
+\begin{theorem}[Divergence bound]
+\label{diffusion:thm:bound}
+Assume that Girsanov's theorem applies to the two reversed equations
+(for instance under Novikov's condition) and that the reversed process
+of \cref{diffusion:thm:reversal} has, as a path, the law of the
+reversed equation started from $p_T$. Then
+\[
+  \KL{p_0}{q_\theta}\le\KL{p_T}{\Normal(0,I_n)}+\frac12\int_0^Tg(t)^2\,
+  \E\bigl\|s_\theta(t,X_t)-\nabla\log p_t(X_t)\bigr\|^2\dd t .
+\]
+\end{theorem}
+
+\begin{proof}[Sketch]
+Let $\mathbb P$ and $\mathbb Q$ be the laws on $C([0,T],\R^n)$ of the
+reversed process and of the model. Both start with different laws and
+then follow equations with the same diffusion coefficient and drifts
+differing by $g^2(\nabla\log p-s_\theta)$. The chain rule for the
+divergence splits $\KL{\mathbb P}{\mathbb Q}$ into the divergence of the
+initial laws, $\KL{p_T}{\Normal(0,I_n)}$, plus the average over the
+initial point of the divergence between the conditional path laws. By
+Girsanov's theorem, as in \cref{ito:cor:kl} and the remark after it,
+the latter is $\frac12\E_{\mathbb P}\int_0^T\norm{g(\nabla\log
+p-s_\theta)}^2\dd s$, the drift difference being measured in units of
+the noise $g$. Under $\mathbb P$, $Y_s$ has the law $p_{T-s}$, which
+gives the integral. Finally $p_0$ and $q_\theta$ are the laws of the
+endpoint under $\mathbb P$ and $\mathbb Q$, and the data processing
+inequality (\cref{entropy:thm:dpi}) gives $\KL{p_0}{q_\theta}\le
+\KL{\mathbb P}{\mathbb Q}$.
+\end{proof}
+
+The first term is small when the noising runs long enough
+(\cref{diffusion:exr:forgetting}); the second is the explicit score
+matching loss with weight $\frac12g(t)^2$, which by
+\cref{diffusion:thm:dsm} differs from the denoising loss by a constant.
+So training by denoising with this \emph{likelihood weighting} minimises
+an upper bound on $\KL{p_0}{q_\theta}$, that is (up to the entropy of
+$p_0$) maximises a lower bound on the expected log-likelihood, as the
+evidence lower bound of \cref{ch:variational} does. In practice the
+uniform weighting $\lambda=1$ for $\eps_\theta$ often gives better
+samples, at the cost of a looser bound. The discretisation of the
+sampler adds a third error, controlled as in \cref{sde:thm:euler}.
+
+% =====================================================================
+\section{Discrete time: DDPM}
+\label{diffusion:sec:ddpm}
+% =====================================================================
+
+The denoising diffusion probabilistic model works with a Markov chain
+instead of an SDE. With $0<\beta_k<1$, $k=1,\dots,K$,
+\[
+  X_k=\sqrt{1-\beta_k}\,X_{k-1}+\sqrt{\beta_k}\,Z_k,\qquad Z_k\sim
+  \Normal(0,I_n)\text{ independent},
+\]
+an Euler-type discretisation of the variance-preserving equation with
+$\beta(t)h\approx\beta_k$. By induction, $X_k=\sqrt{\bar\alpha_k}X_0+
+\sqrt{1-\bar\alpha_k}\,\eps$ with $\bar\alpha_k=\prod_{j\le k}
+(1-\beta_j)$ and $\eps$ standard normal independent of $X_0$: the
+discrete counterpart of \cref{diffusion:prop:vp}, exact for the chain.
+Given $X_0$ and $X_k$, the previous state is Gaussian
+(\cref{diffusion:exr:ddpm}):
+\[
+  X_{k-1}\cond X_k,X_0\sim\Normal\Bigl(\frac{\sqrt{\bar\alpha_{k-1}}
+  \beta_k}{1-\bar\alpha_k}X_0+\frac{\sqrt{1-\beta_k}(1-\bar\alpha_{k-1})}
+  {1-\bar\alpha_k}X_k,\ \tilde\beta_kI_n\Bigr),\quad
+  \tilde\beta_k=\frac{1-\bar\alpha_{k-1}}{1-\bar\alpha_k}\beta_k .
+\]
+The generative model replaces the unknown $X_0$ by its estimate from
+$X_k$, by Tweedie's formula with the learned noise predictor:
+$\hat x_0=(x_k-\sqrt{1-\bar\alpha_k}\,\eps_\theta(k,x_k))/
+\sqrt{\bar\alpha_k}$. Substituting gives the \emph{ancestral sampler}
+\[
+  x_{k-1}=\frac1{\sqrt{1-\beta_k}}\Bigl(x_k-\frac{\beta_k}
+  {\sqrt{1-\bar\alpha_k}}\eps_\theta(k,x_k)\Bigr)+\sqrt{\tilde\beta_k}\,
+  \xi_k ,
+\]
+from $x_K\sim\Normal(0,I_n)$, with fresh noise $\xi_k$. With
+$s_\theta=-\eps_\theta/\sqrt{1-\bar\alpha_k}$ this is, to first order in
+$\beta_k$, the Euler--Maruyama step of the reversed SDE:
+$x_{k-1}\approx x_k+\beta_k(\frac12x_k+s_\theta)+\sqrt{\beta_k}\,\xi_k$.
+The evidence lower bound of the chain is a sum over $k$ of divergences
+between Gaussians, each a weighted squared error of noise predictions;
+dropping the weights gives the loss $L(\theta)$ with $\lambda=1$, the
+form in which these models were first trained successfully. Samplers
+that discretise the probability flow ODE instead (DDIM) are
+deterministic and need far fewer steps.
+
+\begin{keyidea}[Learn to denoise, then reverse the noise]
+Adding noise to data is a linear SDE with Gaussian transitions. Its
+reversal is an SDE whose only unknown is the score, and the score is
+the conditional mean of the (rescaled) noise given the noisy point
+(Tweedie). Conditional means are what least squares regression
+estimates, so a network trained to predict the added noise learns the
+score at every noise level, and the reversed SDE, or the probability
+flow ODE, turns fresh noise into samples.
+\end{keyidea}
+
+\begin{mlthread}[Beyond the basic model]
+Conditional generation uses $\nabla\log p_t(x\cond y)=\nabla\log p_t(x)+
+\nabla\log p_t(y\cond x)$, Bayes' rule for scores: a classifier on noisy
+inputs (classifier guidance), or a conditional network evaluated with
+and without the condition and extrapolated (classifier-free guidance).
+Latent diffusion runs the process in the latent space of an
+autoencoder. Flow matching and stochastic interpolants learn the
+velocity field $v$ of a chosen path of distributions directly, by
+regression as in \cref{diffusion:thm:dsm}; rectified flows straighten
+the paths to sample in few steps; consistency models learn the map from
+noise to data of the probability flow. All are trained by regressions
+whose targets have the right conditional expectation.
+\end{mlthread}
+
+\begin{sources}
+\textbf{Murphy} (\emph{Advanced Topics}): the chapter on diffusion
+models (DDPM, score-based models, the SDE view, probability flow,
+guidance). \textbf{Särkkä--Solin.} Chapter~5 (Fokker--Planck equation),
+Chapter~6 (linear SDEs), Section~7.3 (Girsanov). The time reversal of
+diffusions is due to Anderson (1982), and to Haussmann and Pardoux
+(1986) under weaker assumptions; the denoising identity to Vincent
+(2011); implicit score matching to Hyvärinen (2005); the SDE framework
+to Song et al.\ (2021); DDPM to Ho, Jain and Abbeel (2020).
+\end{sources}
+
+\begin{chaptersummary}
+\begin{itemize}
+  \item Noising: $X_t=\alpha_tX_0+\sigma_tZ$, from a linear SDE; $p_t$ is
+        smooth and positive and tends to $\Normal(0,I)$.
+  \item Tweedie: $\nabla\log p_t(x)=-\E[Z\cond X_t=x]/\sigma_t$; the score
+        is the best prediction of the noise.
+  \item Reversal: $\dd Y=(-b+g^2\nabla\log p)\dd s+g\dd\bar B$ has the
+        marginals $p_{T-s}$; the probability flow ODE $\dot x=b-\frac12
+        g^2\nabla\log p$ transports them deterministically.
+  \item Score matching: implicit (integration by parts), sliced (random
+        projections), denoising (regress the noise, by Pythagoras).
+  \item $\KL{p_0}{q_\theta}\le\KL{p_T}{\Normal(0,I)}+\frac12\int g^2
+        \E\norm{s_\theta-\nabla\log p_t}^2\dd t$; DDPM is the
+        discrete-time version, sampled ancestrally.
+\end{itemize}
+\end{chaptersummary}
+
+\section*{Exercises}
+
+\begin{exercise}[Variance exploding]
+\label{diffusion:exr:ve}
+For $\dd X_t=g(t)\dd B_t$, show that $X_t=X_0+\sigma_tZ$ with
+$\sigma_t^2=\int_0^tg^2$, and write the reversed SDE and the probability
+flow ODE.
+\end{exercise}
+
+\begin{exercise}[Gaussian data]
+\label{diffusion:exr:gaussian}
+Let $p_0=\Normal(\mu,s^2)$ on $\R$, and the variance-preserving process.
+Show that $p_t=\Normal(m_t,v_t)$ with $m_t=\alpha_t\mu$ and
+$v_t=\alpha_t^2s^2+\sigma_t^2$, and compute its score and
+$\E[X_0\cond X_t=x]$. Show that the probability flow ODE is linear and
+that its flow from time $t$ to time $u$ is the affine map
+$x\mapsto m_u+\sqrt{v_u/v_t}\,(x-m_t)$, which carries $p_t$ to $p_u$.
+\hint{Check that $m_t'=-\frac12\beta m_t$ and $v_t'=\beta(1-v_t)$.}
+\end{exercise}
+
+\begin{exercise}[Forgetting the data]
+\label{diffusion:exr:forgetting}
+Show that for the variance-preserving process,
+\[
+  \KL{p_t}{\Normal(0,I_n)}\le\frac12\Bigl(n\bigl(\sigma_t^2-1-\log
+  \sigma_t^2\bigr)+\alpha_t^2\E\norm{X_0}^2\Bigr),
+\]
+which tends to $0$ as $\alpha_t\to0$.
+\hint{$p_t$ is a mixture of the laws $\Normal(\alpha_tx_0,\sigma_t^2I_n)$;
+the divergence is convex in its first argument, and
+\cref{entropy:exr:gaussian-kl} computes it between Gaussians.}
+\end{exercise}
+
+\begin{exercise}[Sliced score matching]
+\label{diffusion:exr:sliced}
+Let $v$ be a random vector in $\R^n$ with $\E vv\tp=I_n$, for instance
+standard normal or with independent uniform signs. Show that $\E[v\tp
+Av]=\tr A$ for every matrix $A$, and that for $v$ independent of $X$,
+$\E[\norm{s(X)}^2+2v\tp Ds(X)v]$ equals the implicit score matching loss.
+Compare the variances of the two choices of $v$ for a diagonal $A$.
+\end{exercise}
+
+\begin{exercise}[The DDPM posterior]
+\label{diffusion:exr:ddpm}
+Prove the formula for the law of $X_{k-1}$ given $X_k$ and $X_0$.
+\hint{Given $X_0$, $(X_{k-1},X_k)$ is Gaussian: $X_{k-1}$ has mean
+$\sqrt{\bar\alpha_{k-1}}X_0$ and covariance $(1-\bar\alpha_{k-1})I$,
+and $X_k=\sqrt{1-\beta_k}X_{k-1}+\sqrt{\beta_k}Z_k$. Condition with
+\cref{gaussian:thm:conditioning}.}
+\end{exercise}
+
+\begin{exercise}[Memorisation]
+\label{diffusion:exr:memorisation}
+Let $p_0=\frac1N\sum_{i=1}^N\delta_{x^i}$. Show that
+\[
+  \nabla\log p_t(x)=\sum_iw_i(x)\frac{\alpha_tx^i-x}{\sigma_t^2},\qquad
+  w_i(x)=\frac{e^{-\norm{x-\alpha_tx^i}^2/(2\sigma_t^2)}}
+  {\sum_je^{-\norm{x-\alpha_tx^j}^2/(2\sigma_t^2)}},
+\]
+so that $\E[X_0\cond X_t=x]=\sum_iw_i(x)x^i$, a softmax-weighted
+average of training points. What happens to the weights as $t\to0$
+for a fixed $x$ not equidistant from two scaled points? Conclude that
+the exact reversed process ends at a training point.
+\end{exercise}
+
+\begin{exercise}[Guidance]
+\label{diffusion:exr:guidance}
+Let $(X_0,C)$ be data with a label $C$, noised as above. Show that
+$\nabla_x\log p_t(x\cond c)=\nabla_x\log p_t(x)+\nabla_x\log p_t(c\cond
+x)$. With weight $\gamma>1$, classifier-free guidance samples with the
+field $(1-\gamma)\nabla\log p_t(x)+\gamma\nabla\log p_t(x\cond c)$: show
+that this is the score of $p_t(x)p_t(c\cond x)^\gamma$ up to a constant,
+and explain why it produces samples more typical of the label $c$ but
+less diverse.
+\end{exercise}

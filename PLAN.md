@@ -91,7 +91,7 @@ own.
 | 15 | The Itô Integral | `ito` | drafted (8 exercises, 3 figures) |
 | 16 | Stochastic Differential Equations | `sde` | drafted (8 exercises, 2 figures) |
 | 17 | Filtering | `filtering` | drafted (7 exercises, 2 figures) |
-| 18 | Diffusion Models | `diffusion` | plan |
+| 18 | Diffusion Models | `diffusion` | drafted (7 exercises, 2 figures) |
 
 "Drafted" means written, built and checked for consistency, not yet
 reviewed. The plans of Chapters 2–18 are in their `chapterplan` boxes.

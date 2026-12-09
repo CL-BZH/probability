@@ -1,0 +1,118 @@
+% Solutions to the exercises of Chapter 18: Diffusion Models
+\solchapter{ch:diffusion}{Diffusion Models}
+
+% ---------------------------------------------------------------------
+\solution{diffusion:exr:ve}
+$X_t=X_0+\int_0^tg\dd B$, and the integral is independent of $X_0$ and
+$\Normal(0,\sigma_t^2I_n)$ by Proposition~\ref*{book-ito:prop:wiener}
+applied to each coordinate; so $X_t=X_0+\sigma_tZ$, with $\alpha_t=1$.
+The drift is $b=0$, so by Theorem~\ref*{book-diffusion:thm:reversal}
+the reversed equation is $\dd Y_s=g(T-s)^2\nabla\log p_{T-s}(Y_s)\dd s
++g(T-s)\dd\bar B_s$, and the probability flow ODE is $\dot x=-\frac12
+g(t)^2\nabla\log p_t(x)$. Here $p_T$ is close to $\Normal(0,\sigma_T^2
+I_n)$ only when $\sigma_T$ is large compared with the spread of the
+data, hence the name: the prior is a wide Gaussian.
+
+% ---------------------------------------------------------------------
+\solution{diffusion:exr:gaussian}
+$X_t=\alpha_tX_0+\sigma_tZ$ is a sum of independent normal variables,
+so $p_t=\Normal(m_t,v_t)$, with score $-(x-m_t)/v_t$. By Gaussian
+conditioning (or Tweedie's formula),
+$\E[X_0\cond X_t=x]=\mu+\frac{\alpha_ts^2}{v_t}(x-m_t)=
+\frac{\alpha_ts^2x+\sigma_t^2\mu}{v_t}$: a weighted combination of the
+rescaled observation and the prior mean, the Wiener filter. From
+$\alpha_t'=-\frac12\beta\alpha_t$, $m_t'=-\frac12\beta m_t$ and, as
+$v_t-1=\alpha_t^2(s^2-1)$, $v_t'=-\beta(v_t-1)$. The probability flow
+field is $v(t,x)=-\frac12\beta x+\frac12\beta(x-m_t)/v_t=
+-\frac12\beta m_t+\frac12\beta(\frac1{v_t}-1)(x-m_t)$, affine in $x$.
+Let $\psi(u)=m_u+\sqrt{v_u/v_t}\,(x-m_t)$. Then
+$\psi'(u)=m_u'+\frac{v_u'}{2v_u}(\psi(u)-m_u)=-\frac12\beta m_u+
+\frac12\beta\frac{1-v_u}{v_u}(\psi(u)-m_u)=v(u,\psi(u))$, and
+$\psi(t)=x$: by uniqueness for this linear ODE, $\psi(u)$ is the flow
+from time $t$ to time $u$. It is the increasing affine map sending
+$\Normal(m_t,v_t)$ to $\Normal(m_u,v_u)$.
+
+% ---------------------------------------------------------------------
+\solution{diffusion:exr:forgetting}
+$p_t$ is the mixture of the laws $P_{x_0}=\Normal(\alpha_tx_0,\sigma_t^2
+I_n)$ under $p_0(\dd x_0)$. With $q=\Normal(0,I_n)$ and $\phi(u)=u\log
+u$, convex and bounded below, $\KL{p_t}q=\int q\,\phi(p_t/q)$ and
+$p_t/q=\int(\dd P_{x_0}/\dd q)\,p_0(\dd x_0)$; by Jensen's inequality
+pointwise and Tonelli, $\KL{p_t}q\le\int\KL{P_{x_0}}q\,p_0(\dd x_0)$. By
+Exercise~\ref*{book-entropy:exr:gaussian-kl},
+$\KL{P_{x_0}}q=\frac12(n\sigma_t^2+\alpha_t^2\norm{x_0}^2-n-n\log
+\sigma_t^2)$, and integrating gives the bound. As $\alpha_t\to0$,
+$\sigma_t^2\to1$ and $\sigma_t^2-1-\log\sigma_t^2\sim\frac12(\sigma_t^2-
+1)^2=\frac12\alpha_t^4$; the bound is of order $\alpha_t^2\E\norm{X_0}^2$.
+With $\alpha_T=e^{-\frac12\int_0^T\beta}$, the first term of
+Theorem~\ref*{book-diffusion:thm:bound} decays exponentially in
+$\int_0^T\beta$.
+
+% ---------------------------------------------------------------------
+\solution{diffusion:exr:sliced}
+$v\tp Av=\tr(Avv\tp)$, so by linearity $\E v\tp Av=\tr(A\,\E vv\tp)=
+\tr A$. For $v$ independent of $X$, conditioning on $X$ (with enough
+integrability), $\E[v\tp Ds(X)v]=\E[\tr Ds(X)]=\E[\nabla\cdot s(X)]$, so
+the sliced loss has the same expectation as the implicit loss of
+Proposition~\ref*{book-diffusion:prop:implicit}, without the constant;
+one Jacobian-vector product $Ds(X)v$ is computed instead of the full
+Jacobian. For diagonal $A$, $v\tp Av=\sum_iA_{ii}v_i^2$. With
+independent signs $v_i^2=1$ and the estimate is exact; with standard
+normal $v_i$, its variance is $\sum_iA_{ii}^2\Var(v_i^2)=2\sum_iA_{ii}^2$.
+
+% ---------------------------------------------------------------------
+\solution{diffusion:exr:ddpm}
+Given $X_0$, $X_{k-1}=\sqrt{\bar\alpha_{k-1}}X_0+\sqrt{1-\bar
+\alpha_{k-1}}\,\eps'$ and $X_k=\sqrt{1-\beta_k}X_{k-1}+\sqrt{\beta_k}Z_k$,
+with $\eps',Z_k$ independent standard normal, independent of $X_0$. So
+given $X_0$ the pair is Gaussian, with coordinates independent across
+the $n$ dimensions, means $\sqrt{\bar\alpha_{k-1}}X_0$ and
+$\sqrt{\bar\alpha_k}X_0$, variances $1-\bar\alpha_{k-1}$ and
+$(1-\beta_k)(1-\bar\alpha_{k-1})+\beta_k=1-\bar\alpha_k$ (since
+$(1-\beta_k)\bar\alpha_{k-1}=\bar\alpha_k$), and covariance
+$c=\sqrt{1-\beta_k}(1-\bar\alpha_{k-1})$. By
+Theorem~\ref*{book-gaussian:thm:conditioning}, the conditional mean is
+$\sqrt{\bar\alpha_{k-1}}X_0+\frac c{1-\bar\alpha_k}(X_k-
+\sqrt{\bar\alpha_k}X_0)$. The coefficient of $X_0$ is
+$\sqrt{\bar\alpha_{k-1}}\bigl(1-\frac{(1-\beta_k)(1-\bar\alpha_{k-1})}
+{1-\bar\alpha_k}\bigr)$, and $(1-\beta_k)(1-\bar\alpha_{k-1})=
+1-\beta_k-\bar\alpha_k$, so it equals $\sqrt{\bar\alpha_{k-1}}\beta_k/
+(1-\bar\alpha_k)$; the coefficient of $X_k$ is $c/(1-\bar\alpha_k)$. The
+conditional variance is $(1-\bar\alpha_{k-1})-\frac{c^2}{1-\bar
+\alpha_k}=\frac{1-\bar\alpha_{k-1}}{1-\bar\alpha_k}\bigl(1-\bar\alpha_k
+-(1-\beta_k-\bar\alpha_k)\bigr)=\tilde\beta_k$.
+
+% ---------------------------------------------------------------------
+\solution{diffusion:exr:memorisation}
+$p_t(x)=\frac1N\sum_i\varphi_{\sigma_t}(x-\alpha_tx^i)$ and
+$\nabla\varphi_\sigma(u)=-\frac u{\sigma^2}\varphi_\sigma(u)$, so
+$\nabla\log p_t(x)=\sum_i\frac{\varphi_{\sigma_t}(x-\alpha_tx^i)}
+{\sum_j\varphi_{\sigma_t}(x-\alpha_tx^j)}\cdot\frac{\alpha_tx^i-x}
+{\sigma_t^2}$, and the normalising constants of $\varphi_{\sigma_t}$
+cancel in the weights. By Tweedie's formula,
+$\E[X_0\cond X_t=x]=\frac1{\alpha_t}\bigl(x+\sum_iw_i(\alpha_tx^i-x)
+\bigr)=\sum_iw_ix^i$. As $t\to0$, $\alpha_t\to1$ and $\sigma_t\to0$;
+the ratio $w_i/w_j=\exp(-(\norm{x-\alpha_tx^i}^2-\norm{x-\alpha_tx^j}^2)
+/(2\sigma_t^2))$ tends to $0$ or $\infty$, so the weights tend to $1$ on
+the nearest scaled training point and $0$ elsewhere: the denoiser
+returns that training point. The reversed process has the marginals
+$p_{T-s}$, which tend to $p_0$, the empirical measure, as $s\to T$: its
+output is one of the $x^i$, with probability $\frac1N$ each. A model
+that learned this score perfectly would only reproduce its training
+set.
+
+% ---------------------------------------------------------------------
+\solution{diffusion:exr:guidance}
+Bayes' formula for the noisy variables gives $p_t(x\cond c)=p_t(c\cond
+x)p_t(x)/\Prob(C=c)$, and the last factor does not depend on $x$; take
+the gradient of the logarithm. Then
+$(1-\gamma)\nabla\log p_t(x)+\gamma\nabla\log p_t(x\cond c)=\nabla\log
+p_t(x)+\gamma\nabla\log p_t(c\cond x)=\nabla\log\bigl(p_t(x)p_t(c\cond
+x)^\gamma\bigr)$. Since $p_t(x)p_t(c\cond x)^\gamma\propto p_t(x\cond c)
+\,p_t(c\cond x)^{\gamma-1}$, guidance with $\gamma>1$ reweights the
+conditional law towards the points where the label is most probable:
+samples look more typical of $c$, and regions where the label is
+ambiguous, which also carry variety, are suppressed. (The guided fields
+at different $t$ are not the scores of the noised versions of one law,
+so the sampler does not exactly sample $p_0(x)p_0(c\cond x)^\gamma$
+normalised; guidance is a heuristic with this interpretation.)
