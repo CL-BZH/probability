@@ -1,0 +1,105 @@
+% Solutions to the exercises of Chapter 7: Uniform Bounds and Generalisation
+\solchapter{ch:generalisation}{Uniform Bounds and Generalisation}
+
+% ---------------------------------------------------------------------
+\solution{generalisation:exr:realisable}
+Let $\eps=\log(\abs{\mathcal H}/\delta)/n$. For a fixed $h$ with
+$R(h)>\eps$, the $n$ losses are independent indicators of probability
+$R(h)$, so $\Prob(\hat R_S(h)=0)=(1-R(h))^n\le e^{-n\eps}$. By a union
+bound over the at most $\abs{\mathcal H}$ such $h$, the probability that
+one of them has $\hat R_S(h)=0$ is at most
+$\abs{\mathcal H}e^{-n\eps}=\delta$. The rate is $1/n$, against
+$1/\sqrt n$ in Theorem~\ref*{book-generalisation:thm:finite}: when the
+best risk is $0$, a bad predictor is caught as soon as it makes one
+error, which happens fast; in general one must estimate a risk bounded
+away from $0$, which costs $1/\sqrt n$ by the central limit theorem.
+
+% ---------------------------------------------------------------------
+\solution{generalisation:exr:intervals}
+Take $n$ distinct points $x_1<\dots<x_n$ (repeated points only reduce
+the number of patterns). A threshold labels $1$ the points to the right
+of $a$: the patterns are $0\cdots01\cdots1$, with $n+1$ possible
+positions of the switch, so $\Pi(n)=n+1$. One point is shattered;
+two points $x_1<x_2$ are not, as the pattern $(1,0)$ is impossible: the
+VC dimension is $1$, and $n+1=\binom n0+\binom n1$ is the Sauer--Shelah
+bound, attained. For intervals, the patterns are the empty one and the
+blocks of consecutive ones; a block is given by its first and last
+points, so there are $1+n+\binom n2$ patterns (blocks of length $1$,
+and blocks of length $\ge2$). Two points are shattered, and three are
+not, since $(1,0,1)$ is impossible: the VC dimension is $2$, and again
+$\Pi(n)=\sum_{i\le2}\binom ni$.
+
+% ---------------------------------------------------------------------
+\solution{generalisation:exr:halfplanes}
+\emph{Three points.} Let $p,q,r$ be non-collinear. The labellings with
+all points on the same side are given by half-planes containing or
+avoiding the triangle. Otherwise one point, say $p$, is alone on its
+side; a line parallel to $qr$, between $p$ and the segment $[q,r]$,
+separates it from the others, and either side can be labelled $1$.
+
+\emph{Four points.} Write the classifier's positive set as a closed
+half-plane $H$ and its negative set as the open half-plane $H^c$; both
+are convex. Three cases cover all configurations. If three of the
+points are collinear, the middle one lies on the segment between the
+other two, so it cannot get the label opposite to both. If one point
+lies in the triangle of the other three, it cannot be labelled opposite
+to them, for a convex set containing three points contains their
+triangle. Otherwise the four points are in convex position, the
+vertices of a convex quadrilateral whose diagonals meet at a point $c$.
+Label the endpoints of one diagonal $1$ and of the other $0$: then $c$
+would lie in $H$ (on the first diagonal) and in $H^c$ (on the second),
+which is impossible.
+
+% ---------------------------------------------------------------------
+\solution{generalisation:exr:linear}
+Let labels $y_0$ for the point $0$ and $y_i$ for $e_i$ be given. Take
+$b=\frac12$ if $y_0=1$ and $b=-\frac12$ otherwise, and $w_i=1$ if
+$y_i=1$, $w_i=-1$ otherwise. At $0$ the score is $b$, non-negative
+exactly when $y_0=1$; at $e_i$ it is $w_i+b$, which is
+$\ge\frac12$ when $w_i=1$ and $\le-\frac12$ when $w_i=-1$. So every
+labelling is realised, and the $p+1$ points are shattered.
+
+% ---------------------------------------------------------------------
+\solution{generalisation:exr:hull}
+For fixed signs, $g\mapsto\sum_i\eps_ig(z_i)$ is linear, so on a convex
+combination $g=\sum_k\alpha_kf_k$ it equals
+$\sum_k\alpha_k\sum_i\eps_if_k(z_i)\le\max_k\sum_i\eps_if_k(z_i)\le
+\sup_{f\in\mathcal F}\sum_i\eps_if(z_i)$. So the supremum over
+$\mathrm{conv}\,\mathcal F$ equals that over $\mathcal F$ (it is at
+least that, as $\mathcal F\subset\mathrm{conv}\,\mathcal F$); take
+expectations over the signs. An ensemble that averages base predictors
+before thresholding has the same Rademacher complexity as the base
+class, however many predictors it averages; with a margin loss
+(Exercise~\ref*{book-generalisation:exr:margin}), this explains why
+boosting does not overfit as fast as its number of rounds suggests.
+
+% ---------------------------------------------------------------------
+\solution{generalisation:exr:margin}
+Since $\ind_{\{u\le0\}}\le\phi_\gamma(u)$,
+$\Prob(yg(x)\le0)\le\E\phi_\gamma(yg(x))$. Apply
+Theorem~\ref*{book-generalisation:thm:rademacher-bound} to the class
+$\mathcal F=\{(x,y)\mapsto\phi_\gamma(yw\tp x):\norm w\le B\}$, with
+values in $[0,1]$: with probability at least $1-\delta$, for all $w$,
+$\E\phi_\gamma(yg(x))\le\frac1n\sum_i\phi_\gamma(y_ig(x_i))+
+2\mathfrak R_n(\mathcal F)+\sqrt{\log(1/\delta)/(2n)}$. The function
+$\phi_\gamma$ is $\frac1\gamma$-Lipschitz, so by the contraction lemma
+$\hat{\mathfrak R}_S(\mathcal F)\le\frac1\gamma\hat{\mathfrak R}_S(
+\{(x,y)\mapsto yw\tp x\})$. Finally, for fixed labels, the signs
+$\eps_iy_i$ are again independent fair signs, so this last complexity
+equals that of the linear class on $x_1,\dots,x_n$, at most
+$BX/\sqrt n$ by Example~\ref*{book-generalisation:ex:linear}. The bound
+depends on the margin $\gamma$ relative to the scale $BX$, not on the
+dimension.
+
+% ---------------------------------------------------------------------
+\solution{generalisation:exr:sine}
+$\theta x_i/\pi=10^{-i}+\sum_j(1-y_j)10^{j-i}$. The terms with $j>i$
+are integer multiples of $10$, say $2k$; the term $j=i$ is $1-y_i$; and
+the rest, $r=10^{-i}+\sum_{j<i}(1-y_j)10^{j-i}$, satisfies
+$0<r\le10^{-i}+\sum_{l\ge1}10^{-l}\le\frac1{10}+\frac19<1$. So
+$\theta x_i=\pi(2k+(1-y_i)+r)$ and $\sin(\theta x_i)=(-1)^{1-y_i}
+\sin(\pi r)$, positive if $y_i=1$ and negative if $y_i=0$. Every
+labelling of the $m$ points is realised: the VC dimension is infinite,
+although the class has one real parameter. The parameter encodes all
+the labels in its decimal digits, and the class is complex because
+$\theta x$ oscillates arbitrarily fast.

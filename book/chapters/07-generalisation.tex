@@ -1,17 +1,513 @@
-% Chapter 7: Uniform Bounds and Generalisation (plan)
+% Chapter 7: Uniform Bounds and Generalisation
 \chapter{Uniform Bounds and Generalisation}
 \label{ch:generalisation}
 \chaptersubtitle{Why empirical risk minimisation works}
 
-\begin{chapterplan}
+\begin{chapterintro}
+A learning algorithm chooses, among a class of predictors, one that does
+well on the training data. That the chosen predictor does well on
+\emph{new} data is not automatic: its training error is biased
+downwards, because it was chosen for being small. The remedy is to
+control the gap between training error and true error not for one
+predictor, but for all of them at once. For finitely many predictors a
+union bound suffices; for infinite classes, the size of the class must
+be measured differently. This chapter introduces the two classical
+measures, the Rademacher complexity and the Vapnik--Chervonenkis
+dimension, and proves the resulting generalisation bounds. All the
+probability comes from the previous chapters: Hoeffding's inequality,
+the bounded differences inequality, and the maximum of sub-Gaussian
+variables.
+
+You will learn:
 \begin{itemize}
-  \item The generalisation gap and the need for uniform bounds over a class of
-        predictors.
-  \item Symmetrisation and the Rademacher complexity; Massart's finite class
-        lemma.
-  \item The Vapnik--Chervonenkis dimension and the Sauer--Shelah lemma.
-  \item Generalisation bounds for empirical risk minimisation; the fundamental
-        theorem of PAC learning (upper bound).
-  \item Margin bounds for linear predictors (as an exercise).
+  \item the setting of statistical learning, empirical risk minimisation,
+        and why uniform deviations control the excess risk;
+  \item the bound for finite classes;
+  \item symmetrisation and the Rademacher complexity, Massart's lemma, and
+        the complexity of linear predictors;
+  \item shattering, the VC dimension and the Sauer--Shelah lemma;
+  \item generalisation bounds for classes of finite VC dimension, and
+        their limits.
 \end{itemize}
-\end{chapterplan}
+\prerequisites{\cref{ch:subgaussian,ch:differences}.}
+\end{chapterintro}
+
+\input{figures/generalisation}%
+
+% =====================================================================
+\section{Empirical risk minimisation}
+\label{generalisation:sec:erm}
+% =====================================================================
+
+Data are pairs $z=(x,y)$, an input and a label, drawn from an unknown
+probability law $P$ on $\mathcal Z=\R^d\times\R$. A \emph{predictor} is
+a function $h\colon\R^d\to\R$, and a \emph{loss} $\ell(h,z)$ measures
+how badly $h$ does on $z$: the $0$--$1$ loss
+$\ind_{\{h(x)\ne y\}}$ for classification, the squared loss
+$(h(x)-y)^2$ for regression. The \emph{risk} of $h$ is
+$R(h)=\E\ell(h,z)$ for $z\sim P$, the error on new data. We observe a
+\emph{sample} $S=(z_1,\dots,z_n)$ of independent draws from $P$ and
+compute the \emph{empirical risk} $\hat R_S(h)=\frac1n\sum_i\ell(h,z_i)$.
+\emph{Empirical risk minimisation} (ERM) returns a minimiser $\hat h$ of
+$\hat R_S$ over a fixed class $\mathcal H$.
+
+\begin{pitfall}[Measurability]
+A supremum over an uncountable class need not be a random variable. In
+this chapter classes are assumed countable, or such that every
+supremum over the class equals the supremum over a countable subclass
+(as for the intervals with rational endpoints in
+\cref{generalisation:fig:intervals}). This covers every example we
+meet; the general theory handles the issue with outer expectations.
+\end{pitfall}
+
+\begin{lemma}[Excess risk and uniform deviation]
+\label{generalisation:lem:excess}
+Let $\hat h$ minimise $\hat R_S$ over $\mathcal H$, and let
+$h^*\in\mathcal H$ be any predictor. Then
+\[
+  R(\hat h)-R(h^*)\le2\sup_{h\in\mathcal H}\bigl|R(h)-\hat R_S(h)\bigr|.
+\]
+\end{lemma}
+
+\begin{proof}
+$R(\hat h)-R(h^*)=\bigl(R(\hat h)-\hat R_S(\hat h)\bigr)
++\bigl(\hat R_S(\hat h)-\hat R_S(h^*)\bigr)
++\bigl(\hat R_S(h^*)-R(h^*)\bigr)$, and the middle term is $\le0$ by
+definition of $\hat h$; the two others are bounded by the supremum.
+\end{proof}
+
+Taking $h^*$ nearly optimal in $\mathcal H$, the risk of ERM is within
+twice the uniform deviation of the best risk achievable in the class.
+For one fixed $h$, $\hat R_S(h)$ is an average of $n$ independent
+variables of mean $R(h)$, and Hoeffding's inequality controls it. The
+point is to control all $h$ simultaneously, since $\hat h$ depends on
+the sample.
+
+\begin{theorem}[Finite classes]
+\label{generalisation:thm:finite}
+Let $\mathcal H$ be finite and $\ell\in[0,1]$. With probability at least
+$1-\delta$,
+\[
+  \sup_{h\in\mathcal H}\bigl|R(h)-\hat R_S(h)\bigr|\le
+  \sqrt{\frac{\log(2\abs{\mathcal H}/\delta)}{2n}}.
+\]
+\end{theorem}
+
+\begin{proof}
+For each $h$, by \cref{subgaussian:thm:hoeffding} applied to the $n$
+independent losses $\ell(h,z_i)\in[0,1]$,
+$\Prob(\abs{R(h)-\hat R_S(h)}\ge\eps)\le2e^{-2n\eps^2}$. A union bound
+over $\mathcal H$ gives $2\abs{\mathcal H}e^{-2n\eps^2}$, which equals
+$\delta$ for the stated $\eps$.
+\end{proof}
+
+The size of the class enters only through $\log\abs{\mathcal H}$, the
+number of bits needed to name a predictor. For infinite classes this is
+infinite, and we need a finer measure.
+
+% =====================================================================
+\section{Rademacher complexity}
+\label{generalisation:sec:rademacher}
+% =====================================================================
+
+It is convenient to work with the class of loss functions
+$\mathcal F=\{z\mapsto\ell(h,z):h\in\mathcal H\}$, and to write
+$Pf=\E f(z)$ and $P_nf=\frac1n\sum_if(z_i)$ for $f\in\mathcal F$, so
+that $R(h)=Pf$ and $\hat R_S(h)=P_nf$. Let $\eps_1,\dots,\eps_n$ be
+independent fair signs, independent of the sample.
+
+\begin{definition}[Rademacher complexity]
+\label{generalisation:def:rademacher}
+The \emph{empirical Rademacher complexity} of $\mathcal F$ on the sample
+$S$ is
+\[
+  \hat{\mathfrak R}_S(\mathcal F)=\E_\eps\Bigl[\sup_{f\in\mathcal F}
+  \frac1n\sum_{i=1}^n\eps_if(z_i)\Bigr],
+\]
+the expectation being over the signs only, and its \emph{Rademacher
+complexity} is $\mathfrak R_n(\mathcal F)=\E\hat{\mathfrak R}_S
+(\mathcal F)$.
+\end{definition}
+
+The Rademacher complexity measures how well the class can correlate
+with pure noise: if for every pattern of signs some $f$ follows it,
+$\hat{\mathfrak R}_S$ is large, and the class can fit anything.
+
+\begin{theorem}[Symmetrisation]
+\label{generalisation:thm:symmetrisation}
+For a class $\mathcal F$ of functions with values in $[0,1]$,
+\[
+  \E\sup_{f\in\mathcal F}(Pf-P_nf)\le2\mathfrak R_n(\mathcal F),
+  \qquad\E\sup_{f\in\mathcal F}(P_nf-Pf)\le2\mathfrak R_n(\mathcal F).
+\]
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: a ghost sample.} Let $S'=(z_1',\dots,z_n')$ be an
+independent copy of $S$, with empirical means $P_n'$. Then
+$Pf=\E[P_n'f\mid S]$, and since a supremum of conditional expectations
+is at most the conditional expectation of the supremum,
+\[
+  \E\sup_f(Pf-P_nf)=\E\sup_f\E\bigl[P_n'f-P_nf\bigm|S\bigr]
+  \le\E\sup_f(P_n'f-P_nf)
+  =\E\sup_f\frac1n\sum_i\bigl(f(z_i')-f(z_i)\bigr).
+\]
+
+\emph{Step 2: random signs.} For a fixed $\eps\in\{-1,1\}^n$, exchanging
+$z_i$ and $z_i'$ for the $i$ with $\eps_i=-1$ does not change the joint
+law of $(S,S')$, the pairs $(z_i,z_i')$ being independent with
+exchangeable coordinates. So the last expectation equals
+$\E\sup_f\frac1n\sum_i\eps_i(f(z_i')-f(z_i))$ for every fixed $\eps$,
+hence also when averaged over random signs (Fubini). Then
+$\sup_f\sum_i\eps_i(f(z_i')-f(z_i))\le\sup_f\sum_i\eps_if(z_i')+
+\sup_f\sum_i(-\eps_i)f(z_i)$, and $-\eps\eqd\eps$, so both terms have
+expectation $n\mathfrak R_n(\mathcal F)$. The second inequality is
+proved in the same way.
+\end{proof}
+
+\begin{theorem}[Rademacher generalisation bound]
+\label{generalisation:thm:rademacher-bound}
+For a class $\mathcal F$ of functions with values in $[0,1]$ and
+$\delta\in(0,1)$, with probability at least $1-\delta$, for every
+$f\in\mathcal F$,
+\[
+  Pf\le P_nf+2\mathfrak R_n(\mathcal F)+\sqrt{\frac{\log(1/\delta)}{2n}},
+  \qquad
+  Pf\le P_nf+2\hat{\mathfrak R}_S(\mathcal F)+3\sqrt{\frac{\log(2/\delta)}
+  {2n}}.
+\]
+\end{theorem}
+
+\begin{proof}
+$\Phi(S)=\sup_f(Pf-P_nf)$ changes by at most $\frac1n$ when one $z_i$
+changes, so by \cref{differences:thm:mcdiarmid},
+$\Phi\le\E\Phi+\sqrt{\log(1/\delta)/(2n)}$ with probability at least
+$1-\delta$, and $\E\Phi\le2\mathfrak R_n(\mathcal F)$ by symmetrisation.
+For the second bound, $\hat{\mathfrak R}_S(\mathcal F)$ also has bounded
+differences $\frac1n$, so $\mathfrak R_n\le\hat{\mathfrak R}_S+
+\sqrt{\log(2/\delta)/(2n)}$ with probability $1-\delta/2$; combine with
+the first bound at level $\delta/2$ by a union bound.
+\end{proof}
+
+The second form can be computed from the data alone, by sampling signs;
+it adapts to the sample, which may be much simpler than the worst case.
+
+\begin{lemma}[Massart's finite class lemma]
+\label{generalisation:lem:massart}
+Let $A\subset\R^n$ be finite, with $\norm a\le r$ for every $a\in A$.
+Then
+\[
+  \E\Bigl[\max_{a\in A}\frac1n\sum_{i=1}^n\eps_ia_i\Bigr]\le
+  \frac{r\sqrt{2\log\abs A}}n .
+\]
+\end{lemma}
+
+\begin{proof}
+Each $\sum_i\eps_ia_i$ is centred and sub-Gaussian with variance proxy
+$\norm a^2\le r^2$ (\cref{subgaussian:exr:rademacher}). By
+\cref{subgaussian:thm:max}, the expected maximum of these $\abs A$
+variables is at most $r\sqrt{2\log\abs A}$.
+\end{proof}
+
+\begin{example}[Linear predictors with bounded norm]
+\label{generalisation:ex:linear}
+Let $\mathcal F=\{x\mapsto w\tp x:\norm w\le B\}$ and suppose
+$\norm{x_i}\le X$. By Cauchy--Schwarz and Jensen,
+\[
+  \hat{\mathfrak R}_S(\mathcal F)=\frac Bn\E_\eps\Bigl\|\sum_i\eps_ix_i
+  \Bigr\|\le\frac Bn\Bigl(\E_\eps\Bigl\|\sum_i\eps_ix_i\Bigr\|^2
+  \Bigr)^{1/2}=\frac Bn\Bigl(\sum_i\norm{x_i}^2\Bigr)^{1/2}
+  \le\frac{BX}{\sqrt n},
+\]
+since $\E[\eps_i\eps_j]=0$ for $i\ne j$. The bound does not depend on
+the dimension $d$: it is the norm of $w$, not the number of parameters,
+that controls the complexity. Combined with a Lipschitz loss through
+Talagrand's contraction lemma, this gives the margin bounds of support
+vector machines (\cref{generalisation:exr:margin}).
+\end{example}
+
+% =====================================================================
+\section{The Vapnik--Chervonenkis dimension}
+\label{generalisation:sec:vc}
+% =====================================================================
+
+For binary classifiers, $h\colon\R^d\to\{0,1\}$, the Rademacher
+complexity depends only on how many different labellings the class can
+produce on the sample. Counting them leads to a purely combinatorial
+measure of size.
+
+\begin{definition}[Shattering, growth function, VC dimension]
+\label{generalisation:def:vc}
+Let $\mathcal H$ be a class of functions $\R^d\to\{0,1\}$. For points
+$x_1,\dots,x_n$, the set of \emph{patterns}
+$\mathcal H(x_1,\dots,x_n)=\{(h(x_1),\dots,h(x_n)):h\in\mathcal H\}
+\subset\{0,1\}^n$ has at most $2^n$ elements; if it has all of them,
+$\mathcal H$ \emph{shatters} the points. The \emph{growth function} is
+$\Pi_{\mathcal H}(n)=\max\abs{\mathcal H(x_1,\dots,x_n)}$ over all
+choices of $n$ points, and the \emph{VC dimension} is the largest $n$
+such that some set of $n$ points is shattered ($\infty$ if there is no
+largest).
+\end{definition}
+
+\begin{example}[VC dimensions]
+\label{generalisation:ex:vc}
+Thresholds $x\mapsto\ind_{\{x\ge a\}}$ on $\R$ have VC dimension $1$;
+intervals $\ind_{[a,b]}$ have VC dimension $2$
+(\cref{generalisation:exr:intervals}). Half-planes in $\R^2$ have VC
+dimension $3$ (\cref{generalisation:fig:shatter} and
+\cref{generalisation:exr:halfplanes}); more generally the linear
+classifiers $\ind_{\{w\tp x+b\ge0\}}$ on $\R^p$ have VC dimension $p+1$
+(\cref{generalisation:exr:linear}, which proves the lower bound). The
+class $\{x\mapsto\ind_{\{\sin(\theta x)>0\}}:\theta\in\R\}$ has a single
+parameter and infinite VC dimension: counting parameters is not
+measuring complexity.
+\end{example}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.9]
+  \begin{scope}
+    \foreach \p in {(0,0),(2,0),(1,1.6)} \fill[bookaccent] \p circle (2.5pt);
+    \draw[bookpitfall, thick] (-0.4,1.2) -- (2.4,-0.4);
+    \node[font=\scriptsize] at (1,-0.7) {one of the $8$ labellings};
+    \fill[bookexample] (2,0) circle (2.5pt);
+  \end{scope}
+  \begin{scope}[xshift=4.5cm]
+    \foreach \p in {(0,0),(2,0),(0,1.6),(2,1.6)} \draw[thick] \p circle (3pt);
+    \fill[bookaccent] (0,0) circle (3pt); \fill[bookaccent] (2,1.6)
+      circle (3pt);
+    \fill[bookexample] (2,0) circle (3pt); \fill[bookexample] (0,1.6)
+      circle (3pt);
+    \draw[black!40, dashed] (0,0) -- (2,1.6);
+    \draw[black!40, dashed] (2,0) -- (0,1.6);
+    \node[font=\scriptsize] at (1,-0.7) {XOR: no line separates};
+  \end{scope}
+  \begin{scope}[xshift=9cm]
+    \foreach \p in {(0,0),(2.2,0),(1.1,1.8)} \fill[bookaccent] \p circle (3pt);
+    \fill[bookexample] (1.1,0.6) circle (3pt);
+    \draw[black!40, dashed] (0,0) -- (2.2,0) -- (1.1,1.8) -- cycle;
+    \node[font=\scriptsize] at (1.1,-0.7) {a point inside the triangle};
+  \end{scope}
+\end{tikzpicture}
+\caption{Half-planes in $\R^2$. Left: three points in general position
+are shattered; each of the $2^3$ labellings (blue and orange) is cut out
+by a line, as for the one shown. Middle and right: four points are never
+shattered. If they are in convex position, the labelling that puts
+opposite corners together (XOR) is not separable; if one is inside the
+triangle of the others, labelling it differently from the three is not
+separable, since a half-plane containing three points contains their
+triangle.}
+\label{generalisation:fig:shatter}
+\end{figure}
+
+The surprise is that a finite VC dimension forces the growth function to
+be polynomial: beyond $d$ points, the class can produce only a vanishing
+fraction of the $2^n$ labellings.
+
+\begin{lemma}[Sauer--Shelah]
+\label{generalisation:lem:sauer}
+If $\mathcal H$ has VC dimension $d<\infty$, then for every $n$,
+\[
+  \Pi_{\mathcal H}(n)\le\sum_{i=0}^d\binom ni,\qquad\text{and for }n\ge d,
+  \quad\Pi_{\mathcal H}(n)\le\Bigl(\frac{en}d\Bigr)^d .
+\]
+\end{lemma}
+
+\begin{proof}
+\emph{Step 1: a statement about sets of patterns.} Write
+$\Phi_d(n)=\sum_{i\le d}\binom ni$ (with $\Phi_d(n)=2^n$ if $d\ge n$,
+and $\Phi_{-1}=0$). We prove: if a set $T\subset\{0,1\}^n$ shatters no
+set of $d+1$ coordinates, then $\abs T\le\Phi_d(n)$. Here $T$
+\emph{shatters} a set $I$ of coordinates if its restriction to $I$ is all
+of $\{0,1\}^I$. Applied to $T=\mathcal H(x_1,\dots,x_n)$, which shatters
+a set of coordinates only if $\mathcal H$ shatters the corresponding
+points, this gives the lemma.
+
+\emph{Step 2: induction on $n$.} For $n=1$ the claim is clear. Let
+$n\ge2$, and let $T'\subset\{0,1\}^{n-1}$ be the set of restrictions of
+the patterns of $T$ to the first $n-1$ coordinates, and $T''\subset T'$
+the set of those restrictions $u$ such that both $(u,0)$ and $(u,1)$ are
+in $T$. Then $\abs T=\abs{T'}+\abs{T''}$. $T'$ shatters no $d+1$
+coordinates, so $\abs{T'}\le\Phi_d(n-1)$. If $T''$ shattered a set $I$
+of $d$ coordinates, then $T$ would shatter $I\cup\{n\}$, of size $d+1$;
+so $\abs{T''}\le\Phi_{d-1}(n-1)$. By Pascal's rule
+$\binom{n-1}i+\binom{n-1}{i-1}=\binom ni$,
+$\Phi_d(n-1)+\Phi_{d-1}(n-1)=\Phi_d(n)$.
+
+\emph{Step 3: the polynomial bound.} For $n\ge d$ and $d\ge1$, since
+$(d/n)^{i-d}\ge1$ for $i\le d$,
+$\sum_{i\le d}\binom ni\le\bigl(\frac nd\bigr)^d\sum_{i=0}^n\binom ni
+\bigl(\frac dn\bigr)^i=\bigl(\frac nd\bigr)^d\bigl(1+\frac dn\bigr)^n
+\le\bigl(\frac nd\bigr)^de^d$.
+\end{proof}
+
+\begin{theorem}[VC generalisation bound]
+\label{generalisation:thm:vc}
+Let $\mathcal H$ be a class of binary classifiers of VC dimension
+$d\ge1$, and $\ell$ the $0$--$1$ loss. For $n\ge d$,
+$\mathfrak R_n(\mathcal F)\le\sqrt{2d\log(en/d)/n}$, and with
+probability at least $1-\delta$, for every $h\in\mathcal H$,
+\[
+  R(h)\le\hat R_S(h)+2\sqrt{\frac{2d\log(en/d)}n}+\sqrt{\frac{\log
+  (1/\delta)}{2n}}.
+\]
+\end{theorem}
+
+\begin{proof}
+The loss of $h$ at $z_i=(x_i,y_i)$ is $\abs{h(x_i)-y_i}$, so the loss
+vectors $(\ell(h,z_i))_i$ are obtained from the patterns of $\mathcal H$
+on $x_1,\dots,x_n$ by flipping the coordinates where $y_i=1$: there are
+at most $\Pi_{\mathcal H}(n)\le(en/d)^d$ of them, with norm at most
+$\sqrt n$. By \cref{generalisation:lem:massart},
+$\hat{\mathfrak R}_S(\mathcal F)\le\sqrt n\sqrt{2d\log(en/d)}/n$, for
+every sample. Conclude with \cref{generalisation:thm:rademacher-bound}.
+\end{proof}
+
+With \cref{generalisation:lem:excess}, ERM over a class of VC dimension
+$d$ has excess risk $O(\sqrt{d\log(n/d)/n})$: about
+$d/\eps^2$ samples, up to logarithms, suffice to come within $\eps$ of
+the best classifier in the class, whatever the law $P$. This is the
+upper half of the \emph{fundamental theorem of statistical learning}: a
+binary class is learnable in this distribution-free sense if and only if
+its VC dimension is finite (Shalev-Shwartz--Ben-David, Theorem~6.7,
+for the converse, which we do not prove).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=10cm, height=5.6cm, xmode=log, ymode=log, xmin=10,
+    xmax=10000, xlabel={$n$}, tick label style={font=\scriptsize},
+    label style={font=\small}, legend style={font=\scriptsize,
+    draw=none}, legend pos=north east]
+  \addplot[bookpitfall, thick, dashed] table[x=n, y=bound]
+    {figures/generalisation-intervals.dat};
+  \addlegendentry{bound $2\sqrt{2d\log(en/d)/n}$, $d=2$}
+  \addplot[bookaccent, thick, mark=*, mark size=1.2pt] table[x=n, y=esup]
+    {figures/generalisation-intervals.dat};
+  \addlegendentry{$\E\sup_I\abs{P_n(I)-P(I)}$ (simulated)}
+\end{axis}
+\end{tikzpicture}
+\caption{The uniform deviation over all intervals $I\subset[0,1]$, for
+$n$ independent uniform points, estimated from $400$ repetitions,
+against the bound of \cref{generalisation:thm:vc} for the class of
+intervals ($d=2$). Both decay at the rate $1/\sqrt n$ up to the
+logarithm, but at $n=10^4$ the bound is
+$\pgfmathprintnumber[precision=1]{\genratio}$ times too large: the
+constants of symmetrisation and union bounds add up. Data from
+\texttt{tools/generalisation\_data.py}.}
+\label{generalisation:fig:intervals}
+\end{figure}
+
+\begin{mlthread}[What these bounds do and do not explain]
+VC and Rademacher bounds explain why a model with few effective degrees
+of freedom generalises: the training error of a class of VC dimension
+$d$ is honest once $n\gg d$. They do not explain modern deep learning:
+a network with more parameters than training points can fit random
+labels, so its Rademacher complexity on the training set is maximal and
+the bound is vacuous, yet trained on real labels it generalises. The
+explanation has to involve the algorithm and the data, not only the
+class: norms of the weights that gradient descent actually reaches
+(as in \cref{generalisation:ex:linear}), stability
+(\cref{differences:exr:stability}), compression, or PAC-Bayes bounds
+built on the Kullback--Leibler divergence of \cref{ch:entropy}.
+\end{mlthread}
+
+\begin{sources}
+\textbf{Shalev-Shwartz--Ben-David.} Chapters~2--4 (ERM, PAC learning,
+uniform convergence for finite classes), Chapter~6 (VC dimension,
+Sauer's lemma, the fundamental theorem), Chapter~26 (Rademacher
+complexity, Massart's lemma, linear classes). \textbf{Mohri et al.}
+Chapter~3 (Rademacher complexity and VC dimension), Chapter~5 (margin
+bounds). \textbf{Vershynin.} Chapter~8 (VC dimension and the
+Sauer--Shelah lemma, Section~8.3; application to learning,
+Section~8.4). \textbf{Boucheron--Lugosi--Massart.} Chapter~13 (suprema
+of empirical processes).
+\end{sources}
+
+\begin{chaptersummary}
+\begin{itemize}
+  \item ERM has excess risk at most twice the uniform deviation
+        $\sup_h\abs{R(h)-\hat R_S(h)}$; for a finite class this is
+        $\sqrt{\log(2\abs{\mathcal H}/\delta)/(2n)}$ with probability
+        $1-\delta$.
+  \item Symmetrisation: $\E\sup(Pf-P_nf)\le2\mathfrak R_n(\mathcal F)$;
+        with bounded differences,
+        $Pf\le P_nf+2\mathfrak R_n+\sqrt{\log(1/\delta)/(2n)}$ for all
+        $f$.
+  \item Massart: a finite set of vectors of norm $\le r$ has Rademacher
+        average $\le r\sqrt{2\log\abs A}/n$. Linear predictors of norm
+        $\le B$ on data of norm $\le X$ have complexity $\le BX/\sqrt n$.
+  \item Sauer--Shelah: VC dimension $d$ implies at most $(en/d)^d$
+        patterns on $n$ points, hence a uniform deviation
+        $O(\sqrt{d\log(n/d)/n})$.
+\end{itemize}
+\end{chaptersummary}
+
+\section*{Exercises}
+
+\begin{exercise}[Realisable finite classes]
+\label{generalisation:exr:realisable}
+Let $\mathcal H$ be finite, $\ell$ the $0$--$1$ loss, and suppose some
+$h\in\mathcal H$ has $R(h)=0$. Show that with probability at least
+$1-\delta$, every $h\in\mathcal H$ with $\hat R_S(h)=0$ has
+$R(h)\le\log(\abs{\mathcal H}/\delta)/n$. Compare the rate with
+\cref{generalisation:thm:finite}.
+\end{exercise}
+
+\begin{exercise}[Thresholds and intervals]
+\label{generalisation:exr:intervals}
+Compute the growth functions of the thresholds
+$\{\ind_{\{x\ge a\}}:a\in\R\}$ and of the intervals
+$\{\ind_{[a,b]}:a\le b\}$ on $\R$, and deduce their VC dimensions.
+Compare with the Sauer--Shelah bound.
+\end{exercise}
+
+\begin{exercise}[Half-planes]
+\label{generalisation:exr:halfplanes}
+Show that the half-planes of $\R^2$ shatter three points that are not
+collinear, and shatter no four points.
+\hint{For four points, distinguish whether one of them lies in the
+triangle of the others; otherwise they are in convex position, or three
+of them are collinear.}
+\end{exercise}
+
+\begin{exercise}[Linear classifiers]
+\label{generalisation:exr:linear}
+Show that the classifiers $\ind_{\{w\tp x+b\ge0\}}$, $w\in\R^p$,
+$b\in\R$, shatter the $p+1$ points $0,e_1,\dots,e_p$ of $\R^p$. (They
+shatter no $p+2$ points, by Radon's theorem; we do not prove it.)
+\end{exercise}
+
+\begin{exercise}[Rademacher complexity of a convex hull]
+\label{generalisation:exr:hull}
+Show that $\hat{\mathfrak R}_S(\mathcal F)=\hat{\mathfrak R}_S(\mathrm{conv}
+\,\mathcal F)$, where $\mathrm{conv}\,\mathcal F$ is the set of finite
+convex combinations of elements of $\mathcal F$. Why does this make
+ensembles (boosting, averaging) no more complex than their base class,
+for this measure?
+\end{exercise}
+
+\begin{exercise}[Margin bound]
+\label{generalisation:exr:margin}
+\emph{Talagrand's contraction lemma} (Mohri et al., Lemma~5.7; we take it
+as known) states that if $\phi\colon\R\to\R$ is $L$-Lipschitz, then
+$\hat{\mathfrak R}_S(\phi\circ\mathcal G)\le L\hat{\mathfrak R}_S
+(\mathcal G)$. Let $\gamma>0$ and $\phi_\gamma(u)=\min(1,\max(0,1-u/
+\gamma))$, the ramp loss. For linear predictors $g(x)=w\tp x$ with
+$\norm w\le B$, data with $\norm x\le X$ and labels $y\in\{-1,1\}$, show
+that with probability at least $1-\delta$, every such $g$ satisfies
+\[
+  \Prob\bigl(yg(x)\le0\bigr)\le\frac1n\sum_i\phi_\gamma\bigl(y_ig(x_i)
+  \bigr)+\frac{2BX}{\gamma\sqrt n}+\sqrt{\frac{\log(1/\delta)}{2n}}.
+\]
+\end{exercise}
+
+\begin{exercise}[One parameter, infinite VC dimension]
+\label{generalisation:exr:sine}
+Let $x_i=10^{-i}$, $i=1,\dots,m$. Given labels $y_i\in\{0,1\}$, let
+$\theta=\pi\bigl(1+\sum_i(1-y_i)10^i\bigr)$. Show that
+$\ind_{\{\sin(\theta x_i)>0\}}=y_i$ for every $i$, so that the class of
+\cref{generalisation:ex:vc} shatters $\{x_1,\dots,x_m\}$ for every $m$.
+\hint{Write $\theta x_i/\pi=2k+(1-y_i)+r$ with $k$ an integer and
+$0<r<1$.}
+\end{exercise}

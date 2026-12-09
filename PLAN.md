@@ -80,7 +80,7 @@ own.
 | 4 | Sub-Gaussian and Sub-Exponential Variables | `subgaussian` | drafted (11 exercises, 2 figures) |
 | 5 | Martingale and Efron–Stein Methods | `differences` | drafted (7 exercises, 1 figures) |
 | 6 | Concentration in High Dimension | `highdim` | drafted (7 exercises, 3 figures) |
-| 7 | Uniform Bounds and Generalisation | `generalisation` | plan |
+| 7 | Uniform Bounds and Generalisation | `generalisation` | drafted (7 exercises, 2 figures) |
 | 8 | Entropy and Divergence | `entropy` | plan |
 | 9 | Maximum Entropy and Variational Inference | `variational` | plan |
 | 10 | Markov Chains | `markov` | plan |
