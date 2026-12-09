@@ -1,0 +1,1286 @@
+% Chapter 1: Random Vectors
+\chapter{Random Vectors}
+\label{ch:vectors}
+\chaptersubtitle{Laws, moments and transforms in $\R^n$}
+
+\begin{chapterintro}
+A data point in machine learning is rarely a single number: it is an
+image, a vector of features, the state of a robot, the weights of a
+network. Its coordinates are random and, above all, dependent, and what
+a model has to capture is how they vary together. The two marginal laws
+of the height and the weight of a person say nothing about whether tall
+people are heavy; the \emph{joint} law does. A first course in
+probability treats one random variable at a time; this chapter collects
+the tools for several at once, which the rest of the book uses
+constantly.
+
+You will learn:
+\begin{itemize}
+  \item random vectors, their joint and marginal laws, and when a joint
+        law has a density;
+  \item the mean vector and the covariance matrix, which is symmetric
+        positive semidefinite, and what a singular covariance says;
+  \item whitening, and the best affine prediction of one random vector
+        from another;
+  \item how densities transform under smooth maps, with polar
+        coordinates and the Box--Muller method as examples;
+  \item characteristic functions on $\R^n$: they determine the law, and
+        they detect independence;
+  \item conditional densities, Bayes' formula, and the decomposition of
+        a covariance into a within and a between part.
+\end{itemize}
+\prerequisites{Probability spaces, expectation, characteristic functions
+of random variables and conditional expectation (\measure{Chapters~13
+to~15}); symmetric matrices and the spectral theorem (\linalg{Chapter~10});
+the change of variables formula (\acml{Chapter~20}).}
+\end{chapterintro}
+
+Throughout the book, $(\Omega,\mathcal F,\Prob)$ is a probability space.
+Vectors of $\R^n$ are columns, $u\tp v=\sum_iu_iv_i$ is the dot product
+and $\norm u=\sqrt{u\tp u}$ the Euclidean norm. A symmetric matrix $A$ is
+\emph{positive semidefinite}, written $A\psd0$, if $u\tp Au\ge0$ for
+every $u$, and \emph{positive definite} if moreover $u\tp Au>0$ for
+$u\ne0$. Lebesgue measure on $\R^n$ is written $m$, or $\dd x$ in
+integrals.
+
+% =====================================================================
+\section{Random vectors and their laws}
+\label{vectors:sec:laws}
+% =====================================================================
+
+A random vector is a list of random variables, observed together. The new
+object is not the list but its \emph{joint} law, which records how the
+coordinates depend on each other.
+
+\begin{definition}[Random vector, law]
+\label{vectors:def:vector}
+A \emph{random vector} in $\R^n$ is a measurable map
+$X\colon(\Omega,\mathcal F)\to(\R^n,\Borel(\R^n))$. Its \emph{law} is the
+probability measure $\Prob_X(B)=\Prob(X\in B)$ on $\Borel(\R^n)$. Two
+random vectors $X$ and $Y$, possibly defined on different probability
+spaces, are \emph{equal in law}, written $X\eqd Y$, if
+$\Prob_X=\Prob_Y$.
+\end{definition}
+
+By \measure{Lemma~13.3}, $X=(X_1,\dots,X_n)\tp$ is a random vector if and
+only if each coordinate $X_i$ is a random variable. The transfer formula
+(\measure{Proposition~14.3}) computes expectations of functions of $X$
+from its law alone: $\E[g(X)]=\int g\dd\Prob_X$ for Borel
+$g\colon\R^n\to[0,\infty]$, and for Borel $g\colon\R^n\to\R$ with
+$g(X)$ integrable.
+
+\paragraph{Marginals.} For a set $I=\{i_1<\dots<i_k\}$ of indices, the
+subvector $X_I=(X_{i_1},\dots,X_{i_k})\tp$ is $\pi_I(X)$, where
+$\pi_I\colon\R^n\to\R^k$ keeps the coordinates in $I$. Its law, a
+\emph{marginal} of $\Prob_X$, is $\Prob_{X_I}(B)=\Prob_X(\pi_I^{-1}(B))$:
+the joint law determines all the marginals. The converse fails, and this
+is the reason for studying joint laws at all.
+
+\begin{example}[Three joint laws with the same marginals]
+\label{vectors:ex:marginals}
+Let $Z$ and $Z'$ be independent standard normal variables. The vectors
+$(Z,Z')$, $(Z,Z)$ and $(Z,-Z)$ all have two standard normal coordinates.
+Their laws differ: the first gives probability $\Prob(Z>0)^2=\frac14$ to
+the quadrant $\{x_1>0,x_2>0\}$, the second $\frac12$ and the third $0$.
+Knowing each coordinate tells us nothing about how they move together:
+independently, in the same direction, or in opposite directions.
+\end{example}
+
+\paragraph{Distribution functions.} The \emph{distribution function} of
+$X$ is $F_X(x)=\Prob(X_1\le x_1,\dots,X_n\le x_n)$, $x\in\R^n$. We write
+$(-\infty,x]$ for the orthant $\prod_i(-\infty,x_i]$, so that
+$F_X(x)=\Prob_X((-\infty,x])$.
+
+\begin{proposition}[Distribution functions determine laws]
+\label{vectors:prop:cdf}
+Two probability measures on $\Borel(\R^n)$ that agree on every orthant
+$(-\infty,x]$ are equal. In particular $F_X=F_Y$ implies $X\eqd Y$.
+\end{proposition}
+
+\begin{proof}
+The orthants form a $\pi$-system:
+$(-\infty,x]\cap(-\infty,y]=(-\infty,x\wedge y]$, with $x\wedge y$ the
+coordinatewise minimum. Two probability measures that agree on a
+$\pi$-system agree on the $\sigma$-algebra it generates
+(\measure{Theorem~4.16}), so it suffices to show that the orthants
+generate $\Borel(\R^n)$. Let $\mathcal A$ be the $\sigma$-algebra they
+generate; it is contained in $\Borel(\R^n)$, orthants being closed.
+
+\emph{Step 1: half-spaces.} The set $\{y:y_i\le b\}$ is the increasing
+union over $k\in\N$ of the orthants $(-\infty,x^{(k)}]$, where
+$x^{(k)}_i=b$ and $x^{(k)}_j=k$ for $j\ne i$; so it is in $\mathcal A$.
+
+\emph{Step 2: boxes.} A box $\prod_i(a_i,b_i]$ is the intersection over
+$i$ of the slabs $\{y:y_i\le b_i\}\setminus\{y:y_i\le a_i\}$, hence in
+$\mathcal A$. The boxes generate $\Borel(\R^n)$ (every open set is a
+countable union of boxes with rational corners, see
+\measure{Proposition~8.3}), so $\mathcal A=\Borel(\R^n)$.
+\end{proof}
+
+\paragraph{Densities.} A random vector $X$ \emph{has the density} $p$ if
+$p\colon\R^n\to[0,\infty]$ is Borel and $\Prob(X\in B)=\int_Bp(x)\dd x$
+for every Borel $B$. A density is unique up to a null set
+(\measure{Lemma~11.2}), integrates to $1$, and
+$\E[g(X)]=\int g(x)p(x)\dd x$ for $g\ge0$ Borel or $g(X)$ integrable
+(\measure{Propositions~11.1 and~14.3}). The \emph{uniform law} on a Borel
+set $A$ with $0<m(A)<\infty$ has the density $\ind_A/m(A)$.
+
+The next proposition extends \measure{Proposition~14.11} from pairs of
+real variables to blocks of coordinates. We write a vector of
+$\R^{k+l}$ as $(y,z)$ with $y\in\R^k$ and $z\in\R^l$.
+
+\begin{proposition}[Marginal densities and independence]
+\label{vectors:prop:marginal}
+Let $Y$ and $Z$ be random vectors in $\R^k$ and $\R^l$.
+\begin{enumerate}
+  \item If $(Y,Z)$ has a density $r$, then $Y$ has the density
+        $q(y)=\int_{\R^l}r(y,z)\dd z$.
+  \item $Y$ and $Z$ are independent if and only if
+        $\Prob_{(Y,Z)}=\Prob_Y\otimes\Prob_Z$.
+  \item If $Y$ and $Z$ have densities $p$ and $q$, they are independent
+        if and only if $(Y,Z)$ has the density $p(y)q(z)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) For Borel $A\subset\R^k$, Tonelli's theorem gives
+$\Prob(Y\in A)=\Prob((Y,Z)\in A\times\R^l)=\int_A\bigl(\int r(y,z)\dd
+z\bigr)\dd y$, and $q$ is Borel by the same theorem.
+
+(ii) The sets $\{Y\in A\}$ and $\{Z\in B\}$, with $A,B$ Borel, form
+$\pi$-systems generating $\sigma(Y)$ and $\sigma(Z)$, so independence
+means $\Prob((Y,Z)\in A\times B)=\Prob_Y(A)\Prob_Z(B)$ for all such $A,B$
+(\measure{Proposition~13.5}). The rectangles $A\times B$ form a
+$\pi$-system generating $\Borel(\R^{k+l})$, and $\Prob_Y\otimes\Prob_Z$ is
+the measure that gives $A\times B$ the mass $\Prob_Y(A)\Prob_Z(B)$; by
+\measure{Theorem~4.16} the condition says exactly that
+$\Prob_{(Y,Z)}=\Prob_Y\otimes\Prob_Z$.
+
+(iii) By Tonelli, the measure with density $p(y)q(z)$ gives the
+rectangle $A\times B$ the mass $\int_Ap\cdot\int_Bq$, which is
+$\Prob_Y(A)\Prob_Z(B)$; so it is $\Prob_Y\otimes\Prob_Z$. Conclude with
+(ii).
+\end{proof}
+
+Applied repeatedly, (iii) shows that $X_1,\dots,X_n$ with densities
+$p_1,\dots,p_n$ are independent if and only if $X$ has the density
+$p_1(x_1)\cdots p_n(x_n)$. A vector of $n$ independent standard normal
+variables, which has the density
+\[
+  \gamma_n(x)=(2\pi)^{-n/2}e^{-\norm x^2/2},
+\]
+is called a \emph{standard Gaussian vector}.
+
+\begin{pitfall}[Each coordinate has a density, the vector does not]
+If $Z$ is standard normal, $(Z,Z)$ has no density on $\R^2$, although
+both coordinates have one: it lives on the diagonal $\{x_1=x_2\}$, a set
+of Lebesgue measure $0$ with probability $1$, while a measure with a
+density gives every null set probability $0$. We shall see in
+\cref{vectors:thm:covariance} that every vector whose covariance matrix
+is singular is of this kind.
+\end{pitfall}
+
+% =====================================================================
+\section{Mean and covariance}
+\label{vectors:sec:covariance}
+% =====================================================================
+
+The law of a random vector is an infinite-dimensional object. Its first
+two moments, a vector and a matrix, are a finite summary that is often
+all a method uses: least squares, principal component analysis and the
+Kalman filter see a law only through them.
+
+A random vector $X$ is \emph{integrable} if $\E\norm X<\infty$, and
+\emph{square integrable} if $\E\norm X^2<\infty$; since
+$\abs{X_i}\le\norm X\le\sum_j\abs{X_j}$, this holds exactly when every
+coordinate is integrable, or square integrable. Expectations of vectors
+and matrices are taken entry by entry.
+
+\begin{definition}[Mean vector, covariance matrix]
+\label{vectors:def:covariance}
+Let $X$ be a random vector in $\R^n$. If it is integrable, its
+\emph{mean} is $\E X=(\E X_1,\dots,\E X_n)\tp$. If it is square
+integrable, with mean $m$, its \emph{covariance matrix} is
+\[
+  \Cov(X)=\E\bigl[(X-m)(X-m)\tp\bigr],\qquad
+  \Cov(X)_{ij}=\Cov(X_i,X_j).
+\]
+For square integrable $X$ in $\R^n$ and $Y$ in $\R^k$, the
+\emph{cross-covariance} is the $n\times k$ matrix
+$\Cov(X,Y)=\E[(X-\E X)(Y-\E Y)\tp]$. $X$ and $Y$ are
+\emph{uncorrelated} if $\Cov(X,Y)=0$.
+\end{definition}
+
+The entries are finite because $\abs{X_iX_j}\le\frac12(X_i^2+X_j^2)$.
+Expanding the product gives $\Cov(X)=\E[XX\tp]-mm\tp$; the matrix
+$\E[XX\tp]$ is the \emph{second moment matrix}.
+
+\begin{proposition}[Rules for means and covariances]
+\label{vectors:prop:rules}
+Let $X$ and $Y$ be square integrable random vectors in $\R^n$, with
+$\Sigma=\Cov(X)$, and let $A\in\R^{k\times n}$, $b\in\R^k$, $u\in\R^n$.
+\begin{enumerate}
+  \item $\E[AX+b]=A\E X+b$ and $\Cov(AX+b)=A\Sigma A\tp$; in particular
+        $\Var(u\tp X)=u\tp\Sigma u$.
+  \item $\Cov(X+Y)=\Cov(X)+\Cov(Y)+\Cov(X,Y)+\Cov(Y,X)$, and
+        $\Cov(Y,X)=\Cov(X,Y)\tp$.
+  \item If $X$ and $Y$ are independent, they are uncorrelated, and
+        $\Cov(X+Y)=\Cov(X)+\Cov(Y)$.
+  \item For $B\in\R^{n\times n}$,
+        $\E[X\tp BX]=\tr(B\Sigma)+m\tp Bm$, where $m=\E X$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) The $i$-th coordinate of $AX+b$ is $\sum_jA_{ij}X_j+b_i$, whose
+expectation is $\sum_jA_{ij}\E X_j+b_i$ by linearity. Then
+$AX+b-\E[AX+b]=A(X-m)$, and
+$\E[A(X-m)(X-m)\tp A\tp]=A\Sigma A\tp$, applying the first statement
+twice (to the columns, then to the rows of the matrix $(X-m)(X-m)\tp$).
+For $A=u\tp$ this is $\Var(u\tp X)=u\tp\Sigma u$.
+
+(ii) Expand $(X-\E X+Y-\E Y)(X-\E X+Y-\E Y)\tp$ and take expectations;
+the transpose of $(X-\E X)(Y-\E Y)\tp$ is $(Y-\E Y)(X-\E X)\tp$.
+
+(iii) By \measure{Theorem~14.12}, $\E[(X_i-\E X_i)(Y_j-\E Y_j)]=0$ for
+all $i,j$, since $X_i$ and $Y_j$ are independent. Then use (ii).
+
+(iv) $X\tp BX=\tr(BXX\tp)$ is linear in the matrix $XX\tp$, so
+$\E[X\tp BX]=\tr(B\E[XX\tp])=\tr(B(\Sigma+mm\tp))=\tr(B\Sigma)+m\tp Bm$.
+\end{proof}
+
+Which matrices are covariance matrices? (i) already shows that they are
+positive semidefinite: $u\tp\Sigma u$ is a variance. The theorem below
+also characterises the directions $u$ in which the variance vanishes.
+
+\begin{theorem}[Covariance matrices]
+\label{vectors:thm:covariance}
+Let $X$ be a square integrable random vector in $\R^n$ with mean $m$ and
+covariance $\Sigma$.
+\begin{enumerate}
+  \item $\Sigma$ is symmetric and positive semidefinite.
+  \item For $u\in\R^n$, $u\tp\Sigma u=0$ if and only if $u\tp X=u\tp m$
+        almost surely.
+  \item $X\in m+\Img\Sigma$ almost surely. If $\Sigma$ is singular, $X$
+        has no density.
+  \item Conversely, every symmetric positive semidefinite
+        $n\times n$ matrix is the covariance matrix of some random
+        vector.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(i) $\Sigma_{ij}=\Cov(X_i,X_j)=\Sigma_{ji}$, and
+$u\tp\Sigma u=\Var(u\tp X)\ge0$ by \cref{vectors:prop:rules}(i).
+
+(ii) $\Var(u\tp X)=\E[(u\tp X-u\tp m)^2]$ vanishes if and only if the
+non-negative variable $(u\tp X-u\tp m)^2$ vanishes almost surely.
+
+(iii) \emph{Step 1: the affine subspace.} $\Sigma$ is symmetric, so
+$\Img\Sigma=(\Ker\Sigma)^\perp$ (\linalg{Proposition~10.2}). Let
+$u_1,\dots,u_d$ be a basis of $\Ker\Sigma$. For each $j$,
+$u_j\tp\Sigma u_j=0$, so by (ii) $u_j\tp(X-m)=0$ outside a null set
+$N_j$. Outside $N_1\cup\dots\cup N_d$, $X-m$ is orthogonal to
+$\Ker\Sigma$, that is $X-m\in\Img\Sigma$.
+
+\emph{Step 2: no density.} If $\Sigma$ is singular, $\Img\Sigma$ is
+contained in a hyperplane $H=\{x:u\tp x=0\}$ with $u\ne0$. Choose an
+invertible linear map $T$ sending the coordinate hyperplane
+$H_0=\R^{n-1}\times\{0\}$ onto $H$. By Tonelli,
+$m(H_0)=\int_{\R^{n-1}}m^1(\{0\})\dd x'=0$, so
+$m(H)=\abs{\det T}\,m(H_0)=0$ (\measure{Theorem~8.15}), and $m(m+H)=0$
+by translation invariance. A vector with a density gives this null set
+probability $0$, whereas $\Prob(X\in m+H)=1$ by Step 1.
+
+(iv) Let $\Sigma\psd0$. By the spectral theorem it has a positive
+semidefinite square root $\Sigma^{1/2}$, symmetric with
+$(\Sigma^{1/2})^2=\Sigma$ (\linalg{Theorem~10.11}). Let $Z$ be any square
+integrable vector with $\Cov(Z)=I$, for instance a standard Gaussian
+vector. By \cref{vectors:prop:rules}(i),
+$\Cov(\Sigma^{1/2}Z)=\Sigma^{1/2}I\Sigma^{1/2}=\Sigma$.
+\end{proof}
+
+\begin{intuition}
+The covariance matrix is a variance for every direction at once:
+$u\tp\Sigma u$ is the variance of the coordinate of $X$ along a unit
+vector $u$. Its eigenvectors are the directions of largest and smallest
+variance, and a zero eigenvalue is a direction in which $X$ does not move
+at all. Geometrically, $\Sigma$ is drawn as the ellipse
+$\{x:(x-m)\tp\Sigma^{-1}(x-m)=c^2\}$, whose axes point along the
+eigenvectors with half-lengths $c\sqrt{\lambda_i}$
+(\cref{vectors:fig:covariance}).
+\end{intuition}
+
+\paragraph{Correlation.} For two square integrable real variables with
+positive variances, the \emph{correlation} is
+$\Corr(X,Y)=\Cov(X,Y)/\sqrt{\Var(X)\Var(Y)}$.
+
+\begin{corollary}[Correlation]
+\label{vectors:cor:correlation}
+$\abs{\Corr(X,Y)}\le1$, with equality if and only if $Y=aX+b$ almost
+surely for some $a\ne0$ and $b$; then $a$ has the sign of the
+correlation.
+\end{corollary}
+
+\begin{proof}
+The covariance matrix of $(X,Y)$ is positive semidefinite, so its
+determinant is non-negative:
+\[
+  \Var(X)\Var(Y)-\Cov(X,Y)^2\ge0 ,
+\]
+which is the inequality. Equality means that the determinant vanishes, that
+is the covariance matrix has a non-zero $u=(u_1,u_2)$ in its kernel; by
+\cref{vectors:thm:covariance}(ii), $u_1X+u_2Y$ is then almost surely
+constant. Neither $u_1$ nor $u_2$ is $0$, the variances being positive, so
+$Y=aX+b$ with $a=-u_1/u_2$. Conversely, if $Y=aX+b$, then
+$\Cov(X,Y)=a\Var(X)$ and $\Var(Y)=a^2\Var(X)$, so $\Corr(X,Y)=a/\abs a$.
+\end{proof}
+
+\paragraph{Whitening.} A square integrable vector is \emph{white} if its
+mean is $0$ and its covariance is the identity: its coordinates are
+centred, uncorrelated and of variance $1$. When $\Sigma$ is positive
+definite, every factorisation $\Sigma=LL\tp$ with $L$ invertible turns
+$X$ into a white vector and back:
+\[
+  W=L^{-1}(X-m)\ \text{is white,}\qquad X=m+LW .
+\]
+Indeed $\Cov(W)=L^{-1}\Sigma(L^{-1})\tp=L^{-1}LL\tp(L\tp)^{-1}=I$ by
+\cref{vectors:prop:rules}(i). Two choices of $L$ are standard: the
+symmetric square root $L=\Sigma^{1/2}$, and the Cholesky factor, lower
+triangular with positive diagonal (\linalg{Theorem~10.13}), which is
+cheaper to compute. Read backwards, the factorisation is how one
+\emph{samples} a vector with a prescribed covariance: draw a white
+vector $W$, for instance a standard Gaussian one, and return $m+LW$.
+
+\begin{figure}[ht]
+\centering
+\input{figures/vectors-cloud}
+\begin{tikzpicture}
+\begin{axis}[name=left, width=6.2cm, height=6.2cm, axis equal image,
+    xmin=-3.5, xmax=5.5, ymin=-2.5, ymax=3.5, xtick={-2,0,2,4},
+    ytick={-2,0,2}, tick label style={font=\scriptsize},
+    title={\small $X=m+LZ$}]
+  \addplot[only marks, mark size=0.6pt, bookaccent!70]
+    table[x=x, y=y] {figures/vectors-cloud.dat};
+  \draw[bookpitfall, thick, rotate around={\cloudangle:(axis cs:1,0.5)}]
+    (axis cs:1,0.5) ellipse [x radius=\cloudaxisone,
+    y radius=\cloudaxistwo];
+  \draw[bookdef, thick, -{Stealth}, rotate around={\cloudangle:(axis
+    cs:1,0.5)}] (axis cs:1,0.5) -- (axis cs:{1+sqrt(\cloudlamone)},0.5);
+  \draw[bookdef, thick, -{Stealth}, rotate around={\cloudangle:(axis
+    cs:1,0.5)}] (axis cs:1,0.5) -- (axis cs:1,{0.5+sqrt(\cloudlamtwo)});
+\end{axis}
+\begin{axis}[at={(left.east)}, anchor=west, xshift=0.8cm, width=6.2cm,
+    height=6.2cm, axis equal image, xmin=-4, xmax=4, ymin=-4, ymax=4,
+    xtick={-2,0,2}, ytick={-2,0,2}, tick label style={font=\scriptsize},
+    title={\small $W=\Sigma^{-1/2}(X-m)$}]
+  \addplot[only marks, mark size=0.6pt, bookaccent!70]
+    table[x=wx, y=wy] {figures/vectors-cloud.dat};
+  \draw[bookpitfall, thick] (axis cs:0,0) circle
+    [radius=\cloudc];
+\end{axis}
+\end{tikzpicture}
+\caption{Left: $400$ samples of $X=m+LZ$, with $m=(1,0.5)$,
+$\Sigma=LL\tp=\bigl(\begin{smallmatrix}2&1.2\\1.2&1\end{smallmatrix}
+\bigr)$, $L$ its Cholesky factor and $Z$ standard Gaussian. The
+eigenvalues of $\Sigma$ are $\pgfmathprintnumber[precision=1]%
+{\cloudlamone}$ and $\pgfmathprintnumber[precision=1]{\cloudlamtwo}$;
+the arrows are the eigenvectors scaled by $\sqrt{\lambda_i}$, the
+standard deviations along them, and the ellipse is
+$(x-m)\tp\Sigma^{-1}(x-m)=\pgfmathprintnumber[precision=0]{\cloudc}^2$.
+Right: the whitened points, for which the ellipse becomes the circle of
+radius $2$. It contains $\pgfmathprintnumber[precision=0]{\cloudinside}$
+of the $400$ points; for a Gaussian vector the expected fraction is
+$\Prob(\norm Z^2\le4)=1-e^{-2}\approx0.865$ (\cref{vectors:ex:polar}).
+The sample covariance of the whitened points is
+$\bigl(\begin{smallmatrix}\pgfmathprintnumber[precision=2]{\cloudwxx}&
+\pgfmathprintnumber[precision=2]{\cloudwxy}\\
+\pgfmathprintnumber[precision=2]{\cloudwxy}&
+\pgfmathprintnumber[precision=2]{\cloudwyy}\end{smallmatrix}\bigr)$.
+Data from \texttt{tools/vectors\_data.py}.}
+\label{vectors:fig:covariance}
+\end{figure}
+
+\begin{pitfall}[Uncorrelated does not mean independent]
+Independence implies $\Cov(X,Y)=0$, not the converse. Two examples, both
+in \cref{vectors:fig:uncorrelated}:
+\begin{itemize}
+  \item $(X,Y)$ uniform on the unit disc. By symmetry
+        $(X,Y)\eqd(-X,Y)$, so $\E[XY]=-\E[XY]=0$ and $\E X=0$: the
+        coordinates are uncorrelated. They are not independent:
+        $\Prob(X>0.8,Y>0.8)=0$ (the point $(0.8,0.8)$ is outside the disc),
+        while $\Prob(X>0.8)$ and $\Prob(Y>0.8)$ are positive.
+  \item $X$ standard normal, $S=\pm1$ with probability $\frac12$ each,
+        independent of $X$, and $Y=SX$. Then $Y$ is standard normal (it
+        is $X$ or $-X$, and both are standard normal), and
+        $\E[XY]=\E[S]\E[X^2]=0$. But $\abs Y=\abs X$: the two are as
+        dependent as can be.
+\end{itemize}
+Covariance measures only the \emph{linear} part of the dependence.
+\end{pitfall}
+
+\begin{figure}[ht]
+\centering
+\input{figures/vectors-uncorr}
+\begin{tikzpicture}
+\begin{axis}[name=left, width=5.4cm, height=5.4cm, axis equal image,
+    xmin=-1.3, xmax=1.3, ymin=-1.3, ymax=1.3, xtick={-1,0,1},
+    ytick={-1,0,1}, tick label style={font=\scriptsize},
+    title={\small uniform on the disc}]
+  \draw[black!40] (axis cs:0,0) circle [radius=1];
+  \addplot[only marks, mark size=0.6pt, bookaccent!70]
+    table[x=x, y=y] {figures/vectors-disc.dat};
+\end{axis}
+\begin{axis}[at={(left.east)}, anchor=west, xshift=0.9cm, width=5.4cm,
+    height=5.4cm, axis equal image, xmin=-3.2, xmax=3.2, ymin=-3.2,
+    ymax=3.2, xtick={-2,0,2}, ytick={-2,0,2},
+    tick label style={font=\scriptsize}, title={\small $(X,SX)$}]
+  \addplot[only marks, mark size=0.6pt, bookaccent!70]
+    table[x=x, y=y] {figures/vectors-sign.dat};
+\end{axis}
+\end{tikzpicture}
+\caption{Uncorrelated but dependent coordinates: $300$ samples of each
+law. The sample correlations are
+$\pgfmathprintnumber[precision=3]{\disccorr}$ (left) and
+$\pgfmathprintnumber[precision=3]{\signcorr}$ (right), and the true
+correlations are $0$. On the left, the support is not a product set; on
+the right, the points lie on the two diagonals, $\abs Y=\abs X$. Data
+from \texttt{tools/vectors\_data.py}.}
+\label{vectors:fig:uncorrelated}
+\end{figure}
+
+\paragraph{Best affine prediction.} Suppose we observe $X$ and want to
+predict $Y$. The best predictor in mean square is the conditional
+expectation $\E[Y\mid X]$ (\measure{Theorem~15.3}), but it depends on the
+whole joint law. If we restrict ourselves to \emph{affine} predictors
+$a+BX$, the best one depends only on means and covariances. For square
+integrable $X$ in $\R^k$ and $Y$ in $\R^l$ we write
+\[
+  \Sigma_{XX}=\Cov(X),\quad\Sigma_{YY}=\Cov(Y),\quad
+  \Sigma_{YX}=\Cov(Y,X)=\Sigma_{XY}\tp .
+\]
+
+\begin{theorem}[Best affine predictor]
+\label{vectors:thm:predictor}
+Let $X$ and $Y$ be square integrable random vectors in $\R^k$ and $\R^l$,
+with means $m_X$, $m_Y$, and $\Sigma_{XX}$ invertible. Among all
+$a\in\R^l$ and $B\in\R^{l\times k}$, the mean square error
+$\E\norm{Y-a-BX}^2$ is smallest exactly for
+\[
+  B^*=\Sigma_{YX}\Sigma_{XX}^{-1},\qquad a^*=m_Y-B^*m_X ,
+\]
+that is for the predictor $\hat Y=m_Y+\Sigma_{YX}\Sigma_{XX}^{-1}(X-m_X)$.
+The error $E=Y-\hat Y$ has mean $0$, is uncorrelated with $X$, and
+\[
+  \Cov(E)=\Sigma_{YY}-\Sigma_{YX}\Sigma_{XX}^{-1}\Sigma_{XY}.
+\]
+\end{theorem}
+
+\begin{proof}
+The idea is the one of least squares (\linalg{Chapter~9}): the best
+approximation is characterised by an error orthogonal to everything
+available, here the constants and the coordinates of $X$.
+
+\emph{Step 1: the error is orthogonal.} $\E E=m_Y-a^*-B^*m_X=0$, and
+$E=(Y-m_Y)-B^*(X-m_X)$, so
+$\Cov(E,X)=\E[E(X-m_X)\tp]=\Sigma_{YX}-B^*\Sigma_{XX}=0$.
+
+\emph{Step 2: Pythagoras.} For any $a,B$, write
+$Y-a-BX=E+F$ with $F=\hat Y-a-BX=c+D(X-m_X)$, where
+$c=m_Y-a-Bm_X$ and $D=B^*-B$. Then
+\[
+  \E\norm{Y-a-BX}^2=\E\norm E^2+\E\norm F^2+2\E[E\tp F],
+\]
+and $\E[E\tp F]=c\tp\E E+\tr\bigl(D\,\E[(X-m_X)E\tp]\bigr)=0$ by Step 1.
+Hence $\E\norm{Y-a-BX}^2\ge\E\norm E^2$, with equality if and only if
+$\E\norm F^2=\norm c^2+\tr(D\Sigma_{XX}D\tp)=0$
+(\cref{vectors:prop:rules}(iv) with $B=D\tp D$). The trace is the sum of
+the $d_i\tp\Sigma_{XX}d_i\ge0$ over the rows $d_i$ of $D$, and each
+vanishes only for $d_i=0$, $\Sigma_{XX}$ being positive definite. So
+equality holds exactly when $c=0$ and $D=0$, that is $B=B^*$ and
+$a=a^*$.
+
+\emph{Step 3: the error covariance.} By \cref{vectors:prop:rules}(i)
+and (ii) applied to $E=(Y-m_Y)-B^*(X-m_X)$,
+\[
+  \Cov(E)=\Sigma_{YY}-\Sigma_{YX}B^{*\mathsf T}-B^*\Sigma_{XY}
+  +B^*\Sigma_{XX}B^{*\mathsf T}
+  =\Sigma_{YY}-\Sigma_{YX}\Sigma_{XX}^{-1}\Sigma_{XY},
+\]
+since $B^*\Sigma_{XX}B^{*\mathsf T}=\Sigma_{YX}\Sigma_{XX}^{-1}\Sigma_{XY}
+=B^*\Sigma_{XY}=\Sigma_{YX}B^{*\mathsf T}$.
+\end{proof}
+
+The matrix $\Sigma_{YY}-\Sigma_{YX}\Sigma_{XX}^{-1}\Sigma_{XY}$ is the
+\emph{Schur complement} of $\Sigma_{XX}$ in the covariance matrix of
+$(X,Y)$. It is positive semidefinite, being a covariance, and smaller
+than $\Sigma_{YY}$ in the order of positive semidefinite matrices:
+observing $X$ reduces the uncertainty on $Y$ by
+$\Sigma_{YX}\Sigma_{XX}^{-1}\Sigma_{XY}\psd0$.
+
+\begin{mlthread}[Linear regression and Gaussian conditioning]
+\Cref{vectors:thm:predictor} is linear regression at the level of laws:
+ordinary least squares on $N$ samples computes the same formula with the
+empirical means and covariances in place of the true ones, and converges
+to $(a^*,B^*)$ by the law of large numbers. The affine predictor is in
+general worse than $\E[Y\mid X]$: if $X$ is standard normal and $Y=X^2$,
+then $\Cov(Y,X)=\E[X^3]=0$, so the best affine predictor is the constant
+$\E Y=1$, while $\E[Y\mid X]=Y$ predicts without error
+(\cref{vectors:exr:predictor} has a variant). For \emph{Gaussian}
+vectors the two coincide, and the Schur complement is the conditional
+covariance (\cref{ch:gaussian}): this is the update step of the Kalman
+filter and the posterior of Gaussian process regression.
+\end{mlthread}
+
+% =====================================================================
+\section{Transformations}
+\label{vectors:sec:transformations}
+% =====================================================================
+
+A generative model produces a random vector by pushing a simple one
+through a map: $X=g(Z)$. If $Z$ has a density and $g$ is a
+diffeomorphism, so does $X$, and the change of variables formula gives
+it. This is \acml{Theorem~20.8}; we restate it for random vectors.
+
+\begin{theorem}[Densities under diffeomorphisms]
+\label{vectors:thm:diffeo}
+Let $X$ be a random vector in $\R^n$ with density $p$, let $U,V$ be open
+subsets of $\R^n$ with $\Prob(X\in U)=1$, and let $g\colon U\to V$ be a
+$C^1$ diffeomorphism. Then $Y=g(X)$ has the density
+\[
+  q(y)=p\bigl(g^{-1}(y)\bigr)\,\abs{\det Dg^{-1}(y)}\quad(y\in V),
+  \qquad q=0\text{ off }V;
+\]
+equivalently $q(g(x))=p(x)/\abs{\det Dg(x)}$ for $x\in U$.
+\end{theorem}
+
+\begin{proof}
+Since $\Prob(X\in U)=1$, the law of $X$ is the measure $\mu$ on $U$ with
+density $p|_U$, and $\Prob_Y$ is its push-forward by $g$ (extended by
+$0$ outside $V$). \acml{Theorem~20.8} gives the density of $g_\#\mu$,
+and the second form uses $Dg^{-1}(g(x))=Dg(x)^{-1}$.
+\end{proof}
+
+For an affine map $g(x)=Ax+b$ with $A$ invertible, $U=V=\R^n$ and
+$Y=AX+b$ has the density $p(A^{-1}(y-b))/\abs{\det A}$. With
+$X=Z$ standard Gaussian and $A=L$, this gives the density of $m+LZ$,
+\[
+  \frac{\gamma_n\bigl(L^{-1}(x-m)\bigr)}{\abs{\det L}}
+  =\frac{1}{(2\pi)^{n/2}\sqrt{\det\Sigma}}
+  e^{-\frac12(x-m)\tp\Sigma^{-1}(x-m)},\qquad\Sigma=LL\tp ,
+\]
+because $\norm{L^{-1}v}^2=v\tp\Sigma^{-1}v$ and $\det\Sigma=(\det L)^2$.
+Its level sets are the ellipses of \cref{vectors:fig:covariance}.
+
+\begin{example}[Polar coordinates of a Gaussian vector]
+\label{vectors:ex:polar}
+Let $Z=(Z_1,Z_2)$ be standard Gaussian in $\R^2$, and write it in polar
+coordinates, $Z=(R\cos\Theta,R\sin\Theta)$ with $R>0$ and
+$\Theta\in(-\pi,\pi)$. The polar map
+$P(r,\theta)=(r\cos\theta,r\sin\theta)$ is a $C^1$ diffeomorphism from
+$(0,\infty)\times(-\pi,\pi)$ onto the plane minus the half-line
+$\{(x,0):x\le0\}$, with $\det DP(r,\theta)=r$ (\acml{Section~20.3}). The
+half-line is a null set, so $Z$ lies in the image with probability $1$,
+and $(R,\Theta)=P^{-1}(Z)$ has the density
+\[
+  \gamma_2(P(r,\theta))\,r=\frac{1}{2\pi}\ind_{(-\pi,\pi)}(\theta)
+  \cdot re^{-r^2/2}\ind_{(0,\infty)}(r)
+\]
+(\cref{vectors:thm:diffeo} applied to $g=P^{-1}$, so that
+$g^{-1}=P$ and $\abs{\det Dg^{-1}}=r$). The density is a product: by
+\cref{vectors:prop:marginal}(iii), $R$ and $\Theta$ are independent,
+$\Theta$ is uniform on $(-\pi,\pi)$, and $R$ has the density
+$re^{-r^2/2}$ (the \emph{Rayleigh} law). Then
+$\Prob(R^2>s)=\Prob(R>\sqrt s)=\int_{\sqrt s}^\infty re^{-r^2/2}\dd r
+=e^{-s/2}$: $\norm Z^2=R^2$ is exponential with mean $2$.
+\end{example}
+
+Reading the example backwards gives an exact way to produce Gaussian
+samples from uniform ones.
+
+\begin{proposition}[Box--Muller]
+\label{vectors:prop:box-muller}
+Let $U_1,U_2$ be independent and uniform on $(0,1)$, and
+\[
+  Z_1=\sqrt{-2\log U_1}\,\cos(2\pi U_2),\qquad
+  Z_2=\sqrt{-2\log U_1}\,\sin(2\pi U_2).
+\]
+Then $(Z_1,Z_2)$ is a standard Gaussian vector of $\R^2$.
+\end{proposition}
+
+\begin{proof}
+$R=\sqrt{-2\log U_1}$ satisfies $\Prob(R>r)=\Prob(U_1<e^{-r^2/2})
+=e^{-r^2/2}$ for $r>0$, so it has the Rayleigh density $re^{-r^2/2}$;
+$\Theta'=2\pi U_2$ is uniform on $(0,2\pi)$, independent of $R$
+(\measure{Proposition~13.7}). Shifting the angle by $2\pi$ on
+$(\pi,2\pi)$ does not change $\cos$ and $\sin$, and turns $\Theta'$ into
+a variable $\Theta$ uniform on $(-\pi,\pi)$, up to the null event
+$\{\Theta'=\pi\}$. So $(R,\Theta)$ has the law found in
+\cref{vectors:ex:polar}, and $(Z_1,Z_2)=P(R,\Theta)$ has the law of $Z$.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.15]
+  % the unit square and its grid
+  \draw[black!40] (0,0) rectangle (2,2);
+  \foreach \c in {0.1,0.3,0.5,0.7,0.9}
+    \draw[bookaccent, thick] (2*\c,0) -- (2*\c,2);
+  \foreach \c in {0.125,0.25,0.375,0.5,0.625,0.75,0.875}
+    \draw[bookexample] (0,2*\c) -- (2,2*\c);
+  \node[below, font=\scriptsize] at (0,0) {$0$};
+  \node[below, font=\scriptsize] at (2,0) {$1$};
+  \node[left, font=\scriptsize] at (0,2) {$1$};
+  \node[below, font=\small] at (1,-0.3) {$u_1$};
+  \node[left, font=\small] at (-0.3,1) {$u_2$};
+  % the image
+  \begin{scope}[xshift=5.6cm, yshift=1cm, scale=0.55]
+    \draw[->, black!40] (-3.3,0) -- (3.5,0) node[right,font=\small,black]
+      {$z_1$};
+    \draw[->, black!40] (0,-3.3) -- (0,3.5) node[above,font=\small,black]
+      {$z_2$};
+    \foreach \c in {0.1,0.3,0.5,0.7,0.9}
+      \draw[bookaccent, thick] (0,0) circle [radius={sqrt(-2*ln(\c))}];
+    \foreach \c in {0.125,0.25,0.375,0.5,0.625,0.75,0.875}
+      \draw[bookexample] (0,0) -- ({360*\c}:3.3);
+  \end{scope}
+  \draw[->, thick] (2.5,1) -- (3.3,1) node[midway, above,
+    font=\scriptsize] {Box--Muller};
+\end{tikzpicture}
+\caption{The Box--Muller map. A vertical line $u_1=c$ (blue) is sent to
+the circle of radius $\sqrt{-2\log c}$, and a horizontal line $u_2=c$
+(orange) to the ray of angle $2\pi c$. Regions of the square of equal
+area, which have equal uniform probabilities, go to regions of equal
+Gaussian probability: $\norm Z>\sqrt{-2\log c}$ has probability $c$, so
+each ring between two consecutive circles has probability $0.2$, and
+each sector between two consecutive rays has probability $\frac18$.}
+\label{vectors:fig:box-muller}
+\end{figure}
+
+\paragraph{Sums.} The law of a sum of independent vectors is the
+convolution of their laws, as in one dimension
+(\measure{Theorem~14.12}).
+
+\begin{proposition}[Density of a sum]
+\label{vectors:prop:sum}
+Let $X$ and $Y$ be independent random vectors in $\R^n$, and let $X$
+have the density $p$. Then $X+Y$ has the density
+$z\mapsto\E[p(z-Y)]$; if $Y$ has the density $q$, this is the
+convolution $(p*q)(z)=\int p(z-y)q(y)\dd y$.
+\end{proposition}
+
+\begin{proof}
+For Borel $B$, by independence (\cref{vectors:prop:marginal}(ii)), the
+transfer formula and Tonelli,
+\[
+  \Prob(X+Y\in B)=\int\Bigl(\int\ind_B(x+y)p(x)\dd x\Bigr)\dd\Prob_Y(y)
+  =\int\Bigl(\int\ind_B(z)p(z-y)\dd z\Bigr)\dd\Prob_Y(y),
+\]
+by the change of variables $z=x+y$, a translation, of Jacobian $1$
+(\measure{Theorem~8.17}). By Tonelli again this is
+$\int_B\E[p(z-Y)]\dd z$. If $Y$ has the density $q$,
+$\E[p(z-Y)]=\int p(z-y)q(y)\dd y$ by the transfer formula.
+\end{proof}
+
+\begin{mlthread}[Normalising flows]
+A normalising flow models data as $X=g_\theta(Z)$, with $Z$ standard
+Gaussian and $g_\theta$ a diffeomorphism built from simple invertible
+layers. \Cref{vectors:thm:diffeo} gives the log-likelihood of a data
+point $x$ in closed form,
+\[
+  \log q_\theta(x)=\log\gamma_n\bigl(g_\theta^{-1}(x)\bigr)
+  -\log\abs{\det Dg_\theta\bigl(g_\theta^{-1}(x)\bigr)},
+\]
+which is maximised by gradient descent over $\theta$. The layers are
+designed so that the inverse and the Jacobian determinant are cheap: a
+triangular Jacobian has determinant the product of its diagonal. The
+same formula, in continuous time, drives the probability flow of
+diffusion models (\cref{ch:diffusion}).
+\end{mlthread}
+
+% =====================================================================
+\section{Characteristic functions}
+\label{vectors:sec:characteristic}
+% =====================================================================
+
+The characteristic function of a random variable
+(\measure{Section~14.6}) has a direct analogue for vectors, with the
+dot product in the exponent. It turns sums of independent vectors into
+products, it determines the law, and it reduces questions about
+vectors to questions about their one-dimensional projections.
+
+\begin{definition}[Characteristic function]
+\label{vectors:def:cf}
+The \emph{characteristic function} of a random vector $X$ in $\R^n$ is
+$\varphi_X(u)=\E\bigl[e^{iu\tp X}\bigr]$, $u\in\R^n$.
+\end{definition}
+
+The expectation exists because $\cos(u\tp X)$ and $\sin(u\tp X)$ are
+bounded, and $\varphi_X(u)$, which is $\int e^{iu\tp x}\dd\Prob_X(x)$ by the
+transfer formula, depends only on the law of $X$. For a fixed $u$,
+$\varphi_X(u)=\varphi_{u\tp X}(1)$ is a value of the characteristic function
+of the real variable $u\tp X$: this observation will give the Cramér--Wold
+theorem below.
+
+\begin{proposition}[Properties]
+\label{vectors:prop:cf}
+Let $X$ be a random vector in $\R^n$.
+\begin{enumerate}
+  \item $\varphi_X(0)=1$, $\abs{\varphi_X}\le1$,
+        $\varphi_X(-u)=\conj{\varphi_X(u)}$, and $\varphi_X$ is
+        uniformly continuous.
+  \item For $A\in\R^{k\times n}$ and $b\in\R^k$,
+        $\varphi_{AX+b}(v)=e^{iv\tp b}\varphi_X(A\tp v)$, $v\in\R^k$.
+  \item If $X$ and $Y$ are independent random vectors in $\R^n$,
+        $\varphi_{X+Y}=\varphi_X\varphi_Y$.
+  \item If $X$ is square integrable, $\varphi_X$ is of class $C^2$, and
+        $\nabla\varphi_X(0)=i\E X$, $\nabla^2\varphi_X(0)=-\E[XX\tp]$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) and (iii) are proved as for random variables
+(\measure{Proposition~14.18}), with $u\tp X$ in place of $tX$; for (iii),
+$e^{iu\tp X}$ and $e^{iu\tp Y}$ are independent bounded complex variables.
+(ii) $e^{iv\tp(AX+b)}=e^{iv\tp b}e^{i(A\tp v)\tp X}$.
+
+(iv) The partial derivatives of $u\mapsto e^{iu\tp X}$ are
+$iX_je^{iu\tp X}$ and $-X_jX_ke^{iu\tp X}$, bounded in modulus by
+$\abs{X_j}$ and $\abs{X_jX_k}\le\frac12(X_j^2+X_k^2)$ uniformly in $u$;
+these bounds are integrable. Differentiation under the integral sign
+(\measure{Theorem~6.21}, for the real and imaginary parts, one variable
+at a time) gives $\partial_j\varphi_X(u)=\E[iX_je^{iu\tp X}]$ and
+$\partial_j\partial_k\varphi_X(u)=-\E[X_jX_ke^{iu\tp X}]$, continuous in
+$u$ by dominated convergence. Take $u=0$.
+\end{proof}
+
+\begin{example}[Gaussian vectors]
+\label{vectors:ex:gaussian-cf}
+If $Z$ is standard Gaussian in $\R^n$, its coordinates are independent
+and standard normal, so by independence (\measure{Theorem~14.12},
+applied to the real and imaginary parts and repeated) and
+\measure{Proposition~14.20},
+\[
+  \varphi_Z(u)=\E\prod_{j=1}^ne^{iu_jZ_j}=\prod_{j=1}^ne^{-u_j^2/2}
+  =e^{-\norm u^2/2}.
+\]
+By (ii), $X=m+LZ$ has
+$\varphi_X(u)=e^{iu\tp m}e^{-\norm{L\tp u}^2/2}=e^{iu\tp m-\frac12u\tp
+\Sigma u}$ with $\Sigma=LL\tp$. It depends on $L$ only through $\Sigma$;
+by the uniqueness theorem below, so does the law of $X$. This is the
+starting point of \cref{ch:gaussian}.
+\end{example}
+
+\begin{theorem}[Uniqueness]
+\label{vectors:thm:uniqueness}
+If two random vectors $X$ and $Y$ in $\R^n$ have the same characteristic
+function, they have the same law.
+\end{theorem}
+
+\begin{proof}
+We follow the proof for random variables (\measure{Theorem~14.21}):
+smooth $X$ by adding a small independent Gaussian vector, recover the
+density of the smoothed vector from $\varphi_X$, and let the
+smoothing vanish.
+
+\emph{Step 1: the Gaussian density as an integral.} For $\sigma>0$ let
+$g_\sigma(v)=\sigma^{-n}\gamma_n(v/\sigma)$, the density of $\sigma Z$
+for $Z$ standard Gaussian (affine case of
+\cref{vectors:thm:diffeo}). We claim
+\[
+  g_\sigma(v)=(2\pi)^{-n}\int_{\R^n}e^{-it\tp v}e^{-\sigma^2\norm t^2/2}
+  \dd t,\qquad v\in\R^n .
+\]
+For $n=1$ this was shown in the proof of \measure{Theorem~14.21}. The
+integrand is the product of the functions $e^{-it_jv_j}
+e^{-\sigma^2t_j^2/2}$ of the separate variables $t_j$, each integrable,
+so by Fubini the integral is the product of the one-dimensional
+integrals, and $g_\sigma(v)=\prod_j g^{(1)}_\sigma(v_j)$ is the product
+of the one-dimensional densities.
+
+\emph{Step 2: smoothing.} Enlarging the probability space if necessary,
+let $Z$ be standard Gaussian and independent of $X$ (take the product
+of $(\Omega,\mathcal F,\Prob)$ with $(\R^n,\Borel(\R^n),\gamma_n\dd x)$,
+as in the proof of \measure{Theorem~14.21}). By
+\cref{vectors:prop:sum}, $X+\sigma Z$ has the density
+\[
+  p_\sigma(z)=\E\bigl[g_\sigma(z-X)\bigr]
+  =(2\pi)^{-n}\int e^{-it\tp z}\,\varphi_X(t)\,e^{-\sigma^2\norm t^2/2}
+  \dd t ,
+\]
+where we inserted Step 1 with $v=z-X$ and exchanged $\E$ and
+$\int\dd t$ by Fubini: the integrand is bounded by
+$e^{-\sigma^2\norm t^2/2}$, integrable on $\Omega\times\R^n$. So
+$\varphi_X$ determines the law of $X+\sigma Z$ for every $\sigma>0$.
+
+\emph{Step 3: letting $\sigma\to0$.} For bounded continuous
+$f\colon\R^n\to\R$, $f(X+\sigma Z)\to f(X)$ pointwise as $\sigma\to0$,
+so $\E[f(X+\sigma Z)]\to\E[f(X)]$ by dominated convergence. Hence
+$\varphi_X$ determines $\E[f(X)]$ for every bounded continuous $f$.
+
+\emph{Step 4: back to the law.} Fix $x\in\R^n$, and let $h_k$ be the
+continuous function on $\R$ equal to $1$ on $(-\infty,0]$, to $0$ on
+$[\frac1k,\infty)$ and affine in between. The functions
+$f_k(y)=\prod_jh_k(y_j-x_j)$ are continuous, bounded by $1$, and
+decrease to $\ind_{(-\infty,x]}$ as $k\to\infty$, so
+$\E[f_k(X)]\to F_X(x)$ by dominated convergence. Thus $\varphi_X$
+determines $F_X$, which determines the law
+(\cref{vectors:prop:cdf}).
+\end{proof}
+
+Two consequences make characteristic functions the tool of choice for
+vectors. The first reduces laws on $\R^n$ to laws on $\R$.
+
+\begin{corollary}[Cramér--Wold]
+\label{vectors:cor:cramer-wold}
+The law of a random vector $X$ in $\R^n$ is determined by the laws of
+the real variables $u\tp X$, $u\in\R^n$. If $u\tp X\eqd u\tp Y$ for
+every $u$, then $X\eqd Y$.
+\end{corollary}
+
+\begin{proof}
+$\varphi_X(u)=\varphi_{u\tp X}(1)=\varphi_{u\tp Y}(1)=\varphi_Y(u)$ for
+every $u$; conclude with \cref{vectors:thm:uniqueness}.
+\end{proof}
+
+\begin{corollary}[Independence]
+\label{vectors:cor:independence}
+Let $Y$ and $Z$ be random vectors in $\R^k$ and $\R^l$. They are
+independent if and only if
+\[
+  \varphi_{(Y,Z)}(v,w)=\varphi_Y(v)\,\varphi_Z(w)\qquad
+  \text{for all }v\in\R^k,\ w\in\R^l .
+\]
+\end{corollary}
+
+\begin{proof}
+If they are independent, $\E[e^{iv\tp Y}e^{iw\tp Z}]=
+\E[e^{iv\tp Y}]\E[e^{iw\tp Z}]$ (\measure{Theorem~14.12}, applied to the
+real and imaginary parts). Conversely, let $(Y',Z')$ be a random vector
+with law $\Prob_Y\otimes\Prob_Z$ (on the product of two copies of the
+probability space). Its coordinates $Y'$ and $Z'$ are independent with
+the laws of $Y$ and $Z$, so by the first part
+$\varphi_{(Y',Z')}(v,w)=\varphi_Y(v)\varphi_Z(w)=\varphi_{(Y,Z)}(v,w)$.
+By \cref{vectors:thm:uniqueness}, $\Prob_{(Y,Z)}=\Prob_Y\otimes\Prob_Z$,
+and $Y,Z$ are independent by \cref{vectors:prop:marginal}(ii).
+\end{proof}
+
+\begin{keyidea}[Characteristic functions linearise]
+Under an affine map the characteristic function changes by a change of
+variable, $u\mapsto A\tp u$; for independent sums it multiplies; and its
+first two derivatives at $0$ are the first two moments. Questions about
+Gaussian vectors, sums of independent vectors, and limits of their
+laws therefore become computations with exponentials of quadratic
+forms.
+\end{keyidea}
+
+\begin{pitfall}[Factorising the sum is not enough]
+\Cref{vectors:cor:independence} needs the joint characteristic function
+$\varphi_{(Y,Z)}(v,w)$ for \emph{all} pairs $(v,w)$. The identity
+$\varphi_{Y+Z}=\varphi_Y\varphi_Z$, which only involves the pairs $v=w$,
+does not imply independence: see \cref{vectors:exr:cauchy-cf}.
+\end{pitfall}
+
+% =====================================================================
+\section{Conditional densities}
+\label{vectors:sec:conditional}
+% =====================================================================
+
+Bayesian inference is conditioning: an unobserved vector $X$ (the
+parameters, the hidden state, the latent code) and an observed one $Y$
+have a joint law, and what we learn from observing $Y=y$ is the
+conditional law of $X$ given $Y=y$. When the joint law has a density,
+this conditional law has a density too, given by a ratio.
+
+Let $(X,Y)$ have a density $r$ on $\R^k\times\R^l$, and let
+$q(y)=\int r(x,y)\dd x$ be the density of $Y$
+(\cref{vectors:prop:marginal}). The \emph{conditional density} of $X$
+given $Y=y$ is
+\[
+  r(x\cond y)=\frac{r(x,y)}{q(y)}\qquad\text{if }0<q(y)<\infty ,
+\]
+and an arbitrary fixed probability density $r_0(x)$ for the other $y$.
+The exceptional set does not matter: $\Prob(q(Y)=0)=\int_{\{q=0\}}q=0$,
+and $\Prob(q(Y)=\infty)=0$ because $\int q=1$.
+
+\begin{proposition}[Conditioning with densities]
+\label{vectors:prop:conditional}
+For Borel $g\colon\R^k\to\R$ with $g(X)$ integrable,
+$\E[g(X)\mid Y]=h(Y)$, where $h(y)=\int g(x)\,r(x\cond y)\dd x$ when this
+integral converges absolutely, and $h(y)=0$ otherwise. In particular
+$\Prob(X\in A\mid Y)=\int_Ar(x\cond Y)\dd x$ for Borel $A\subset\R^k$.
+\end{proposition}
+
+\begin{proof}
+This is \measure{Proposition~15.8}, whose proof uses only Tonelli's and
+Fubini's theorems and applies word for word with $x\in\R^k$ and
+$y\in\R^l$. The value of $h$ on the null set $\{q(Y)\in\{0,\infty\}\}$
+does not affect $h(Y)$ as a version of the conditional expectation.
+\end{proof}
+
+\paragraph{Bayes' formula.} Exchanging the roles of $X$ and $Y$, if $X$
+has the density $p$, then $r(x,y)=p(x)r(y\cond x)$ for almost every
+$(x,y)$, and for every $y$ with $0<q(y)<\infty$,
+\[
+  r(x\cond y)=\frac{p(x)\,r(y\cond x)}{\int p(x')\,r(y\cond x')\dd x'}.
+\]
+A Bayesian model is usually specified in this order: a \emph{prior}
+density $p$ for $X$, and a \emph{likelihood} $\ell(y\cond x)$, a Borel
+function of $(x,y)$ that is a probability density in $y$ for each $x$.
+Then $r(x,y)=p(x)\ell(y\cond x)$ is a probability density on
+$\R^{k+l}$ by Tonelli, and the \emph{posterior} density $r(x\cond y)$ is
+proportional to $p(x)\ell(y\cond x)$. The normalising constant
+$q(y)=\int p(x)\ell(y\cond x)\dd x$, the \emph{evidence}, is usually the
+hard part to compute: \cref{ch:variational,ch:mcmc} are about avoiding
+it.
+
+\begin{example}[A posterior with two modes]
+\label{vectors:ex:posterior}
+Let $X$ be standard normal, and given $X=x$ let $Y$ be normal with mean
+$x^2$ and standard deviation $s=\frac12$: $Y=X^2+sW$ with $W$ standard
+normal and independent of $X$. The posterior is
+\[
+  r(x\cond y)\propto\exp\Bigl(-\frac{x^2}2-\frac{(y-x^2)^2}{2s^2}\Bigr).
+\]
+It is even in $x$, since the observation only reveals $X^2$. For $y$
+small or negative it has a single mode at $0$; for larger $y$ it has two
+modes near $\pm\sqrt y$, and almost no mass in between
+(\cref{vectors:fig:posterior}). By symmetry $\E[X\mid Y]=0$: the
+posterior mean is a value of $X$ that the posterior considers very
+unlikely. A single number cannot summarise a multimodal posterior.
+\end{example}
+
+\begin{figure}[ht]
+\centering
+\input{figures/vectors-posterior}
+\begin{tikzpicture}
+\begin{axis}[name=left, width=6cm, height=5.6cm, xmin=-3, xmax=3,
+    ymin=-1.5, ymax=6.5, xlabel={$x$}, ylabel={$y$},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    title={\small samples of $(X,Y)$}]
+  \addplot[only marks, mark size=0.6pt, bookaccent!70]
+    table[x=x, y=y] {figures/vectors-joint.dat};
+  \addplot[bookpitfall, thick, domain=-2.55:2.55, samples=60] {x^2};
+  \draw[bookdef, dashed, thick] (axis cs:-3,-0.5) -- (axis cs:3,-0.5);
+  \draw[bookexample, dashed, thick] (axis cs:-3,1) -- (axis cs:3,1);
+  \draw[bookkey, dashed, thick] (axis cs:-3,2.5) -- (axis cs:3,2.5);
+\end{axis}
+\begin{axis}[at={(left.east)}, anchor=west, xshift=1.2cm, width=6cm,
+    height=5.6cm, xmin=-3, xmax=3, ymin=0, ymax=1.9, xlabel={$x$},
+    ylabel={$r(x\cond y)$}, tick label style={font=\scriptsize},
+    label style={font=\small}, legend style={font=\scriptsize,
+    at={(0.98,0.98)}, anchor=north east, draw=none},
+    title={\small posterior densities}]
+  \addplot[bookdef, thick] table[x=x, y=pA] {figures/vectors-posterior.dat};
+  \addlegendentry{$y=-0.5$}
+  \addplot[bookexample, thick] table[x=x, y=pB]
+    {figures/vectors-posterior.dat};
+  \addlegendentry{$y=1$}
+  \addplot[bookkey, thick] table[x=x, y=pC] {figures/vectors-posterior.dat};
+  \addlegendentry{$y=2.5$}
+\end{axis}
+\end{tikzpicture}
+\caption{\Cref{vectors:ex:posterior}. Left: $400$ samples of $(X,Y)$,
+scattered around the parabola $y=x^2$, and the three observed values of
+$y$. Right: the posterior densities of $X$ given $Y=y$, normalised
+numerically on a grid. For $y=-0.5$ the posterior has one mode, at $0$;
+for $y=1$ and $y=2.5$ it has two, at
+$\pm\pgfmathprintnumber[precision=2]{\postBmode}$ and
+$\pm\pgfmathprintnumber[precision=2]{\postCmode}$ (to the grid step
+$0.02$), and for $y=2.5$ a fraction
+$\pgfmathprintnumber[precision=3]{\postCnear}$ of the posterior mass on
+$x>0$ lies within $\frac12$ of the positive mode. The posterior mean is
+$0$ in all three cases. Data from \texttt{tools/vectors\_data.py}.}
+\label{vectors:fig:posterior}
+\end{figure}
+
+\paragraph{Conditional covariance.} The covariance of a square integrable
+vector $X$ splits into a part explained by some information
+$\mathcal G\subset\mathcal F$ and a part that remains. The
+\emph{conditional covariance} of $X$ given $\mathcal G$ is
+\[
+  \Cov(X\mid\mathcal G)=\E\bigl[(X-\E[X\mid\mathcal G])
+  (X-\E[X\mid\mathcal G])\tp\bigm|\mathcal G\bigr],
+\]
+with conditional expectations taken entry by entry. The entries are
+conditional expectations of integrable variables: $\E[X_i\mid\mathcal G]$
+is square integrable (\measure{Theorem~15.3}), so the products of the
+centred coordinates are integrable. We write $\Cov(X\mid Y)$ for
+$\Cov(X\mid\sigma(Y))$.
+
+\begin{theorem}[Law of total covariance]
+\label{vectors:thm:total}
+For a square integrable random vector $X$ and a sub-$\sigma$-algebra
+$\mathcal G$,
+\[
+  \Cov(X)=\E\bigl[\Cov(X\mid\mathcal G)\bigr]
+  +\Cov\bigl(\E[X\mid\mathcal G]\bigr).
+\]
+\end{theorem}
+
+\begin{proof}
+Let $m=\E X$ and $M=\E[X\mid\mathcal G]$, a square integrable
+$\mathcal G$-measurable vector with $\E M=m$ (\measure{Theorem~15.4}(iii)).
+Split $X-m=E+D$ with $E=X-M$ and $D=M-m$. Then
+\[
+  \Cov(X)=\E[EE\tp]+\E[DD\tp]+\E[ED\tp]+\E[DE\tp].
+\]
+By definition and rule (iii) of \measure{Theorem~15.4},
+$\E[EE\tp]=\E[\Cov(X\mid\mathcal G)]$, and $\E[DD\tp]=\Cov(M)$. For the
+cross terms, $E_iD_j$ is integrable (both factors are square
+integrable) and $D_j$ is $\mathcal G$-measurable, so taking out what is
+known (rule (v)) gives $\E[E_iD_j\mid\mathcal G]=D_j\E[E_i\mid\mathcal
+G]=D_j(M_i-M_i)=0$; taking expectations, $\E[ED\tp]=0$, and its
+transpose $\E[DE\tp]$ vanishes too.
+\end{proof}
+
+For a real variable this is the familiar
+$\Var(X)=\E[\Var(X\mid\mathcal G)]+\Var(\E[X\mid\mathcal G])$: the total
+variance is the average variance that remains once $\mathcal G$ is known,
+plus the variance of what $\mathcal G$ predicts.
+
+\begin{example}[Mixtures: within and between]
+\label{vectors:ex:mixture}
+Let $K$ take the values $1,\dots,c$ with probabilities
+$\pi_1,\dots,\pi_c>0$, and let $X=\mu_K+L_KW$, where $\mu_k\in\R^n$, the
+$L_k$ are $n\times n$ matrices, and $W$ is a white vector independent of
+$K$. Write $\Sigma_k=L_kL_k\tp$. On $\{K=k\}$, $\E[X\mid K]=\mu_k$ and
+$\Cov(X\mid K)=\Sigma_k$, by conditioning on the partition
+$\{K=k\}$ and the independence of $W$ and $K$
+(\measure{Section~15.1}). So $\E X=\bar\mu=\sum_k\pi_k\mu_k$, and
+\[
+  \Cov(X)=\underbrace{\sum_k\pi_k\Sigma_k}_{S_W\text{ (within)}}
+  +\underbrace{\sum_k\pi_k(\mu_k-\bar\mu)(\mu_k-\bar\mu)\tp}_{S_B
+  \text{ (between)}} .
+\]
+Fisher's linear discriminant looks for directions $u$ in which the
+between part $u\tp S_Bu$ is large compared with the within part
+$u\tp S_Wu$: directions that separate the classes without spreading
+each of them.
+\end{example}
+
+\begin{mlthread}[Two kinds of uncertainty]
+A Bayesian neural network, or an ensemble of networks, predicts an
+output $Y$ through a random parameter $\theta$. The law of total
+covariance splits the predictive variance into
+$\E[\Var(Y\mid\theta)]$, the noise that remains even when the parameters
+are known (\emph{aleatoric} uncertainty), and $\Var(\E[Y\mid\theta])$,
+the disagreement between the models (\emph{epistemic} uncertainty). Only
+the second decreases when more data concentrate the posterior on
+$\theta$, which is why active learning queries the inputs where it is
+large.
+\end{mlthread}
+
+\begin{sources}
+\textbf{Grimmett--Stirzaker.} Section~2.5 (random vectors),
+Sections~4.5--4.8 (joint densities, conditional densities, functions and
+sums of random variables), Sections~5.7--5.9 (characteristic functions
+and inversion). \textbf{Garet--Kurtzmann.} Sections~5.4, 6.7--6.9
+(covariance matrices, affine images, images by $C^1$ diffeomorphisms)
+and 9.2 (characteristic functions and independence).
+\textbf{Ouvrard.} Volume~2, Chapter~8 (laws and moments), Section~11.1
+(conditional laws) and Chapter~12 (characteristic functions on
+$\R^d$). \textbf{Blitzstein--Hwang.} Chapters~7--8 (joint
+distributions, covariance, change of variables, Box--Muller), at an
+elementary level with many examples.
+\end{sources}
+
+\begin{chaptersummary}
+\begin{itemize}
+  \item A random vector is described by its joint law, which determines
+        the marginals but is not determined by them. Distribution
+        functions and characteristic functions both determine the law.
+  \item The covariance matrix is symmetric positive semidefinite, and
+        every such matrix is a covariance; a vector with covariance
+        $\Sigma$ lives on $m+\Img\Sigma$, so a singular covariance rules
+        out a density.
+  \item $\Cov(AX+b)=A\Sigma A\tp$: factorising $\Sigma=LL\tp$ whitens a
+        vector and samples one with a given covariance.
+  \item The best affine predictor of $Y$ from $X$ is
+        $m_Y+\Sigma_{YX}\Sigma_{XX}^{-1}(X-m_X)$, with error covariance
+        the Schur complement
+        $\Sigma_{YY}-\Sigma_{YX}\Sigma_{XX}^{-1}\Sigma_{XY}$.
+  \item Under a diffeomorphism densities are divided by the absolute
+        Jacobian determinant; polar coordinates give the Box--Muller
+        method.
+  \item Characteristic functions on $\R^n$ determine laws (Cramér--Wold:
+        through the laws of all $u\tp X$), factorise exactly for
+        independent blocks, and give the moments by differentiation.
+  \item With a joint density, the conditional density is
+        $r(x,y)/q(y)$, and the posterior is prior times likelihood,
+        normalised. The covariance splits into the mean conditional
+        covariance and the covariance of the conditional mean.
+\end{itemize}
+\end{chaptersummary}
+
+\section*{Exercises}
+
+\begin{exercise}[Rectangles from the distribution function]
+\label{vectors:exr:rectangle}
+\leavevmode
+\begin{enumerate}
+  \item Let $(X,Y)$ be a random vector in $\R^2$ with distribution
+        function $F$. Show that for $a_1<b_1$ and $a_2<b_2$,
+        \[
+          \Prob(a_1<X\le b_1,\ a_2<Y\le b_2)
+          =F(b_1,b_2)-F(a_1,b_2)-F(b_1,a_2)+F(a_1,a_2).
+        \]
+  \item Let $G(x,y)=1$ if $x+y\ge0$ and $G(x,y)=0$ otherwise. Show that
+        $G$ is non-decreasing and right-continuous in each variable,
+        tends to $0$ at $-\infty$ and to $1$ at $+\infty$, but is not the
+        distribution function of any random vector.
+\end{enumerate}
+\hint{For (ii), apply (i) to the square $(-1,1]^2$.}
+\end{exercise}
+
+\begin{exercise}[Expected quadratic forms]
+\label{vectors:exr:quadratic}
+Let $X$ be square integrable in $\R^n$ with mean $m$ and covariance
+$\Sigma$.
+\begin{enumerate}
+  \item Show that $\E\norm{X-m}^2=\tr\Sigma$, the sum of the eigenvalues
+        of $\Sigma$.
+  \item Let $X_1,\dots,X_N$ be independent with the law of $X$, $N\ge2$,
+        and $\bar X=\frac1N\sum_kX_k$. Show that
+        $\E\bigl[\sum_k(X_k-\bar X)(X_k-\bar X)\tp\bigr]=(N-1)\Sigma$.
+\end{enumerate}
+\hint{For (ii), write $X_k-\bar X$ as a linear combination of the
+centred $X_j-m$ and use \cref{vectors:prop:rules}(iii).}
+\end{exercise}
+
+\begin{exercise}[The multinomial covariance]
+\label{vectors:exr:multinomial}
+An experiment has $c$ outcomes, of probabilities $p_1,\dots,p_c>0$, and
+is repeated $N$ times independently. Let $X_j$ be the number of times
+outcome $j$ occurs, and $X=(X_1,\dots,X_c)\tp$.
+\begin{enumerate}
+  \item Show that $\E X=Np$ and $\Cov(X)=N(\diag(p)-pp\tp)$.
+  \item Show that $\Cov(X)$ is singular, find its kernel, and explain
+        the result with \cref{vectors:thm:covariance}.
+\end{enumerate}
+\hint{Write $X=\sum_{k=1}^Ne_{J_k}$, where $J_k$ is the outcome of the
+$k$-th repetition and $e_j$ the $j$-th basis vector.}
+\end{exercise}
+
+\begin{exercise}[Covariances without Gaussians]
+\label{vectors:exr:rademacher}
+Let $\Sigma$ be symmetric positive semidefinite. Construct a random
+vector with covariance $\Sigma$ that takes only finitely many values.
+Can a vector taking finitely many values be Gaussian?
+\hint{In the proof of \cref{vectors:thm:covariance}(iv), take for $Z$ a
+vector of independent signs $\pm1$.}
+\end{exercise}
+
+\begin{exercise}[The uniform law on the disc]
+\label{vectors:exr:disc}
+Let $(X,Y)$ be uniform on the unit disc $D=\{x^2+y^2\le1\}$.
+\begin{enumerate}
+  \item Find the density of $X$, and show that the covariance matrix of
+        $(X,Y)$ is $\frac14I$.
+  \item Find the conditional density of $X$ given $Y=y$, for
+        $\abs y<1$, and compute $\E[X\mid Y]$ and $\Var(X\mid Y)$.
+  \item Check the law of total covariance (\cref{vectors:thm:total})
+        for $X$ and $\mathcal G=\sigma(Y)$.
+\end{enumerate}
+\hint{For (i), $\E[X^2]=\frac12\E[X^2+Y^2]$, and $X^2+Y^2$ is the square
+of the distance to the centre; compute its law with polar
+coordinates.}
+\end{exercise}
+
+\begin{exercise}[Gamma and beta]
+\label{vectors:exr:beta-gamma}
+Let $X$ and $Y$ be independent and exponential with mean $1$. Show that
+$U=X+Y$ and $V=X/(X+Y)$ are independent, that $U$ has the density
+$ue^{-u}$ on $(0,\infty)$ and that $V$ is uniform on $(0,1)$.
+\hint{Use the diffeomorphism $(x,y)\mapsto(x+y,x/(x+y))$ of
+$(0,\infty)^2$ onto $(0,\infty)\times(0,1)$.}
+\end{exercise}
+
+\begin{exercise}[A ratio of Gaussians]
+\label{vectors:exr:cauchy}
+Let $Z_1,Z_2$ be independent standard normal variables. Show that
+$Z_1/Z_2$ has the \emph{Cauchy} density $\frac1{\pi(1+t^2)}$, and that
+it has no mean.
+\hint{By \cref{vectors:ex:polar}, $Z_1/Z_2=\cot\Theta$ with $\Theta$
+uniform on $(-\pi,\pi)$.}
+\end{exercise}
+
+\begin{exercise}[A factorisation that does not mean independence]
+\label{vectors:exr:cauchy-cf}
+The standard Cauchy law of \cref{vectors:exr:cauchy} has the
+characteristic function $e^{-\abs t}$ (we take this as known). Let $X$
+be standard Cauchy and $Y=X$. Show that
+$\varphi_{X+Y}=\varphi_X\varphi_Y$, although $X$ and $Y$ are not
+independent. Which pairs $(v,w)$ violate the criterion of
+\cref{vectors:cor:independence}?
+\end{exercise}
+
+\begin{exercise}[A scale mixture of Gaussians]
+\label{vectors:exr:laplace}
+Let $\Sigma\psd0$, $G$ a vector with characteristic function
+$e^{-\frac12u\tp\Sigma u}$ (\cref{vectors:ex:gaussian-cf}), and $V$ an
+exponential variable with mean $1$, independent of $G$. Let
+$X=\sqrt V\,G$.
+\begin{enumerate}
+  \item Show that $\varphi_X(u)=\bigl(1+\frac12u\tp\Sigma u\bigr)^{-1}$.
+  \item Deduce $\E X$ and $\Cov(X)$ from \cref{vectors:prop:cf}(iv), and
+        check the result by computing $\E[XX\tp]$ directly.
+\end{enumerate}
+\hint{For (i), condition on $V$, or use Fubini on the product of the laws
+of $V$ and $G$.}
+\end{exercise}
+
+\begin{exercise}[Affine and nonlinear prediction]
+\label{vectors:exr:predictor}
+Let $X$ be uniform on $[-1,1]$ and $Y=X^2$. Find the best affine
+predictor of $Y$ from $X$ and its mean square error, and compare with
+the error of $\E[Y\mid X]$. Then find the best affine predictor of $Y$
+from the vector $(X,X^2)$.
+\end{exercise}
+
+\begin{exercise}[Breaking a stick twice]
+\label{vectors:exr:stick}
+Let $X$ be uniform on $(0,1)$ and, given $X=x$, let $Y$ be uniform on
+$(0,x)$: the joint density is $r(x,y)=\frac1x\ind_{0<y<x<1}$.
+\begin{enumerate}
+  \item Find the density of $Y$.
+  \item Find the conditional density of $X$ given $Y=y$, and show that
+        $\E[X\mid Y]=\dfrac{1-Y}{-\log Y}$.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Random sums]
+\label{vectors:exr:compound}
+Let $\xi_1,\xi_2,\dots$ be independent with the same law, of mean $\mu$
+and variance $s^2$, and let $N$ be a Poisson variable with mean
+$\lambda$, independent of them. Let $S=\sum_{k=1}^N\xi_k$ ($S=0$ if
+$N=0$). Show that $\E S=\lambda\mu$ and $\Var(S)=\lambda(s^2+\mu^2)$.
+\hint{Compute $\E[S\mid N]$ and $\Var(S\mid N)$ by conditioning on the
+partition $\{N=n\}$, then use \cref{vectors:thm:total}.}
+\end{exercise}
+
+\begin{exercise}[All whitening matrices]
+\label{vectors:exr:whitening}
+Let $\Sigma$ be positive definite. A matrix $W$ is \emph{whitening} if
+$W\Sigma W\tp=I$.
+\begin{enumerate}
+  \item Show that the whitening matrices are exactly the $Q\Sigma^{-1/2}$
+        with $Q$ orthogonal.
+  \item Write $\Sigma=U\Lambda U\tp$ with $U$ orthogonal and $\Lambda$
+        diagonal. Show that $\Lambda^{-1/2}U\tp$ (PCA whitening) and
+        $L^{-1}$, with $L$ the Cholesky factor of $\Sigma$, are
+        whitening, and find the corresponding $Q$.
+  \item Show that $\Sigma^{-1/2}$ (ZCA whitening) is the only symmetric
+        positive definite whitening matrix.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Independence of blocks of Gaussian coordinates]
+\label{vectors:exr:blocks}
+Let $X=m+LZ$ with $Z$ standard Gaussian in $\R^n$, and split
+$X=(Y,V)$ into blocks of sizes $k$ and $n-k$, with the corresponding
+blocks $\Sigma_{YY}$, $\Sigma_{YV}$, $\Sigma_{VV}$ of $\Sigma=LL\tp$. Show
+with \cref{vectors:cor:independence} and \cref{vectors:ex:gaussian-cf}
+that $Y$ and $V$ are independent if and only if $\Sigma_{YV}=0$.
+Compare with the pitfall on uncorrelated variables.
+\end{exercise}

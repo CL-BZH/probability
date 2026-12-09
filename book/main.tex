@@ -1,0 +1,28 @@
+% =====================================================================
+%  Probability for Machine Learning -- main file
+%  Build:  latexmk -pdf main.tex      (or: make)
+% =====================================================================
+\documentclass[11pt,a4paper,openany]{book}
+\input{../tex/packages}
+\input{../tex/style}
+\setlist[enumerate,1]{label=(\roman*)}
+
+% Build only some chapters:  make chapter CH=chapters/01-random-vectors
+\InputIfFileExists{includeonly.tex}{}{}
+
+\title{\Huge\bfseries Probability for Machine Learning\\[0.4em]
+  \Large Gaussian Structure, Concentration, Information,\\
+  \Large Markov Chains and Stochastic Calculus}
+\author{Christophe Louargant}
+\date{\today}
+
+\begin{document}
+\frontmatter
+\maketitle
+\input{frontmatter/preface}
+\tableofcontents
+
+\mainmatter
+\input{chapters}
+
+\end{document}

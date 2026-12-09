@@ -1,0 +1,84 @@
+# Probability for Machine Learning
+
+A course in the probability that machine learning uses beyond a first
+course: Gaussian vectors and processes, concentration inequalities and
+generalisation bounds, entropy and variational inference, Markov chains
+and Monte Carlo methods, and stochastic calculus up to filtering and
+diffusion models. It starts where the probability chapters of
+[*Measure Theory*](https://github.com/CL-BZH/measure-theory) stop.
+
+The book follows several textbooks, listed below; each chapter ends with
+a box giving the matching sections. Nothing is copied from them: the
+statements, proofs, examples and exercises are written for this book.
+
+- **The book** (`book/`) explains each topic once, with step-by-step
+  proofs and a figure wherever a picture helps. Each chapter ends with
+  exercises; the solutions are in a separate volume.
+
+**Prerequisites.** Chapters 13–17 of [*Measure
+Theory*](https://github.com/CL-BZH/measure-theory) (probability spaces,
+expectation, conditional expectation, martingales, limit theorems),
+[*Linear and Multilinear
+Algebra*](https://github.com/CL-BZH/linear-algebra) (symmetric matrices
+and the spectral theorem), [*Advanced Calculus for Machine
+Learning*](https://github.com/CL-BZH/advanced-calculus-for-ml) (change of
+variables, differential equations) and [*Functional
+Analysis*](https://github.com/CL-BZH/functional-analysis) (Hilbert
+spaces). Results of other books are cited by number and not proved
+again.
+
+**Status: in progress.** Chapter 1 is *drafted* (written, not yet
+checked); the other chapters are *planned*. `PLAN.md` records the plan
+of the book and the state of the work.
+
+The PDFs are rebuilt by GitHub Actions on every push to `main`:
+
+- [the book](https://github.com/CL-BZH/probability/releases/download/latest/Probability_for_Machine_Learning.pdf)
+- [solutions to the exercises](https://github.com/CL-BZH/probability/releases/download/latest/Probability_for_Machine_Learning_Solutions.pdf)
+
+## Contents and main sources
+
+| | Chapter | Status | Main sources |
+|---|---|---|---|
+| | **I. Gaussian Structure** | | |
+| 1 | Random Vectors | drafted | Grimmett–Stirzaker 2.5, 4.5–4.8, 5.7–5.9; Garet–Kurtzmann 5–6, 9 |
+| 2 | Gaussian Vectors | planned | Le Gall 1, Garet–Kurtzmann 12, Ouvrard 13 |
+| 3 | Gaussian Processes | planned | Rasmussen–Williams 2, 4–5; Le Gall 1 |
+| | **II. Concentration** | | |
+| 4 | Sub-Gaussian and Sub-Exponential Variables | planned | Vershynin 2, Boucheron–Lugosi–Massart 2 |
+| 5 | Martingale and Efron–Stein Methods | planned | Boucheron–Lugosi–Massart 3, 6 |
+| 6 | Concentration in High Dimension | planned | Vershynin 3–5 |
+| 7 | Uniform Bounds and Generalisation | planned | Shalev-Shwartz–Ben-David 4–6, 26; Mohri et al. 3 |
+| | **III. Information** | | |
+| 8 | Entropy and Divergence | planned | Cover–Thomas 2, 8, 11 |
+| 9 | Maximum Entropy and Variational Inference | planned | Cover–Thomas 12, Murphy (*Advanced Topics*) 10 |
+| | **IV. Markov Chains and Monte Carlo** | | |
+| 10 | Markov Chains | planned | Levin–Peres 1–2, Grimmett–Stirzaker 6 |
+| 11 | Mixing Times | planned | Levin–Peres 4–5, 12–13 |
+| 12 | Monte Carlo Methods | planned | Rubinstein–Kroese 2, 5; Kroese–Chan 7 |
+| 13 | Markov Chain Monte Carlo | planned | Rubinstein–Kroese 6, Gamerman–Lopes 5–6 |
+| | **V. Continuous Time** | | |
+| 14 | Brownian Motion | planned | Le Gall 2–3 |
+| 15 | The Itô Integral | planned | Le Gall 4–5, Särkkä–Solin 4 |
+| 16 | Stochastic Differential Equations | planned | Le Gall 8, Särkkä–Solin 4–8 |
+| 17 | Filtering | planned | Särkkä–Svensson 6–8, 11–12 |
+| 18 | Diffusion Models | planned | Murphy (*Advanced Topics*) 25, Särkkä–Solin |
+
+The textbooks are listed with full references in `STYLE.md`; the
+further sources used for single topics are in `references/README.md`.
+
+## Building
+
+```sh
+cd book
+make             # the book: main.pdf
+make solutions   # the solutions volume (builds the book first)
+make chapter CH=chapters/01-random-vectors   # a single chapter
+```
+
+The figure data are produced by `python3 tools/<name>_data.py` (NumPy),
+run from the repository root.
+
+## License
+
+MIT, see `LICENSE`.

@@ -1,0 +1,305 @@
+% Solutions to the exercises of Chapter 1: Random Vectors
+\solchapter{ch:vectors}{Random Vectors}
+
+% ---------------------------------------------------------------------
+\solution{vectors:exr:rectangle}
+(i) For real $x$ and $a<b$, $\ind_{(a,b]}(x)=\ind_{\{x\le b\}}-
+\ind_{\{x\le a\}}$. Hence
+\[
+  \ind_{(a_1,b_1]}(X)\,\ind_{(a_2,b_2]}(Y)
+  =\bigl(\ind_{\{X\le b_1\}}-\ind_{\{X\le a_1\}}\bigr)
+   \bigl(\ind_{\{Y\le b_2\}}-\ind_{\{Y\le a_2\}}\bigr).
+\]
+Expanding the product gives four indicators of events
+$\{X\le s,Y\le t\}$, with signs $+,-,-,+$, and taking expectations gives
+the formula.
+
+(ii) For fixed $y$, $x\mapsto G(x,y)$ is the indicator of $[-y,\infty)$:
+non-decreasing and right-continuous; the same holds in $y$ for fixed
+$x$. If $x\to-\infty$ with $y$ fixed (or the reverse), $x+y<0$
+eventually and $G\to0$; if $x,y\to+\infty$, $G\to1$. Suppose that $G$
+were the distribution function of $(X,Y)$. By (i),
+\[
+  \Prob\bigl((X,Y)\in(-1,1]^2\bigr)=G(1,1)-G(-1,1)-G(1,-1)+G(-1,-1)
+  =1-1-1+0=-1 ,
+\]
+which is impossible. In dimension $n\ge2$, monotonicity in each variable
+is not enough: a distribution function must give every box a
+non-negative mass.
+
+% ---------------------------------------------------------------------
+\solution{vectors:exr:quadratic}
+(i) $Y=X-m$ has mean $0$ and covariance $\Sigma$
+(Proposition~\ref*{book-vectors:prop:rules}(i)). By (iv) of that
+proposition with $B=I$, $\E\norm Y^2=\E[Y\tp Y]=\tr\Sigma$, and the trace
+of the symmetric matrix $\Sigma=QDQ\tp$ is $\tr D$, the sum of the
+eigenvalues.
+
+(ii) Let $Y_k=X_k-m$: independent, centred, with covariance $\Sigma$.
+Then $X_k-\bar X=Y_k-\bar Y=\sum_jc_{kj}Y_j$ with $c_{kk}=1-\frac1N$ and
+$c_{kj}=-\frac1N$ for $j\ne k$. For $j\ne l$, $Y_j$ and $Y_l$ are
+independent and centred, so $\E[Y_jY_l\tp]=\Cov(Y_j,Y_l)=0$
+(Proposition~\ref*{book-vectors:prop:rules}(iii)). Hence
+\[
+  \E\bigl[(X_k-\bar X)(X_k-\bar X)\tp\bigr]=\sum_jc_{kj}^2\Sigma
+  =\Bigl(\bigl(1-\tfrac1N\bigr)^2+\tfrac{N-1}{N^2}\Bigr)\Sigma
+  =\frac{N-1}N\,\Sigma .
+\]
+Summing over the $N$ values of $k$ gives $(N-1)\Sigma$. So the sample
+covariance $\frac1{N-1}\sum_k(X_k-\bar X)(X_k-\bar X)\tp$ is an unbiased
+estimator of $\Sigma$, and dividing by $N$ underestimates it.
+
+% ---------------------------------------------------------------------
+\solution{vectors:exr:multinomial}
+(i) The vectors $e_{J_1},\dots,e_{J_N}$ are independent and have the
+same law: $e_J=e_j$ with probability $p_j$. So $\E e_J=\sum_jp_je_j=p$,
+and since $e_je_j\tp$ is the matrix with a single $1$ in position
+$(j,j)$, $\E[e_Je_J\tp]=\diag(p)$ and $\Cov(e_J)=\diag(p)-pp\tp$. By
+Proposition~\ref*{book-vectors:prop:rules}(i) and (iii), $\E X=Np$ and
+$\Cov(X)=N(\diag(p)-pp\tp)$.
+
+(ii) Let $\mathbf 1=(1,\dots,1)\tp$. Then $\Cov(X)\mathbf1=N(p-p\,
+(p\tp\mathbf1))=0$, since $p\tp\mathbf1=\sum_jp_j=1$: $\Cov(X)$ is
+singular. Conversely, if $(\diag(p)-pp\tp)u=0$, then $p_ju_j=p_j(p\tp u)$
+for every $j$, so $u_j=p\tp u$ does not depend on $j$: the kernel is the
+line spanned by $\mathbf1$. By Theorem~\ref*{book-vectors:thm:covariance}(ii),
+$\mathbf1\tp X$ is almost surely constant: indeed $\sum_jX_j=N$, every
+repetition having exactly one outcome. The counts live on the affine
+hyperplane $\{x:\sum_jx_j=N\}=Np+\mathbf1^\perp$, and
+$\mathbf1^\perp=\Img\Cov(X)$, as part (iii) of the theorem predicts.
+
+% ---------------------------------------------------------------------
+\solution{vectors:exr:rademacher}
+Let $Z=(Z_1,\dots,Z_n)\tp$ with independent $Z_j$ equal to $\pm1$ with
+probability $\frac12$ each. Then $\E Z_j=0$, $\Var(Z_j)=1$, and the
+coordinates are uncorrelated, being independent: $\Cov(Z)=I$. So
+$X=\Sigma^{1/2}Z$ has covariance $\Sigma$
+(Proposition~\ref*{book-vectors:prop:rules}(i)), and it takes at most
+$2^n$ values.
+
+A vector $m+LZ$ with $Z$ standard Gaussian takes finitely many values only
+if $L=0$. Indeed, if $L\ne0$, pick $u$ with $w=L\tp u\ne0$. Then
+$u\tp(m+LZ)=u\tp m+w\tp Z$ is a sum of independent normal variables, hence
+normal with variance $\norm w^2>0$ (\measure{Example~14.22}), so it has a
+density and $\Prob(u\tp(m+LZ)=c)=0$ for every $c$. A variable with finitely
+many values $c_1,\dots,c_r$ would give $1=\sum_i\Prob(u\tp X=c_i)=0$. Mean
+and covariance do not determine a law: $\Sigma^{1/2}Z$ with Gaussian or with
+sign coordinates have the same first two moments and very different laws.
+
+% ---------------------------------------------------------------------
+\solution{vectors:exr:disc}
+(i) The disc has area $\pi$, so $(X,Y)$ has the density
+$\frac1\pi\ind_D$, and by
+Proposition~\ref*{book-vectors:prop:marginal}(i) $X$ has the density
+$\frac1\pi\int\ind_D(x,y)\dd y=\frac2\pi\sqrt{1-x^2}$ on $[-1,1]$. By
+symmetry $\E X=\E Y=0$, and $\Cov(X,Y)=0$ as shown in the pitfall of
+Section~\ref*{book-vectors:sec:covariance}. Also $X^2\eqd Y^2$, since
+$(X,Y)\eqd(Y,X)$, so $\E X^2=\frac12\E R^2$ with $R^2=X^2+Y^2$. The
+probability that $R\le\rho$ is the area ratio $\pi\rho^2/\pi=\rho^2$ for
+$\rho\in[0,1]$, so $R$ has the density $2\rho$ and
+$\E R^2=\int_0^12\rho^3\dd\rho=\frac12$. Hence $\Var X=\Var Y=\frac14$,
+and the covariance matrix is $\frac14I$.
+
+(ii) For $\abs y<1$, $q(y)=\frac2\pi\sqrt{1-y^2}$ (by symmetry), and
+\[
+  r(x\cond y)=\frac{\frac1\pi\ind_D(x,y)}{\frac2\pi\sqrt{1-y^2}}
+  =\frac1{2\sqrt{1-y^2}}\ind_{\{\abs x\le\sqrt{1-y^2}\}} :
+\]
+given $Y=y$, $X$ is uniform on the chord $[-a,a]$, $a=\sqrt{1-y^2}$. By
+Proposition~\ref*{book-vectors:prop:conditional} with $g(x)=x$ and
+$g(x)=x^2$, $\E[X\mid Y]=0$ and
+$\E[X^2\mid Y]=\frac1{2a}\int_{-a}^ax^2\dd x=\frac{a^2}3$, so
+$\Var(X\mid Y)=\frac{1-Y^2}3$.
+
+(iii) $\E[\Var(X\mid Y)]=\frac{1-\E Y^2}3=\frac{1-\frac14}3=\frac14$ and
+$\Var(\E[X\mid Y])=0$; their sum is $\Var X=\frac14$, as
+Theorem~\ref*{book-vectors:thm:total} says. Here all the variance of $X$
+is ``within'': knowing $Y$ fixes the width of the chord, not its centre.
+
+% ---------------------------------------------------------------------
+\solution{vectors:exr:beta-gamma}
+$(X,Y)$ has the density $e^{-x-y}$ on $U=(0,\infty)^2$, and
+$\Prob((X,Y)\in U)=1$. The map $g(x,y)=(x+y,x/(x+y))$ is a bijection
+of $U$ onto $V=(0,\infty)\times(0,1)$, with inverse
+$g^{-1}(u,v)=(uv,u(1-v))$; both are $C^1$. The Jacobian matrix of
+$g^{-1}$ is $\bigl(\begin{smallmatrix}v&u\\1-v&-u\end{smallmatrix}\bigr)$,
+of determinant $-uv-u(1-v)=-u$. By
+Theorem~\ref*{book-vectors:thm:diffeo}, $(U,V)=g(X,Y)$ has the density
+\[
+  e^{-uv-u(1-v)}\,u=ue^{-u}\cdot\ind_{(0,1)}(v)\qquad\text{on }V .
+\]
+It is the product of the density $ue^{-u}$ on $(0,\infty)$ and of the
+uniform density on $(0,1)$, so by
+Proposition~\ref*{book-vectors:prop:marginal}(iii) $U$ and $V$ are
+independent with these laws. (The density $ue^{-u}$ is the gamma law
+with shape $2$; with $X,Y$ gamma of shapes $a,b$ the same computation
+gives a beta law for $V$.)
+
+% ---------------------------------------------------------------------
+\solution{vectors:exr:cauchy} By Example~\ref*{book-vectors:ex:polar},
+$Z=(R\cos\Theta,R\sin\Theta)$ with $\Theta$ uniform on $(-\pi,\pi)$, so
+$Z_1/Z_2=\cot\Theta$ whenever $\sin\Theta\ne0$, which holds almost surely.
+The cotangent has period $\pi$: with $\Theta''=\Theta+\pi$ if $\Theta<0$ and
+$\Theta''=\Theta$ otherwise, $\cot\Theta=\cot\Theta''$, and $\Theta''$ is
+uniform on $(0,\pi)$ (up to the null event $\{\Theta=0\}$). On $(0,\pi)$ the
+cotangent is a decreasing $C^1$ bijection onto $\R$, with inverse
+$t\mapsto\operatorname{arccot}t$ of derivative $-\frac1{1+t^2}$. By the
+density formula for monotone maps (\measure{Theorem~14.9}), $T=\cot\Theta''$
+has the density $\frac1\pi\cdot\frac1{1+t^2}$. It has no mean:
+$\int\frac{\abs t}{\pi(1+t^2)}\dd t\ge\int_1^\infty\frac{t}{\pi\cdot2t^2}
+\dd t=\infty$.
+
+% ---------------------------------------------------------------------
+\solution{vectors:exr:cauchy-cf}
+$\varphi_{X+Y}(t)=\varphi_{2X}(t)=\varphi_X(2t)=e^{-2\abs t}
+=\varphi_X(t)\varphi_Y(t)$. But $X$ and $Y=X$ are not independent:
+$\Prob(X\le0,Y>0)=0$, while $\Prob(X\le0)\Prob(Y>0)=\frac14$. The joint
+characteristic function is
+$\varphi_{(X,Y)}(v,w)=\E[e^{i(v+w)X}]=e^{-\abs{v+w}}$, and the product
+is $e^{-\abs v-\abs w}$. They agree exactly when $\abs{v+w}=\abs v+\abs
+w$, that is when $vw\ge0$; the criterion of
+Corollary~\ref*{book-vectors:cor:independence} fails for every pair with
+$vw<0$. The identity $\varphi_{X+Y}=\varphi_X\varphi_Y$ only tests the
+diagonal $v=w$, where it happens to hold.
+
+% ---------------------------------------------------------------------
+\solution{vectors:exr:laplace}
+(i) By Example~\ref*{book-vectors:ex:gaussian-cf} and the uniqueness
+theorem, $G\eqd\Sigma^{1/2}Z$ with $Z$ standard Gaussian; in particular
+$G$ is square integrable. The pair $(V,G)$ has the law
+$\Prob_V\otimes\Prob_G$ (independence), and
+$\abs{e^{i\sqrt v\,u\tp g}}=1$, so by Fubini
+\[
+  \varphi_X(u)=\int_0^\infty\E\bigl[e^{i(\sqrt v\,u)\tp G}\bigr]e^{-v}
+  \dd v=\int_0^\infty e^{-\frac v2u\tp\Sigma u}e^{-v}\dd v
+  =\frac1{1+\frac12u\tp\Sigma u}.
+\]
+
+(ii) $X$ is square integrable: by independence
+$\E\norm X^2=\E[V]\,\E\norm G^2=\tr\Sigma$. With
+$f(u)=1+\frac12u\tp\Sigma u$, $\nabla f(u)=\Sigma u$ and
+$\varphi_X=f^{-1}$:
+\[
+  \nabla\varphi_X(u)=-f(u)^{-2}\Sigma u,\qquad
+  \nabla^2\varphi_X(u)=2f(u)^{-3}(\Sigma u)(\Sigma u)\tp-f(u)^{-2}\Sigma .
+\]
+At $u=0$, $f=1$: $\nabla\varphi_X(0)=0$ and $\nabla^2\varphi_X(0)=-\Sigma$.
+By Proposition~\ref*{book-vectors:prop:cf}(iv), $\E X=0$ and
+$\E[XX\tp]=\Sigma$, so $\Cov(X)=\Sigma$. Directly: $XX\tp=V\,GG\tp$, and
+$V$ is independent of each entry of $GG\tp$, so
+$\E[XX\tp]=\E[V]\,\E[GG\tp]=\Sigma$, since $G$ has mean $0$ and
+covariance $\Sigma$ ($\Sigma^{1/2}Z$ does). In dimension $1$ with
+$\Sigma=2b^2$ the law of $X$ is the Laplace law of density
+$\frac1{2b}e^{-\abs x/b}$, whose characteristic function is
+$\frac1{1+b^2t^2}$: heavier tails than the Gaussian, with the same
+covariance.
+
+% ---------------------------------------------------------------------
+\solution{vectors:exr:predictor}
+$\E X=0$, $\E X^2=\frac13$, $\E X^3=0$, $\E X^4=\frac15$. So
+$\Cov(Y,X)=\E[X^3]-\E[X^2]\E[X]=0$, and by
+Theorem~\ref*{book-vectors:thm:predictor} the best affine predictor is
+$B^*=0$, $a^*=\E Y=\frac13$: the constant $\frac13$. Its mean square
+error is $\Var Y=\frac15-\frac19=\frac4{45}$, while
+$\E[Y\mid X]=X^2=Y$ predicts without error. From the vector
+$V=(X,X^2)$, whose covariance matrix
+$\diag(\frac13,\frac4{45})$ is invertible, the predictor $0+(0,1)V=Y$
+has error $0$, so it is the best one, by the uniqueness part of the
+theorem. Adding nonlinear features of $X$ to the regressors lets an
+affine predictor capture nonlinear dependence: this is what feature maps
+and kernels do (Chapter~\ref*{book-ch:processes}).
+
+% ---------------------------------------------------------------------
+\solution{vectors:exr:stick}
+(i) By Proposition~\ref*{book-vectors:prop:marginal}(i), for
+$0<y<1$, $q(y)=\int_y^1\frac{\dd x}x=-\log y$, and $q(y)=0$ otherwise.
+Small values are favoured: $Y$ is the product of two independent uniform
+variables.
+
+(ii) For $0<y<1$, $0<q(y)<\infty$, and
+$r(x\cond y)=\frac{r(x,y)}{q(y)}=\frac1{x\,(-\log y)}\ind_{\{y<x<1\}}$.
+By Proposition~\ref*{book-vectors:prop:conditional} with $g(x)=x$,
+\[
+  \E[X\mid Y=y]=\int_y^1x\cdot\frac{\dd x}{x(-\log y)}
+  =\frac{1-y}{-\log y},
+\]
+so $\E[X\mid Y]=\frac{1-Y}{-\log Y}$. As $y\to0$ this tends to $0$, and
+as $y\to1$ to $1$ ($1-y\sim-\log y$): a small second piece suggests a
+small first one, and a second piece close to $1$ forces the first one
+to be larger still.
+
+% ---------------------------------------------------------------------
+\solution{vectors:exr:compound}
+\emph{Square integrability.} On $\{N=n\}$, $S=S_n=\xi_1+\dots+\xi_n$,
+and $S_n$ is independent of $N$. So
+$\E S^2=\sum_n\Prob(N=n)\E S_n^2=\sum_n\Prob(N=n)(ns^2+n^2\mu^2)
+=\lambda s^2+(\lambda+\lambda^2)\mu^2<\infty$, using $\E N=\lambda$ and
+$\E N^2=\lambda+\lambda^2$.
+
+\emph{Conditional moments.} $\sigma(N)$ is generated by the partition
+$\{N=n\}$, $n\ge0$, of events of positive probability, so the conditional
+expectation of an integrable $V$ is, on $\{N=n\}$, the average
+$\E[V\ind_{\{N=n\}}]/\Prob(N=n)$ (\measure{Section~15.1}). By independence,
+$\E[S\ind_{\{N=n\}}]=\E[S_n]\Prob(N=n)=n\mu\Prob(N=n)$, so $\E[S\mid
+N]=N\mu$. In the same way
+$\E[(S-N\mu)^2\ind_{\{N=n\}}]=\Var(S_n)\Prob(N=n)=ns^2\Prob(N=n)$, so
+$\Var(S\mid N)=Ns^2$.
+
+\emph{Conclusion.} $\E S=\E[N\mu]=\lambda\mu$, and by
+Theorem~\ref*{book-vectors:thm:total},
+$\Var S=\E[Ns^2]+\Var(N\mu)=\lambda s^2+\lambda\mu^2$. The first term
+is the noise of the summands, the second the randomness of their
+number.
+
+% ---------------------------------------------------------------------
+\solution{vectors:exr:whitening}
+(i) If $W=Q\Sigma^{-1/2}$ with $Q$ orthogonal, $W\Sigma W\tp=
+Q\Sigma^{-1/2}\Sigma\Sigma^{-1/2}Q\tp=QQ\tp=I$. Conversely, let $W$ be
+whitening and $Q=W\Sigma^{1/2}$. Then $QQ\tp=W\Sigma W\tp=I$, so the
+square matrix $Q$ is orthogonal, and $W=Q\Sigma^{-1/2}$.
+
+(ii) With $W=\Lambda^{-1/2}U\tp$ and $\Sigma^{1/2}=U\Lambda^{1/2}U\tp$,
+\[
+  W\Sigma W\tp=\Lambda^{-1/2}U\tp U\Lambda U\tp U\Lambda^{-1/2}=I,\qquad
+  Q=W\Sigma^{1/2}=\Lambda^{-1/2}U\tp U\Lambda^{1/2}U\tp=U\tp :
+\]
+PCA whitening rotates to the eigenbasis, then rescales. With
+$W=L^{-1}$, we get $W\Sigma W\tp=L^{-1}LL\tp(L\tp)^{-1}=I$, and
+$Q=L^{-1}\Sigma^{1/2}$.
+
+(iii) $\Sigma^{-1/2}$ is symmetric positive definite and whitening. If $W$
+is symmetric positive definite with $W\Sigma W=I$, then
+$\Sigma=W^{-1}W^{-1}=(W^{-1})^2$, and $W^{-1}$ is symmetric positive
+definite. By the uniqueness of positive square roots
+(\linalg{Theorem~10.11}), $W^{-1}= \Sigma^{1/2}$, that is $W=\Sigma^{-1/2}$.
+Unlike PCA whitening, ZCA whitening applies no rotation after the rescaling:
+the whitened coordinates stay aligned with the original ones, the pixels of
+an image for instance.
+
+% ---------------------------------------------------------------------
+\solution{vectors:exr:blocks}
+Write $m=(m_Y,m_V)$ and $u=(v,w)$ with $v\in\R^k$, $w\in\R^{n-k}$. By
+Example~\ref*{book-vectors:ex:gaussian-cf},
+\[
+  \varphi_X(v,w)=\exp\Bigl(i(v\tp m_Y+w\tp m_V)
+  -\tfrac12\bigl(v\tp\Sigma_{YY}v+2v\tp\Sigma_{YV}w+w\tp\Sigma_{VV}w
+  \bigr)\Bigr),
+\]
+using $u\tp\Sigma u=v\tp\Sigma_{YY}v+v\tp\Sigma_{YV}w+w\tp\Sigma_{VY}v
++w\tp\Sigma_{VV}w$ and $w\tp\Sigma_{VY}v=v\tp\Sigma_{YV}w$. By
+Proposition~\ref*{book-vectors:prop:cf}(ii) with the projection
+$(y,z)\mapsto y$, $\varphi_Y(v)=\varphi_X(v,0)$, and similarly
+$\varphi_V(w)=\varphi_X(0,w)$. Hence
+\[
+  \varphi_X(v,w)=\varphi_Y(v)\varphi_V(w)\,e^{-v\tp\Sigma_{YV}w}.
+\]
+The last factor equals $1$ for all $v,w$ if and only if the real number
+$v\tp\Sigma_{YV}w$ vanishes for all $v,w$, that is $\Sigma_{YV}=0$
+(take $v,w$ basis vectors). By
+Corollary~\ref*{book-vectors:cor:independence}, $Y$ and $V$ are
+independent if and only if $\Sigma_{YV}=0$, that is they are
+uncorrelated. This does not contradict the pitfall: the uniform vector
+on the disc and $(X,SX)$ are not of the form $m+LZ$. The second one is
+instructive: both coordinates are standard normal, but the vector is not
+an affine image of a standard Gaussian vector
+(Chapter~\ref*{book-ch:gaussian}).

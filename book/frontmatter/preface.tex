@@ -1,0 +1,59 @@
+\chapter*{Preface}
+\addcontentsline{toc}{chapter}{Preface}
+
+Machine learning is full of probability, and most of it goes beyond a
+first course. A Gaussian process is a law on a space of functions; a
+generalisation bound is a statement about the supremum of infinitely
+many random variables; variational inference minimises a divergence
+between laws; a sampler is a Markov chain run until it forgets where it
+started; and a diffusion model generates images by running a stochastic
+differential equation backwards in time. This book develops the
+probability behind these ideas, with complete proofs, starting where a
+measure-theoretic first course stops.
+
+\paragraph{How the book is organised.} Part~I studies Gaussian
+structure: random vectors and their covariances, Gaussian vectors, which
+linear algebra describes completely, and Gaussian processes, which carry
+the same algebra to spaces of functions. Part~II proves concentration
+inequalities, from Hoeffding's inequality to the norm of a random matrix,
+and uses them to bound the generalisation error of learning algorithms.
+Part~III introduces entropy, the Kullback--Leibler divergence and mutual
+information, and derives exponential families and variational inference
+from them. Part~IV studies Markov chains, how fast they mix, and how
+Monte Carlo methods, with or without Markov chains, compute expectations
+by sampling. Part~V moves to continuous time: Brownian motion, the Itô
+integral, stochastic differential equations, filtering, and diffusion
+models.
+
+\paragraph{How to read the proofs.} Every proof longer than a few lines
+is cut into labelled steps, each saying what it proves before proving it,
+and most proofs start by explaining \emph{why} the result should be true
+and \emph{how} the argument will go. A figure accompanies every
+definition or result that has a picture; figures that show computed
+quantities (samples, densities, bounds) are produced by the Python
+scripts in \texttt{tools/}, with fixed random seeds, and the continuous
+integration of the repository reruns them.
+
+\paragraph{Prerequisites.} The book continues \emph{Measure Theory},
+whose Chapters~13 to~17 (probability spaces and independence,
+expectation and characteristic functions, conditional expectation,
+discrete-time martingales, the laws of large numbers and the central
+limit theorem) are used freely and cited by number. Linear algebra
+(symmetric matrices, the spectral theorem, orthogonal projections) comes
+from \emph{Linear and Multilinear Algebra}, the change of variables
+formula and differential calculus in $\R^n$ from \emph{Advanced Calculus
+for Machine Learning}, and Hilbert spaces from \emph{Functional
+Analysis}. Results from other books are cited by number and not proved
+again.
+
+\paragraph{Sources.} Each chapter ends with a box giving the matching
+sections of the textbooks it follows: Le Gall and Rasmussen--Williams
+for Gaussian structure; Vershynin and Boucheron--Lugosi--Massart for
+concentration, with Shalev-Shwartz--Ben-David and
+Mohri--Rostamizadeh--Talwalkar for learning theory; Cover--Thomas for
+information theory; Levin--Peres for Markov chains and
+Rubinstein--Kroese for Monte Carlo methods; Le Gall, Särkkä--Solin and
+Särkkä--Svensson for stochastic calculus and filtering; Murphy for
+diffusion models. Grimmett--Stirzaker, Garet--Kurtzmann and Ouvrard are
+the general references. Nothing is copied from them: the statements,
+proofs, examples and exercises are written for this book.
