@@ -77,6 +77,7 @@ hist_table("highdim-mp.dat", [ev], np.linspace(0.0, 2.6, 53))
 g = n / N
 macros.update({"mpmin": ev.min(), "mpmax": ev.max(),
                "mpnorm": np.abs(ev - 1).max(),
-               "mpa": (1 - math.sqrt(g)) ** 2, "mpb": (1 + math.sqrt(g)) ** 2})
+               "mpa": (1 - math.sqrt(g)) ** 2, "mpb": (1 + math.sqrt(g)) ** 2,
+               "mpgamma": g})
 write_macros("highdim.tex", macros)
 print(macros)

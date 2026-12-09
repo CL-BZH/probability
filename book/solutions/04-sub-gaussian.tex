@@ -3,17 +3,24 @@
 \solchapter{ch:subgaussian}{Sub-Gaussian and Sub-Exponential Variables}
 
 % ---------------------------------------------------------------------
-\solution{subgaussian:exr:mgf}
-Completing the square, $\lambda z-\frac{z^2}2=-\frac{(z-\lambda)^2}2+
-\frac{\lambda^2}2$, so
-$\E[e^{\lambda Z}]=e^{\lambda^2/2}\int\gamma(z-\lambda)\dd z=
-e^{\lambda^2/2}$ (translation invariance). For the square,
-$\lambda z^2-\frac{z^2}2=-\frac{(1-2\lambda)z^2}2$. If $\lambda<\frac12$,
-the substitution $z=u/\sqrt{1-2\lambda}$ gives
-$\E[e^{\lambda Z^2}]=(1-2\lambda)^{-1/2}\int\gamma(u)\dd u=
-(1-2\lambda)^{-1/2}$. If $\lambda\ge\frac12$, the integrand
-$e^{\lambda z^2}\gamma(z)$ is at least $\frac1{\sqrt{2\pi}}$, not
-integrable on $\R$.
+\solution{subgaussian:exr:gaussian-vector}
+By the definition of a Gaussian
+vector, $u\tp X$ is normal, with mean $u\tp m$ and variance $u\tp\Sigma u$
+(Proposition~\ref*{book-vectors:prop:rules}(i)).
+Lemma~\ref*{book-subgaussian:lem:mgf}(i) with $\lambda=1$ gives $\E[e^{u\tp
+X}]=\exp(u\tp m+\frac12u\tp\Sigma u)$. For $Z\sim\Normal(0,I_k)$ the
+coordinates $Z_1,\dots,Z_k$ are independent standard normal, so $e^{\lambda
+Z_1^2},\dots, e^{\lambda Z_k^2}$ are independent and non-negative, and
+\[
+  \E\bigl[e^{\lambda\norm Z^2}\bigr]=\prod_{j=1}^k\E\bigl[e^{\lambda Z_j^2}
+  \bigr]=(1-2\lambda)^{-k/2}\qquad(\lambda<\tfrac12),
+\]
+by Lemma~\ref*{book-subgaussian:lem:mgf}(ii) (the product formula holds
+for independent $[0,\infty]$-valued variables, as in the proof of
+Proposition~\ref*{book-subgaussian:prop:chernoff}). Finally, applying
+the first formula to $\lambda u$,
+$\E[e^{\lambda(u\tp X-u\tp m)}]=e^{\lambda^2u\tp\Sigma u/2}$: $u\tp X$
+is sub-Gaussian with variance proxy $u\tp\Sigma u$, with equality.
 
 % ---------------------------------------------------------------------
 \solution{subgaussian:exr:rademacher}
@@ -29,12 +36,20 @@ $\frac{2^2}4=1$ too: for signs the two bounds coincide.
 % ---------------------------------------------------------------------
 \solution{subgaussian:exr:variance}
 Let $Y=X-\E X$. Since $X$ is sub-Gaussian, $\E[e^{\lambda Y}]$ is finite
-for all $\lambda$, hence a $C^\infty$ function equal to
-$1+\frac{\lambda^2}2\E[Y^2]+o(\lambda^2)$ at $0$ (differentiation under
-the integral, as in the proof of Lemma~\ref*{book-subgaussian:lem:hoeffding}).
+for all $\lambda$. Fix $L>0$. For $\abs\lambda\le L$ and $k\ge0$,
+$\abs y^k\le k!\,e^{\abs y}$ gives
+$\abs{Y^ke^{\lambda Y}}\le k!\,e^{(L+1)\abs Y}\le
+k!\,(e^{(L+1)Y}+e^{-(L+1)Y})$, an integrable bound that does not depend
+on $\lambda$. So differentiation under the integral
+(\measure{Theorem~6.21}) applies on $(-L,L)$, for every $L$:
+$\lambda\mapsto\E[e^{\lambda Y}]$ is $C^\infty$ with derivatives
+$\E[Y^ke^{\lambda Y}]$, hence equal to
+$1+\lambda\E Y+\frac{\lambda^2}2\E[Y^2]+o(\lambda^2)=
+1+\frac{\lambda^2}2\E[Y^2]+o(\lambda^2)$ at $0$.
 The bound $e^{\lambda^2\sigma^2/2}=1+\frac{\lambda^2\sigma^2}2+
-o(\lambda^2)$ then forces $\E[Y^2]\le\sigma^2$. For a sign the variance
-is $1$, and $1$ is a variance proxy
+o(\lambda^2)$ then forces $\E[Y^2]\le\sigma^2$ (subtract $1$, divide by
+$\lambda^2$ and let $\lambda\to0$). For a sign the variance is $1$, and
+$1$ is a variance proxy
 (Exercise~\ref*{book-subgaussian:exr:rademacher}): it is the smallest.
 For the uniform law on $[-1,1]$, the variance is $\frac13$, and
 \[
@@ -62,21 +77,21 @@ sub-Gaussian variable grow like those of a Gaussian, $\sqrt p$ times the
 scale.
 
 % ---------------------------------------------------------------------
-\solution{subgaussian:exr:norm}
-Homogeneity: $\E[e^{(aX)^2/K^2}]\le2$ if and only if
-$\E[e^{X^2/(K/\abs a)^2}]\le2$. If $\norm X_{\psi_2}=0$, then
-$\E[e^{X^2/K^2}]\le2$ for every $K>0$, and by Fatou's lemma, on
-$\{X\ne0\}$, where $e^{X^2/K^2}\to\infty$ as $K\to0$, we get
-$\Prob(X\ne0)=0$. Triangle inequality: let $a=\norm X_{\psi_2}$,
-$b=\norm Y_{\psi_2}$, both positive (otherwise the claim is trivial),
-and $K=a+b$. Then $\frac{X+Y}K=\frac aK\frac Xa+\frac bK\frac Yb$, and
-$u\mapsto e^{u^2}$ is convex, so
-\[
-  \E\bigl[e^{(X+Y)^2/K^2}\bigr]\le\frac aK\E\bigl[e^{X^2/a^2}\bigr]
-  +\frac bK\E\bigl[e^{Y^2/b^2}\bigr]\le2 ,
-\]
-using that the infimum in the definition is attained (proof of
-Theorem~\ref*{book-subgaussian:thm:equivalent}, Step~3).
+\solution{subgaussian:exr:psi2-sums}
+Let $K_i=\norm{X_i}_{\psi_2}$. By
+Theorem~\ref*{book-subgaussian:thm:equivalent}(iii), $X_i$ is
+sub-Gaussian with variance proxy $2K_i^2$ (if $K_i=0$, $X_i=0$ almost
+surely and the variance proxy $0$ will do). By
+Proposition~\ref*{book-subgaussian:prop:sums}(ii), $S=\sum_iX_i$ is
+centred and sub-Gaussian with variance proxy $\sigma^2=2\sum_iK_i^2$,
+and by Theorem~\ref*{book-subgaussian:thm:equivalent}(i),
+$\norm S_{\psi_2}\le\sqrt6\,\sigma$, that is
+$\norm S_{\psi_2}^2\le6\cdot2\sum_iK_i^2=12\sum_iK_i^2$. For $n$
+variables of norm $1$, independence gives $\norm S_{\psi_2}\le
+\sqrt{12n}$, of the order $\sqrt n$ of the central limit theorem, while
+the triangle inequality, valid without independence, gives $n$; by
+Example~\ref*{book-subgaussian:ex:dependent} ($X_i=Z$ for all $i$, so
+$S=nZ$), the order $n$ is attained without independence.
 
 % ---------------------------------------------------------------------
 \solution{subgaussian:exr:chi2}
@@ -136,20 +151,22 @@ $e^{-(t/M)\log(Mt/v)}$, a Poisson-like tail, slightly faster than
 Bernstein's exponential.
 
 % ---------------------------------------------------------------------
-\solution{subgaussian:exr:max-lower}
-Let $t=\sqrt{\log N}$ and $p=\Prob(Z_1>t)$. By
-Proposition~\ref*{book-subgaussian:prop:mills},
-$p\ge\frac t{1+t^2}\frac{e^{-t^2/2}}{\sqrt{2\pi}}=\frac t{1+t^2}\cdot
-\frac1{\sqrt{2\pi N}}$. By independence and $1-p\le e^{-p}$,
-\[
-  \Prob\bigl(\max_iZ_i\le t\bigr)=(1-p)^N\le e^{-Np}
-  \le\exp\Bigl(-\frac{\sqrt N\,t}{(1+t^2)\sqrt{2\pi}}\Bigr)\to0,
-\]
-since $\sqrt N\sqrt{\log N}/(1+\log N)\to\infty$. Together with
-Theorem~\ref*{book-subgaussian:thm:max}, the maximum is between
-$\sqrt{\log N}$ and about $\sqrt{2\log N}$; a sharper choice
-$t=\sqrt{(2-\eps)\log N}$ in the same argument shows that
-$\sqrt{2\log N}$ is the right constant.
+\solution{subgaussian:exr:max-correlated}
+$Z_i$ is a linear combination of the independent normal variables $W$
+and $Y_i$, hence normal, with mean $0$ and variance $\rho+(1-\rho)=1$.
+For $i\ne j$, by bilinearity and independence,
+$\Cov(Z_i,Z_j)=\rho\Var(W)=\rho$. Since $\sqrt\rho\,W$ does not depend
+on $i$ and $\sqrt{1-\rho}\ge0$,
+$\max_{i\le N}Z_i=\sqrt\rho\,W+\sqrt{1-\rho}\max_{i\le N}Y_i$; both
+terms are integrable, and $\E W=0$, so
+$\E\max_iZ_i=\sqrt{1-\rho}\,\E\max_iY_i$. By
+Proposition~\ref*{book-subgaussian:prop:max-sharp} applied to the $Y_i$,
+$\E\max_{i\le N}Z_i/\sqrt{2\log N}\to\sqrt{1-\rho}$.
+Theorem~\ref*{book-subgaussian:thm:max}, with $\sigma=1$, gives
+$\E\max_iZ_i\le\sqrt{2\log N}$ for every $\rho$: it is sharp for
+$\rho=0$, and off by the factor $\sqrt{1-\rho}$ otherwise, down to the
+case $\rho=1$, where $\max_iZ_i=W$ has mean $0$. The bound of the
+theorem ignores the dependence, which can only lower the maximum here.
 
 % ---------------------------------------------------------------------
 \solution{subgaussian:exr:dependent}
@@ -162,8 +179,9 @@ Hölder's inequality for $n$ factors,
   =e^{\lambda^2\sum_ip_i\sigma_i^2/2}=e^{\lambda^2s^2/2}.
 \]
 The bound is attained when $X_i=\sigma_iZ$ for a single standard normal
-$Z$: then $\sum X_i=sZ$, of variance $s^2$, and a variance proxy is at
-least the variance (Exercise~\ref*{book-subgaussian:exr:variance}).
+$Z$, as in Example~\ref*{book-subgaussian:ex:dependent}: then
+$\sum X_i=sZ$, of variance $s^2$, and a variance proxy is at least the
+variance (Exercise~\ref*{book-subgaussian:exr:variance}).
 Independence turns $(\sum\sigma_i)^2$ into $\sum\sigma_i^2$, a gain by a
 factor up to $n$.
 

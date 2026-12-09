@@ -83,17 +83,31 @@ treats bounded coordinates.
 \label{highdim:cor:orthogonal}
 Let $Z,W\sim\Normal(0,I_n)$ be independent. For every $t\ge0$,
 $\Prob\bigl(\abs{Z\tp W}\ge t\norm Z\bigr)=2\Prob(G\ge t)\le2e^{-t^2/2}$,
-with $G$ standard normal. In particular the cosine of the angle between
-$Z$ and $W$ is of order $1/\sqrt n$.
+with $G$ standard normal. In particular, for $0\le s<\sqrt n$, the
+cosine $C=Z\tp W/(\norm Z\norm W)$ of the angle between $Z$ and $W$
+satisfies
+$\Prob\bigl(\abs C\ge t/(\sqrt n-s)\bigr)\le2e^{-t^2/2}+2e^{-s^2/8}$:
+it is of order $1/\sqrt n$.
 \end{corollary}
 
 \begin{proof}
-Given $Z=z\ne0$, $z\tp W/\norm z\sim\Normal(0,1)$
-(\cref{gaussian:prop:stability}); by the freezing lemma
-(\cref{gaussian:lem:freezing}) $Z\tp W/\norm Z$ is standard normal and
-independent of $Z$. The bound is the Gaussian tail. Dividing by
-$\norm W$, which is about $\sqrt n$ by \cref{highdim:thm:norm}, the
-cosine $Z\tp W/(\norm Z\norm W)$ is of order $1/\sqrt n$.
+$Z\ne0$ almost surely, since $\Prob(Z_1=0)=0$. Let $T=Z\tp W/\norm Z$
+on $\{Z\ne0\}$ and $T=0$ elsewhere. For $s'\in\R$ and a Borel set
+$B\subset\R^n$, apply the freezing lemma (\cref{gaussian:lem:freezing})
+to the bounded Borel function
+$g(z,w)=\ind_{\{z\tp w\le s'\norm z\}}\ind_B(z)\ind_{\{z\ne0\}}$. For
+$z\ne0$, $z\tp W/\norm z\sim\Normal(0,1)$
+(\cref{gaussian:prop:stability}), so $h(z)=\E[g(z,W)]=
+\Phi(s')\ind_B(z)$, with $\Phi$ the standard normal distribution
+function; and $h(0)=0$. Hence
+$\Prob(T\le s',Z\in B)=\E[h(Z)]=\Phi(s')\Prob(Z\in B)$: $T$ is standard
+normal ($B=\R^n$) and independent of $Z$, since these events form
+$\pi$-systems generating $\sigma(T)$ and $\sigma(Z)$
+(\measure{Theorem~4.16}). The first bound is the Gaussian tail
+(\cref{subgaussian:ex:gaussian}), applied to $T$ and $-T$. For the
+cosine, $\abs C\ge t/(\sqrt n-s)$ implies $\abs T\ge t$ or
+$\norm W\le\sqrt n-s$; the second event has probability at most
+$2e^{-s^2/8}$ by \cref{highdim:thm:norm}.
 \end{proof}
 
 \begin{figure}[ht]
@@ -263,42 +277,60 @@ $\eps$-net with at most $(1+2/\eps)^n$ points.
 
 \begin{proof}
 Call a set $\eps$-\emph{separated} if its points are at mutual distance
-greater than $\eps$. If $\{y_1,\dots,y_p\}\subset S^{n-1}$ is
-$\eps$-separated, the balls $B(y_i,\eps/2)$ are disjoint and contained
-in the ball $B(0,1+\eps/2)$. Comparing volumes, which scale like the
-$n$-th power of the radius (\measure{Theorem~8.15}),
-$p(\eps/2)^n\le(1+\eps/2)^n$, that is $p\le(1+2/\eps)^n$. So there is
-an $\eps$-separated subset of the sphere with the largest possible
-number of points. It is an $\eps$-net: a point of the sphere at distance
-greater than $\eps$ from all its points could be added to it.
+greater than $\eps$. Let $\{y_1,\dots,y_p\}\subset S^{n-1}$ be
+$\eps$-separated, and consider the open balls $B(y_i,\eps/2)$. They are
+disjoint: a point $z$ in $B(y_i,\eps/2)\cap B(y_j,\eps/2)$, $i\ne j$,
+would give $\norm{y_i-y_j}\le\norm{y_i-z}+\norm{z-y_j}<\eps$. They are
+contained in $B(0,1+\eps/2)$: $\norm z\le\norm{y_i}+\norm{z-y_i}<
+1+\eps/2$. Comparing volumes, which scale like the $n$-th power of the
+radius (\measure{Theorem~8.15}), $p(\eps/2)^n\le(1+\eps/2)^n$, that is
+$p\le(1+2/\eps)^n$. So the cardinalities of $\eps$-separated subsets of
+the sphere are bounded, and one of them, $\mathcal N$, has the largest
+cardinality (one point is $\eps$-separated, so $\mathcal N$ is not
+empty). It is an $\eps$-net: a point of the sphere at distance greater
+than $\eps$ from every point of $\mathcal N$ could be added to it, giving
+a larger $\eps$-separated set.
 \end{proof}
 
 \begin{lemma}[Norms on nets]
 \label{highdim:lem:norm-net}
-Let $A$ be an $m\times n$ matrix, $\eps\in[0,\frac12)$, $\mathcal N$ an
+Let $A$ be an $m\times n$ matrix, $\eps\in(0,\frac12)$, $\mathcal N$ an
 $\eps$-net of $S^{n-1}$ and $\mathcal M$ an $\eps$-net of $S^{m-1}$.
 Then
 \[
-  \norm A\le\frac1{1-2\eps}\max_{x\in\mathcal N,\,y\in\mathcal M}y\tp Ax .
+  \norm A\le\frac1{1-2\eps}\sup_{x\in\mathcal N,\,y\in\mathcal M}y\tp Ax .
 \]
 If $m=n$ and $A$ is symmetric,
-$\norm A\le\frac1{1-2\eps}\max_{x\in\mathcal N}\abs{x\tp Ax}$.
+$\norm A\le\frac1{1-2\eps}\sup_{x\in\mathcal N}\abs{x\tp Ax}$. (For
+finite nets the suprema are maxima.)
 \end{lemma}
 
 \begin{proof}
+\emph{General $A$.} By Cauchy--Schwarz, $y\tp Ax\le\norm y\norm{Ax}$,
+with equality for $y=Ax/\norm{Ax}$ when $Ax\ne0$; so
 $\norm A=\max\{y\tp Ax:\norm x=\norm y=1\}$, a maximum of a continuous
 function on a compact set, attained at some $(x_*,y_*)$. Choose
 $x\in\mathcal N$, $y\in\mathcal M$ with $\norm{x-x_*}\le\eps$,
-$\norm{y-y_*}\le\eps$. Then
+$\norm{y-y_*}\le\eps$. Then $\norm A-y\tp Ax=y_*\tp Ax_*-y\tp Ax=
+y_*\tp A(x_*-x)+(y_*-y)\tp Ax$, and by Cauchy--Schwarz
 \[
-  \norm A-y\tp Ax=y_*\tp A(x_*-x)+(y_*-y)\tp Ax\le\eps\norm A+
-  \eps\norm A,
+  y_*\tp A(x_*-x)\le\norm{y_*}\,\norm A\,\norm{x_*-x}\le\eps\norm A,
+  \qquad(y_*-y)\tp Ax\le\norm{y_*-y}\,\norm A\,\norm x\le\eps\norm A.
 \]
-so $y\tp Ax\ge(1-2\eps)\norm A$. For symmetric $A$, $\norm A=
-\max_{\norm x=1}\abs{x\tp Ax}$ by the spectral theorem
-(\linalg{Theorem~10.8}), attained at some $x_*$, and
-$\abs{x_*\tp Ax_*}-\abs{x\tp Ax}\le\abs{(x_*-x)\tp Ax_*}+
-\abs{x\tp A(x_*-x)}\le2\eps\norm A$.
+So $y\tp Ax\ge(1-2\eps)\norm A$, and the supremum over the nets is at
+least that.
+
+\emph{Symmetric $A$.} By the spectral theorem (\linalg{Theorem~10.8}),
+$A=\sum_i\lambda_iu_iu_i\tp$ for an orthonormal basis $(u_i)$. For a
+unit $x$, $\norm{Ax}^2=\sum_i\lambda_i^2(u_i\tp x)^2\le\max_i\lambda_i^2$
+and $\abs{x\tp Ax}=\abs{\sum_i\lambda_i(u_i\tp x)^2}\le\max_i
+\abs{\lambda_i}$, with equality in both at $x=u_j$ for $j$ maximising
+$\abs{\lambda_j}$. So $\norm A=\max_i\abs{\lambda_i}=\abs{x_*\tp
+Ax_*}$ with $x_*=u_j$. Choose $x\in\mathcal N$ with
+$\norm{x-x_*}\le\eps$. Then
+$x_*\tp Ax_*-x\tp Ax=(x_*-x)\tp Ax_*+x\tp A(x_*-x)$, each term at most
+$\eps\norm A$ in absolute value by Cauchy--Schwarz, so
+$\abs{x\tp Ax}\ge\abs{x_*\tp Ax_*}-2\eps\norm A=(1-2\eps)\norm A$.
 \end{proof}
 
 \begin{theorem}[Norm of a Gaussian matrix]
@@ -313,7 +345,7 @@ entries, and $c=\sqrt{2\log9}\approx2.10$. For every $t\ge0$,
 \begin{proof}
 \emph{Step 1: nets.} Take $\frac14$-nets $\mathcal N$ of $S^{n-1}$ and
 $\mathcal M$ of $S^{m-1}$ with at most $9^n$ and $9^m$ points
-(\cref{highdim:lem:net}). By \cref{highdim:lem:norm-net},
+(\cref{highdim:lem:net}: $1+2/\frac14=9$). By \cref{highdim:lem:norm-net},
 $\norm G\le2\max_{x\in\mathcal N,y\in\mathcal M}y\tp Gx$.
 
 \emph{Step 2: a fixed pair.} For unit $x,y$,
@@ -332,10 +364,8 @@ The constant is far from optimal: $\E\norm G\le\sqrt m+\sqrt n$, a
 theorem of Gordon based on Gaussian comparison inequalities (Vershynin,
 Section~7.3), and this is sharp as $m,n\to\infty$. But the order
 $\sqrt m+\sqrt n$ is right, and the net argument works for any
-matrix with independent sub-Gaussian entries. A Gaussian matrix with
-$m\ge n$ thus has all its singular values within $O(\sqrt n)$ of
-$\sqrt m$ (\cref{highdim:exr:singular}): a tall random matrix is nearly
-a multiple of an isometry.
+matrix with independent centred sub-Gaussian entries (Vershynin,
+Theorem~4.4.5).
 
 \paragraph{Covariance estimation.} Let $X_1,\dots,X_N$ be independent
 $\Normal(0,\Sigma)$ vectors of $\R^n$, and
@@ -380,7 +410,11 @@ $2\cdot9^ne^{-n\log9-t^2}=2e^{-t^2}$.
 So $N$ of order $n/\eps^2$ samples give a relative error $\eps$ in
 operator norm, and fewer than about $n$ samples give nothing: with
 $N<n$, $\hat\Sigma$ has rank at most $N$, and its kernel is a whole
-subspace on which it estimates the variance as $0$.
+subspace on which it estimates the variance as $0$. With $\Sigma=I$,
+the theorem also says that a Gaussian $m\times n$ matrix with $m\ge n$
+has all its singular values within $O(\sqrt n)$ of $\sqrt m$
+(\cref{highdim:exr:singular}): a tall random matrix is nearly a multiple
+of an isometry.
 
 \begin{figure}[ht]
 \centering
@@ -390,8 +424,8 @@ subspace on which it estimates the variance as $0$.
     tick label style={font=\scriptsize}, label style={font=\small}]
   \addplot[const plot, fill=bookaccent!30, draw=bookaccent]
     table[x=left, y=d0] {figures/highdim-mp.dat} \closedcycle;
-  \addplot[bookpitfall, thick, domain=0.2501:2.2499, samples=200]
-    {sqrt((2.25-x)*(x-0.25))/(2*pi*0.25*x)};
+  \addplot[bookpitfall, thick, domain=\mpa+0.0001:\mpb-0.0001,
+    samples=200] {sqrt((\mpb-x)*(x-\mpa))/(2*pi*\mpgamma*x)};
   \draw[black!60, dashed] (axis cs:1,0) -- (axis cs:1,1.2);
 \end{axis}
 \end{tikzpicture}
@@ -402,10 +436,12 @@ $\pgfmathprintnumber[precision=3]{\mpmin}$ to
 $\pgfmathprintnumber[precision=3]{\mpmax}$, so that
 $\norm{\hat\Sigma-I}=\pgfmathprintnumber[precision=2]{\mpnorm}$. As
 $n,N\to\infty$ with $n/N=\gamma$, their histogram tends to the
-Marchenko--Pastur density (red), supported on
-$[(1-\sqrt\gamma)^2,(1+\sqrt\gamma)^2]=
+Marchenko--Pastur density
+$\sqrt{(b-x)(x-a)}/(2\pi\gamma x)$ (red), supported on
+$[a,b]=[(1-\sqrt\gamma)^2,(1+\sqrt\gamma)^2]=
 [\pgfmathprintnumber[precision=2]{\mpa},
-\pgfmathprintnumber[precision=2]{\mpb}]$, a theorem we do not prove;
+\pgfmathprintnumber[precision=2]{\mpb}]$ here, a theorem of Marchenko
+and Pastur (1967, \emph{Math. USSR Sbornik} 1) that we do not prove;
 \cref{highdim:thm:covariance} gives the order $\sqrt{n/N}$ of the spread.
 Data from \texttt{tools/highdim\_data.py}.}
 \label{highdim:fig:mp}
@@ -418,7 +454,11 @@ and the bottom ones deflated even when all true variances are equal
 (\cref{highdim:fig:mp}): an apparent ``structure'' made of noise. The
 leading sample eigenvector is informative only if the corresponding true
 eigenvalue stands out from the noise level by more than about
-$\sqrt{n/N}$ times $\norm\Sigma$.
+$\sqrt{n/N}$ times $\norm\Sigma$: for $\Sigma=I+\theta uu\tp$ and
+$n/N\to\gamma$, the top sample eigenvalue separates from the
+Marchenko--Pastur bulk exactly when $\theta>\sqrt\gamma$, a phase
+transition found by Baik, Ben~Arous and Péché (2005, \emph{Ann.
+Probab.} 33), which we do not prove.
 \end{pitfall}
 
 \paragraph{Sums of random matrices.} Many random matrices are sums of

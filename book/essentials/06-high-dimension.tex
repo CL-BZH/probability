@@ -29,9 +29,10 @@ n,t^2/n)$, and then $n\min(u^2,u)=t^2$.
 \begin{essthm}[3]{Random vectors are nearly orthogonal}{highdim:cor:orthogonal}
 Let $Z,W\sim\Normal(0,I_n)$ be independent and $G$ standard normal. For
 $t\ge0$, $\Prob(\abs{Z\tp W}\ge t\norm Z)=2\Prob(G\ge t)\le2e^{-t^2/2}$:
-given $Z$, $Z\tp W/\norm Z$ is standard normal. With the norm
-concentration, the cosine of the angle between $Z$ and $W$ is of order
-$1/\sqrt n$.
+$Z\tp W/\norm Z$ is standard normal and independent of $Z$. With the
+norm concentration, the cosine $C$ of the angle between $Z$ and $W$
+satisfies $\Prob(\abs C\ge t/(\sqrt n-s))\le2e^{-t^2/2}+2e^{-s^2/8}$
+for $0\le s<\sqrt n$: it is of order $1/\sqrt n$.
 \end{essthm}
 
 \begin{essthm}[3]{Johnson--Lindenstrauss lemma}{highdim:thm:jl}
@@ -48,7 +49,8 @@ The target dimension $k$ depends on $N$ and $\eps$, not on $n$.
 
 \begin{essproof}[3]{One vector, then a union bound}{highdim:thm:jl}
 The setting is that of \bk{highdim:thm:jl}. For a unit vector $w$, the
-$g_l\tp w$ are independent standard normal, so $\norm{Aw}^2$ has the law
+$g_l\tp w$, where $g_1\tp,\dots,g_k\tp$ are the rows of $G$, are
+independent standard normal, so $\norm{Aw}^2$ has the law
 of $\norm W^2/k$ with $W\sim\Normal(0,I_k)$, and the square-norm bound
 gives $\Prob(\abs{\norm{Aw}^2-1}\ge\eps)\le2e^{-k\eps^2/8}\le2N^{-3}$.
 There are fewer than $N^2/2$ differences $x_i-x_j$.
@@ -66,12 +68,12 @@ $(1/\eps)^n$ (\exr{highdim:exr:net-lower}).
 \end{essdef}
 
 \begin{essthm}[3]{Norms on nets}{highdim:lem:norm-net}
-Let $A$ be an $m\times n$ matrix, $\eps\in[0,\frac12)$, and $\mathcal N$,
+Let $A$ be an $m\times n$ matrix, $\eps\in(0,\frac12)$, and $\mathcal N$,
 $\mathcal M$ $\eps$-nets of $S^{n-1}$ and $S^{m-1}$. Then
-$\norm A\le\frac1{1-2\eps}\max_{x\in\mathcal N,y\in\mathcal M}y\tp Ax$.
-If $A$ is symmetric, $\norm A\le\frac1{1-2\eps}\max_{x\in\mathcal N}
-\abs{x\tp Ax}$. With $\eps=\frac14$, the nets have at most $9^n$ and $9^m$
-points.
+$\norm A\le\frac1{1-2\eps}\sup_{x\in\mathcal N,y\in\mathcal M}y\tp Ax$.
+If $A$ is symmetric, $\norm A\le\frac1{1-2\eps}\sup_{x\in\mathcal N}
+\abs{x\tp Ax}$. With $\eps=\frac14$, the nets can be chosen with at most
+$9^n$ and $9^m$ points.
 \end{essthm}
 
 \begin{essthm}[2]{Norm of a Gaussian matrix}{highdim:thm:gaussian-matrix}
@@ -79,15 +81,18 @@ Let $G$ be an $m\times n$ matrix with independent $\Normal(0,1)$
 entries and $c=\sqrt{2\log9}\approx2.10$. For every $t\ge0$,
 $\Prob(\norm G\ge2c(\sqrt m+\sqrt n)+2\sqrt2t)\le e^{-t^2}$. Each $y\tp
 Gx$ with unit $x,y$ is standard normal; the union bound over $9^{m+n}$
-pairs costs the factor $\sqrt{m+n}$.
+pairs costs the term $2c(\sqrt m+\sqrt n)$. The order $\sqrt m+\sqrt n$
+is right, the constant is not.
 \end{essthm}
 
 \begin{essthm}[3]{Sample covariance}{highdim:thm:covariance}
 Let $X_1,\dots,X_N$ be independent $\Normal(0,\Sigma)$ vectors of $\R^n$
 and $\hat\Sigma=\frac1N\sum_iX_iX_i\tp$. For $t\ge0$ let $\delta=\sqrt
 {8(n\log9+t^2)/N}$. With probability at least $1-2e^{-t^2}$,
-$\norm{\hat\Sigma-\Sigma}\le2\norm\Sigma\max(\delta,\delta^2)$. A
-relative error $\eps$ in operator norm needs $N$ of order $n/\eps^2$.
+$\norm{\hat\Sigma-\Sigma}\le2\norm\Sigma\max(\delta,\delta^2)$. So $N$
+of order $n/\eps^2$ samples give a relative error $\eps$ in operator
+norm. With $\Sigma=I$, the singular values of a tall $m\times n$ Gaussian
+matrix are within $O(\sqrt n)$ of $\sqrt m$ (\exr{highdim:exr:singular}).
 \end{essthm}
 
 \begin{essthm}[1]{Matrix Bernstein inequality}{highdim:thm:matrix-bernstein}
@@ -120,7 +125,9 @@ $A$ random, $m\times n$.
         inflated and the bottom ones deflated even when all true
         variances are equal. A leading sample eigenvector means
         something only if its true eigenvalue exceeds the noise level by
-        more than about $\sqrt{n/N}\,\norm\Sigma$. With $N<n$,
+        more than about $\sqrt{n/N}\,\norm\Sigma$ (for $\Sigma=I+\theta
+        uu\tp$ and $n/N\to\gamma$, the threshold is $\theta=\sqrt\gamma$,
+        a theorem of Baik, Ben~Arous and Péché). With $N<n$,
         $\hat\Sigma$ has rank at most $N$ and estimates the variance as
         $0$ on a whole subspace.
   \item Low-dimensional intuition fails: half the volume of the unit

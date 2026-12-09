@@ -10,17 +10,19 @@ the worst-case, influence of each input.}
 \esssection{Martingales with bounded increments}
 
 \begin{essthm}[2]{Conditional Hoeffding lemma}{differences:lem:hoeffding}
-Let $\mathcal G$ be a sub-$\sigma$-algebra, $D$ a bounded random variable
-with $\E[D\mid\mathcal G]=0$, and $A$ a $\mathcal G$-measurable variable
-with $A\le D\le A+c$ for a constant $c\ge0$. Then $\E[e^{\lambda
+Let $\mathcal G$ be a sub-$\sigma$-algebra, $D$ an integrable random
+variable with $\E[D\mid\mathcal G]=0$, and $A$ a $\mathcal G$-measurable
+variable with $A\le D\le A+c$ almost surely, for a constant $c\ge0$. Then
+$-c\le A\le0$ and $\abs D\le c$ almost surely, and $\E[e^{\lambda
 D}\mid\mathcal G]\le e^{\lambda^2c^2/8}$ almost surely, for every
 $\lambda\in\R$.
 \end{essthm}
 
 \begin{essthm}[3]{Azuma--Hoeffding inequality}{differences:thm:azuma}
 Let $(M_k)_{k\le n}$ be a martingale for $(\mathcal F_k)$ with increments
-$D_k=M_k-M_{k-1}$ such that $A_k\le D_k\le A_k+c_k$, with $A_k$
-$\mathcal F_{k-1}$-measurable and constants $c_k\ge0$. For $t\ge0$,
+$D_k=M_k-M_{k-1}$ such that $A_k\le D_k\le A_k+c_k$ almost surely, with
+$A_k$ $\mathcal F_{k-1}$-measurable and constants $c_k\ge0$, not all $0$.
+For $t\ge0$,
 \[
   \Prob(\abs{M_n-M_0}\ge t)\le2\exp\Bigl(-\frac{2t^2}{\sum_kc_k^2}\Bigr),
 \]
@@ -38,26 +40,33 @@ $\sum_kc_k^2/4$; the Chernoff bound gives the tails.
 \end{essproof}
 
 \begin{essthm}[2]{Integrating out}{differences:lem:integrate}
-Let $X=(X_1,\dots,X_n)$ have independent blocks, $\mathcal F_k=\sigma(X_1,
-\dots,X_k)$, and $g$ Borel with $g(X)$ integrable. Then $\E[g(X)\mid
+Let $Y$ and $W$ be independent random vectors and $g$ Borel with
+$g(Y,W)$ integrable. Then $\E[g(Y,W)\mid Y]=h(Y)$ with $h(y)=\E g(y,W)$
+for the $y$, of probability $1$ under the law of $Y$, where $g(y,W)$ is
+integrable ($h=0$ elsewhere): conditioning on some independent inputs
+means freezing them and averaging over the others. For
+$X=(X_1,\dots,X_n)$ with independent blocks, $\mathcal
+F_k=\sigma(X_1,\dots,X_k)$, $X_{\le k}=(X_1,\dots,X_k)$ and
+$X_{>k}=(X_{k+1},\dots,X_n)$, this gives $\E[g(X)\mid
 \mathcal F_k]=g_k(X_{\le k})$ with $g_k(x_{\le k})=\E g(x_{\le k},
-X_{>k})$: conditioning on the first $k$ inputs means freezing them and
-averaging over the others.
+X_{>k})$.
 \end{essthm}
 
 \esssection{Bounded differences}
 
 \begin{essdef}[3]{Bounded differences}{differences:def:bounded}
-A function $f$ of $n$ arguments has bounded differences $c_1,\dots,c_n$
-if changing the $i$-th argument alone changes $f$ by at most $c_i$:
+A function $f\colon S_1\times\dots\times S_n\to\R$ has bounded
+differences $c_1,\dots,c_n$ if changing the $i$-th argument alone changes
+$f$ by at most $c_i$:
 $\abs{f(x_1,\dots,x_i,\dots,x_n)-f(x_1,\dots,x_i',\dots,x_n)}\le c_i$ for
-all arguments.
+all $x\in S_1\times\dots\times S_n$, all $i$ and all $x_i'\in S_i$.
 \end{essdef}
 
 \begin{essthm}[3]{Bounded differences inequality (McDiarmid)}{differences:thm:mcdiarmid}
-Let $X_1,\dots,X_n$ be independent random vectors and $f$ a Borel
-function with bounded differences $c_1,\dots,c_n$. Then $Z=f(X)$
-satisfies, for $t\ge0$,
+Let $X_1,\dots,X_n$ be independent random vectors, $X_i$ with values in
+a Borel set $S_i$, and $f$ a Borel function on $S_1\times\dots\times
+S_n$ with bounded differences $c_1,\dots,c_n$, not all $0$. Then
+$Z=f(X)$ satisfies, for $t\ge0$,
 \[
   \Prob(\abs{Z-\E Z}\ge t)\le2\exp\Bigl(-\frac{2t^2}{\sum_ic_i^2}\Bigr),
 \]
@@ -66,9 +75,11 @@ bounded terms this is Hoeffding's inequality.
 \end{essthm}
 
 \begin{essproof}[3]{The Doob martingale}{differences:thm:mcdiarmid}
-The setting is that of \bk{differences:thm:mcdiarmid}. Let
-$M_k=\E[Z\mid\mathcal F_k]=f_k(X_{\le k})$, by
-\bk{differences:lem:integrate}, so $M_0=\E Z$ and $M_n=Z$. For fixed
+The setting is that of \bk{differences:thm:mcdiarmid}, with
+$\mathcal F_k=\sigma(X_1,\dots,X_k)$. Let $f_k(x_{\le k})=\E
+f(x_{\le k},X_{>k})$ and $M_k=\E[Z\mid\mathcal F_k]=f_k(X_{\le k})$, by
+\bk{differences:lem:integrate}, so $M_0=\E Z$ and $M_n=Z$; let
+$D_k=M_k-M_{k-1}$. For fixed
 $x_{<k}$, $u\mapsto f_k(x_{<k},u)$ moves in an interval of length $c_k$
 and averages to $f_{k-1}(x_{<k})$ over $u\sim X_k$. Freezing $X_{<k}$ and
 applying Hoeffding's lemma gives $\E[e^{\lambda D_k}\mid\mathcal
@@ -91,7 +102,8 @@ $\E\chi$ itself is not known in closed form
 \begin{essthm}[2]{Efron--Stein inequality}{differences:thm:efron-stein}
 Let $X_1,\dots,X_n$ be independent random vectors and $Z=f(X)$ square
 integrable. Let $Z^{(i)}$ be $Z$ computed with $X_i$ replaced by an
-independent copy, and $\E^{(i)}Z=\E[Z\mid X_j,j\ne i]$. Then
+independent copy, and $\E^{(i)}Z=\E[Z\mid X_{-i}]$, where
+$X_{-i}=(X_j)_{j\ne i}$. Then
 \[
   \Var Z\le\frac12\sum_{i=1}^n\E\bigl[(Z-Z^{(i)})^2\bigr]
   =\sum_{i=1}^n\E\bigl[(Z-\E^{(i)}Z)^2\bigr].
@@ -103,12 +115,14 @@ differences $c_i$, then $\Var Z\le\frac14\sum_ic_i^2$
 
 \begin{essproof}[2]{Orthogonal increments and Jensen}{differences:thm:efron-stein}
 The setting is that of \bk{differences:thm:efron-stein}. The increments
-$D_k$ of the Doob martingale are orthogonal, so $\Var Z=\sum_k\E D_k^2$.
-Integrating out $X_{\ge k}$ from $Z$ or from $\E^{(k)}Z$ gives the same
-function, so $D_k=\E[Z-\E^{(k)}Z\mid\mathcal F_k]$, and the conditional
-Jensen inequality gives $\E D_k^2\le\E(Z-\E^{(k)}Z)^2$. The symmetric
-form uses $\frac12\E(U-U')^2=\Var U$ for independent copies, given the
-other inputs.
+$D_k=M_k-M_{k-1}$ of the Doob martingale $M_k=\E[Z\mid\sigma(X_1,\dots,
+X_k)]$ are orthogonal, so $\Var Z=\sum_k\E D_k^2$. Integrating out
+$X_{\ge k}$ from $Z$ or from $\E^{(k)}Z$ gives the same function of
+$X_{<k}$, so $D_k=\E[Z-\E^{(k)}Z\mid\mathcal F_k]$, and the conditional
+Jensen inequality gives $\E D_k^2\le\E(Z-\E^{(k)}Z)^2$. For the
+symmetric form, freeze $X_{-i}=y$: then $Z$ and $Z^{(i)}$ become
+independent copies $U,U'$ of one variable, and
+$\frac12\E(U-U')^2=\Var U=\E(U-\E U)^2$.
 \end{essproof}
 
 \begin{essmethod}[3]{show that a function of independent inputs concentrates}
@@ -128,10 +142,11 @@ $Z=f(X_1,\dots,X_n)$ with independent $X_i$.
 \begin{tight}
   \item Worst-case influence can be misleading. For the length $L$ of the
         longest increasing subsequence of $n$ uniform points, any point
-        can change $L$ by $1$, but most points change nothing. The
-        bounded differences inequality gives fluctuations of order
-        $\sqrt n$; Efron--Stein gives $\Var L\le\E L$, of order
-        $n^{1/2}$; the true order is $n^{1/3}$.
+        can change $L$ by $1$, but most points change nothing. For the
+        standard deviation, the bounded differences inequality gives
+        the order $\sqrt n$; Efron--Stein gives $\Var L\le\E L$, so the
+        order $n^{1/4}$; the true order is $n^{1/6}$ (Baik, Deift and
+        Johansson; \bk{differences:sec:efron-stein}).
   \item The choice of blocks matters: revealing a random graph edge by
         edge, rather than vertex by vertex, gives $\binom n2$ blocks and
         fluctuations of order $n$, which says nothing since

@@ -69,10 +69,40 @@ variables, $\E[e^{\lambda\sum X_i}]=\prod_i\E[e^{\lambda X_i}]$
 monotone convergence).
 \end{proof}
 
+\begin{lemma}[Gaussian moment generating functions]
+\label{subgaussian:lem:mgf}
+Let $X\sim\Normal(m,s^2)$, with $s\ge0$, and let $Z$ be standard normal.
+\begin{enumerate}
+  \item $\E[e^{\lambda X}]=e^{\lambda m+\lambda^2s^2/2}$ for every
+        $\lambda\in\R$.
+  \item $\E[e^{\lambda Z^2}]=(1-2\lambda)^{-1/2}$ for $\lambda<\frac12$,
+        and $\E[e^{\lambda Z^2}]=\infty$ for $\lambda\ge\frac12$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Let $\gamma(z)=e^{-z^2/2}/\sqrt{2\pi}$ be the standard normal density.
+(i) $X$ has the law of $m+sZ$ (for $s=0$, $X=m$ almost surely), so
+$\E[e^{\lambda X}]=e^{\lambda m}\E[e^{\lambda sZ}]$. With $a=\lambda s$,
+completing the square gives $az-\frac{z^2}2=-\frac{(z-a)^2}2+
+\frac{a^2}2$, so
+\[
+  \E[e^{aZ}]=\int_\R e^{az}\gamma(z)\dd z=e^{a^2/2}\int_\R\gamma(z-a)
+  \dd z=e^{a^2/2},
+\]
+by translation invariance of the Lebesgue integral.
+
+(ii) $e^{\lambda z^2}\gamma(z)=e^{-(1-2\lambda)z^2/2}/\sqrt{2\pi}$. If
+$\lambda<\frac12$, the substitution $z=u/\sqrt{1-2\lambda}$ gives
+$\E[e^{\lambda Z^2}]=(1-2\lambda)^{-1/2}\int_\R\gamma(u)\dd u=
+(1-2\lambda)^{-1/2}$. If $\lambda\ge\frac12$, the integrand is at least
+$1/\sqrt{2\pi}$ everywhere, so its integral over $\R$ is infinite.
+\end{proof}
+
 \begin{example}[Gaussian variables]
 \label{subgaussian:ex:gaussian}
 For $X\sim\Normal(0,\sigma^2)$, $\psi(\lambda)=\lambda^2\sigma^2/2$
-(\cref{subgaussian:exr:mgf}, by completing the square). The supremum of
+(\cref{subgaussian:lem:mgf}). The supremum of
 $\lambda t-\lambda^2\sigma^2/2$ is reached at $\lambda=t/\sigma^2$, and
 the Chernoff bound is
 \[
@@ -150,8 +180,8 @@ $\lambda$, which gives $\psi(\lambda)\le\lambda^2(b-a)^2/8$.
 
 \begin{theorem}[Hoeffding's inequality]
 \label{subgaussian:thm:hoeffding}
-Let $X_1,\dots,X_n$ be independent, $X_i$ with values in $[a_i,b_i]$, and
-$S=\sum_iX_i$. For every $t\ge0$,
+Let $X_1,\dots,X_n$ be independent, $X_i$ with values in $[a_i,b_i]$,
+with $\sum_i(b_i-a_i)^2>0$, and let $S=\sum_iX_i$. For every $t\ge0$,
 \[
   \Prob(S-\E S\ge t)\le\exp\Bigl(-\frac{2t^2}{\sum_i(b_i-a_i)^2}\Bigr),
   \qquad
@@ -166,8 +196,12 @@ $b_i-a_i$, so by \cref{subgaussian:lem:hoeffding} and independence,
 $\log\E[e^{\lambda(S-\E S)}]\le\lambda^2D/8$ with
 $D=\sum_i(b_i-a_i)^2$. By \cref{subgaussian:prop:chernoff},
 $\Prob(S-\E S\ge t)\le\exp(-\lambda t+\lambda^2D/8)$, and $\lambda=4t/D$
-gives the first bound. Apply it to $-X_i$ for the lower tail, and add.
+gives the first bound ($D>0$ by hypothesis). Apply it to $-X_i$ for
+the lower tail, and add.
 \end{proof}
+
+If $\sum_i(b_i-a_i)^2=0$, every $X_i$ is constant and $S=\E S$: there is
+nothing to bound.
 
 For $n$ variables in $[0,1]$ and their mean $\bar X$, this reads
 $\Prob(\abs{\bar X-\E\bar X}\ge\eps)\le2e^{-2n\eps^2}$: the deviation
@@ -210,9 +244,10 @@ proxy $\sigma^2$} if
 \]
 \end{definition}
 
-Examples: $\Normal(\mu,\sigma^2)$ (with equality); a fair sign $\pm1$,
-with $\sigma^2=1$ (\cref{subgaussian:exr:rademacher}); any variable with
-values in $[a,b]$, with $\sigma^2=(b-a)^2/4$ (Hoeffding's lemma). The
+Examples: $\Normal(\mu,\sigma^2)$, with equality
+(\cref{subgaussian:lem:mgf}); any variable with values in $[a,b]$, with
+$\sigma^2=(b-a)^2/4$ (Hoeffding's lemma); in particular a fair sign
+$\pm1$, with $\sigma^2=1$. The
 variance proxy bounds the variance: expanding both sides near
 $\lambda=0$ gives $\Var(X)\le\sigma^2$ (\cref{subgaussian:exr:variance}).
 
@@ -238,6 +273,18 @@ $\E[e^{\lambda\sum a_i(X_i-\E X_i)}]=\prod_i\E[e^{(\lambda a_i)(X_i-
 \E X_i)}]\le\prod_ie^{\lambda^2a_i^2\sigma_i^2/2}$.
 \end{proof}
 
+\begin{example}[Independence is needed in (ii)]
+\label{subgaussian:ex:dependent}
+Let $Z$ be standard normal and $X_1=\dots=X_n=Z$. Each $X_i$ is
+sub-Gaussian with variance proxy $1$, but $\sum_iX_i=nZ$ has variance
+$n^2$, so no variance proxy smaller than $n^2$ is possible
+(\cref{subgaussian:exr:variance}), while (ii) would give $n$. Without
+independence, the variance proxies $\sigma_i^2$ of sub-Gaussian
+summands still give the variance proxy $(\sum_i\sigma_i)^2$
+(\cref{subgaussian:exr:dependent}), and the example shows that this
+cannot be improved.
+\end{example}
+
 The moment generating function is a convenient definition for sums, but
 a sub-Gaussian variable is really one with Gaussian tails. The next
 theorem makes this precise through a norm.
@@ -250,11 +297,68 @@ $\inf\varnothing=\infty$.
 \end{definition}
 
 For $X$ standard normal, $\E[e^{X^2/K^2}]=(1-2/K^2)^{-1/2}$ for $K^2>2$
-(\cref{subgaussian:exr:mgf}), which equals $2$ for $K^2=8/3$; so
-$\norm X_{\psi_2}=\sqrt{8/3}$. For a variable with
-$\abs X\le M$, $\norm X_{\psi_2}\le M/\sqrt{\log2}$. The $\psi_2$ norm is
-a norm on the space of variables where it is finite
-(\cref{subgaussian:exr:norm}).
+and is infinite for $K^2\le2$ (\cref{subgaussian:lem:mgf}(ii) with
+$\lambda=1/K^2$); it is at most $2$ exactly when $K^2\ge8/3$, so
+$\norm X_{\psi_2}=\sqrt{8/3}$. For a variable with $\abs X\le M$, $M>0$,
+$\E[e^{X^2/K^2}]\le e^{M^2/K^2}\le2$ as soon as $K^2\ge M^2/\log2$, so
+$\norm X_{\psi_2}\le M/\sqrt{\log2}$.
+
+\begin{proposition}[The $\psi_2$ norm]
+\label{subgaussian:prop:psi2}
+Let $X,Y$ be random variables on the same probability space.
+\begin{enumerate}
+  \item If $0<\norm X_{\psi_2}<\infty$, the infimum in
+        \cref{subgaussian:def:psi2} is attained:
+        $\E[e^{X^2/\norm X_{\psi_2}^2}]\le2$; and
+        $\E[e^{X^2/K^2}]\le2$ for every $K>\norm X_{\psi_2}$.
+  \item $\norm{aX}_{\psi_2}=\abs a\,\norm X_{\psi_2}$ for $a\in\R$
+        (with $0\cdot\infty=0$), and
+        $\norm{X+Y}_{\psi_2}\le\norm X_{\psi_2}+\norm Y_{\psi_2}$, with
+        no independence assumption.
+  \item $\norm X_{\psi_2}=0$ if and only if $X=0$ almost surely, and
+        $\norm X_{\psi_2}$ depends only on the law of $X$.
+\end{enumerate}
+So $\norm\cdot_{\psi_2}$ is a norm on the vector space of almost sure
+equivalence classes of random variables $X$ with
+$\norm X_{\psi_2}<\infty$.
+\end{proposition}
+
+\begin{proof}
+(i) The function $K\mapsto\E[e^{X^2/K^2}]$ is non-increasing on
+$(0,\infty)$, so every $K>\norm X_{\psi_2}$ is admissible: some
+admissible $K'$ lies in $[\norm X_{\psi_2},K)$, and
+$\E[e^{X^2/K^2}]\le\E[e^{X^2/K'^2}]\le2$. Let $K=\norm X_{\psi_2}>0$ and
+$K_n\downarrow K$. Then $e^{X^2/K_n^2}\uparrow e^{X^2/K^2}$, and by
+monotone convergence (\measure{Theorem~6.7})
+$\E[e^{X^2/K^2}]=\lim_n\E[e^{X^2/K_n^2}]\le2$.
+
+(ii) For $a\ne0$ and $K>0$, $\E[e^{(aX)^2/K^2}]\le2$ if and only if
+$\E[e^{X^2/(K/\abs a)^2}]\le2$, so the admissible $K$ for $aX$ are
+$\abs a$ times those for $X$; for $a=0$, $\norm0_{\psi_2}=0$ since
+$\E[e^0]=1$. For the triangle inequality, we may assume that
+$a=\norm X_{\psi_2}$ and $b=\norm Y_{\psi_2}$ are finite. If $a=0$, then
+$X=0$ almost surely by (iii), proved below without (ii), and
+$\norm{X+Y}_{\psi_2}=\norm Y_{\psi_2}$ (the law of $X+Y$ is that of $Y$);
+similarly if $b=0$. Let $a,b>0$ and $K=a+b$. Then
+$\frac{X+Y}K=\frac aK\frac Xa+\frac bK\frac Yb$ is a convex combination,
+and $u\mapsto e^{u^2}$ is convex, so by (i)
+\[
+  \E\bigl[e^{(X+Y)^2/K^2}\bigr]\le\frac aK\E\bigl[e^{X^2/a^2}\bigr]
+  +\frac bK\E\bigl[e^{Y^2/b^2}\bigr]\le\frac aK2+\frac bK2=2 .
+\]
+
+(iii) $\E[e^{X^2/K^2}]$ is the integral of $x\mapsto e^{x^2/K^2}$
+against the law of $X$, so it depends only on that law; if $X=0$ almost
+surely it equals $1$ for every $K$, and $\norm X_{\psi_2}=0$.
+Conversely, let $\norm X_{\psi_2}=0$. By (i) (first argument),
+$\E[e^{X^2/K^2}]\le2$ for every $K>0$. Along $K=1/n$,
+$e^{n^2X^2}\to\infty$ on $\{X\ne0\}$, so by Fatou's lemma
+(\measure{Theorem~6.13})
+$\E[\liminf_ne^{n^2X^2}\mathbf 1_{\{X\ne0\}}]\le2$, which forces
+$\Prob(X\ne0)=0$. Finally, the set of $X$ with finite norm is a vector
+space by (ii), and almost surely equal variables have the same law,
+hence the same norm.
+\end{proof}
 
 \begin{lemma}[An elementary inequality]
 \label{subgaussian:lem:elementary}
@@ -305,8 +409,10 @@ This is at most $1$ when $K^2\ge3c^2$, which proves (ii).
 $c^2=2\sigma^2$, which gives $\norm X_{\psi_2}\le\sqrt{3\cdot2}\,\sigma$.
 
 \emph{Step 3: the norm gives the moment generating function.} Let
-$\norm X_{\psi_2}\le K$; by monotone convergence the infimum in the
-definition is attained, so $\E[e^{X^2/K^2}]\le2$. By
+$\norm X_{\psi_2}\le K$. If $K=0$, then $X=0$ almost surely
+(\cref{subgaussian:prop:psi2}(iii)), and (iii) holds trivially. Let
+$K>0$; by \cref{subgaussian:prop:psi2}(i), $\E[e^{X^2/K^2}]\le2$
+(whether $K$ equals the norm or exceeds it). By
 \cref{subgaussian:lem:elementary} and $\E X=0$,
 $\E[e^{\lambda X}]\le\E[\lambda X]+\E[e^{\lambda^2X^2}]=
 \E[e^{\lambda^2X^2}]$. If $\lambda^2K^2\le1$, Jensen's inequality for the
@@ -326,11 +432,13 @@ cases $\E[e^{\lambda X}]\le e^{\lambda^2(2K^2)/2}$, which is (iii).
 A centred variable is sub-Gaussian when its moment generating function
 is dominated by a Gaussian one (convenient for sums), when its tails
 decay like $e^{-t^2/c^2}$ (what one wants to use), and when
-$\E e^{X^2/K^2}$ is finite for some $K$ (a norm, convenient for
-estimates). The constants differ, but only by absolute factors, so the
-$\psi_2$ norm can be used as \emph{the} scale of a sub-Gaussian
-variable. Its moments then grow like $\E\abs X^p\le(C\sqrt p\,K)^p$
-(\cref{subgaussian:exr:moments}).
+$\E e^{X^2/K^2}\le2$ for some $K$ (a norm, convenient for estimates).
+The constants differ, but only by absolute factors, so the $\psi_2$
+norm can be used as \emph{the} scale of a sub-Gaussian variable. If
+$\norm X_{\psi_2}\le K$ with $K>0$, Markov's inequality gives
+$\Prob(\abs X\ge t)\le\E[e^{X^2/K^2}]e^{-t^2/K^2}\le2e^{-t^2/K^2}$, so
+by \cref{subgaussian:exr:moments}, with $c=K$, the moments grow like
+$(\E\abs X^p)^{1/p}\le C\sqrt p\,K$.
 \end{keyidea}
 
 \begin{pitfall}[Bounded is not the same as well-concentrated]
@@ -350,9 +458,16 @@ bounds cannot see a small variance. Bernstein's inequality, below, can.
 \label{subgaussian:sec:bernstein}
 % =====================================================================
 
-Squares of Gaussians, exponential and Poisson variables have tails
-$e^{-ct}$, not $e^{-ct^2}$: their moment generating function is finite
-only near $0$. They are the sub-exponential variables.
+Squares of Gaussians and exponential variables have tails $e^{-ct}$,
+not $e^{-ct^2}$: their moment generating function is finite only near
+$0$. They are the typical sub-exponential variables. Finiteness near $0$
+is not the only obstruction to being sub-Gaussian: a Poisson variable
+$X$ of mean $\mu>0$ has $\log\E[e^{\lambda(X-\mu)}]=\mu(e^\lambda-1-
+\lambda)$, finite for every $\lambda$ but larger than any
+$\lambda^2\sigma^2/2$ for $\lambda$ large, since
+$(e^\lambda-1-\lambda)/\lambda^2\to\infty$. It is sub-exponential with
+parameters $(2\mu,1)$, since $e^\lambda-1-\lambda=\sum_{k\ge2}
+\lambda^k/k!\le\lambda^2(e-2)\le\lambda^2$ for $\abs\lambda\le1$.
 
 \begin{definition}[Sub-exponential variable]
 \label{subgaussian:def:subexp}
@@ -367,7 +482,7 @@ parameters $(\nu^2,b)$} if
 \begin{example}[The square of a Gaussian]
 \label{subgaussian:ex:chi2}
 Let $Z$ be standard normal and $X=Z^2$, of mean $1$. For $\lambda<\frac12$,
-$\E[e^{\lambda Z^2}]=(1-2\lambda)^{-1/2}$ (\cref{subgaussian:exr:mgf}),
+$\E[e^{\lambda Z^2}]=(1-2\lambda)^{-1/2}$ (\cref{subgaussian:lem:mgf}),
 so $\log\E[e^{\lambda(X-1)}]=-\lambda-\frac12\log(1-2\lambda)$. With
 $u=2\lambda$ and $\abs u\le\frac12$,
 $-\frac12\log(1-u)-\frac u2=\frac12\sum_{k\ge2}\frac{u^k}k
@@ -515,11 +630,46 @@ Ne^{-(2\sigma^2\log N+t^2)/(2\sigma^2)}=e^{-t^2/(2\sigma^2)}$, using
 $u^2\ge2\sigma^2\log N+t^2$.
 \end{proof}
 
-For independent standard Gaussians the bound is sharp to first order:
-$\E\max_iZ_i/\sqrt{2\log N}\to1$ (\cref{subgaussian:exr:max-lower} gives
-a lower bound of the same order, and its solution the sharp
-constant). The convergence is slow
-(\cref{subgaussian:fig:max}).
+For independent standard Gaussians the bound is sharp to first order.
+
+\begin{proposition}[The maximum of independent Gaussians]
+\label{subgaussian:prop:max-sharp}
+Let $Z_1,Z_2,\dots$ be independent standard normal. Then
+$\E\max_{i\le N}Z_i/\sqrt{2\log N}\to1$ as $N\to\infty$.
+\end{proposition}
+
+\begin{proof}
+Let $M_N=\max_{i\le N}Z_i$, integrable since $\abs{M_N}\le\sum_{i\le N}
+\abs{Z_i}$. By \cref{subgaussian:thm:max} with $\sigma=1$,
+$\E M_N\le\sqrt{2\log N}$. For the lower bound, fix $\eps\in(0,1)$ and
+let $t=\sqrt{(2-\eps)\log N}$, with $N\ge3$ so that $t\ge1$.
+
+\emph{Step 1: a lower bound by the tail.} Since $M_N\ge Z_1$,
+$M_N\mathbf 1_{\{M_N<t\}}\ge Z_1\mathbf 1_{\{M_N<t\}}\ge-\abs{Z_1}$, and
+$M_N\mathbf 1_{\{M_N\ge t\}}\ge t\mathbf 1_{\{M_N\ge t\}}$. Adding,
+$\E M_N\ge t\,\Prob(M_N\ge t)-\E\abs{Z_1}$.
+
+\emph{Step 2: the tail tends to $1$.} Let $p=\Prob(Z_1>t)$. By
+\cref{subgaussian:prop:mills} and $t/(1+t^2)\ge1/(2t)$ for $t\ge1$,
+$p\ge\frac1{2t\sqrt{2\pi}}e^{-t^2/2}=\frac{N^{-1+\eps/2}}{2t\sqrt{2\pi}}$.
+By independence and $1-p\le e^{-p}$,
+\[
+  \Prob(M_N<t)\le(1-p)^N\le e^{-Np}\le
+  \exp\Bigl(-\frac{N^{\eps/2}}{2\sqrt{2\pi}\,\sqrt{(2-\eps)\log N}}
+  \Bigr)\to0 .
+\]
+
+\emph{Step 3: conclusion.} Dividing Step~1 by $\sqrt{2\log N}$,
+$\E M_N/\sqrt{2\log N}\ge\sqrt{1-\eps/2}\,\Prob(M_N\ge t)-
+\E\abs{Z_1}/\sqrt{2\log N}$, whose limit is $\sqrt{1-\eps/2}$. So
+$\liminf_N\E M_N/\sqrt{2\log N}\ge\sqrt{1-\eps/2}$ for every $\eps$, and
+the limit is $1$.
+\end{proof}
+
+The convergence is slow (\cref{subgaussian:fig:max}), and it needs some
+independence: for $Z_1=\dots=Z_N$ the maximum has mean $0$
+(\cref{subgaussian:exr:max-correlated} interpolates between the two
+cases).
 
 \begin{figure}[ht]
 \centering
@@ -540,8 +690,8 @@ constant). The convergence is slow
 variables, estimated from $1000$ repetitions, against the bound of
 \cref{subgaussian:thm:max}. At $N=2^{14}$ the ratio is
 $\pgfmathprintnumber[precision=3]{\maxratio}$: the bound is
-asymptotically sharp, but the ratio tends to $1$ only like
-$1-O(\log\log N/\log N)$. Data from \texttt{tools/subgaussian\_data.py}.}
+asymptotically sharp (\cref{subgaussian:prop:max-sharp}), but the ratio
+approaches $1$ slowly. Data from \texttt{tools/subgaussian\_data.py}.}
 \label{subgaussian:fig:max}
 \end{figure}
 
@@ -587,19 +737,22 @@ sample sizes.
         tails $\exp(-\frac12\min(t^2/\nu^2,t/b))$. Bernstein's inequality
         $\exp(-t^2/(2(v+Mt/3)))$ uses the variance $v$.
   \item $N$ sub-Gaussian variables have $\E\max\le\sigma\sqrt{2\log N}$,
-        independent or not.
+        independent or not; for independent standard Gaussians the
+        ratio tends to $1$.
 \end{itemize}
 \end{chaptersummary}
 
 \section*{Exercises}
 
-\begin{exercise}[Gaussian moment generating functions]
-\label{subgaussian:exr:mgf}
-Let $Z$ be standard normal. Show that $\E[e^{\lambda Z}]=e^{\lambda^2/2}$
-for $\lambda\in\R$, and that $\E[e^{\lambda Z^2}]=(1-2\lambda)^{-1/2}$
-for $\lambda<\frac12$, the expectation being infinite for
-$\lambda\ge\frac12$.
-\hint{Complete the square in the exponent.}
+\begin{exercise}[Gaussian vectors]
+\label{subgaussian:exr:gaussian-vector}
+Let $X$ be a Gaussian vector of $\R^k$ with mean $m$ and covariance
+$\Sigma$ (\cref{gaussian:def:gaussian}). Show that
+$\E[e^{u\tp X}]=\exp(u\tp m+\frac12u\tp\Sigma u)$ for $u\in\R^k$, and
+that for $Z\sim\Normal(0,I_k)$,
+$\E[e^{\lambda\norm Z^2}]=(1-2\lambda)^{-k/2}$ for $\lambda<\frac12$.
+Deduce that $u\tp X$ is sub-Gaussian with variance proxy
+$u\tp\Sigma u$.
 \end{exercise}
 
 \begin{exercise}[Random signs]
@@ -629,16 +782,16 @@ $(\E\abs X^p)^{1/p}\le Cc\sqrt p$ for an absolute constant $C$.
 $\Gamma(x)\le x^x$ for $x\ge1$.}
 \end{exercise}
 
-\begin{exercise}[The $\psi_2$ norm is a norm]
-\label{subgaussian:exr:norm}
-Show that $\norm{aX}_{\psi_2}=\abs a\,\norm X_{\psi_2}$ and
-$\norm{X+Y}_{\psi_2}\le\norm X_{\psi_2}+\norm Y_{\psi_2}$, for any
-random variables $X,Y$ on the same space (not necessarily independent),
-and that $\norm X_{\psi_2}=0$ implies $X=0$ almost surely.
-\hint{For the triangle inequality, use the convexity of
-$u\mapsto e^{u^2}$: with $K=\norm X_{\psi_2}+\norm Y_{\psi_2}$,
-$\frac{X+Y}K$ is a convex combination of $\frac X{\norm X_{\psi_2}}$
-and $\frac Y{\norm Y_{\psi_2}}$.}
+\begin{exercise}[The $\psi_2$ norm of independent sums]
+\label{subgaussian:exr:psi2-sums}
+Let $X_1,\dots,X_n$ be independent and centred, with finite $\psi_2$
+norms. Show that
+$\norm{\sum_iX_i}_{\psi_2}^2\le12\sum_i\norm{X_i}_{\psi_2}^2$, while
+the triangle inequality only gives
+$\norm{\sum_iX_i}_{\psi_2}\le\sum_i\norm{X_i}_{\psi_2}$. Compare the
+two for $n$ variables of norm $1$.
+\hint{Go through the variance proxies, with
+\cref{subgaussian:thm:equivalent}.}
 \end{exercise}
 
 \begin{exercise}[Concentration of the chi-square law]
@@ -674,19 +827,22 @@ inequality.
 \hint{$\frac{e^{x}-1-x}{x^2}$ is non-decreasing in $x$.}
 \end{exercise}
 
-\begin{exercise}[The maximum of Gaussians is at least $\sqrt{\log N}$]
-\label{subgaussian:exr:max-lower}
-Let $Z_1,\dots,Z_N$ be independent standard normal. Using
-\cref{subgaussian:prop:mills}, show that
-$\Prob(\max_iZ_i\le\sqrt{\log N})\to0$ as $N\to\infty$.
+\begin{exercise}[The maximum of correlated Gaussians]
+\label{subgaussian:exr:max-correlated}
+Let $\rho\in[0,1]$, let $W,Y_1,Y_2,\dots$ be independent standard
+normal, and $Z_i=\sqrt\rho\,W+\sqrt{1-\rho}\,Y_i$. Show that each $Z_i$
+is standard normal, that $\Cov(Z_i,Z_j)=\rho$ for $i\ne j$, and that
+$\E\max_{i\le N}Z_i/\sqrt{2\log N}\to\sqrt{1-\rho}$. What does
+\cref{subgaussian:thm:max} give, and when is it sharp?
 \end{exercise}
 
 \begin{exercise}[Sums of dependent sub-Gaussian variables]
 \label{subgaussian:exr:dependent}
 Let $X_1,\dots,X_n$ be centred and sub-Gaussian with variance proxies
 $\sigma_i^2$, with no independence assumption. Show that
-$\sum_iX_i$ is sub-Gaussian with variance proxy $(\sum_i\sigma_i)^2$,
-and that this cannot be improved in general.
+$\sum_iX_i$ is sub-Gaussian with variance proxy $(\sum_i\sigma_i)^2$
+(by \cref{subgaussian:ex:dependent}, this cannot be improved in
+general).
 \hint{Hölder's inequality with exponents $p_i=\sum_j\sigma_j/\sigma_i$.}
 \end{exercise}
 
