@@ -56,7 +56,7 @@ the book are written `Theorem~\ref*{book-prefix:thm:name}`, not with
 | Levin–Peres | D. A. Levin, Y. Peres, *Markov Chains and Mixing Times*, AMS |
 | Rubinstein–Kroese | R. Y. Rubinstein, D. P. Kroese, *Simulation and the Monte Carlo Method*, Wiley |
 | Särkkä–Solin | S. Särkkä, A. Solin, *Applied Stochastic Differential Equations*, Cambridge |
-| Särkkä–Svensson | S. Särkkä, L. Svensson, *Bayesian Filtering and Smoothing*, Cambridge |
+| Särkkä–Svensson | S. Särkkä, L. Svensson, *Bayesian Filtering and Smoothing*, 2nd edition, Cambridge |
 | Murphy | K. P. Murphy, *Probabilistic Machine Learning: Advanced Topics*, MIT Press |
 | Grimmett–Stirzaker | G. Grimmett, D. Stirzaker, *Probability and Random Processes*, Oxford |
 | Garet–Kurtzmann | O. Garet, A. Kurtzmann, *De l'intégration aux probabilités*, Ellipses |

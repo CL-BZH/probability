@@ -61,7 +61,7 @@ The PDFs are rebuilt by GitHub Actions on every push to `main`:
 | 14 | Brownian Motion | drafted | Le Gall 2–3 |
 | 15 | The Itô Integral | drafted | Le Gall 4–5, Särkkä–Solin 4 |
 | 16 | Stochastic Differential Equations | drafted | Le Gall 8, Särkkä–Solin 4–8 |
-| 17 | Filtering | drafted | Särkkä–Svensson 6–8, 11–12 |
+| 17 | Filtering | drafted | Särkkä–Svensson 6–8, 11–12, Murphy (*Advanced Topics*) 8, 13, 29 |
 | 18 | Diffusion Models | drafted | Murphy (*Advanced Topics*) 25, Särkkä–Solin |
 
 The textbooks are listed with full references in `STYLE.md`; the
