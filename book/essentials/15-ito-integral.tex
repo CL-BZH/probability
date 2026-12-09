@@ -155,6 +155,13 @@ An Itô process $\dd X=K\dd t+H\dd B$ and a smooth $f(t,x)$.
   \item Positive mean growth does not mean growth: geometric Brownian
         motion with $0<\mu<\frac12\sigma^2$ has $\E S_t\to\infty$ but
         $S_t\to0$ almost surely (\exr{ito:exr:gbm}).
+  \item Outside $L^2_{\mathrm{ad}}$ the mean can be lost. With
+        $M_t=\int_0^t(1-s)^{-1}\dd B_s$, a time-changed Brownian motion
+        that reaches $1$ at some $\sigma<1$, the integrand
+        $H_s=(1-s)^{-1}\ind_{\{s\le\sigma\}}$ has $\int_0^1H^2\dd s<\infty$
+        almost surely and $\int_0^1H\dd B=1$: a local martingale that is
+        not a martingale, and necessarily $\E\int_0^1H^2\dd s=\infty$
+        (\bk{ito:ex:mean-one}).
 \end{tight}
 \end{esspitfall}
 

@@ -330,6 +330,54 @@ necessarily integrable (Le Gall, Theorem~5.6). We use this extension
 only in statements, to apply Itô's formula to all $C^2$ functions.
 \end{remark}
 
+\begin{example}[A stochastic integral with mean one]
+\label{ito:ex:mean-one}
+Outside $L^2_{\mathrm{ad}}(T)$ the integral can lose its mean. Take
+$T=1$ and, for $t<1$, the Wiener integral
+$M_t=\int_0^t(1-s)^{-1}\dd B_s$, whose integrand is bounded on $[0,t]$.
+
+\emph{Step 1: $M$ reaches $1$ before time $1$.} By
+\cref{ito:prop:wiener}, $M$ is a centred Gaussian process on $[0,1)$
+with $\Cov(M_s,M_t)=\int_0^{s\wedge t}(1-r)^{-2}\dd r=\frac{s\wedge
+t}{1-s\wedge t}$, and it has continuous paths (\cref{ito:thm:integral}
+on each $[0,1-\frac1k]$). Let $W_u=M_{u/(1+u)}$ for $u\ge0$. Since
+$t=u/(1+u)$ gives $t/(1-t)=u$, $W$ is a centred Gaussian process with
+covariance $\min(u,v)$, continuous, with $W_0=0$: a Brownian motion
+(\cref{brownian:prop:gaussian}). By the reflection principle
+(\cref{brownian:thm:reflection}),
+$\Prob(\max_{u\le n}W_u\ge1)=\Prob(\abs{W_n}\ge1)\to1$, so $W$ reaches
+$1$ almost surely. Hence $\sigma=\inf\{t<1:M_t=1\}$ (with $\inf
+\varnothing=1$) is a stopping time with $\sigma<1$ and $M_\sigma=1$
+almost surely.
+
+\emph{Step 2: the integrand.} Let $H_s=(1-s)^{-1}\ind_{\{s\le\sigma\}}$
+on $[0,1]$, progressive since it is adapted with left-continuous paths.
+Then $\int_0^1H_s^2\dd s=\frac\sigma{1-\sigma}<\infty$ almost surely, so
+the integral of \cref{ito:rem:local} is defined.
+
+\emph{Step 3: its value.} Fix $m$, let $t_m=\frac m{1+m}$ and let
+$\tau_m$ be the stopping time of the remark. Since $\int_0^{\sigma\wedge
+\tau_m}(1-s)^{-2}\dd s\le m$, $\rho_m=\sigma\wedge\tau_m\le t_m$, so
+$H\ind_{\{s\le\tau_m\}}=K\ind_{\{s\le\rho_m\}}$ with the bounded
+integrand $K_s=(1-s)^{-1}\ind_{\{s\le t_m\}}$. Stopping commutes with the
+integral, $\int_0^1K\ind_{\{s\le\rho_m\}}\dd B_s=\bigl(\int_0^\cdot K\dd
+B\bigr)_{\rho_m}=M_{\rho_m}$ (Le Gall, Theorem~5.4, formula (5.3)). On
+the event $A_m=\{\sigma<t_m\}$, $\int_0^1H_s^2\dd s<m$, so
+$\tau_m=\infty$, the extended integral is $\int_0^1H\ind_{\{s\le\tau_m\}}
+\dd B_s$, and $\rho_m=\sigma$: the integral is $M_\sigma=1$. The events
+$A_m$ increase to an event of probability $1$, so
+\[
+  \int_0^1H_s\dd B_s=1\qquad\text{almost surely}.
+\]
+Its mean is $1$, not $0$: $N_t=\int_0^tH\dd B$ is a continuous local
+martingale with $N_0=0$ and $N_1=1$, not a martingale. Necessarily
+$\E\int_0^1H_s^2\dd s=\E\frac\sigma{1-\sigma}=\infty$, since otherwise
+$H\in L^2_{\mathrm{ad}}(1)$ and \cref{ito:thm:integral} would give mean
+$0$. In betting terms, $H$ is a strategy that raises its stakes without
+bound as the deadline approaches and stops as soon as it is one unit
+ahead: it wins surely, at the price of unbounded exposure.
+\end{example}
+
 % =====================================================================
 \section{Itô's formula}
 \label{ito:sec:formula}

@@ -14,6 +14,11 @@ statements, proofs, examples and exercises are written for this book.
 - **The book** (`book/`) explains each topic once, with step-by-step
   proofs and a figure wherever a picture helps. Each chapter ends with
   exercises; the solutions are in a separate volume.
+- **The Essentials** (`book/essentials.tex`), a revision volume: for each
+  chapter of the book, the definitions, statements, methods, proofs worth
+  knowing, classic examples, pitfalls and typical exercises, ranked by
+  stars (0 to 3), without the full proofs. Every box can be read on its
+  own; its corner gives the number and page of the result in the book.
 
 **Prerequisites.** Chapters 13–17 of [*Measure
 Theory*](https://github.com/CL-BZH/measure-theory) (probability spaces,
@@ -28,13 +33,15 @@ spaces). Results of other books are cited by number and not proved
 again.
 
 **Status: drafted.** All eighteen chapters are written, with exercises,
-solutions and figures, but not yet reviewed. `PLAN.md` records the plan
+solutions and figures, and have had a first review by six independent
+reviewers; the Essentials are drafted. `PLAN.md` records the plan
 of the book and the state of the work.
 
 The PDFs are rebuilt by GitHub Actions on every push to `main`:
 
 - [the book](https://github.com/CL-BZH/probability/releases/download/latest/Probability_for_Machine_Learning.pdf)
 - [solutions to the exercises](https://github.com/CL-BZH/probability/releases/download/latest/Probability_for_Machine_Learning_Solutions.pdf)
+- [the Essentials](https://github.com/CL-BZH/probability/releases/download/latest/Probability_for_Machine_Learning_Essentials.pdf) (revision volume)
 
 ## Contents and main sources
 

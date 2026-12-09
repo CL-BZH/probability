@@ -340,6 +340,25 @@ since $\pi(x)P(x,y)=1/(2\abs E)$ for every edge
 (\cref{ch:mcmc}) constructs chains with a prescribed $\pi$ by enforcing
 detailed balance.
 
+\begin{example}[Stationary but not reversible]
+\label{markov:ex:nonreversible}
+Detailed balance is sufficient for stationarity, not necessary. On
+$\Z/3\Z$, let the chain step $+1$ with probability $\frac23$ and $-1$
+with probability $\frac13$. Each state is entered from its two
+neighbours, with probabilities $\frac23$ and $\frac13$, so every column
+of $P$ sums to $1$ and the uniform law $\pi$ is stationary; it is the
+only one, since $P$ is irreducible (\cref{markov:thm:stationary}). But
+\[
+  \pi(0)P(0,1)=\tfrac29\ne\tfrac19=\pi(1)P(1,0):
+\]
+detailed balance fails, and the chain is not reversible, since under
+$\Prob_\pi$ the pairs $(X_0,X_1)$ and $(X_1,X_0)$ have different laws.
+In equilibrium probability circulates around the cycle, with a net flow
+of $\frac29-\frac19=\frac19$ per step through each edge in the $+1$
+direction. Stationarity balances the total flow into and out of each
+state; detailed balance balances it along each edge.
+\end{example}
+
 % =====================================================================
 \section{Long-run behaviour}
 \label{markov:sec:ergodic}

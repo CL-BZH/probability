@@ -124,6 +124,11 @@ A transition matrix $P$ on a finite set.
         walk on a cycle of even length alternates between even and odd
         states, and its distance to $\pi$ does not tend to $0$. Its time
         averages still converge to $\pi$; the lazy walk converges in law.
+  \item Detailed balance is sufficient, not necessary: the walk on
+        $\Z/3\Z$ stepping $+1$ with probability $\frac23$ and $-1$ with
+        probability $\frac13$ has the uniform stationary law, but
+        $\pi(0)P(0,1)=\frac29\ne\frac19=\pi(1)P(1,0)$; probability
+        circulates around the cycle (\bk{markov:ex:nonreversible}).
   \item Recurrence is not automatic on infinite sets: the simple walk on
         $\Z^3$ is transient.
 \end{tight}

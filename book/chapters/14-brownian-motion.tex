@@ -141,6 +141,24 @@ along it $X_{t_k}=\tilde X_{t_k}\to\tilde X_t$, so $X_t=\tilde X_t$
 almost surely.
 \end{proof}
 
+\begin{example}[The exponent must exceed one]
+\label{brownian:ex:jump}
+The exponent $1+\beta$ with $\beta>0$ cannot be replaced by $1$. Let $U$
+be uniform on $[0,1]$ and $X_t=\ind_{\{t\ge U\}}$ for $t\in[0,1]$: a
+single jump, at a random time. For $s<t$,
+$\abs{X_t-X_s}=\ind_{\{s<U\le t\}}$, so $\E\abs{X_t-X_s}^p=t-s$ for every
+$p>0$: the condition of the theorem holds with $\beta=0$, and with no
+better exponent. Yet $X$ has no continuous modification. If $\tilde X$
+were one, then almost surely $\tilde X_q=X_q$ for every rational
+$q\in[0,1]$, a countable family of events of probability $1$, and
+$0<U<1$. On that event $\tilde X_q=0$ for the rationals $q<U$ and
+$\tilde X_q=1$ for the rationals $q\ge U$; letting $q$ tend to $U$ from
+the left and from the right, the continuity of $\tilde X$ at $U$ gives
+$0=1$. Each $X_t$ is well behaved, and $t\mapsto X_t$ is even continuous
+in $L^p$; what fails is the regularity of the paths, which a bound of
+order $\abs{t-s}$ cannot detect.
+\end{example}
+
 \begin{theorem}[Existence of Brownian motion]
 \label{brownian:thm:existence}
 Brownian motion exists. Its paths are $\gamma$-Hölder on every bounded

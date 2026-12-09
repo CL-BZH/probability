@@ -107,5 +107,5 @@ reference texts (`math-series/tools/terms/probability.py`, recorded in
 
 ## Later
 
-- Publishing the Essentials in the `latest` release from the book's
-  workflow.
+- Nothing pending; the Essentials are published in the `latest` release
+  with the book and the solutions.
