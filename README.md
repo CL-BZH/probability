@@ -53,7 +53,7 @@ The PDFs are rebuilt by GitHub Actions on every push to `main`:
 | 8 | Entropy and Divergence | drafted | Cover–Thomas 2, 8, 11 |
 | 9 | Maximum Entropy and Variational Inference | drafted | Cover–Thomas 12, Murphy (*Advanced Topics*) 10 |
 | | **IV. Markov Chains and Monte Carlo** | | |
-| 10 | Markov Chains | planned | Levin–Peres 1–2, Grimmett–Stirzaker 6 |
+| 10 | Markov Chains | drafted | Levin–Peres 1–2, Grimmett–Stirzaker 6 |
 | 11 | Mixing Times | planned | Levin–Peres 4–5, 12–13 |
 | 12 | Monte Carlo Methods | planned | Rubinstein–Kroese 2, 5; Kroese–Chan 7 |
 | 13 | Markov Chain Monte Carlo | planned | Rubinstein–Kroese 6, Gamerman–Lopes 5–6 |

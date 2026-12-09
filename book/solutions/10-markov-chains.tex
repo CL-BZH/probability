@@ -1,0 +1,108 @@
+% Solutions to the exercises of Chapter 10: Markov Chains
+\solchapter{ch:markov}{Markov Chains}
+
+% ---------------------------------------------------------------------
+\solution{markov:exr:construction}
+For $U$ uniform on $[0,1)$, $\Prob(F(x,U)=s_k)$ is the length of the
+interval $[\sum_{j<k}P(x,s_j),\sum_{j\le k}P(x,s_j))$, which is
+$P(x,s_k)$; the intervals cover $[0,1)$ since the row sums to $1$. Now
+$(X_0,\dots,X_n)$ is a function of $(X_0,U_1,\dots,U_n)$, hence
+independent of $U_{n+1}$, so
+\[
+  \Prob(X_0=x_0,\dots,X_n=x_n,X_{n+1}=y)
+  =\Prob(X_0=x_0,\dots,X_n=x_n)\Prob(F(x_n,U_{n+1})=y)
+\]
+(\measure{Proposition~13.7} and the freezing lemma), and
+the last factor is $P(x_n,y)$. By induction on $n$ the path formula of
+Definition~\ref*{book-markov:def:chain} holds.
+
+% ---------------------------------------------------------------------
+\solution{markov:exr:two-state}
+$\pi P=\pi$ reads $\pi_1a=\pi_2b$, so $\pi=\frac1{a+b}(b,a)$. Let
+$\lambda=1-a-b$. The matrix $\Pi$ satisfies $P\Pi=\Pi$ (rows of $P$ sum
+to $1$), $\Pi P=\Pi$ ($\pi$ is stationary) and $\Pi^2=\Pi$. A direct
+check gives $P-\Pi=\lambda(I-\Pi)$: for instance
+$P(1,1)-\pi_1=1-a-\frac b{a+b}=\frac a{a+b}-a=\lambda\pi_2=\lambda(1-
+\pi_1)$. Since $(I-\Pi)^2=I-\Pi$ and $\Pi(I-\Pi)=0$, induction gives
+$P^n=\Pi+\lambda^n(I-\Pi)$, so $\TV{\delta_xP^n-\pi}=\abs\lambda^n
+\TV{\delta_x-\pi}$: geometric convergence when $\abs\lambda<1$, that is
+unless $a=b=1$ (the periodic chain that alternates). Kac's formula: from
+$1$, the chain either stays ($\tau_1^+=1$, probability $1-a$) or moves
+to $2$ and waits there a geometric time of mean $1/b$; so
+$\E_1\tau_1^+=1+\frac ab=\frac{a+b}b=1/\pi_1$, and symmetrically at $2$.
+
+% ---------------------------------------------------------------------
+\solution{markov:exr:three-states}
+$\pi(1)P(1,2)=\frac29\cdot\frac12=\frac19=\frac49\cdot\frac14=
+\pi(2)P(2,1)$ and $\pi(2)P(2,3)=\frac49\cdot\frac34=\frac13=\frac13\cdot1
+=\pi(3)P(3,2)$; the other pairs have $P(x,y)=P(y,x)=0$. So $\pi$ is
+stationary (Proposition~\ref*{book-markov:prop:reversible}), and by
+Kac's formula $\E_3\tau_3^+=1/\pi(3)=3$. Directly: from $3$ the chain
+goes to $2$; from $2$ it returns to $3$ with probability $\frac34$ in
+one step, or goes to $1$, spends a geometric time of mean $2$ there and
+comes back to $2$; the expected time from $2$ to $3$, $t$, solves
+$t=1+\frac14(2+t)$, so $t=2$ and $\E_3\tau_3^+=1+t=3$.
+
+% ---------------------------------------------------------------------
+\solution{markov:exr:graph}
+For neighbours $x\sim y$, $\pi(x)P(x,y)=\frac{\deg x}{2E}\cdot\frac1
+{\deg x}=\frac1{2E}=\pi(y)P(y,x)$, and both sides vanish for
+non-neighbours: detailed balance, so $\pi$ is stationary and the walk is
+reversible. It is a law because $\sum_x\deg x=2E$ (each edge is counted
+at both ends). On the $8\times8$ board, a king has $3$ moves from the $4$
+corners, $5$ from the $24$ other border squares and $8$ from the $36$
+inner squares, so $2E=12+120+288=420$; by Kac's formula the expected
+return time to a corner is $420/3=140$ moves.
+
+% ---------------------------------------------------------------------
+\solution{markov:exr:period}
+Let $d_x,d_y$ be the periods and choose $a,b$ with $P^a(x,y)>0$,
+$P^b(y,x)>0$. Then $P^{a+b}(x,x)>0$, so $d_x$ divides $a+b$; and for
+every $n$ with $P^n(y,y)>0$, $P^{a+n+b}(x,x)>0$, so $d_x$ divides
+$a+n+b$, hence $n$. So $d_x$ divides $d_y$, and by symmetry they are
+equal. For a walk on a connected graph, $P^2(x,x)>0$ (go to a neighbour
+and back), so the period is $1$ or $2$. If the graph is bipartite, every
+closed walk has even length and the period is $2$. Otherwise there is an
+odd cycle; walking from $x$ to it, around it, and back gives a closed
+walk of odd length, and with $2$ in the set of return times the gcd is
+$1$.
+
+% ---------------------------------------------------------------------
+\solution{markov:exr:polya}
+On $\Z$, returning at time $2n$ means $n$ steps up and $n$ down, so
+$P^{2n}(0,0)=\binom{2n}n2^{-2n}\sim(\pi n)^{-1/2}$, and odd powers
+vanish. The series $\sum_n(\pi n)^{-1/2}$ diverges, so $0$ is recurrent
+(Theorem~\ref*{book-markov:thm:recurrence}(ii)). On $\Z^2$, write
+$U=X+Y$ and $V=X-Y$ for the coordinates $(X,Y)$ of the walk. The four
+steps $(\pm1,0)$, $(0,\pm1)$ change $(U,V)$ by $(1,1)$, $(-1,-1)$,
+$(1,-1)$, $(-1,1)$, each with probability $\frac14$: the two signs are
+independent and fair, so $U$ and $V$ are independent simple walks on
+$\Z$. The walk is at $0$ exactly when $U=V=0$, so
+$P^{2n}(0,0)=\bigl(\binom{2n}n4^{-n}\bigr)^2\sim\frac1{\pi n}$, whose
+series diverges: recurrent too. On $\Z^3$ the same order of magnitude
+gives $n^{-3/2}$, summable, which is the idea of transience in
+dimension $3$.
+
+% ---------------------------------------------------------------------
+\solution{markov:exr:ruin}
+For $0<x<N$, condition on the first step: by the Markov property, after
+moving to $x\pm1$ the walk is a fresh walk from there, so
+$h(x)=ph(x+1)+qh(x-1)$, and clearly $h(0)=0$, $h(N)=1$. Writing
+$h(x)=ph(x)+qh(x)$, the equation becomes
+$h(x+1)-h(x)=\frac qp(h(x)-h(x-1))$, so
+$h(x+1)-h(x)=(q/p)^xh(1)$ and $h(x)=h(1)\sum_{j<x}(q/p)^j=h(1)
+\frac{1-(q/p)^x}{1-q/p}$. The condition $h(N)=1$ fixes $h(1)$ and gives
+the formula. (The recurrence with its two boundary values has a unique
+solution, so this is $h$.) For $p<\frac12$ and large $N$, the gambler
+reaching $N$ from $x$ has probability about $(p/q)^{N-x}$: exponentially
+small in the distance.
+
+% ---------------------------------------------------------------------
+\solution{markov:exr:pagerank}
+Every entry of $P$ is at least $a/N>0$, so $P$ is irreducible, and
+$P(x,x)>0$ makes it aperiodic. In Theorem~\ref*{book-markov:thm:convergence}
+we can take $r=1$, and
+$\alpha=\min_{x,x'}\sum_y\min(P(x,y),P(x',y))\ge N\cdot\frac aN=a$. So
+$\TV{\mu P^n-\pi}\le(1-a)^n$: with $a=0.15$, fifty iterations give an
+accuracy of about $3\cdot10^{-4}$ in total variation, whether the graph
+has a thousand pages or billions.
