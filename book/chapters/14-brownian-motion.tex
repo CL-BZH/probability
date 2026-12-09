@@ -268,7 +268,7 @@ $\tau$ with $\Prob(\tau<\infty)>0$, given $\tau<\infty$ the process
 $(B_{\tau+t}-B_\tau)_{t\ge0}$ is a Brownian motion independent of the
 events determined before $\tau$ (the \emph{strong Markov property}; Le
 Gall, Theorem~2.20). We quote it, and also the optional stopping theorem
-for continuous martingales (Le Gall, Theorem~3.22): if $M$ is a continuous
+for continuous martingales (Le Gall, Corollary~3.24): if $M$ is a continuous
 martingale and $\tau$ a stopping time, then $(M_{\tau\wedge t})$ is a
 martingale, in particular $\E M_{\tau\wedge t}=\E M_0$.
 
@@ -345,9 +345,11 @@ convergence on the left, dominated convergence on the right, and
 $\E\tau=\E B_\tau^2=b^2\frac a{a+b}+a^2\frac b{a+b}=ab$.
 \end{proof}
 
-These are the continuous versions of the gambler's ruin
-(\cref{markov:exr:ruin,mixing:exr:gambler-time}): Brownian motion is the
-symmetric random walk with the lattice removed.
+These are the continuous versions of the gambler's ruin: $a/(a+b)$ is
+the limit $p\to\frac12$ of \cref{markov:exr:ruin}, whose biased case
+corresponds to \cref{brownian:exr:drift}, and $ab$ is
+\cref{mixing:exr:gambler-time}. Brownian motion is the symmetric random
+walk with the lattice removed.
 
 % =====================================================================
 \section{Quadratic variation}
@@ -448,7 +450,8 @@ rough objective functions.
 Kolmogorov's criterion, Wiener measure, the strong Markov property and
 the reflection principle, Theorem~2.21), Chapter~3 (filtrations,
 continuous-time martingales and optional stopping, Brownian
-martingales), Section~4.4 (quadratic variation). \textbf{Särkkä--Solin.}
+martingales), Proposition~2.16 (quadratic variation of Brownian motion;
+Section~4.3 for continuous local martingales). \textbf{Särkkä--Solin.}
 Chapter~3 (Brownian motion and white noise, informally).
 \textbf{Grimmett--Stirzaker.} Sections~13.3--13.4 (the Wiener process).
 \textbf{Durrett.} Chapter~7 (Brownian motion).

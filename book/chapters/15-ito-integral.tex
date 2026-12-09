@@ -42,6 +42,10 @@ $\mathcal F_s$ for $s<t$; the natural filtration of $B$ is the main
 example (\cref{brownian:prop:markov}), and a larger one is useful to
 start equations from a random initial condition independent of $B$.
 Everything in \cref{brownian:sec:markov} holds for such a filtration.
+We also assume that $\mathcal F_0$ contains the $\Prob$-null sets
+(otherwise add them to every $\mathcal F_t$, which changes neither the
+adaptedness of $B$ nor the independence of its increments), so that
+almost sure limits of adapted processes are adapted.
 
 % =====================================================================
 \section{Riemann sums against Brownian motion}
@@ -80,7 +84,9 @@ The two limits differ by $t$, the quadratic variation, and
 limit, $\frac12B_t^2$ (\cref{ito:exr:stratonovich}). The left sums have
 a decisive advantage: $B_{t_k}$ is known at time $t_k$ and $\Delta_k$ is
 independent of it, so each term has mean zero and the sum is a
-martingale transform (\measure{Proposition~16.4}). A gambler who stakes
+martingale transform, as in \measure{Proposition~16.4}, with square
+integrability and independence in place of boundedness
+(\cref{ito:lem:simple}). A gambler who stakes
 $B_{t_k}$ on the next increment cannot see that increment; one who
 stakes $B_{t_{k+1}}$ can.
 
@@ -303,13 +309,14 @@ centred Gaussian with covariance $\int_0^Tf_if_j$.
 
 \begin{proof}
 For step functions $f_i$, the integrals are linear combinations of
-increments of $B$, so the vector is Gaussian, with the stated covariance
-by the polarised isometry. Step functions are dense in $L^2([0,T])$
-(\measure{Proposition~12.11}). For general $f_i$, a linear combination
+increments of $B$, so the vector is Gaussian, with the stated covariance by
+the polarised isometry. Step functions are dense in $L^2([0,T])$: continuous
+functions are dense (\measure{Proposition~12.11}), and are uniform limits of
+step functions on $[0,T]$. For general $f_i$, a linear combination
 $\sum_iu_i\int f_i\dd B$ is the $L^2$ limit of centred normal variables
-whose variances converge; their characteristic functions
-$e^{-v_nu^2/2}$ converge to that of the limit, which is therefore normal
-(as in \cref{brownian:exr:integral}), and the vector is Gaussian by
+whose variances converge; their characteristic functions $e^{-v_nu^2/2}$
+converge to that of the limit, which is therefore normal (as in
+\cref{brownian:exr:integral}), and the vector is Gaussian by
 \cref{gaussian:def:gaussian}.
 \end{proof}
 
@@ -410,18 +417,25 @@ with $X_0$ $\mathcal F_0$-measurable, $K$ progressive in $\R^n$ with
 $\int_0^T\norm{K_s}\dd s<\infty$ almost surely, and $H$ progressive in
 $\R^{n\times d}$ with entries in $L^2_{\mathrm{ad}}(T)$; the $i$-th
 coordinate of $\int H\dd B$ is $\sum_j\int H^{ij}\dd B^j$. $K$ is the
-\emph{drift} and $H$ the \emph{diffusion coefficient}.
+\emph{drift} and $H$ the \emph{diffusion coefficient}. More generally,
+an Itô process \emph{in the extended sense} only requires
+$\int_0^T\norm{H_s}^2\dd s<\infty$ almost surely, the integral being
+that of \cref{ito:rem:local}.
 \end{definition}
 
 The drift and diffusion coefficient are determined by $X$: a
 continuous martingale such as $\int_0^tH\dd B$ that is also of finite
-variation, like $\int_0^tK\dd s$, is constant (Le Gall, Theorem~4.8),
-and then $\E\int_0^t\norm{H_s}^2\dd s=0$ by the isometry.
+variation, like $\int_0^tK\dd s$, is constant (Le Gall, Theorem~4.8;
+the same holds for local martingales), and then
+$\E\int_0^t\norm{H_s}^2\dd s=0$ by the isometry (after stopping, in the
+extended sense).
 
 \begin{theorem}[Itô's formula for Itô processes]
 \label{ito:thm:ito-process}
 Let $X$ be an Itô process in $\R^n$ as above, and $f\in C^{1,2}(
-[0,\infty)\times\R^n)$. Then $f(t,X_t)$ is an Itô process and
+[0,\infty)\times\R^n)$. Then $f(t,X_t)$ is an Itô process in the
+extended sense (an Itô process when $\nabla f(t,X_t)\tp H_t$ has entries
+in $L^2_{\mathrm{ad}}(T)$) and
 \[
   \dd f(t,X_t)=\partial_tf\dd t+\nabla f\cdot\dd X_t
   +\frac12\tr\bigl(H_tH_t\tp\nabla^2f\bigr)\dd t,
@@ -466,7 +480,8 @@ Let $\theta\in L^2_{\mathrm{ad}}(T)$ and
   Z_t=\exp\Bigl(\int_0^t\theta_s\dd B_s-\frac12\int_0^t\theta_s^2
   \dd s\Bigr).
 \]
-Then $\dd Z_t=Z_t\theta_t\dd B_t$. If $\theta$ is deterministic, $Z$ is
+Then $\dd Z_t=Z_t\theta_t\dd B_t$, an integral in the extended sense of
+\cref{ito:rem:local}. If $\theta$ is deterministic, $Z$ is
 a martingale with $\E Z_t=1$.
 \end{proposition}
 
@@ -549,12 +564,14 @@ $t\le T$, is a Brownian motion for $(\mathcal F_t)$.
 We do not prove this (Le Gall, Theorems~5.22 and~5.23; Särkkä--Solin,
 Section~7.3). It says that adding a drift $\theta_t\dd t$ to a Brownian
 motion, even a drift that depends on the past of the path, changes its
-law by the density $Z_T$; in particular the laws of $B$ and of
-$B+\int\theta$ on $[0,T]$ are mutually absolutely continuous. Changing
-the \emph{diffusion coefficient} cannot be done this way: by
-\cref{brownian:thm:qv}, the quadratic variation of $\sigma B$ on
-$[0,t]$ is $\sigma^2t$, read off a single path, so the laws of $B$ and
-$\sigma B$ are mutually singular for $\sigma\ne1$.
+law by the density $Z_T$; in particular the law of a process solving
+$\dd X=\theta_t\dd t+\dd W$ (here $B$ under $\mathbb Q$) and the law of
+Brownian motion on $[0,T]$ are mutually absolutely continuous. Changing
+the \emph{diffusion coefficient} cannot be done this way: along dyadic
+partitions the quadratic variation of $\sigma B$ on $[0,t]$ converges
+almost surely to $\sigma^2t$ (\cref{brownian:exr:qv-as}), read off a
+single path, so the laws of $B$ and $\sigma B$ are mutually singular for
+$\sigma^2\ne1$.
 
 \begin{corollary}[Divergence between path laws]
 \label{ito:cor:kl}
@@ -633,8 +650,9 @@ for $s\le t$, by the polarised isometry,
 
 The stationary covariance is the exponential kernel of
 \cref{processes:ex:kernels} with length scale $1/\theta$, and sampling
-the process at integer times gives the autoregressive sequence of
-\cref{processes:exr:ou}. The Ornstein--Uhlenbeck process is the
+the process at integer times gives an autoregressive sequence with
+coefficient $e^{-\theta}$ (\cref{processes:exr:ou} is the case $\theta=1$,
+$\sigma^2=2$). The Ornstein--Uhlenbeck process is the
 continuous-time AR(1) model: exactly, $X_{t+h}=e^{-\theta h}X_t
 +\sqrt{v(1-e^{-2\theta h})}\,\xi$ with $\xi\sim\Normal(0,1)$ independent
 of $\mathcal F_t$, which is how \cref{ito:fig:ou} is simulated. That the

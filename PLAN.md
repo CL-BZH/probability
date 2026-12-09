@@ -83,10 +83,10 @@ own.
 | 7 | Uniform Bounds and Generalisation | `generalisation` | drafted (7 exercises, 2 figures) |
 | 8 | Entropy and Divergence | `entropy` | drafted (8 exercises, 1 figure) |
 | 9 | Maximum Entropy and Variational Inference | `variational` | drafted (8 exercises, 2 figures) |
-| 10 | Markov Chains | `markov` | drafted (8 exercises, 3 figures) |
+| 10 | Markov Chains | `markov` | drafted (8 exercises, 2 figures) |
 | 11 | Mixing Times | `mixing` | drafted (8 exercises, 2 figures) |
 | 12 | Monte Carlo Methods | `montecarlo` | drafted (8 exercises, 3 figures) |
-| 13 | Markov Chain Monte Carlo | `mcmc` | drafted (7 exercises, 3 figures) |
+| 13 | Markov Chain Monte Carlo | `mcmc` | drafted (7 exercises, 2 figures) |
 | 14 | Brownian Motion | `brownian` | drafted (7 exercises, 3 figures) |
 | 15 | The Itô Integral | `ito` | drafted (8 exercises, 3 figures) |
 | 16 | Stochastic Differential Equations | `sde` | drafted (8 exercises, 2 figures) |

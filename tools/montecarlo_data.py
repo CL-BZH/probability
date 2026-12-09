@@ -62,9 +62,10 @@ macros["esslast"] = rows[-1][1]
 # --- nested Monte Carlo -----------------------------------------------------
 rows = []
 for M in (1, 2, 4, 8, 16, 32, 64):
-    X = rng.standard_normal(400000)
-    Y = X[:, None] + rng.standard_normal((400000, M))
-    est = np.log(np.exp(Y).mean(axis=1))
+    # log mean exp(Y) = X + log mean exp(Y - X) and E X = 0, so the bias
+    # is computed from the inner noise alone, without the noise of X.
+    eps = rng.standard_normal((400000, M))
+    est = np.log(np.exp(eps).mean(axis=1))
     rows.append((M, 0.5 - est.mean(), (math.e - 1) / (2 * M)))
 lines = ["M bias theory"] + ["%d %.5f %.5f" % r for r in rows]
 open(OUT + "montecarlo-nested.dat", "w").write("\n".join(lines) + "\n")

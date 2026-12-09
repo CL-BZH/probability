@@ -42,8 +42,8 @@ sections.
 - J.-Y. Ouvrard, *Probabilités*, volumes 1 and 2, Cassini.
 - J. K. Blitzstein, J. Hwang, *Introduction to Probability*, 2nd
   edition, CRC Press, 2019.
-- R. Durrett, *Probability: Theory and Examples*, Cambridge University
-  Press.
+- R. Durrett, *Probability: Theory and Examples*, 5th edition, Cambridge
+  University Press.
 - O. Kallenberg, *Foundations of Modern Probability*, Springer.
 - J. S. Rosenthal, *A First Look at Rigorous Probability Theory*, World
   Scientific; *A First Look at Stochastic Processes*, World Scientific.

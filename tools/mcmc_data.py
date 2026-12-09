@@ -12,7 +12,7 @@ Writes, in book/figures/:
                   sweeps) for correlations 0.5 and 0.95, lags 0..40, and
                   the exact values rho^(2k);
   mcmc.tex        acceptance rates and effective sample sizes per 1000
-                  steps of the three random walk samplers (20000 steps,
+                  steps of the three random walk samplers (2000000 steps,
                   autocorrelations summed up to the first negative one).
 
 Run from the repository root:  python3 tools/mcmc_data.py
@@ -44,8 +44,16 @@ def acf(x, maxlag):
                      for k in range(maxlag + 1)])
 
 
+def acf_fft(x, maxlag):
+    x = x - x.mean()
+    n = len(x)
+    f = np.fft.rfft(x, 2 * n)
+    r = np.fft.irfft(f * np.conj(f))[:maxlag + 1]
+    return r / r[0]
+
+
 def ess_per_1000(x):
-    r = acf(x, 2000)
+    r = acf_fft(x, 20000)
     s = 0.0
     for k in range(1, len(r)):
         if r[k] < 0:
@@ -58,7 +66,7 @@ cols = [np.arange(1, 501)]
 for name, step in (("a", 0.1), ("b", 2.4), ("c", 25.0)):
     trace, _ = rwm(step, 500, 3.0)
     cols.append(trace)
-    long, rate = rwm(step, 20000, 0.0)
+    long, rate = rwm(step, 2000000, 0.0)
     macros["acc" + name] = rate
     macros["ess" + name] = ess_per_1000(long)
 lines = ["n small good large"]

@@ -37,13 +37,18 @@ it is $0$. So $g(k)=k(m-k)\le m^2/4$.
 
 % ---------------------------------------------------------------------
 \solution{mixing:exr:minus-one}
-Let $x$ maximise $\abs f$, and say $f(x)>0$ (replace $f$ by $-f$).
+The state space is finite and $f$ real (the standing assumptions), so
+$\abs f$ has a maximum. Let $x$ maximise $\abs f$, and say $f(x)>0$
+(replace $f$ by $-f$).
 Then $-f(x)=\sum_yP(x,y)f(y)$ is an average of values $\ge-f(x)$, so
 $f(y)=-f(x)$ whenever $P(x,y)>0$. Repeating from these $y$, which also
 maximise $\abs f$, and using irreducibility, $\abs f$ is constant and
 $f$ changes sign at every step of the chain: $f(X_n)=(-1)^nf(X_0)$. A
 return to $x$ requires $f(X_n)=f(x)$, so it happens only at even times:
-the period is even, and the chain is not aperiodic.
+the period is even, and the chain is not aperiodic. The period can
+be larger than $2$: on the cycle $0\to1\to2\to3\to0$, moved around
+deterministically, $f=(1,-1,1,-1)$ satisfies $Pf=-f$, and the period is
+$4$.
 
 % ---------------------------------------------------------------------
 \solution{mixing:exr:cycle-eigen}

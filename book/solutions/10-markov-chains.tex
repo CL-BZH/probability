@@ -12,7 +12,8 @@ independent of $U_{n+1}$, so
   \Prob(X_0=x_0,\dots,X_n=x_n,X_{n+1}=y)
   =\Prob(X_0=x_0,\dots,X_n=x_n)\Prob(F(x_n,U_{n+1})=y)
 \]
-(\measure{Proposition~13.7} and the freezing lemma), and
+(\measure{Proposition~13.7}: on $\{X_n=x_n\}$,
+$F(X_n,U_{n+1})=F(x_n,U_{n+1})$), and
 the last factor is $P(x_n,y)$. By induction on $n$ the path formula of
 Definition~\ref*{book-markov:def:chain} holds.
 
@@ -45,14 +46,14 @@ $t=1+\frac14(2+t)$, so $t=2$ and $\E_3\tau_3^+=1+t=3$.
 
 % ---------------------------------------------------------------------
 \solution{markov:exr:graph}
-For neighbours $x\sim y$, $\pi(x)P(x,y)=\frac{\deg x}{2E}\cdot\frac1
-{\deg x}=\frac1{2E}=\pi(y)P(y,x)$, and both sides vanish for
+For neighbours $x\sim y$, $\pi(x)P(x,y)=\frac{\deg x}{2\abs E}\cdot
+\frac1{\deg x}=\frac1{2\abs E}=\pi(y)P(y,x)$, and both sides vanish for
 non-neighbours: detailed balance, so $\pi$ is stationary and the walk is
-reversible. It is a law because $\sum_x\deg x=2E$ (each edge is counted
-at both ends). On the $8\times8$ board, a king has $3$ moves from the $4$
-corners, $5$ from the $24$ other border squares and $8$ from the $36$
-inner squares, so $2E=12+120+288=420$; by Kac's formula the expected
-return time to a corner is $420/3=140$ moves.
+reversible. It is a law because $\sum_x\deg x=2\abs E$ (each edge is
+counted at both ends). On the $5\times5$ board, a king has $3$ moves
+from the $4$ corners, $5$ from the $12$ other border squares and $8$
+from the $9$ inner squares, so $2\abs E=12+60+72=144$; by Kac's formula
+the expected return time to a corner is $144/3=48$ moves.
 
 % ---------------------------------------------------------------------
 \solution{markov:exr:period}
@@ -94,8 +95,8 @@ $h(x+1)-h(x)=(q/p)^xh(1)$ and $h(x)=h(1)\sum_{j<x}(q/p)^j=h(1)
 \frac{1-(q/p)^x}{1-q/p}$. The condition $h(N)=1$ fixes $h(1)$ and gives
 the formula. (The recurrence with its two boundary values has a unique
 solution, so this is $h$.) For $p<\frac12$ and large $N$, the gambler
-reaching $N$ from $x$ has probability about $(p/q)^{N-x}$: exponentially
-small in the distance.
+reaching $N$ from $x$ has probability at most, and for large $x$
+about, $(p/q)^{N-x}$: exponentially small in the distance.
 
 % ---------------------------------------------------------------------
 \solution{markov:exr:pagerank}

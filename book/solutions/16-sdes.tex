@@ -50,7 +50,7 @@ this is the idea behind Hamiltonian Monte Carlo.
 By Itô's formula, $\norm{x+B_t}^2=\norm x^2+2\int_0^t(x+B_s)\cdot\dd
 B_s+dt$, and the integrand is in $L^2_{\mathrm{ad}}(t)$, so
 $M_t=\norm{x+B_t}^2-dt$ is a continuous martingale. By optional stopping
-(Le Gall, Theorem~3.22), $\E\norm{x+B_{\tau\wedge t}}^2=\norm x^2+d\,\E
+(Le Gall, Corollary~3.24), $\E\norm{x+B_{\tau\wedge t}}^2=\norm x^2+d\,\E
 (\tau\wedge t)$. The left side is at most $r^2$, so $\E(\tau\wedge t)\le
 (r^2-\norm x^2)/d$, and by monotone convergence $\E\tau<\infty$; in
 particular $\tau<\infty$ almost surely. Letting $t\to\infty$,

@@ -89,7 +89,8 @@ $v=e^{2x+1}(e-1)$ and $v/\mu^2=e-1$, independent of $x$.
 % ---------------------------------------------------------------------
 \solution{montecarlo:exr:antithetic}
 Here $f(1-u)=(\frac12-u)^2=f(u)$, so the antithetic pair gives the same
-value twice and $\Cov(f(U),f(1-U))=\Var f(U)>0$. The average
+value twice and $\Cov(f(U),f(1-U))=\Var f(U)=\E(U-\frac12)^4-
+(\E(U-\frac12)^2)^2=\frac1{80}-\frac1{144}=\frac1{180}>0$. The average
 $\frac12(f(U)+f(1-U))=f(U)$ has the variance of a single sample, while
 two independent samples would halve it: the antithetic estimator has
 twice the variance of the plain one with the same number of

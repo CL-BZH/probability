@@ -44,7 +44,7 @@ $(1-\rho^2)(\rho^2+1)=1-\rho^4$. In equilibrium the first coordinate is
 an autoregressive sequence with coefficient $a=\rho^2$, so
 $\rho_j=\rho^{2j}$ and, by Exercise~\ref*{book-mcmc:exr:ar1},
 $\tau_{\mathrm{int}}=\frac{1+\rho^2}{1-\rho^2}$: $1.67$ for $\rho=0.5$,
-$19.5$ for $\rho=0.95$, and about $50$ for $\rho=0.99$.
+$19.5$ for $\rho=0.95$, and about $100$ for $\rho=0.99$.
 
 % ---------------------------------------------------------------------
 \solution{mcmc:exr:ar1}
@@ -68,21 +68,20 @@ inflates the spread. The Metropolis correction of MALA removes the bias at
 every $h$, at the price of rejections.
 
 % ---------------------------------------------------------------------
-\solution{mcmc:exr:augmentation}
-Given $\mu=(\mu_1,\mu_2)$, the pairs $(z_i,x_i)$ are independent, and by
-Bayes' formula $\Prob(z_i=k\cond\mu,x)\propto e^{-(x_i-\mu_k)^2/2}$,
-$k=1,2$. Given the labels, $\mu_1$ and $\mu_2$ are independent, and
-$\mu_k$ is a Gaussian mean with a Gaussian prior observed through the
-$n_k$ points with $z_i=k$; by Gaussian conditioning (as in
-Exercise~\ref*{book-gaussian:exr:kalman}),
+\solution{mcmc:exr:augmentation} Given $\mu=(\mu_1,\mu_2)$, the pairs
+$(z_i,x_i)$ are independent, and by Bayes' formula
+$\Prob(z_i=k\cond\mu,x)\propto e^{-(x_i-\mu_k)^2/2}$, $k=1,2$. Given the
+labels, $\mu_1$ and $\mu_2$ are independent, and $\mu_k$ is a Gaussian mean
+with a Gaussian prior observed through the $n_k$ points with $z_i=k$; by
+Gaussian conditioning (as in Exercise~\ref*{book-gaussian:exr:kalman}),
 $\mu_k\cond z,x\sim\Normal\bigl(\frac{n_k\bar x_k}{n_k+s^{-2}},
-\frac1{n_k+s^{-2}}\bigr)$, with $\bar x_k$ the mean of those points.
-The Gibbs sampler alternates: draw all labels given the means, then both
-means given the labels. The posterior is invariant under exchanging the
-names $1$ and $2$, so it has two symmetric modes. Once the sampler has
-attached most points of the left cluster to label $1$, moving to the
-other mode requires relabelling all of them, through configurations of
-tiny posterior probability: the chain practically never does it. The
-marginal posterior of $\mu_1$ it reports is then one half of the true,
-symmetric one. Quantities invariant under relabelling (the density of
-the mixture, the clustering of points) are unaffected.
+\frac1{n_k+s^{-2}}\bigr)$, with $\bar x_k$ the mean of those points. The
+Gibbs sampler alternates: draw all labels given the means, then both means
+given the labels. The posterior is invariant under exchanging the names $1$
+and $2$, so it has two symmetric modes. Once the sampler has attached most
+points of the left cluster to label $1$, moving to the other mode requires
+relabelling all of them, through configurations of tiny posterior
+probability: the chain practically never does it. The marginal posterior of
+$\mu_1$ it reports is then one of the two symmetric components of the true,
+bimodal one. Quantities invariant under relabelling (the density of the
+mixture, the clustering of points) are unaffected.

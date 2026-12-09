@@ -60,7 +60,7 @@ confidence intervals.
 \begin{proposition}[Confidence intervals]
 \label{montecarlo:prop:ci}
 Let $T_N\to\Normal(0,1)$ in distribution and $S_N\to1$ almost surely,
-with $S_N>0$. Then $\Prob(\abs{T_N/S_N}\le z)\to\Prob(\abs Z\le z)$ for
+with $S_N\ge0$. Then $\Prob(\abs{T_N}\le zS_N)\to\Prob(\abs Z\le z)$ for
 every $z>0$, $Z$ standard normal. In particular, if $\sigma>0$,
 \[
   \Prob\Bigl(\abs{\hat I_N-I}\le z\frac{\hat\sigma_N}{\sqrt N}\Bigr)
@@ -74,9 +74,9 @@ confidence interval for $I$.
 Fix $\delta\in(0,1)$ and let $A_N=\{\abs{S_N-1}>\delta\}$, so that
 $\Prob(A_N)\to0$ (almost sure convergence implies convergence in
 probability). Outside $A_N$, $\abs{T_N}\le z(1-\delta)$ implies
-$\abs{T_N/S_N}\le z$, which implies $\abs{T_N}\le z(1+\delta)$. Hence
+$\abs{T_N}\le zS_N$, which implies $\abs{T_N}\le z(1+\delta)$. Hence
 \[
-  \Prob(\abs{T_N}\le z(1-\delta))-\Prob(A_N)\le\Prob(\abs{T_N/S_N}\le z)
+  \Prob(\abs{T_N}\le z(1-\delta))-\Prob(A_N)\le\Prob(\abs{T_N}\le zS_N)
   \le\Prob(\abs{T_N}\le z(1+\delta))+\Prob(A_N).
 \]
 The normal distribution function is continuous, so the outer terms
@@ -184,7 +184,7 @@ infinite variance even when it looks reasonable
 \label{montecarlo:ex:rare}
 For $I=\Prob(Z>4)\approx\pgfmathprintnumber[precision=2]{\rarep}\cdot
 10^{-5}$, $Z$ standard normal, plain Monte Carlo has relative standard
-deviation $\sqrt{(1-I)/(IN)}$: $N\approx3\cdot10^7$ samples for $10\%$
+deviation $\sqrt{(1-I)/(IN)}$: $N\approx3\cdot10^6$ samples for $10\%$
 accuracy. With the shifted proposal $q=\Normal(4,1)$, $w(y)=e^{-4y+8}$
 and half the samples fall in the event; the relative error drops by a
 factor of about $100$ (\cref{montecarlo:fig:rare}). Shifting the mean to
@@ -225,7 +225,8 @@ $\tilde w=\tilde p/q$ are then known up to the factor $Z$, and the
 \[
   \tilde I_N=\frac{\sum_i\tilde w(Y_i)f(Y_i)}{\sum_i\tilde w(Y_i)}
 \]
-does not need $Z$. It is a ratio of two Monte Carlo estimators, of $ZI$
+does not need $Z$ (here $q$ must be positive wherever $p$ is). It is a
+ratio of two Monte Carlo estimators, of $ZI$
 and $Z$, so it is consistent by the strong law, but biased for finite
 $N$; its bias is of order $1/N$, smaller than its standard deviation.
 The quality of the weights is summarised by the \emph{effective sample
@@ -386,7 +387,10 @@ than the $C^{-1}$ of an unbiased estimator: the price of the nesting.
 For $g=\log$, the bias is negative, $\E\log\hat\mu_M\le\log\mu$ by
 Jensen, of first order $-\frac{v}{2\mu^2M}$ (\cref{montecarlo:exr:log},
 \cref{montecarlo:fig:nested}); this is exactly the gap between the
-importance weighted bound with $K=M$ samples and the log-evidence.
+importance weighted bound with $M$ samples and the log-evidence. Since
+$\log''$ is unbounded, \cref{montecarlo:prop:nested} does not apply to
+$g=\log$ as stated; the first-order expansion of
+\cref{montecarlo:exr:log} describes the bias.
 
 \begin{figure}[ht]
 \centering
@@ -407,9 +411,9 @@ importance weighted bound with $K=M$ samples and the log-evidence.
 \caption{The bias of the nested estimator of
 $J=\E[\log\E[e^Y\cond X]]=\frac12$, with $X\sim\Normal(0,1)$ and
 $Y\mid X\sim\Normal(X,1)$, estimated with $4\cdot10^5$ outer samples for
-each $M$. Here $v/\mu^2=e-1$, and the bias decays like $1/M$, as
-\cref{montecarlo:prop:nested} predicts; for small $M$ the higher order
-terms reduce it. Data from \texttt{tools/montecarlo\_data.py}.}
+each $M$. Here $v/\mu^2=e-1$, and the bias decays like $1/M$, with the
+first-order constant of \cref{montecarlo:exr:log}; for small $M$ the
+higher order terms reduce it. Data from \texttt{tools/montecarlo\_data.py}.}
 \label{montecarlo:fig:nested}
 \end{figure}
 

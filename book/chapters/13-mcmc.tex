@@ -61,13 +61,12 @@ starting point). We quote the result that justifies MCMC.
 
 \begin{theorem}[Convergence of MCMC]
 \label{mcmc:thm:convergence}
-Let $K$ have stationary law $\pi$, be $\pi$-irreducible and aperiodic.
-Then for $\pi$-almost every $x$,
-$\TV{K^n(x,\cdot)-\pi}\to0$, and for every $f$ with
-$\int\abs f\dd\pi<\infty$, $\frac1n\sum_{k<n}f(X_k)\to\int f\dd\pi$
-almost surely. (Tierney, \emph{Annals of Statistics} 1994; see
-Gamerman--Lopes, Chapter~4, and Rosenthal, \emph{A First Look at
-Stochastic Processes}, Sections~2.6 and~4.8.)
+Let $K$ have stationary law $\pi$, be $\pi$-irreducible and aperiodic. Then
+for $\pi$-almost every $x$, $\TV{K^n(x,\cdot)-\pi}\to0$, and for every $f$
+with $\int\abs f\dd\pi<\infty$, $\frac1n\sum_{k<n}f(X_k)\to\int f\dd\pi$
+almost surely, for $\pi$-almost every starting point. (Tierney, \emph{Annals
+of Statistics} 1994; see Gamerman--Lopes, Chapter~4, and Rosenthal, \emph{A
+First Look at Stochastic Processes}, Sections~2.6 and~4.8.)
 \end{theorem}
 
 For the algorithms below, irreducibility and aperiodicity hold under
@@ -162,7 +161,7 @@ stays stuck for long stretches, and $1000$ steps are worth about
 $\pgfmathprintnumber[precision=0]{\essc}$. In between (middle, rate
 $\pgfmathprintnumber[precision=2]{\accb}$), $1000$ steps are worth
 about $\pgfmathprintnumber[precision=0]{\essb}$. Effective sample sizes
-from $20000$ steps; data from \texttt{tools/mcmc\_data.py}.}
+from runs of $2\cdot10^6$ steps; data from \texttt{tools/mcmc\_data.py}.}
 \label{mcmc:fig:rwm}
 \end{figure}
 
@@ -202,7 +201,13 @@ For $y$ with $y_{-j}=x_{-j}$,
 \]
 since
 $\pi(x_j,x_{-j})=\pi(x_j\cond x_{-j})\pi(x_{-j})$ and likewise for $y$.
-Apply \cref{mcmc:thm:mh}.
+The proposal has no density on $\R^d$ (it moves only $x_j$), so
+\cref{mcmc:thm:mh} does not apply literally, but its proof does, with
+$\dd y$ replaced by $\dd y_j$ on the fibre $\{y_{-j}=x_{-j}\}$. Directly:
+$\pi(x)\pi(y_j\cond x_{-j})=\pi(x_{-j})\pi(x_j\cond x_{-j})
+\pi(y_j\cond x_{-j})$ is symmetric in $(x_j,y_j)$, and integrating it
+over $\{x\in A,(y_j,x_{-j})\in B\}$ gives a quantity symmetric in $A$
+and $B$.
 \end{proof}
 
 Cycling through the blocks in a fixed order (\emph{systematic scan})
@@ -285,9 +290,11 @@ algorithm}, whose stationary law differs from $\pi$ by a bias of order
 $h$ (\cref{mcmc:exr:ula}). With the Metropolis--Hastings correction of
 \cref{mcmc:def:mh}, it is the \emph{Metropolis-adjusted Langevin
 algorithm} (MALA), exactly reversible with respect to $\pi$ by
-\cref{mcmc:thm:mh}. In high dimension MALA can take steps of order
-$d^{-1/3}$, against $d^{-1/2}$ for random walk Metropolis (a result of
-Roberts and Rosenthal, quoted): gradients buy speed.
+\cref{mcmc:thm:mh}. In high dimension MALA can use $h$ of order
+$d^{-1/3}$, that is moves of size $d^{-1/6}$ and about $d^{1/3}$ steps
+to cross the target, against moves of size $d^{-1/2}$ and about $d$
+steps for random walk Metropolis (a result of Roberts and Rosenthal,
+quoted): gradients buy speed.
 
 % =====================================================================
 \section{How good are the averages?}
@@ -339,11 +346,11 @@ truncated where they become noise.
 \begin{keyidea}[Practical rules]
 Run several chains from dispersed starting points; discard an initial
 \emph{burn-in}, during which the chains forget their start; compare the
-chains, through the potential scale reduction $\hat R$, the ratio of
-the total variance to the within-chain variance, which should be close
-to $1$; report the effective sample size, not the number of steps. None
-of these diagnostics can prove convergence: a chain trapped in one mode
-of a multimodal target looks perfectly stationary.
+chains, through the potential scale reduction $\hat R$, the square root of
+the ratio of the estimated total variance to the within-chain variance,
+which should be close to $1$; report the effective sample size, not the
+number of steps. None of these diagnostics can prove convergence: a chain
+trapped in one mode of a multimodal target looks perfectly stationary.
 \end{keyidea}
 
 % =====================================================================
@@ -354,7 +361,7 @@ of a multimodal target looks perfectly stationary.
 Hamiltonian Monte Carlo makes long, nearly deterministic moves that
 still leave $\pi$ invariant. Add a \emph{momentum} $p\in\R^d$,
 independent of $x$ and $\Normal(0,I)$, and consider the joint density
-$\tilde\pi(x,p)\propto e^{-H(x,p)}$ with the \emph{Hamiltonian}
+$\bar\pi(x,p)\propto e^{-H(x,p)}$ with the \emph{Hamiltonian}
 $H(x,p)=U(x)+\frac12\norm p^2$, $U=-\log\tilde\pi$. Hamilton's equations
 $\dot x=p$, $\dot p=-\nabla U(x)$ conserve $H$; their numerical
 integration by the \emph{leapfrog} scheme with step $h$,
@@ -367,7 +374,8 @@ an exact correction possible.
 
 \begin{lemma}[Leapfrog]
 \label{mcmc:lem:leapfrog}
-Let $\Psi$ be the composition of $L$ leapfrog steps and
+Let $U$ be of class $C^2$ ($\pi>0$ on $\R^d$), $\Psi$ the composition
+of $L$ leapfrog steps and
 $F(x,p)=(x,-p)$. Then $\Phi=F\circ\Psi$ is an involution,
 $\Phi\circ\Phi=\id$, and $\abs{\det D\Phi}=1$.
 \end{lemma}
@@ -397,20 +405,20 @@ $\pi$ invariant.
 \begin{proof}
 \emph{Step 1: the deterministic move.} On $z=(x,p)$, the kernel
 $K(z,\cdot)=\alpha(z)\delta_{\Phi(z)}+(1-\alpha(z))\delta_z$ with
-$\alpha(z)=\min(1,\tilde\pi(\Phi z)/\tilde\pi(z))$ is reversible with
-respect to $\tilde\pi$. Indeed, for Borel $A,B$, the moving part gives
-$\int\ind_A(z)\ind_B(\Phi z)\alpha(z)\tilde\pi(z)\dd z$, and
-$\alpha(z)\tilde\pi(z)=\min(\tilde\pi(z),\tilde\pi(\Phi z))$ is invariant
+$\alpha(z)=\min(1,\bar\pi(\Phi z)/\bar\pi(z))$ is reversible with
+respect to $\bar\pi$. Indeed, for Borel $A,B$, the moving part gives
+$\int\ind_A(z)\ind_B(\Phi z)\alpha(z)\bar\pi(z)\dd z$, and
+$\alpha(z)\bar\pi(z)=\min(\bar\pi(z),\bar\pi(\Phi z))$ is invariant
 under $z\mapsto\Phi z$. The change of variables $w=\Phi z$, with
 Jacobian $1$ and $\Phi(w)=z$ (\cref{mcmc:lem:leapfrog}), turns the
-integral into $\int\ind_A(\Phi w)\ind_B(w)\alpha(w)\tilde\pi(w)\dd w$,
+integral into $\int\ind_A(\Phi w)\ind_B(w)\alpha(w)\bar\pi(w)\dd w$,
 the same expression with $A$ and $B$ exchanged; the staying part is
 symmetric.
 
 \emph{Step 2: the momentum refresh.} Drawing a fresh $p$ is a Gibbs
-update of the block $p$ for $\tilde\pi$, which is $\pi\otimes
-\Normal(0,I)$; it leaves $\tilde\pi$ invariant. The composition leaves
-$\tilde\pi$ invariant, hence its $x$-marginal $\pi$. Since only $x^*$
+update of the block $p$ for $\bar\pi$, which is $\pi\otimes
+\Normal(0,I)$; it leaves $\bar\pi$ invariant. The composition leaves
+$\bar\pi$ invariant, hence its $x$-marginal $\pi$. Since only $x^*$
 is kept, the final momentum flip $F$ does not matter in practice.
 \end{proof}
 
@@ -433,14 +441,14 @@ whose samplers can be corrected by Langevin steps on the learned score
 \end{mlthread}
 
 \begin{sources}
-\textbf{Gamerman--Lopes.} Chapter~4 (Markov chains on general spaces),
-Chapter~5 (Gibbs sampling), Chapter~6 (Metropolis--Hastings),
-Chapter~7 (further topics: convergence diagnostics, Hamiltonian
-methods). \textbf{Rubinstein--Kroese.} Chapter~6 (Markov chain Monte
-Carlo). \textbf{Kroese--Chan.} Sections~7.4--7.6. \textbf{Murphy.}
-\emph{Advanced Topics}, Chapter~12 (MCMC: Metropolis--Hastings, Gibbs,
-HMC, Langevin, diagnostics). \textbf{Rosenthal.} \emph{A First Look at
-Stochastic Processes}, Sections~2.6 and~4.8.
+\textbf{Gamerman--Lopes.} Chapter~4 (Markov chains; Section~4.7 for
+continuous state spaces), Chapter~5 (Gibbs sampling; Section~5.4 for
+convergence diagnostics), Chapter~6 (Metropolis--Hastings).
+\textbf{Rubinstein--Kroese.} Chapter~6 (Markov chain Monte Carlo).
+\textbf{Kroese--Chan.} Sections~7.4--7.6. \textbf{Murphy.} \emph{Advanced
+Topics}, Chapter~12 (MCMC: Metropolis--Hastings, Gibbs, HMC, Langevin,
+diagnostics). \textbf{Rosenthal.} \emph{A First Look at Stochastic
+Processes}, Sections~2.6 and~4.8.
 \end{sources}
 
 \begin{chaptersummary}

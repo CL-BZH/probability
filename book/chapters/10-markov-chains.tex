@@ -209,9 +209,10 @@ $\sum_mP^m(y,y)=\infty$: $y$ is recurrent.
 
 The simple random walk on $\Z^d$ is recurrent for $d=1,2$ and transient
 for $d\ge3$ (Pólya's theorem; \cref{markov:exr:polya} for $d=1,2$): a
-drunk man finds his way home, a drunk bird may not. A finite irreducible
-chain is recurrent, since $\sum_y\E_xN_y=\infty$ forces some, hence
-every, state to be visited infinitely often. Much more is true: return
+drunk man finds his way home, a drunk bird may not (as Kakutani put
+it). A finite irreducible
+chain is recurrent: return times are finite almost surely
+(\cref{markov:lem:finite-return} below). Much more is true: return
 times have finite mean.
 
 \begin{lemma}[Return times of finite chains]
@@ -465,7 +466,7 @@ $P^r$ has positive entries.
   \addlegendentry{simple walk}
   \addplot[bookaccent, thick] table[x=n, y=lazy] {figures/markov-tv.dat};
   \addlegendentry{lazy walk}
-\nextgroupplot[xmode=log, xmin=10, xmax=3000, ymin=0, ymax=0.6,
+\nextgroupplot[xmode=log, xmin=10, xmax=3000, ymin=0, ymax=0.7,
     xlabel={$n$}, ylabel={fraction of time at $0$}]
   \addplot[bookaccent] table[x=n, y=a] {figures/markov-avg.dat};
   \addplot[bookexample] table[x=n, y=b] {figures/markov-avg.dat};
@@ -476,7 +477,8 @@ $P^r$ has positive entries.
 \caption{Random walks on the cycle of $10$ states, started at $0$, with
 the uniform stationary law. Left: the distance to equilibrium. The
 simple walk is periodic: it alternates between even and odd states, and
-its distance stays at $\pgfmathprintnumber[precision=2]{\tvperiodic}$;
+its distance tends to $\pgfmathprintnumber[precision=2]{\tvperiodic}$
+and stays there;
 the lazy walk is aperiodic and its distance decays geometrically (it is
 $\pgfmathprintnumber[sci,precision=1]{\tvlazy}$ at $n=120$). Right:
 three runs of the lazy walk; the fraction of time spent at $0$ tends to
@@ -559,9 +561,9 @@ expected return time to state $3$.
 
 \begin{exercise}[Random walks on graphs]
 \label{markov:exr:graph}
-Show that the simple random walk on a finite connected graph with $E$
-edges has the stationary law $\pi(x)=\deg(x)/(2E)$ and is reversible.
-On a chessboard, a king moves to one of its legal neighbouring squares
+Show that the simple random walk on a finite connected graph with edge set
+$E$ has the stationary law $\pi(x)=\deg(x)/(2\abs E)$ and is reversible. On
+a $5\times5$ board, a king moves to one of its legal neighbouring squares
 uniformly at random. Starting from a corner, how long does it take on
 average to come back?
 \end{exercise}
