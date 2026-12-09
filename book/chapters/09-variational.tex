@@ -1,19 +1,561 @@
-% Chapter 9: Maximum Entropy and Variational Inference (plan)
+% Chapter 9: Maximum Entropy and Variational Inference
 \chapter{Maximum Entropy and Variational Inference}
 \label{ch:variational}
 \chaptersubtitle{Exponential families and the evidence lower bound}
 
-\begin{chapterplan}
+\begin{chapterintro}
+Two optimisation problems over probability laws run through statistics
+and machine learning. The first chooses the least committal law
+compatible with some known averages: its answer is an exponential
+family, the form of the softmax, the Gaussian, the Poisson law and the
+Boltzmann distribution. The second approximates an intractable
+posterior by the closest law in a tractable family: its objective, the
+evidence lower bound, is behind the expectation--maximisation algorithm,
+mean-field approximations and variational autoencoders. Both rest on the
+same identity, which writes the Kullback--Leibler divergence as the gap
+in an inequality between an expectation and a log-partition function.
+
+You will learn:
 \begin{itemize}
-  \item Maximum entropy under moment constraints gives exponential families
-        (links with \emph{Advanced Calculus for Machine Learning}, Chapter~15,
-        and \emph{Differential Geometry}, Chapter~17).
-  \item The Donsker--Varadhan variational formula and the Gibbs variational
-        principle.
-  \item The evidence lower bound (ELBO); expectation--maximisation as
-        coordinate ascent.
-  \item Mean-field variational inference; the reparametrisation trick and
-        variational autoencoders.
-  \item Exercise: the information bottleneck.
+  \item the maximum entropy principle and exponential families, their
+        log-partition function, and maximum likelihood as moment
+        matching;
+  \item the Donsker--Varadhan and Gibbs variational formulas;
+  \item the evidence lower bound and the expectation--maximisation
+        algorithm, with Gaussian mixtures as the example;
+  \item mean-field variational inference, and why it underestimates
+        variances;
+  \item the reparametrisation trick and the objective of a variational
+        autoencoder.
 \end{itemize}
-\end{chapterplan}
+\prerequisites{\cref{ch:entropy}; Gaussian conditioning and the
+precision matrix (\cref{ch:gaussian}). Exponential families and the
+Fisher metric are also treated geometrically in \acml{Chapter~15} and
+\diffgeo{Chapter~17}.}
+\end{chapterintro}
+
+\input{figures/variational-em}%
+
+% =====================================================================
+\section{Maximum entropy and exponential families}
+\label{variational:sec:maxent}
+% =====================================================================
+
+Suppose all we know about a random variable $X$ on a finite set
+$\mathcal X$ is the average $\mu=\E[T(X)]$ of some statistics
+$T\colon\mathcal X\to\R^k$: the mean energy of a physical system, the
+average counts of features in a text. Among all laws with these
+averages, the maximum entropy principle picks the one with the largest
+entropy, the one that adds no information beyond the constraints.
+
+\begin{definition}[Exponential family]
+\label{variational:def:expfam}
+Let $\nu$ be a measure on a space $\mathcal X$ (counting measure on a
+countable set, or a density times Lebesgue measure on $\R^n$) and
+$T\colon\mathcal X\to\R^k$ measurable. For $\theta\in\R^k$, let
+$A(\theta)=\log\int e^{\theta\tp T(x)}\dd\nu(x)\in(-\infty,\infty]$, the
+\emph{log-partition function}, and $\Theta=\{\theta:A(\theta)<\infty\}$.
+The \emph{exponential family} with sufficient statistic $T$ and base
+measure $\nu$ is the set of laws with densities
+\[
+  p_\theta(x)=\exp\bigl(\theta\tp T(x)-A(\theta)\bigr),\qquad
+  \theta\in\Theta,
+\]
+with respect to $\nu$; $\theta$ is the \emph{natural parameter}.
+\end{definition}
+
+\begin{example}[Familiar exponential families]
+\label{variational:ex:families}
+\leavevmode
+\begin{itemize}
+  \item Categorical laws on $\{1,\dots,c\}$: $T(x)=e_x$, $\nu$ counting
+        measure, $p_\theta(x)=e^{\theta_x}/\sum_je^{\theta_j}$, the
+        \emph{softmax} of $\theta$; the Bernoulli law is $c=2$.
+  \item Gaussian laws on $\R$: $T(x)=(x,x^2)$, $\nu$ Lebesgue measure,
+        $\theta=(\mu/\sigma^2,-1/(2\sigma^2))$, $\Theta=\R\times
+        (-\infty,0)$.
+  \item Poisson laws on $\N$: $T(x)=x$, $\nu(\{x\})=1/x!$,
+        $p_\theta(x)=e^{\theta x}e^{-e^\theta}/x!$, of mean $e^\theta$.
+  \item Exponential laws on $(0,\infty)$: $T(x)=x$, $\Theta=(-\infty,0)$.
+\end{itemize}
+\end{example}
+
+\begin{theorem}[Maximum entropy]
+\label{variational:thm:maxent}
+Let $\theta\in\Theta$ and $\mu=\E_{p_\theta}[T]$ (assumed finite). For
+every law $p$ with a density with respect to $\nu$ such that
+$\E_p[T]=\mu$, the entropy relative to $\nu$,
+$H_\nu(p)=-\int p\log p\dd\nu$, satisfies $H_\nu(p)\le H_\nu(p_\theta)$,
+with equality if and only if $p=p_\theta$.
+\end{theorem}
+
+\begin{proof}
+Since $\log p_\theta=\theta\tp T-A(\theta)$,
+\[
+  \KL p{p_\theta}=\int p\log p\dd\nu-\int p\,(\theta\tp T-A(\theta))
+  \dd\nu=-H_\nu(p)-\theta\tp\mu+A(\theta).
+\]
+The same computation with $p=p_\theta$ gives
+$0=-H_\nu(p_\theta)-\theta\tp\mu+A(\theta)$. Subtracting,
+$\KL p{p_\theta}=H_\nu(p_\theta)-H_\nu(p)$, and Gibbs' inequality
+(\cref{entropy:thm:gibbs}) concludes.
+\end{proof}
+
+With $T(x)=(x,xx\tp)$ on $\R^n$ this is \cref{entropy:thm:max-gaussian}
+again; on a finite set with no constraint ($T=0$) it says that the
+uniform law has the largest entropy. Exponential families are therefore
+the canonical models of ``what we know is these averages''.
+
+\begin{proposition}[The log-partition function]
+\label{variational:prop:log-partition}
+On the interior of $\Theta$, $A$ is convex and infinitely
+differentiable, with
+\[
+  \nabla A(\theta)=\E_\theta[T(X)],\qquad
+  \nabla^2A(\theta)=\Cov_\theta(T(X)).
+\]
+\end{proposition}
+
+\begin{proof}
+For a finite set $\mathcal X$, differentiate
+$e^{A(\theta)}=\sum_xe^{\theta\tp T(x)}\nu(\{x\})$: $\nabla A\,e^A=
+\sum_xT(x)e^{\theta\tp T(x)}\nu(\{x\})$, so $\nabla A=\E_\theta T$;
+differentiating again gives $\nabla^2A=\E_\theta[TT\tp]-\nabla A\nabla
+A\tp=\Cov_\theta T$, which is positive semidefinite
+(\cref{vectors:thm:covariance}), so $A$ is convex. In general the same
+computation holds after differentiating under the integral sign, which
+is allowed in the interior of $\Theta$ because there $e^{\theta\tp T}$
+is dominated, near each $\theta$, by an integrable function
+(\acml{Chapter~15} gives the details).
+\end{proof}
+
+\begin{corollary}[Maximum likelihood is moment matching]
+\label{variational:cor:mle}
+Let $x_1,\dots,x_n$ be data and $\bar T=\frac1n\sum_iT(x_i)$. The
+average log-likelihood $\ell(\theta)=\frac1n\sum_i\log p_\theta(x_i)$ is
+concave on the interior of $\Theta$, and $\theta$ in the interior
+maximises it if and only if $\E_\theta T=\bar T$.
+\end{corollary}
+
+\begin{proof}
+$\frac1n\sum_i\log p_\theta(x_i)=\theta\tp\bar T-A(\theta)$, concave by
+\cref{variational:prop:log-partition}, with gradient $\bar T-\nabla
+A(\theta)=\bar T-\E_\theta T$. A concave differentiable function is
+maximal exactly where its gradient vanishes.
+\end{proof}
+
+The Hessian $\nabla^2A(\theta)=\Cov_\theta T$ is the Fisher information
+of the family; as a Riemannian metric on $\Theta$ it is the Fisher
+metric, and following its gradient is the natural gradient method of
+\acml{Chapter~15} and \diffgeo{Chapter~17}.
+
+% =====================================================================
+\section{Variational formulas}
+\label{variational:sec:dv}
+% =====================================================================
+
+The identity in the proof of \cref{variational:thm:maxent} has a general
+form: the divergence is the gap between a linear functional and a
+log-partition function.
+
+\begin{theorem}[Donsker--Varadhan and Gibbs]
+\label{variational:thm:dv}
+Let $P,Q$ be probability measures on the same space.
+\begin{enumerate}
+  \item For every measurable $g$ with $\E_Q[e^g]<\infty$ and $\E_P[g]$
+        defined,
+        $\E_P[g]-\log\E_Q[e^g]\le\KL PQ$, and if $\KL PQ<\infty$ there
+        is equality for $g=\log\frac{\dd P}{\dd Q}$:
+        \[
+          \KL PQ=\sup_g\bigl(\E_P[g]-\log\E_Q[e^g]\bigr).
+        \]
+  \item Dually, for $g$ bounded,
+        $\log\E_Q[e^g]=\sup_P\bigl(\E_P[g]-\KL PQ\bigr)$, the supremum
+        being attained at the \emph{tilted} law
+        $Q_g=e^gQ/\E_Q[e^g]$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Let $Q_g$ be the probability with density $e^g/\E_Q[e^g]$ with respect
+to $Q$. If $\KL PQ=\infty$ there is nothing to prove in (i). Otherwise
+$P$ has a density $L$ with respect to $Q$, and with respect to $Q_g$ it
+has the density $L\E_Q[e^g]e^{-g}$, so
+\[
+  \KL P{Q_g}=\E_P\bigl[\log L+\log\E_Q[e^g]-g\bigr]=\KL PQ+\log\E_Q[e^g]
+  -\E_P[g].
+\]
+Since $\KL P{Q_g}\ge0$, this is (i), with equality exactly when
+$P=Q_g$, which holds for $g=\log L$. The same identity, read as
+$\E_P[g]-\KL PQ=\log\E_Q[e^g]-\KL P{Q_g}$, gives (ii).
+\end{proof}
+
+\begin{mlthread}[Estimating divergences and mutual information]
+Part (i) gives lower bounds on $\KL PQ$ that need only samples of $P$
+and $Q$: maximise $\frac1n\sum_ig(x_i)-\log\frac1m\sum_je^{g(y_j)}$ over
+a neural network $g$, with $x_i\sim P$ and $y_j\sim Q$. With $P$ the
+joint law of $(X,Y)$ and $Q$ the product of its marginals (obtained by
+shuffling the pairs), this estimates the mutual information, the basis
+of contrastive representation learning objectives
+(\cref{variational:exr:mine}). Part (ii), the \emph{Gibbs variational
+principle}, is the free energy of statistical physics: the log-partition
+function is the best trade-off between energy and entropy, and the
+optimal law is the Boltzmann law. It also gives the PAC-Bayes bounds
+mentioned in \cref{ch:generalisation}.
+\end{mlthread}
+
+% =====================================================================
+\section{The evidence lower bound}
+\label{variational:sec:elbo}
+% =====================================================================
+
+A \emph{latent variable model} explains an observation $x$ through an
+unobserved $z$: a prior density $p(z)$ and a likelihood $p(x\cond z)$
+give the joint density $p(x,z)$, the \emph{evidence}
+$p(x)=\int p(x,z)\dd z$, and the posterior $p(z\cond x)=p(x,z)/p(x)$
+(\cref{vectors:sec:conditional}). The evidence is the likelihood of the
+model, and computing it is an integral over all latent configurations,
+usually intractable. A lower bound is tractable.
+
+\begin{theorem}[Evidence lower bound]
+\label{variational:thm:elbo}
+Fix $x$ with $0<p(x)<\infty$. For every probability density $q$ on the
+latent space with $\E_q\abs{\log p(x,Z)-\log q(Z)}<\infty$, $Z\sim q$,
+\[
+  \log p(x)=\underbrace{\E_q\bigl[\log p(x,Z)-\log q(Z)\bigr]}
+  _{\mathrm{ELBO}(q)}+\KL q{p(\cdot\cond x)} .
+\]
+Hence $\mathrm{ELBO}(q)\le\log p(x)$, with equality if and only if $q$
+is the posterior.
+\end{theorem}
+
+\begin{proof}
+$\log p(x,z)-\log q(z)=\log p(x)+\log p(z\cond x)-\log q(z)$ wherever
+$q(z)>0$; take the expectation under $q$, and use
+$\E_q[\log q(Z)-\log p(Z\cond x)]=\KL q{p(\cdot\cond x)}$. The divergence
+is non-negative and vanishes only for $q=p(\cdot\cond x)$.
+\end{proof}
+
+Maximising the ELBO over a family of $q$ does two things at once: it
+tightens a lower bound on the evidence, and it brings $q$ closer to the
+posterior in the reverse divergence $\KL q{p(\cdot\cond x)}$, with the
+mode-seeking behaviour of \cref{entropy:fig:kl}. Written as
+$\mathrm{ELBO}(q)=\E_q\log p(x\cond Z)-\KL q{p}$, it rewards
+explaining the data and penalises straying from the prior.
+
+\paragraph{Expectation--maximisation.} If the model has parameters,
+$p_\theta(x,z)$, the ELBO is a function $F(q,\theta)$ of both, and
+maximum likelihood $\max_\theta\log p_\theta(x)$ can be done by
+maximising $F$ alternately in $q$ and in $\theta$.
+
+\begin{theorem}[EM increases the likelihood]
+\label{variational:thm:em}
+Given $\theta_t$, let $q_t=p_{\theta_t}(\cdot\cond x)$ (E-step) and let
+$\theta_{t+1}$ maximise $\theta\mapsto\E_{q_t}[\log p_\theta(x,Z)]$
+(M-step). Then $\log p_{\theta_{t+1}}(x)\ge\log p_{\theta_t}(x)$.
+\end{theorem}
+
+\begin{proof}
+$F(q,\theta)=\E_q[\log p_\theta(x,Z)]+h(q)$, where the entropy term
+$h(q)=-\E_q\log q$ does not depend on $\theta$. By
+\cref{variational:thm:elbo},
+$\log p_{\theta_t}(x)=F(q_t,\theta_t)\le F(q_t,\theta_{t+1})\le\log
+p_{\theta_{t+1}}(x)$: the equality because $q_t$ is the posterior for
+$\theta_t$, the first inequality by the M-step, the second because the
+ELBO is a lower bound.
+\end{proof}
+
+\begin{example}[Gaussian mixtures]
+\label{variational:ex:gmm}
+A mixture of $c$ Gaussians on $\R$ has the latent class $Z\in\{1,\dots,
+c\}$ with $\Prob(Z=k)=\pi_k$, and $X\mid Z=k\sim\Normal(m_k,s_k^2)$. For
+$n$ independent observations with independent latent classes, the
+E-step computes the \emph{responsibilities}
+$r_{ik}=\Prob_{\theta_t}(Z_i=k\cond x_i)\propto\pi_k\varphi(x_i;m_k,
+s_k^2)$ (Bayes' formula), and the M-step gives weighted versions of the
+usual estimates:
+\[
+  \pi_k=\frac{n_k}n,\qquad m_k=\frac1{n_k}\sum_ir_{ik}x_i,\qquad
+  s_k^2=\frac1{n_k}\sum_ir_{ik}(x_i-m_k)^2,\qquad n_k=\sum_ir_{ik}
+\]
+(\cref{variational:exr:em-gmm}). \Cref{variational:fig:em} shows the
+algorithm at work, including its typical weakness: the likelihood never
+decreases, but it can stall near a saddle point before escaping.
+\end{example}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1, horizontal sep=1.3cm},
+    width=6.4cm, height=5cm, tick label style={font=\scriptsize},
+    label style={font=\small}, legend style={font=\scriptsize,
+    draw=none, fill=none}]
+\nextgroupplot[xmin=0, xmax=40, xlabel={iteration},
+    ylabel={average log-likelihood}]
+  \addplot[bookaccent, thick, mark=*, mark size=0.9pt] table[x=it, y=ll]
+    {figures/variational-em.dat};
+\nextgroupplot[xmin=-4, xmax=5, ymin=0, xlabel={$x$},
+    legend pos=north west]
+  \addplot[black, thick, dashed] table[x=x, y=true]
+    {figures/variational-dens.dat};
+  \addlegendentry{true}
+  \addplot[bookexample, thick] table[x=x, y=d1]
+    {figures/variational-dens.dat};
+  \addlegendentry{$t=1$}
+  \addplot[bookdef, thick] table[x=x, y=d25]
+    {figures/variational-dens.dat};
+  \addlegendentry{$t=25$}
+  \addplot[bookpitfall, thick] table[x=x, y=d40]
+    {figures/variational-dens.dat};
+  \addlegendentry{$t=40$}
+\end{groupplot}
+\end{tikzpicture}
+\caption{EM for a mixture of two Gaussians, on $300$ points from
+$0.4\,\Normal(-1.5,0.5^2)+0.6\,\Normal(1.5,0.8^2)$, started from two
+nearly identical wide components. Left: the average log-likelihood
+increases at every step (\cref{variational:thm:em}), from
+$\pgfmathprintnumber[precision=3]{\emllfirst}$ to
+$\pgfmathprintnumber[precision=3]{\emlllast}$, after a long plateau
+where the two components are almost symmetric. Right: the fitted
+densities. At $t=40$ the weights are
+$\pgfmathprintnumber[precision=2]{\emwa}$ and
+$\pgfmathprintnumber[precision=2]{\emwb}$, the means
+$\pgfmathprintnumber[precision=2]{\emma}$ and
+$\pgfmathprintnumber[precision=2]{\emmb}$, the standard deviations
+$\pgfmathprintnumber[precision=2]{\emsa}$ and
+$\pgfmathprintnumber[precision=2]{\emsb}$. Data from
+\texttt{tools/variational\_data.py}.}
+\label{variational:fig:em}
+\end{figure}
+
+% =====================================================================
+\section{Mean-field variational inference}
+\label{variational:sec:meanfield}
+% =====================================================================
+
+When the exact posterior is out of reach, one maximises the ELBO over a
+tractable family. The simplest one makes the latent coordinates
+independent: $q(z)=\prod_jq_j(z_j)$, the \emph{mean-field} family. The
+ELBO can then be maximised one factor at a time, in closed form.
+
+\begin{theorem}[Coordinate ascent]
+\label{variational:thm:cavi}
+Fix all factors except $q_j$, and let
+$\tilde q_j(z_j)\propto\exp\bigl(\E_{-j}[\log p(x,Z)]\bigr)$, where
+$\E_{-j}$ integrates over $Z_i\sim q_i$, $i\ne j$, with $z_j$ fixed
+(assuming the integrals and the normalising constant are finite). Then
+$\mathrm{ELBO}=-\KL{q_j}{\tilde q_j}+C$, with $C$ independent of $q_j$,
+so the best $q_j$ is $\tilde q_j$.
+\end{theorem}
+
+\begin{proof}
+Write $\log q(z)=\log q_j(z_j)+\sum_{i\ne j}\log q_i(z_i)$. By Fubini,
+\[
+  \mathrm{ELBO}(q)=\E_{q_j}\bigl[\E_{-j}[\log p(x,Z)]-\log q_j(Z_j)
+  \bigr]-\sum_{i\ne j}\E_{q_i}\log q_i(Z_i),
+\]
+and $\E_{-j}[\log p(x,Z)]=\log\tilde q_j(Z_j)+\log c$, with $c$ the
+normalising constant. So the first term is $-\KL{q_j}{\tilde q_j}+\log
+c$, and the last sum does not involve $q_j$.
+\end{proof}
+
+\begin{example}[Mean field on a correlated Gaussian]
+\label{variational:ex:meanfield}
+Let the posterior be $\Normal(m,\Sigma)$ in $\R^2$, with precision
+$\Lambda=\Sigma^{-1}$. Then $\log p(z)=-\frac12(z-m)\tp\Lambda(z-m)+
+\mathrm{const}$, and \cref{variational:thm:cavi} gives
+$\tilde q_1(z_1)\propto\exp(-\frac12\Lambda_{11}z_1^2+z_1(\dots))$: a
+Gaussian with variance $1/\Lambda_{11}$, whatever $q_2$; at the fixed
+point the means are exact (\cref{variational:exr:meanfield}). With unit
+variances and correlation $\rho$, $1/\Lambda_{11}=1-\rho^2$: the
+mean-field marginal variance is the \emph{conditional} variance of
+\cref{gaussian:ex:bivariate}, smaller than the true marginal variance
+$1$. Mean field is overconfident (\cref{variational:fig:meanfield}).
+\end{example}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=7cm, height=7cm, axis equal image, xmin=-3, xmax=3,
+    ymin=-3, ymax=3, xlabel={$z_1$}, ylabel={$z_2$},
+    tick label style={font=\scriptsize}, label style={font=\small}]
+  \pgfplotsinvokeforeach{1,2}{
+    \addplot[bookaccent, thick, domain=0:360, samples=120]
+      ({#1*cos(x)}, {#1*(0.8*cos(x)+0.6*sin(x))});
+    \addplot[bookpitfall, thick, dashed, domain=0:360, samples=120]
+      ({#1*0.6*cos(x)}, {#1*0.6*sin(x)});
+  }
+\end{axis}
+\end{tikzpicture}
+\caption{A Gaussian posterior with unit variances and correlation
+$\rho=0.8$ (blue, ellipses of one and two standard deviations) and its
+mean-field approximation (red, dashed): a product of Gaussians with
+variances $1-\rho^2=0.36$. The approximation sits inside the posterior,
+in the direction of least spread, and underestimates the marginal
+standard deviations by a factor $0.6$; minimising the reverse divergence
+penalises mass where the posterior has little.}
+\label{variational:fig:meanfield}
+\end{figure}
+
+% =====================================================================
+\section{Reparametrisation and variational autoencoders}
+\label{variational:sec:vae}
+% =====================================================================
+
+Beyond conjugate models, the ELBO is maximised by stochastic gradients
+over a parametrised family $q_\phi$. The gradient of an expectation
+whose law depends on $\phi$ is the difficulty, and there are two ways
+around it.
+
+\begin{proposition}[Two gradient estimators]
+\label{variational:prop:reparam}
+Let $q_\phi$ be a family of densities and $f$ a function.
+\begin{enumerate}
+  \item \emph{Score function.} Under conditions allowing
+        differentiation under the integral,
+        $\nabla_\phi\E_{q_\phi}[f(Z)]=\E_{q_\phi}\bigl[f(Z)\nabla_\phi\log
+        q_\phi(Z)\bigr]$.
+  \item \emph{Reparametrisation.} If $Z=g_\phi(\eps)$ with $\eps$ of a
+        fixed law, $g$ and $f$ differentiable and the derivatives
+        dominated by an integrable function, then
+        $\nabla_\phi\E[f(g_\phi(\eps))]=\E\bigl[\nabla_\phi
+        f(g_\phi(\eps))\bigr]$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) $\nabla_\phi\int fq_\phi=\int f\nabla_\phi q_\phi=\int fq_\phi
+\nabla_\phi\log q_\phi$. (ii) The law of $\eps$ does not depend on
+$\phi$, so this is differentiation under the integral
+(\measure{Theorem~6.21}).
+\end{proof}
+
+Both estimators are unbiased when the expectation is replaced by an
+average over samples. The score function estimator works for any $f$,
+even discrete or non-differentiable, but its variance is often large;
+the reparametrised one uses the derivative of $f$ and is usually far
+more accurate (\cref{variational:exr:reparam}). For a Gaussian
+$q_\phi=\Normal(\mu,\diag\sigma^2)$, $g_\phi(\eps)=\mu+\sigma\odot\eps$
+with $\eps\sim\Normal(0,I)$.
+
+\begin{mlthread}[Variational autoencoders]
+A variational autoencoder has a decoder $p_\theta(x\cond z)$, a neural
+network giving the law of an image $x$ given a latent code
+$z\sim\Normal(0,I)$, and an encoder $q_\phi(z\cond x)=
+\Normal(\mu_\phi(x),\diag\sigma_\phi(x)^2)$ that amortises inference:
+one network outputs an approximate posterior for every $x$. Both are
+trained by maximising the average over the data of
+\[
+  \E_{q_\phi(z\cond x)}\bigl[\log p_\theta(x\cond z)\bigr]
+  -\KL{q_\phi(\cdot\cond x)}{\Normal(0,I)} ,
+\]
+the ELBO of \cref{variational:thm:elbo}. The first term, a
+reconstruction error, is estimated with the reparametrisation trick; the
+second has the closed form
+$\frac12\sum_j(\sigma_j^2+\mu_j^2-1-\log\sigma_j^2)$
+(\cref{variational:exr:vae-kl}, a case of \cref{entropy:ex:gaussians}).
+Diffusion models (\cref{ch:diffusion}) can be read as a VAE with many
+latent layers and a fixed encoder.
+\end{mlthread}
+
+\begin{sources}
+\textbf{Cover--Thomas.} Chapter~12 (maximum entropy, exponential
+families). \textbf{Murphy.} \emph{Advanced Topics}, Chapter~2
+(exponential families), Chapter~6 (EM, Section~6.5), Chapter~10
+(variational inference: ELBO, coordinate ascent, mean field, the
+reparametrisation trick), Chapter~21 (variational autoencoders).
+\textbf{Boucheron--Lugosi--Massart.} Section~4.9 (the Donsker--Varadhan
+and Gibbs variational formulas). \textbf{Kroese--Chan.} Section~6.6
+(the EM algorithm).
+\end{sources}
+
+\begin{chaptersummary}
+\begin{itemize}
+  \item Under constraints $\E T=\mu$, the maximum entropy law is
+        $p_\theta\propto e^{\theta\tp T}$, an exponential family; its
+        log-partition $A$ is convex with $\nabla A=\E_\theta T$ and
+        $\nabla^2A=\Cov_\theta T$, and maximum likelihood matches the
+        moments of $T$.
+  \item Donsker--Varadhan: $\KL PQ=\sup_g(\E_Pg-\log\E_Qe^g)$; Gibbs:
+        $\log\E_Qe^g=\sup_P(\E_Pg-\KL PQ)$, attained at the tilted law.
+  \item $\log p(x)=\mathrm{ELBO}(q)+\KL q{p(\cdot\cond x)}$; EM
+        alternates the exact posterior and a maximisation, and never
+        decreases the likelihood.
+  \item Mean field updates
+        $q_j\propto\exp\E_{-j}\log p(x,Z)$; on a Gaussian it gives the
+        conditional variances, an underestimate.
+  \item Gradients of expectations: the score function estimator and the
+        reparametrisation trick; the VAE objective is a reparametrised
+        ELBO.
+\end{itemize}
+\end{chaptersummary}
+
+\section*{Exercises}
+
+\begin{exercise}[Maximum entropy on the integers]
+\label{variational:exr:geometric}
+Find the law on $\N=\{0,1,2,\dots\}$ with mean $\mu>0$ of maximal
+entropy (with $\nu$ the counting measure). Which law do you get with the
+base measure $\nu(\{x\})=1/x!$?
+\end{exercise}
+
+\begin{exercise}[Moment matching for Gaussians]
+\label{variational:exr:gaussian-mle}
+Using \cref{variational:cor:mle} with $T(x)=(x,x^2)$, show that the
+maximum likelihood estimates of a Gaussian on $\R$ are the sample mean
+and the sample variance with denominator $n$.
+\end{exercise}
+
+\begin{exercise}[A lower bound on mutual information]
+\label{variational:exr:mine}
+Show that for random vectors $X,Y$ and any bounded measurable $g$,
+\[
+  I(X;Y)\ge\E\bigl[g(X,Y)\bigr]-\log\E\bigl[e^{g(X',Y)}\bigr],
+\]
+where $X'$ is an independent copy of $X$, independent of $Y$. What is
+the optimal $g$?
+\end{exercise}
+
+\begin{exercise}[EM for Gaussian mixtures]
+\label{variational:exr:em-gmm}
+Derive the E-step and the M-step of \cref{variational:ex:gmm}.
+\hint{The M-step maximises $\sum_i\sum_kr_{ik}\bigl(\log\pi_k+\log
+\varphi(x_i;m_k,s_k^2)\bigr)$ under $\sum_k\pi_k=1$.}
+\end{exercise}
+
+\begin{exercise}[Mean field on a Gaussian, continued]
+\label{variational:exr:meanfield}
+In \cref{variational:ex:meanfield}, show that the coordinate updates of
+the means are $\mu_1\leftarrow m_1-\Lambda_{12}(\mu_2-m_2)/\Lambda_{11}$
+and symmetrically, that their only fixed point is $\mu=m$, and that the
+iteration converges when $\abs\rho<1$. Then show that minimising the
+\emph{forward} divergence $\KL p{q_1\otimes q_2}$ over products of
+Gaussians gives the true marginals instead.
+\end{exercise}
+
+\begin{exercise}[Comparing the gradient estimators]
+\label{variational:exr:reparam}
+Let $q_\mu=\Normal(\mu,1)$ and $f(z)=z^2$, so that
+$\frac{\dd}{\dd\mu}\E f(Z)=2\mu$. Compute the variance of the
+single-sample score function estimator $f(Z)(Z-\mu)$ and of the
+reparametrised estimator $2(\mu+\eps)$, and compare them at $\mu=0$ and
+for large $\mu$.
+\end{exercise}
+
+\begin{exercise}[The divergence term of a VAE]
+\label{variational:exr:vae-kl}
+Show that
+$\KL{\Normal(\mu,\diag\sigma^2)}{\Normal(0,I)}=\frac12\sum_j(\sigma_j^2+
+\mu_j^2-1-\log\sigma_j^2)$.
+\end{exercise}
+
+\begin{exercise}[The information bottleneck]
+\label{variational:exr:bottleneck}
+Let $Y\to X\to T$ be a Markov chain: a label $Y$, an input $X$, and a
+representation $T$ computed from $X$ with extra randomness independent
+of $Y$. Show that $I(T;Y)\le I(T;X)$ and $I(T;Y)\le I(X;Y)$, and that the
+objective $I(T;X)-\beta I(T;Y)$, minimised over representations, has
+value $0$ at a constant $T$ and $H(X)-\beta I(X;Y)$ at $T=X$ (for
+discrete variables with finite entropy). For which $\beta$ is keeping
+everything better than keeping nothing?
+\end{exercise}

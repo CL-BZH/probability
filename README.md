@@ -51,7 +51,7 @@ The PDFs are rebuilt by GitHub Actions on every push to `main`:
 | 7 | Uniform Bounds and Generalisation | drafted | Shalev-Shwartz–Ben-David 4–6, 26; Mohri et al. 3 |
 | | **III. Information** | | |
 | 8 | Entropy and Divergence | drafted | Cover–Thomas 2, 8, 11 |
-| 9 | Maximum Entropy and Variational Inference | planned | Cover–Thomas 12, Murphy (*Advanced Topics*) 10 |
+| 9 | Maximum Entropy and Variational Inference | drafted | Cover–Thomas 12, Murphy (*Advanced Topics*) 10 |
 | | **IV. Markov Chains and Monte Carlo** | | |
 | 10 | Markov Chains | planned | Levin–Peres 1–2, Grimmett–Stirzaker 6 |
 | 11 | Mixing Times | planned | Levin–Peres 4–5, 12–13 |

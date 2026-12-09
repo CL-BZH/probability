@@ -1,0 +1,124 @@
+% Solutions to the exercises of Chapter 9: Maximum Entropy and Variational
+% Inference
+\solchapter{ch:variational}{Maximum Entropy and Variational Inference}
+
+% ---------------------------------------------------------------------
+\solution{variational:exr:geometric}
+With $T(x)=x$ and the counting measure, the exponential family is
+$p_\theta(x)\propto e^{\theta x}=r^x$ with $r=e^\theta$, defined for
+$r<1$: the geometric laws $p(x)=(1-r)r^x$, of mean $r/(1-r)$. Taking
+$r=\mu/(1+\mu)$ gives mean $\mu$, and by
+Theorem~\ref*{book-variational:thm:maxent} this geometric law has the
+largest entropy among all laws on $\N$ with mean $\mu$. With
+$\nu(\{x\})=1/x!$, $p_\theta(x)\propto e^{\theta x}/x!$ is the Poisson
+law of mean $e^\theta$, so the Poisson law of mean $\mu$ maximises the
+entropy relative to $\nu$, $-\sum_xp(x)\log(p(x)x!)$. The base measure
+is part of the modelling: it says what ``uniform'' means.
+
+% ---------------------------------------------------------------------
+\solution{variational:exr:gaussian-mle}
+For the Gaussian family with $T(x)=(x,x^2)$,
+$\E_\theta T=(m,m^2+s^2)$. By Corollary~\ref*{book-variational:cor:mle},
+the maximum likelihood estimate solves $m=\frac1n\sum_ix_i=\bar x$ and
+$m^2+s^2=\frac1n\sum_ix_i^2$, that is $s^2=\frac1n\sum_ix_i^2-\bar x^2
+=\frac1n\sum_i(x_i-\bar x)^2$. The corresponding natural parameter is in
+the interior of $\Theta$ as soon as the data are not all equal
+($s^2>0$). The estimator of $s^2$ is biased, by the factor $(n-1)/n$
+(Exercise~\ref*{book-vectors:exr:quadratic}).
+
+% ---------------------------------------------------------------------
+\solution{variational:exr:mine}
+Let $P$ be the law of $(X,Y)$ and $Q=\Prob_X\otimes\Prob_Y$, which is
+the law of $(X',Y)$. Then $I(X;Y)=\KL PQ$ by definition, and
+Theorem~\ref*{book-variational:thm:dv}(i) with the bounded function $g$
+gives the inequality. Equality holds for
+$g=\log\frac{\dd P}{\dd Q}$, the pointwise mutual information
+$\log\frac{p(x,y)}{p(x)p(y)}$ for densities, up to an additive constant,
+which cancels in the bound. In practice $g$ is a neural network trained
+to tell true pairs $(x_i,y_i)$ from shuffled ones.
+
+% ---------------------------------------------------------------------
+\solution{variational:exr:em-gmm}
+\emph{E-step.} The pairs $(X_i,Z_i)$ are independent, so the posterior
+of $(Z_1,\dots,Z_n)$ given the data is the product of the posteriors of
+the $Z_i$ given $x_i$, which by Bayes' formula are
+$r_{ik}=\pi_k\varphi(x_i;m_k,s_k^2)/\sum_l\pi_l\varphi(x_i;m_l,s_l^2)$
+(current parameters).
+
+\emph{M-step.} The expected complete log-likelihood is
+$\sum_i\sum_kr_{ik}\bigl(\log\pi_k-\frac12\log(2\pi s_k^2)-
+\frac{(x_i-m_k)^2}{2s_k^2}\bigr)$. The terms in $\pi$ form
+$\sum_kn_k\log\pi_k$, maximised under $\sum_k\pi_k=1$ by
+$\pi_k=n_k/n$ (this is Gibbs' inequality for the mass functions
+$(n_k/n)$ and $(\pi_k)$). For each $k$, the terms in $(m_k,s_k^2)$ are a
+weighted Gaussian log-likelihood; setting the derivatives to zero gives
+$\sum_ir_{ik}(x_i-m_k)=0$ and
+$-\frac{n_k}{2s_k^2}+\frac{\sum_ir_{ik}(x_i-m_k)^2}{2s_k^4}=0$, the
+stated formulas, and these stationary points are maxima (the function
+tends to $-\infty$ at the boundary). EM is thus ``fit each component to
+the points, weighted by how much they belong to it''.
+
+% ---------------------------------------------------------------------
+\solution{variational:exr:meanfield}
+\emph{Updates.} Up to a constant,
+$\log p(z)=-\frac12\bigl(\Lambda_{11}(z_1-m_1)^2+2\Lambda_{12}(z_1-m_1)
+(z_2-m_2)+\Lambda_{22}(z_2-m_2)^2\bigr)$. Taking the expectation over
+$z_2\sim q_2$, of mean $\mu_2$, and completing the square in $z_1$,
+$\E_{-1}\log p=-\frac{\Lambda_{11}}2\bigl(z_1-m_1+\frac{\Lambda_{12}}
+{\Lambda_{11}}(\mu_2-m_2)\bigr)^2+\mathrm{const}$, so
+$q_1=\Normal\bigl(m_1-\frac{\Lambda_{12}}{\Lambda_{11}}(\mu_2-m_2),
+\frac1{\Lambda_{11}}\bigr)$.
+
+\emph{Convergence.} With $e=\mu-m$, a full sweep maps $e_1$ to
+$\frac{\Lambda_{12}^2}{\Lambda_{11}\Lambda_{22}}e_1=\rho^2e_1$ (for a
+$2\times2$ covariance, $\Lambda$ is proportional to
+$\bigl(\begin{smallmatrix}\Sigma_{22}&-\Sigma_{12}\\-\Sigma_{12}&
+\Sigma_{11}\end{smallmatrix}\bigr)$, so the ratio is
+$\Sigma_{12}^2/(\Sigma_{11}\Sigma_{22})=\rho^2$). For $\abs\rho<1$ the
+error tends to $0$ geometrically, and $\mu=m$ is the only fixed point.
+
+\emph{Forward divergence.} For $q=q_1\otimes q_2$,
+$\KL pq=-h(p)-\E_p\log q_1(Z_1)-\E_p\log q_2(Z_2)$, and each term
+$-\E_p\log q_j(Z_j)=h(p_j)+\KL{p_j}{q_j}$ only involves the marginal
+$p_j$. It is minimised by $q_j=p_j$, the true marginal
+$\Normal(m_j,\Sigma_{jj})$. The forward divergence covers the mass, the
+reverse one shrinks inside it.
+
+% ---------------------------------------------------------------------
+\solution{variational:exr:reparam}
+Write $Z=\mu+\eps$. The score is $\frac{\dd}{\dd\mu}\log q_\mu(Z)=
+Z-\mu=\eps$, so the score function estimator is $(\mu+\eps)^2\eps$. Its
+mean is $\E[(\mu^2+2\mu\eps+\eps^2)\eps]=2\mu$, and with
+$\E\eps^2=1$, $\E\eps^4=3$, $\E\eps^6=15$,
+\[
+  \E\bigl[(\mu+\eps)^4\eps^2\bigr]=\mu^4+6\mu^2\cdot3+15,\qquad
+  \Var=\mu^4+14\mu^2+15 .
+\]
+The reparametrised estimator $2(\mu+\eps)$ has mean $2\mu$ and variance
+$4$. At $\mu=0$ the score estimator is about $4$ times more variable;
+for large $\mu$ its variance grows like $\mu^4$, while the other stays
+at $4$. The score function estimator multiplies the noisy score by the
+size of $f$, the reparametrised one uses the slope of $f$.
+
+% ---------------------------------------------------------------------
+\solution{variational:exr:vae-kl}
+Apply Example~\ref*{book-entropy:ex:gaussians} with $\Sigma_1=\diag
+\sigma^2$, $m_1=\mu$, $\Sigma_0=I$, $m_0=0$:
+$\tr(\Sigma_1)=\sum_j\sigma_j^2$, the Mahalanobis term is $\norm\mu^2$,
+and $\log\frac{\det I}{\det\Sigma_1}=-\sum_j\log\sigma_j^2$. Each
+coordinate contributes $\frac12(\sigma_j^2+\mu_j^2-1-\log\sigma_j^2)
+\ge0$, zero exactly when $\mu_j=0$ and $\sigma_j=1$.
+
+% ---------------------------------------------------------------------
+\solution{variational:exr:bottleneck}
+A Markov chain $Y\to X\to T$ is also a Markov chain $T\to X\to Y$ (the
+condition, that $Y$ and $T$ are independent given $X$, is symmetric).
+The data processing inequality
+(Theorem~\ref*{book-entropy:thm:dpi}) applied to the first gives
+$I(Y;T)\le I(Y;X)$, and applied to the second
+$I(T;Y)\le I(T;X)$. For a constant $T$ both informations vanish, and the
+objective is $0$. For $T=X$, $I(T;X)=I(X;X)=H(X)$ and $I(T;Y)=I(X;Y)$,
+so the objective is $H(X)-\beta I(X;Y)$. Keeping everything beats
+keeping nothing when $\beta>H(X)/I(X;Y)$; between the two extremes, the
+bottleneck looks for representations that keep the bits of $X$ that
+matter for $Y$ and drop the others.

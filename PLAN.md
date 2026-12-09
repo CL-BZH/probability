@@ -82,7 +82,7 @@ own.
 | 6 | Concentration in High Dimension | `highdim` | drafted (7 exercises, 3 figures) |
 | 7 | Uniform Bounds and Generalisation | `generalisation` | drafted (7 exercises, 2 figures) |
 | 8 | Entropy and Divergence | `entropy` | drafted (8 exercises, 1 figures) |
-| 9 | Maximum Entropy and Variational Inference | `variational` | plan |
+| 9 | Maximum Entropy and Variational Inference | `variational` | drafted (8 exercises, 2 figures) |
 | 10 | Markov Chains | `markov` | plan |
 | 11 | Mixing Times | `mixing` | plan |
 | 12 | Monte Carlo Methods | `montecarlo` | plan |
