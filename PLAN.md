@@ -96,7 +96,11 @@ own.
 "Drafted" means written, built and checked for consistency, not yet
 reviewed. All eighteen chapters are drafted (December 2026); the
 `chapterplan` boxes of the plan were replaced by the chapters as they
-were written. Next: a review pass, chapter by chapter.
+were written. A first review pass (six independent reviewers, three
+chapters each, December 2026) checked the mathematics, the exercises
+against their solutions, the citations against the books and the
+captions against the data; its findings are fixed. Next: the
+Essentials volume.
 
 ## Later
 

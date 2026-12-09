@@ -13,7 +13,8 @@ sections.
 - C. E. Rasmussen, C. K. I. Williams, *Gaussian Processes for Machine
   Learning*, MIT Press, 2006.
 - R. Vershynin, *High-Dimensional Probability: An Introduction with
-  Applications in Data Science*, Cambridge University Press, 2018.
+  Applications in Data Science*, Cambridge University Press, 2018 (the
+  numbers cited also hold in the 2nd edition).
 - S. Boucheron, G. Lugosi, P. Massart, *Concentration Inequalities: A
   Nonasymptotic Theory of Independence*, Oxford University Press, 2013.
 - S. Shalev-Shwartz, S. Ben-David, *Understanding Machine Learning: From
@@ -57,8 +58,9 @@ sections.
   Springer (Monte Carlo, MCMC).
 - D. Gamerman, H. F. Lopes, *Markov Chain Monte Carlo: Stochastic
   Simulation for Bayesian Inference*, CRC Press (MCMC).
-- M. Mitzenmacher, E. Upfal, *Probability and Computing*, Cambridge
-  University Press (Chernoff bounds, the probabilistic method).
+- M. Mitzenmacher, E. Upfal, *Probability and Computing*, 2nd edition,
+  Cambridge University Press (Chernoff bounds, the probabilistic
+  method).
 - A. Blum, J. Hopcroft, R. Kannan, *Foundations of Data Science*,
   Cambridge University Press (high dimension, random projections).
 - A. Papoulis, S. U. Pillai, *Probability, Random Variables and
@@ -67,3 +69,47 @@ sections.
   D. Fox, *Probabilistic Robotics*, MIT Press (filtering in practice).
 - C. C. Aggarwal, *Probability and Statistics for Machine Learning*,
   Springer.
+
+## Papers cited by name
+
+Results quoted without proof and attributed in the text; they are not
+used as sources for the exposition.
+
+- R. C. Geary, The distribution of "Student's" ratio for non-normal
+  samples, *Supplement to the Journal of the Royal Statistical Society*
+  3 (1936); E. Lukacs, A characterization of the normal distribution,
+  *Annals of Mathematical Statistics* 13 (1942) (Chapter 2).
+- M. F. Driscoll, The reproducing kernel Hilbert space structure of the
+  sample paths of a Gaussian process, *Zeitschrift für
+  Wahrscheinlichkeitstheorie* 26 (1973) (Chapter 3).
+- M. Kearns, L. Saul, Large deviation methods for approximate
+  probabilistic inference, *UAI* (1998); V. V. Buldygin, K. K.
+  Moskvichova, The sub-Gaussian norm of a binary random variable,
+  *Theory of Probability and Mathematical Statistics* 86 (2013)
+  (Chapter 4).
+- J. Baik, P. Deift, K. Johansson, On the distribution of the length of
+  the longest increasing subsequence of random permutations, *Journal of
+  the AMS* 12 (1999); O. Bousquet, A. Elisseeff, Stability and
+  generalization, *JMLR* 2 (2002) (Chapter 5).
+- L. Tierney, Markov chains for exploring posterior distributions,
+  *Annals of Statistics* 22 (1994); G. O. Roberts, A. Gelman, W. R.
+  Gilks, Weak convergence and optimal scaling of random walk Metropolis
+  algorithms, *Annals of Applied Probability* 7 (1997); G. O. Roberts,
+  J. S. Rosenthal, Optimal scaling of discrete approximations to
+  Langevin diffusions, *JRSS B* 60 (1998) (Chapter 13).
+- M. Hutzenthaler, A. Jentzen, P. E. Kloeden, Strong and weak divergence
+  in finite time of Euler's method for stochastic differential equations
+  with non-globally Lipschitz continuous coefficients, *Proceedings of
+  the Royal Society A* 467 (2011) (Chapter 16).
+- P. Del Moral, *Feynman–Kac Formulae: Genealogical and Interacting
+  Particle Systems with Applications*, Springer (2004) (Chapter 17).
+- B. D. O. Anderson, Reverse-time diffusion equation models, *Stochastic
+  Processes and their Applications* 12 (1982); U. G. Haussmann,
+  É. Pardoux, Time reversal of diffusions, *Annals of Probability* 14
+  (1986); A. Hyvärinen, Estimation of non-normalized statistical models
+  by score matching, *JMLR* 6 (2005); P. Vincent, A connection between
+  score matching and denoising autoencoders, *Neural Computation* 23
+  (2011); J. Ho, A. Jain, P. Abbeel, Denoising diffusion probabilistic
+  models, *NeurIPS* (2020); Y. Song et al., Score-based generative
+  modeling through stochastic differential equations, *ICLR* (2021)
+  (Chapter 18).
