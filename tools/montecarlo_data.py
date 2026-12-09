@@ -14,8 +14,10 @@ Writes, in book/figures/:
                        using M inner samples (M = 1, 2, 4, ..., 64; 400000
                        outer samples), and the first-order prediction
                        (e - 1) / (2M);
-  montecarlo.tex       the relative errors at N = 10^5 and the effective
-                       sample size at d = 60.
+  montecarlo.tex       the relative errors at N = 10^5, the exact ratio of
+                       the relative standard deviations of the two
+                       estimators of P(Z > 4), and the effective sample
+                       size at d = 60.
 
 Run from the repository root:  python3 tools/montecarlo_data.py
 """
@@ -43,6 +45,12 @@ lines = ["N plain is"] + ["%d %.5g %.5g" % r for r in rows]
 open(OUT + "montecarlo-rare.dat", "w").write("\n".join(lines) + "\n")
 macros.update({"rareplain": rows[-1][1], "rareis": rows[-1][2],
                "rarep": p * 1e5})
+# exact ratio of the relative standard deviations per sample:
+# plain sqrt((1-p)/p); importance sampling sqrt(E_q[1{Y>4} w^2]/p^2 - 1),
+# with E_q[1{Y>4} w^2] = e^16 P(Z > 8).
+second = math.exp(16) * 0.5 * math.erfc(8 / math.sqrt(2))
+macros["rareratio"] = (math.sqrt((1 - p) / p)
+                       / math.sqrt(second / p ** 2 - 1))
 
 # --- weight degeneracy in dimension -------------------------------------------
 s, N = 1.5, 1000

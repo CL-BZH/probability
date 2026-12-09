@@ -6,8 +6,10 @@ Writes, in book/figures/:
                        E sup_I |P_n(I) - P(I)| over the intervals I of
                        [0, 1], for n independent uniform points (the
                        statistic D+ + D- of Kuiper), and the bound
-                       2 sqrt(2 d log(e n / d) / n) with d = 2 given by
-                       symmetrisation, Massart's lemma and Sauer--Shelah;
+                       4 sqrt(2 d log(e n / d) / n) with d = 2 on this
+                       two-sided deviation: twice the bound that
+                       symmetrisation, Massart's lemma and Sauer--Shelah
+                       give for each one-sided deviation;
   generalisation.tex   the ratio of the bound to the estimate at n = 10000.
 
 Run from the repository root:  python3 tools/generalisation_data.py
@@ -26,7 +28,7 @@ for n in np.unique(np.round(np.logspace(1, 4, 13)).astype(int)):
     dplus = np.max(i / n - U, axis=1)
     dminus = np.max(U - (i - 1) / n, axis=1)
     v = (dplus + dminus).mean()
-    bound = 2 * math.sqrt(2 * 2 * math.log(math.e * n / 2) / n)
+    bound = 4 * math.sqrt(2 * 2 * math.log(math.e * n / 2) / n)
     rows.append((n, v, bound))
 lines = ["n esup bound"] + ["%d %.5f %.5f" % r for r in rows]
 open(OUT + "generalisation-intervals.dat", "w").write("\n".join(lines) + "\n")

@@ -54,14 +54,15 @@ an error of order $N^{-r/d}$ for functions with $r$ derivatives, which
 for large $d$ is far worse.
 
 In practice $\sigma$ is unknown and is replaced by the sample standard
-deviation $\hat\sigma_N$. The following lemma justifies the resulting
+deviation $\hat\sigma_N$, with $\hat\sigma_N^2=\frac1N\sum_if(X_i)^2-
+\hat I_N^2$. The following proposition justifies the resulting
 confidence intervals.
 
 \begin{proposition}[Confidence intervals]
 \label{montecarlo:prop:ci}
 Let $T_N\to\Normal(0,1)$ in distribution and $S_N\to1$ almost surely,
 with $S_N\ge0$. Then $\Prob(\abs{T_N}\le zS_N)\to\Prob(\abs Z\le z)$ for
-every $z>0$, $Z$ standard normal. In particular, if $\sigma>0$,
+every $z>0$, $Z$ standard normal. In particular, if $0<\sigma<\infty$,
 \[
   \Prob\Bigl(\abs{\hat I_N-I}\le z\frac{\hat\sigma_N}{\sqrt N}\Bigr)
   \longrightarrow\Prob(\abs Z\le z),
@@ -79,11 +80,16 @@ $\abs{T_N}\le zS_N$, which implies $\abs{T_N}\le z(1+\delta)$. Hence
   \Prob(\abs{T_N}\le z(1-\delta))-\Prob(A_N)\le\Prob(\abs{T_N}\le zS_N)
   \le\Prob(\abs{T_N}\le z(1+\delta))+\Prob(A_N).
 \]
-The normal distribution function is continuous, so the outer terms
-converge to $\Prob(\abs Z\le z(1\mp\delta))$ (\measure{Proposition~17.2});
-let $\delta\to0$. Apply this to $T_N=\sqrt N(\hat I_N-I)/\sigma$ and
-$S_N=\hat\sigma_N/\sigma$, which tends to $1$ by the strong law applied
-to $f(X_i)$ and $f(X_i)^2$.
+The outer terms converge to $\Prob(\abs Z\le z(1\mp\delta))$. Indeed, for
+$a>0$, $\Prob(\abs{T_N}\le a)=F_N(a)-\Prob(T_N<-a)$ with $F_N$ the
+distribution function of $T_N$, and $F_N(-a-\eta)\le\Prob(T_N<-a)\le
+F_N(-a)$ for every $\eta>0$. The normal distribution function $\Phi$ is
+continuous, so $F_N\to\Phi$ at every point (\measure{Proposition~17.2}); the
+sandwich gives $\Phi(-a-\eta)\le\liminf\Prob(T_N<-a)\le\limsup
+\Prob(T_N<-a)\le\Phi(-a)$, and $\eta\to0$ gives $\Prob(T_N<-a)\to \Phi(-a)$.
+Finally let $\delta\to0$. Apply this to $T_N=\sqrt N(\hat I_N-I)/\sigma$ and
+$S_N=\hat\sigma_N/\sigma$, which tends to $1$ by the strong law applied to
+$f(X_i)$ and to $f(X_i)^2$, both integrable since $\sigma<\infty$.
 \end{proof}
 
 \begin{pitfall}[The error bar can be the first casualty]
@@ -112,7 +118,9 @@ $(0,1)$, then $F^{-1}(U)$ has distribution function $F$.
 \end{proposition}
 
 \begin{proof}
-$F$ is non-decreasing and right-continuous, so $\{x:F(x)\ge u\}$ is a
+Since $F\to1$ at $+\infty$ and $F\to0$ at $-\infty$, and $0<u<1$, the set
+$\{x:F(x)\ge u\}$ is not empty and bounded below, so $F^{-1}(u)$ is a
+real number. $F$ is non-decreasing and right-continuous, so this set is a
 closed half-line $[F^{-1}(u),\infty)$, and $F^{-1}(u)\le x$ if and only
 if $u\le F(x)$. Hence $\Prob(F^{-1}(U)\le x)=\Prob(U\le F(x))=F(x)$.
 \end{proof}
@@ -186,8 +194,11 @@ For $I=\Prob(Z>4)\approx\pgfmathprintnumber[precision=2]{\rarep}\cdot
 10^{-5}$, $Z$ standard normal, plain Monte Carlo has relative standard
 deviation $\sqrt{(1-I)/(IN)}$: $N\approx3\cdot10^6$ samples for $10\%$
 accuracy. With the shifted proposal $q=\Normal(4,1)$, $w(y)=e^{-4y+8}$
-and half the samples fall in the event; the relative error drops by a
-factor of about $100$ (\cref{montecarlo:fig:rare}). Shifting the mean to
+and half the samples fall in the event. The second moment of the
+weighted indicator is $\E_q[\ind_{\{Y>4\}}w(Y)^2]=e^{16}\Prob(Z>8)$, so the
+relative standard deviation per sample drops by a factor of
+$\pgfmathprintnumber[precision=0]{\rareratio}$
+(\cref{montecarlo:fig:rare}). Shifting the mean to
 the boundary of the event is \emph{exponential tilting}, the tilted law
 of \cref{variational:thm:dv}.
 \end{example}
@@ -199,7 +210,7 @@ of \cref{variational:thm:dv}.
     xmin=100, xmax=100000, xlabel={$N$}, ylabel={relative RMSE},
     tick label style={font=\scriptsize}, label style={font=\small},
     legend style={font=\scriptsize, draw=none, fill=none},
-    legend pos=north east]
+    legend pos=south west]
   \addplot[bookpitfall, thick, mark=*, mark size=1.2pt] table[x=N, y=plain]
     {figures/montecarlo-rare.dat};
   \addlegendentry{plain Monte Carlo}
@@ -228,16 +239,20 @@ $\tilde w=\tilde p/q$ are then known up to the factor $Z$, and the
 does not need $Z$ (here $q$ must be positive wherever $p$ is). It is a
 ratio of two Monte Carlo estimators, of $ZI$
 and $Z$, so it is consistent by the strong law, but biased for finite
-$N$; its bias is of order $1/N$, smaller than its standard deviation.
+$N$, with a bias that tends to $0$ (Rubinstein--Kroese,
+Section~5.7.1). A first-order (delta method) expansion, which we do not
+justify, suggests a bias of order $1/N$, smaller than the standard
+deviation, of order $1/\sqrt N$.
 The quality of the weights is summarised by the \emph{effective sample
 size}
 \[
   \mathrm{ESS}=\frac{(\sum_i\tilde w_i)^2}{\sum_i\tilde w_i^2}\in[1,N],
 \]
 equal to $N$ when all weights are equal and to $1$ when one weight
-dominates (\cref{montecarlo:exr:ess}). For $f$ bounded, the variance of
-$\tilde I_N$ is roughly that of a plain estimator with $\mathrm{ESS}$
-samples, which motivates the name.
+dominates (\cref{montecarlo:exr:ess}). The name comes from a heuristic,
+not proved here: for bounded $f$, the same first-order expansion makes
+the variance of $\tilde I_N$ roughly that of a plain estimator with
+$\mathrm{ESS}$ samples.
 
 \begin{figure}[ht]
 \centering
@@ -250,7 +265,8 @@ samples, which motivates the name.
 \end{axis}
 \end{tikzpicture}
 \caption{Weight degeneracy: importance sampling $\Normal(0,I_d)$ with the
-slightly wider proposal $\Normal(0,1.5^2I_d)$, $N=1000$. The weight is a
+slightly wider proposal $\Normal(0,1.5^2I_d)$, $N=1000$, mean of $20$
+repetitions. The weight is a
 product of $d$ factors, and the variance of a product grows
 exponentially: at $d=60$ the effective sample size is a fraction
 $\pgfmathprintnumber[precision=4]{\esslast}$ of $N$, a handful of
@@ -297,10 +313,12 @@ error.
 \end{proof}
 
 In practice $c^*$ is estimated from the same samples, which introduces a
-bias of order $1/N$. A correlation $\rho=0.99$ divides the variance by
-$50$. Good control variates are simplified versions of the problem with
-a known answer: a Taylor expansion, a Gaussian approximation, the same
-model at a coarser resolution (the idea of multilevel Monte Carlo).
+bias (of order $1/N$ to first order, a heuristic we do not prove;
+Rubinstein--Kroese, Section~5.3, discusses the estimated coefficient). A
+correlation $\rho=0.99$ divides the variance by $50$. Good control variates
+are simplified versions of the problem with a known answer: a Taylor
+expansion, a Gaussian approximation, the same model at a coarser resolution
+(the idea of multilevel Monte Carlo).
 
 \paragraph{Antithetic variables.} Use each uniform sample twice, as $U$
 and $1-U$: for monotone integrands the two evaluations are negatively
@@ -325,16 +343,33 @@ $\frac14(2\Var f(U)+2\Cov)\le\frac12\Var f(U)$.
 \end{proof}
 
 \paragraph{Stratification.} Split the space into strata $A_1,\dots,A_K$
-of known probabilities $p_k=\Prob(X\in A_k)$, and sample $N_k=p_kN$
-points in each stratum from the conditional law. The \emph{stratified
-estimator} $\sum_kp_k\hat I_k$, with $\hat I_k$ the mean of $f$ over the
-$k$-th stratum, is unbiased with variance
-$\frac1N\sum_kp_k\sigma_k^2$, where $\sigma_k^2$ is the variance of
-$f(X)$ given $X\in A_k$. By the law of total variance
-(\cref{vectors:thm:total}),
-$\Var f(X)=\sum_kp_k\sigma_k^2+\sum_kp_k(\mu_k-I)^2\ge
-\sum_kp_k\sigma_k^2$: stratification removes the between-strata part of
-the variance (\cref{montecarlo:exr:stratified}).
+(disjoint Borel sets covering the range of $X$) of known probabilities
+$p_k=\Prob(X\in A_k)>0$, and sample $N_k$ points in each stratum from the
+conditional law of $X$ given $X\in A_k$, all samples independent. Let
+$\mu_k=\E[f(X)\cond X\in A_k]$ and $\sigma_k^2=\Var(f(X)\cond X\in A_k)$,
+and assume $f(X)$ square integrable.
+
+\begin{proposition}[Stratified sampling]
+\label{montecarlo:prop:stratified}
+The \emph{stratified estimator} $\sum_kp_k\hat I_k$, with $\hat I_k$ the
+mean of $f$ over the $N_k$ samples of stratum $k$, is unbiased with
+variance $\sum_kp_k^2\sigma_k^2/N_k$. With the proportional allocation
+$N_k=p_kN$ the variance is $\frac1N\sum_kp_k\sigma_k^2\le\frac1N\Var
+f(X)$.
+\end{proposition}
+
+\begin{proof}
+$\E\hat I_k=\mu_k$ and $\Var\hat I_k=\sigma_k^2/N_k$, the samples of a
+stratum being independent with the conditional law; the $\hat I_k$ are
+independent. So $\E\sum_kp_k\hat I_k=\sum_kp_k\mu_k=I$ and
+$\Var\sum_kp_k\hat I_k=\sum_kp_k^2\sigma_k^2/N_k$. By the law of total
+variance (\cref{vectors:thm:total}) applied to the stratum index,
+$\Var f(X)=\sum_kp_k\sigma_k^2+\sum_kp_k(\mu_k-I)^2\ge\sum_kp_k
+\sigma_k^2$.
+\end{proof}
+
+Stratification removes the between-strata part of the variance; a better
+allocation is in \cref{montecarlo:exr:stratified}.
 
 % =====================================================================
 \section{Nested Monte Carlo}
@@ -349,7 +384,9 @@ such as the expected log-evidence $\E[\log p(x)]$ of a latent variable
 model ($g=\log$, $h=p(x\cond z)$), the expected value of information in
 Bayesian experimental design, or the variance of a conditional
 expectation in risk management. The \emph{nested estimator} draws $N$
-outer samples $X_i$ and, for each, $M$ inner samples $Y_{ij}$ given $X_i$:
+outer samples $X_i$, independent with the law of $X$, and, for each,
+$M$ inner samples $Y_{ij}$ which, given the outer samples, are
+independent with the conditional law of $Y$ given $X=X_i$:
 \[
   \hat J_{N,M}=\frac1N\sum_{i=1}^Ng\bigl(\hat\mu_M(X_i)\bigr),\qquad
   \hat\mu_M(X_i)=\frac1M\sum_{j=1}^Mh(X_i,Y_{ij}).
@@ -359,7 +396,8 @@ and only increasing $M$ removes the bias.
 
 \begin{proposition}[Bias of nested Monte Carlo]
 \label{montecarlo:prop:nested}
-Suppose $g$ is twice differentiable with $\abs{g''}\le K$, and let
+Let $h(X,Y)$ be square integrable, $g(\mu(X))$ integrable, and $g$
+twice differentiable with $\abs{g''}\le K$, and let
 $v(x)=\Var(h(X,Y)\cond X=x)$. Then
 $\abs{\E\hat J_{N,M}-J}\le\frac K{2M}\E v(X)$, and the mean square
 error satisfies
@@ -488,10 +526,10 @@ the left if and only if exactly one weight is non-zero.
 
 \begin{exercise}[Stratification never hurts]
 \label{montecarlo:exr:stratified}
-Prove that the stratified estimator with proportional allocation is
-unbiased with variance $\frac1N\sum_kp_k\sigma_k^2$. Show that with the
+In the setting of \cref{montecarlo:prop:stratified}, show that with the
 allocation $N_k\propto p_k\sigma_k$ (Neyman's), the variance becomes
-$\frac1N(\sum_kp_k\sigma_k)^2$, and that this is the best allocation.
+$\frac1N(\sum_kp_k\sigma_k)^2$, that this is the best allocation with
+$\sum_kN_k=N$, and that it is never worse than the proportional one.
 \end{exercise}
 
 \begin{exercise}[The bias of a logarithm]

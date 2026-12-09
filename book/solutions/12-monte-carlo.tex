@@ -58,11 +58,8 @@ $\mathrm{ESS}\ge1$.
 
 % ---------------------------------------------------------------------
 \solution{montecarlo:exr:stratified}
-Within stratum $k$ the $N_k$ samples are independent with mean
-$\mu_k=\E[f(X)\cond X\in A_k]$ and variance $\sigma_k^2$, and the strata
-are sampled independently. So $\E\sum_kp_k\hat I_k=\sum_kp_k\mu_k=I$,
-and $\Var\sum_kp_k\hat I_k=\sum_kp_k^2\sigma_k^2/N_k$, which is
-$\frac1N\sum_kp_k\sigma_k^2$ for $N_k=p_kN$. For any allocation with
+By Proposition~\ref*{book-montecarlo:prop:stratified} the variance is
+$\sum_kp_k^2\sigma_k^2/N_k$. For any allocation with
 $\sum_kN_k=N$, Cauchy--Schwarz gives
 \[
   \Bigl(\sum_kp_k\sigma_k\Bigr)^2=\Bigl(\sum_k\frac{p_k\sigma_k}{\sqrt

@@ -49,15 +49,23 @@ $R(h)=\E\ell(h,z)$ for $z\sim P$, the error on new data. We observe a
 \emph{sample} $S=(z_1,\dots,z_n)$ of independent draws from $P$ and
 compute the \emph{empirical risk} $\hat R_S(h)=\frac1n\sum_i\ell(h,z_i)$.
 \emph{Empirical risk minimisation} (ERM) returns a minimiser $\hat h$ of
-$\hat R_S$ over a fixed class $\mathcal H$.
+$\hat R_S$ over a fixed class $\mathcal H$, when one exists. It always
+exists for the $0$--$1$ loss, since $\hat R_S$ then takes at most $n+1$
+values; for other losses one may take an $\eta$-minimiser, at the cost
+of an extra $\eta$ in what follows.
 
 \begin{pitfall}[Measurability]
 A supremum over an uncountable class need not be a random variable. In
 this chapter classes are assumed countable, or such that every
 supremum over the class equals the supremum over a countable subclass
 (as for the intervals with rational endpoints in
-\cref{generalisation:fig:intervals}). This covers every example we
-meet; the general theory handles the issue with outer expectations.
+\cref{generalisation:fig:intervals}, or the bounded-norm linear
+predictors, where rational $w$ suffice by continuity in $w$); the
+general theory handles the issue with outer expectations. The danger is
+real: with a set $N\subset[0,1]$ that is not Borel (a Vitali set,
+\measure{Theorem~3.25}), one uniform point $z_1$, and the class
+$\{\ind_{\{a\}}:a\in N\}$, the supremum $\sup_fP_1f=\ind_N(z_1)$ is not a
+random variable.
 \end{pitfall}
 
 \begin{lemma}[Excess risk and uniform deviation]
@@ -126,8 +134,14 @@ $S$ is
 \]
 the expectation being over the signs only, and its \emph{Rademacher
 complexity} is $\mathfrak R_n(\mathcal F)=\E\hat{\mathfrak R}_S
-(\mathcal F)$.
+(\mathcal F)$, for classes with an integrable envelope: $\abs{f(z)}\le
+G(z)$ for all $f\in\mathcal F$, with $\E G(z)<\infty$.
 \end{definition}
+
+Under the measurability convention above, the supremum is a countable
+one, hence measurable, and it is bounded by $\frac1n\sum_iG(z_i)$, which
+is integrable: both expectations exist. Classes with values in $[0,1]$
+have the envelope $1$.
 
 The Rademacher complexity measures how well the class can correlate
 with pure noise: if for every pattern of signs some $f$ follows it,
@@ -161,8 +175,10 @@ $\E\sup_f\frac1n\sum_i\eps_i(f(z_i')-f(z_i))$ for every fixed $\eps$,
 hence also when averaged over random signs (Fubini). Then
 $\sup_f\sum_i\eps_i(f(z_i')-f(z_i))\le\sup_f\sum_i\eps_if(z_i')+
 \sup_f\sum_i(-\eps_i)f(z_i)$, and $-\eps\eqd\eps$, so both terms have
-expectation $n\mathfrak R_n(\mathcal F)$. The second inequality is
-proved in the same way.
+expectation $n\mathfrak R_n(\mathcal F)$. For the second inequality,
+Step~1 with the roles of $S$ and $S'$ exchanged gives
+$\E\sup_f(P_nf-Pf)\le\E\sup_f(P_nf-P_n'f)$, which equals the quantity
+bounded in Step~2, since $(S,S')\eqd(S',S)$.
 \end{proof}
 
 \begin{theorem}[Rademacher generalisation bound]
@@ -179,12 +195,18 @@ $f\in\mathcal F$,
 \end{theorem}
 
 \begin{proof}
-$\Phi(S)=\sup_f(Pf-P_nf)$ changes by at most $\frac1n$ when one $z_i$
-changes, so by \cref{differences:thm:mcdiarmid},
+For two families of reals, $\abs{\sup_fa_f-\sup_fb_f}\le\sup_f
+\abs{a_f-b_f}$. Changing one $z_i$ to $z_i'$ changes $Pf-P_nf$ by
+$\frac1n\abs{f(z_i)-f(z_i')}\le\frac1n$ for every $f$, so
+$\Phi(S)=\sup_f(Pf-P_nf)$, a Borel function of $S$ (a countable
+supremum), changes by at most $\frac1n$; by
+\cref{differences:thm:mcdiarmid},
 $\Phi\le\E\Phi+\sqrt{\log(1/\delta)/(2n)}$ with probability at least
 $1-\delta$, and $\E\Phi\le2\mathfrak R_n(\mathcal F)$ by symmetrisation.
-For the second bound, $\hat{\mathfrak R}_S(\mathcal F)$ also has bounded
-differences $\frac1n$, so $\mathfrak R_n\le\hat{\mathfrak R}_S+
+For the second bound, for each fixed $\eps$ the same inequality shows
+that $\sup_f\frac1n\sum_i\eps_if(z_i)$ changes by at most $\frac1n$, and
+so does its average over $\eps$: $\hat{\mathfrak R}_S(\mathcal F)$ has
+bounded differences $\frac1n$, and $\mathfrak R_n\le\hat{\mathfrak R}_S+
 \sqrt{\log(2/\delta)/(2n)}$ with probability $1-\delta/2$; combine with
 the first bound at level $\delta/2$ by a union bound.
 \end{proof}
@@ -203,8 +225,10 @@ Then
 \end{lemma}
 
 \begin{proof}
-Each $\sum_i\eps_ia_i$ is centred and sub-Gaussian with variance proxy
-$\norm a^2\le r^2$ (\cref{subgaussian:exr:rademacher}). By
+A fair sign is centred with values in $[-1,1]$, so it is sub-Gaussian
+with variance proxy $1$ (\cref{subgaussian:lem:hoeffding}). By
+\cref{subgaussian:prop:sums}, each $\sum_i\eps_ia_i$ is centred and
+sub-Gaussian with variance proxy $\norm a^2\le r^2$. By
 \cref{subgaussian:thm:max}, the expected maximum of these $\abs A$
 variables is at most $r\sqrt{2\log\abs A}$.
 \end{proof}
@@ -220,7 +244,7 @@ $\norm{x_i}\le X$. By Cauchy--Schwarz and Jensen,
   \le\frac{BX}{\sqrt n},
 \]
 since $\E[\eps_i\eps_j]=0$ for $i\ne j$. The bound does not depend on
-the dimension $d$: it is the norm of $w$, not the number of parameters,
+the dimension $p$: it is the norm of $w$, not the number of parameters,
 that controls the complexity. Combined with a Lipschitz loss through
 Talagrand's contraction lemma, this gives the margin bounds of support
 vector machines (\cref{generalisation:exr:margin}).
@@ -257,10 +281,11 @@ intervals $\ind_{[a,b]}$ have VC dimension $2$
 dimension $3$ (\cref{generalisation:fig:shatter} and
 \cref{generalisation:exr:halfplanes}); more generally the linear
 classifiers $\ind_{\{w\tp x+b\ge0\}}$ on $\R^p$ have VC dimension $p+1$
-(\cref{generalisation:exr:linear}, which proves the lower bound). The
+(\cref{generalisation:exr:linear} proves the lower bound; the upper
+bound is Shalev-Shwartz--Ben-David, Theorem~9.3, which we quote). The
 class $\{x\mapsto\ind_{\{\sin(\theta x)>0\}}:\theta\in\R\}$ has a single
-parameter and infinite VC dimension: counting parameters is not
-measuring complexity.
+parameter and infinite VC dimension (\cref{generalisation:exr:sine}):
+counting parameters is not measuring complexity.
 \end{example}
 
 \begin{figure}[ht]
@@ -316,18 +341,25 @@ If $\mathcal H$ has VC dimension $d<\infty$, then for every $n$,
 \begin{proof}
 \emph{Step 1: a statement about sets of patterns.} Write
 $\Phi_d(n)=\sum_{i\le d}\binom ni$ (with $\Phi_d(n)=2^n$ if $d\ge n$,
-and $\Phi_{-1}=0$). We prove: if a set $T\subset\{0,1\}^n$ shatters no
-set of $d+1$ coordinates, then $\abs T\le\Phi_d(n)$. Here $T$
-\emph{shatters} a set $I$ of coordinates if its restriction to $I$ is all
-of $\{0,1\}^I$. Applied to $T=\mathcal H(x_1,\dots,x_n)$, which shatters
+and $\Phi_{-1}=0$). We prove, for every $n\ge1$ and every $d\ge-1$: if
+a set $T\subset\{0,1\}^n$ shatters no set of $d+1$ coordinates, then
+$\abs T\le\Phi_d(n)$. Here $T$ \emph{shatters} a set $I$ of coordinates
+if its restriction to $I$ is all of $\{0,1\}^I$; in particular a
+non-empty $T$ shatters $\emptyset$, so the case $d=-1$ says that $T$ is
+empty. Applied to $T=\mathcal H(x_1,\dots,x_n)$, which shatters
 a set of coordinates only if $\mathcal H$ shatters the corresponding
 points, this gives the lemma.
 
-\emph{Step 2: induction on $n$.} For $n=1$ the claim is clear. Let
+\emph{Step 2: induction on $n$, for all $d$ at once.} For $n=1$: if
+$d=-1$, $T=\emptyset$; if $d=0$, $T$ does not shatter the single
+coordinate, so it does not contain both $0$ and $1$, and $\abs T\le1=
+\Phi_0(1)$; if $d\ge1$, $\abs T\le2=\Phi_d(1)$. For $d=-1$ and any $n$,
+$T=\emptyset$ and the claim holds. Let
 $n\ge2$, and let $T'\subset\{0,1\}^{n-1}$ be the set of restrictions of
 the patterns of $T$ to the first $n-1$ coordinates, and $T''\subset T'$
 the set of those restrictions $u$ such that both $(u,0)$ and $(u,1)$ are
-in $T$. Then $\abs T=\abs{T'}+\abs{T''}$. $T'$ shatters no $d+1$
+in $T$. Then $\abs T=\abs{T'}+\abs{T''}$, since each $u\in T'$ has one or
+two extensions in $T$, two exactly when $u\in T''$. $T'$ shatters no $d+1$
 coordinates, so $\abs{T'}\le\Phi_d(n-1)$. If $T''$ shattered a set $I$
 of $d$ coordinates, then $T$ would shatter $I\cup\{n\}$, of size $d+1$;
 so $\abs{T''}\le\Phi_{d-1}(n-1)$. By Pascal's rule
@@ -344,7 +376,7 @@ $\sum_{i\le d}\binom ni\le\bigl(\frac nd\bigr)^d\sum_{i=0}^n\binom ni
 \begin{theorem}[VC generalisation bound]
 \label{generalisation:thm:vc}
 Let $\mathcal H$ be a class of binary classifiers of VC dimension
-$d\ge1$, and $\ell$ the $0$--$1$ loss. For $n\ge d$,
+$d\ge1$, labels $y\in\{0,1\}$, and $\ell$ the $0$--$1$ loss. For $n\ge d$,
 $\mathfrak R_n(\mathcal F)\le\sqrt{2d\log(en/d)/n}$, and with
 probability at least $1-\delta$, for every $h\in\mathcal H$,
 \[
@@ -363,8 +395,16 @@ $\hat{\mathfrak R}_S(\mathcal F)\le\sqrt n\sqrt{2d\log(en/d)}/n$, for
 every sample. Conclude with \cref{generalisation:thm:rademacher-bound}.
 \end{proof}
 
+The same argument applied to $\sup_f(P_nf-Pf)$, with the second
+inequality of \cref{generalisation:thm:symmetrisation}, and a union bound
+over the two sides give, with probability at least $1-\delta$,
+\[
+  \sup_{h\in\mathcal H}\abs{R(h)-\hat R_S(h)}\le2\sqrt{\frac{2d\log(en/d)}n}
+  +\sqrt{\frac{\log(2/\delta)}{2n}}.
+\]
 With \cref{generalisation:lem:excess}, ERM over a class of VC dimension
-$d$ has excess risk $O(\sqrt{d\log(n/d)/n})$: about
+$d$ then has excess risk $O(\sqrt{d\log(n/d)/n})$ with probability at
+least $1-\delta$, for fixed $\delta$: about
 $d/\eps^2$ samples, up to logarithms, suffice to come within $\eps$ of
 the best classifier in the class, whatever the law $P$. This is the
 upper half of the \emph{fundamental theorem of statistical learning}: a
@@ -381,7 +421,7 @@ for the converse, which we do not prove).
     draw=none}, legend pos=north east]
   \addplot[bookpitfall, thick, dashed] table[x=n, y=bound]
     {figures/generalisation-intervals.dat};
-  \addlegendentry{bound $2\sqrt{2d\log(en/d)/n}$, $d=2$}
+  \addlegendentry{bound $4\sqrt{2d\log(en/d)/n}$, $d=2$}
   \addplot[bookaccent, thick, mark=*, mark size=1.2pt] table[x=n, y=esup]
     {figures/generalisation-intervals.dat};
   \addlegendentry{$\E\sup_I\abs{P_n(I)-P(I)}$ (simulated)}
@@ -389,10 +429,10 @@ for the converse, which we do not prove).
 \end{tikzpicture}
 \caption{The uniform deviation over all intervals $I\subset[0,1]$, for
 $n$ independent uniform points, estimated from $400$ repetitions,
-against the bound $2\sqrt{2d\log(en/d)/n}$ that symmetrisation,
-Massart's lemma and Sauer--Shelah give for each one-sided deviation for
-the class of intervals ($d=2$; the two-sided one is at most twice
-that). Both decay at the rate $1/\sqrt n$ up to the
+against the bound $4\sqrt{2d\log(en/d)/n}$ for this two-sided deviation:
+twice the bound $2\sqrt{2d\log(en/d)/n}$ that symmetrisation, Massart's
+lemma and Sauer--Shelah give for each one-sided deviation for the class
+of intervals ($d=2$). Both decay at the rate $1/\sqrt n$ up to the
 logarithm, but at $n=10^4$ the bound is
 $\pgfmathprintnumber[precision=1]{\genratio}$ times too large: the
 constants of symmetrisation and union bounds add up. Data from

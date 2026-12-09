@@ -30,8 +30,8 @@ distance, and every further one halves it again.
 \begin{essthm}[3]{Coupling and total variation}{mixing:prop:coupling}
 A coupling of two laws $\mu,\nu$ on $S$ is a pair $(X,Y)$ on one
 probability space with $X\sim\mu$ and $Y\sim\nu$. For every coupling,
-$\TV{\mu-\nu}\le\Prob(X\ne Y)$, and some coupling attains equality
-(\exr{mixing:exr:optimal}).
+$\TV{\mu-\nu}\le\Prob(X\ne Y)$, and some coupling attains equality: put
+$X=Y$ with probability $\sum_x\min(\mu(x),\nu(x))=1-\TV{\mu-\nu}$.
 \end{essthm}
 
 \begin{essthm}[3]{Coupling inequality}{mixing:thm:coupling}
@@ -43,10 +43,13 @@ $d(t)\le\bar d(t)\le\max_{x,y}\Prob_{x,y}(\tau>t)$.
 \end{essthm}
 
 \begin{essex}[3]{The lazy walk on a cycle}{mixing:ex:cycle}
-On $\Z/m\Z$, let a fair coin decide which of two copies moves, to a
-uniform neighbour. Each copy is a lazy walk, and before meeting their
-distance is a simple random walk on $\{0,\dots,m\}$, absorbed at $0$ or
-$m$ in expected time $k(m-k)\le m^2/4$. Markov's inequality gives
+The lazy walk on $\Z/m\Z$ stays with probability $\frac12$ and moves to
+each neighbour with probability $\frac14$. Couple two copies started at
+clockwise distance $k$: a fair coin decides which of the two moves, to a
+uniform neighbour, and once they meet they move together. Each copy is a
+lazy walk, and before meeting their clockwise distance is a simple
+random walk on $\{0,\dots,m\}$, absorbed at $0$ or $m$ in expected time
+$k(m-k)\le m^2/4$ (\bk{mixing:lem:exit}). Markov's inequality gives
 $\Prob(\tau>t)\le m^2/(4t)$, so $t_{\mathrm{mix}}\le m^2$: in $t$ steps
 the walk travels a distance of order $\sqrt t$.
 \end{essex}
@@ -56,15 +59,17 @@ On $\{0,1\}^n$, choose a coordinate uniformly and replace it by a fair
 bit. Couple two copies with the same coordinate and the same bit: they
 agree on every coordinate already chosen. By a union bound,
 $\Prob(\tau>t)\le n(1-\frac1n)^t\le ne^{-t/n}$, so $t_{\mathrm{mix}}\le
-n\log n+n\log4$ (coupon collector), polynomial in $n=\log_2$ of the
+\lceil n\log n+n\log4\rceil$ (coupon collector), polynomial in $n=\log_2$ of the
 number of states.
 \end{essex}
 
 \esssection{Spectral methods}
 
 \begin{essthm}[2]{Reversible chains are self-adjoint}{mixing:lem:selfadjoint}
-If $P$ satisfies detailed balance with respect to $\pi$, then
-$\inner{Pf}g_\pi=\inner f{Pg}_\pi$ in $L^2(\pi)$. So $P$ has real
+Let $P$ be a transition matrix on a finite set satisfying detailed
+balance with respect to $\pi$, $Pf(x)=\sum_yP(x,y)f(y)$, and
+$\inner fg_\pi=\sum_x\pi(x)f(x)g(x)$, the inner product of $L^2(\pi)$.
+Then $\inner{Pf}g_\pi=\inner f{Pg}_\pi$. So $P$ has real
 eigenvalues $1=\lambda_1>\lambda_2\ge\dots\ge\lambda_{\abs S}>-1$ (for an
 irreducible aperiodic chain) with an orthonormal basis of
 eigenfunctions $f_1=\mathbf1,f_2,\dots$.
@@ -82,11 +87,13 @@ Let $P$ be reversible, irreducible and aperiodic, and $\pi_{\min}=
 \[
   \TV{P^t(x,\cdot)-\pi}\le\frac12\lambda_*^t\sqrt{\frac{1-\pi(x)}
   {\pi(x)}},\qquad
-  t_{\mathrm{mix}}(\eps)\le t_{\mathrm{rel}}\log\frac1{2\eps
-  \sqrt{\pi_{\min}}} ,
+  t_{\mathrm{mix}}(\eps)\le\Bigl\lceil t_{\mathrm{rel}}\log\frac1{2\eps
+  \sqrt{\pi_{\min}}}\Bigr\rceil ,
 \]
 and conversely $d(t)\ge\frac12\lambda_*^t$ and $t_{\mathrm{mix}}(\eps)\ge
-(t_{\mathrm{rel}}-1)\log\frac1{2\eps}$.
+(t_{\mathrm{rel}}-1)\log\frac1{2\eps}$. The ceiling is needed: for the
+two-state chain with $P(x,y)=0.45$ for $x\ne y$, $t_{\mathrm{mix}}(0.49)
+=1$, while $t_{\mathrm{rel}}\log\frac1{2\eps\sqrt{\pi_{\min}}}\approx0.41$.
 \end{essthm}
 
 \begin{essproof}[2]{Expand in eigenfunctions}{mixing:thm:spectral}
@@ -104,6 +111,18 @@ eigenvalues $\frac12+\frac12\cos\frac{2\pi j}m$, so $t_{\mathrm{rel}}
 I}x_i}$ have eigenvalues $1-\abs I/n$, so $t_{\mathrm{rel}}=n$.
 \end{essex}
 
+\begin{essdef}[1]{Cutoff}{mixing:sec:cutoff}
+A family of chains indexed by $n$ has a cutoff if $t_{\mathrm{mix}}^{(n)}
+(\eps)/t_{\mathrm{mix}}^{(n)}(1-\eps)\to1$ for every $\eps\in(0,\frac12)$:
+the distance stays near $1$, then drops to near $0$ in a window much
+shorter than the mixing time. The lazy walk on $\{0,1\}^n$ has a cutoff
+at $\frac12n\log n$ with a window of order $n$ (Levin--Peres,
+Chapter~18, quoted). The lazy walk on the cycle has none: the spectral
+lower bound gives $t_{\mathrm{mix}}(\eps)\ge(\frac{m^2}{\pi^2}-1)\log
+\frac1{2\eps}$, while $t_{\mathrm{mix}}(1-\eps)\le m^2$, so the ratio stays
+above $1$ once $\eps<\frac12e^{-\pi^2}$.
+\end{essdef}
+
 \begin{essmethod}[3]{bound a mixing time}
 A finite irreducible aperiodic chain.
 \begin{steps}
@@ -112,8 +131,9 @@ A finite irreducible aperiodic chain.
         bound over what must happen).
   \item If the chain is reversible, compute or bound $t_{\mathrm{rel}}$
         and use the spectral bounds, upper and lower.
-  \item Lower bound: a bottleneck set $A$ with small escape probability
-        $\Phi(A)$ forces $t_{\mathrm{mix}}\ge1/(4\Phi(A))$
+  \item Lower bound: a set $A$ with $0<\pi(A)\le\frac12$ and small
+        escape probability $\Phi(A)=\sum_{x\in A,y\notin A}\pi(x)P(x,y)
+        /\pi(A)$ forces $t_{\mathrm{mix}}\ge1/(4\Phi(A))$
         (\exr{mixing:exr:bottleneck}).
   \item To reach $\eps$, multiply $t_{\mathrm{mix}}$ by
         $\lceil\log_2(1/\eps)\rceil$.
@@ -129,22 +149,31 @@ A finite irreducible aperiodic chain.
   \item The distance need not decay gradually: the hypercube walk has a
         cutoff at $\frac12n\log n$, staying near $1$ and dropping in a
         window of order $n$; the cycle has no cutoff.
-  \item An eigenvalue $-1$ means the chain is periodic, with an even
-        period that need not be $2$ (\exr{mixing:exr:minus-one}).
+  \item Without aperiodicity, $-1$ can be an eigenvalue, and the period
+        is then even but need not be $2$: the deterministic rotation
+        $0\to1\to2\to3\to0$ has period $4$ and $Pf=-f$ for
+        $f=(1,-1,1,-1)$ (\bk{mixing:lem:selfadjoint}).
 \end{tight}
 \end{esspitfall}
 
 \begin{essexercises}
 \begin{tight}
-  \item \exr{mixing:exr:optimal}: the optimal coupling attains the total
-        variation (\stars{3}).
-  \item \exr{mixing:exr:gambler-time}: the expected meeting time
-        $k(m-k)$ on the cycle (\stars{2}).
-  \item \exr{mixing:exr:cube-eigen}: the eigenfunctions of the
-        hypercube walk (\stars{2}).
+  \item \exr{mixing:exr:dbar}: $d(t)$ and $\bar d(t)$ never increase
+        (\stars{2}).
+  \item \exr{mixing:exr:optimal}: $X=\ind_{\{U<p\}}$, $Y=\ind_{\{U<q\}}$ is
+        an optimal coupling of two coins; the independent one is not
+        (\stars{2}).
+  \item \exr{mixing:exr:minus-one}: an irreducible chain has the
+        eigenvalue $-1$ exactly when its period is even (\stars{1}).
+  \item \exr{mixing:exr:cycle-eigen}: on an odd cycle, $\lambda_*$ of the
+        simple walk comes from the negative end of the spectrum
+        (\stars{1}).
+  \item \exr{mixing:exr:cube-eigen}: on the hypercube the spectral bound
+        is of order $n^2$, the coupling bound $n\log n$ (\stars{2}).
   \item \exr{mixing:exr:bottleneck}: bottlenecks slow mixing, as for
         two complete graphs joined by one edge (\stars{2}).
-  \item \exr{mixing:exr:top-to-random}: the top-to-random shuffle mixes
-        in about $n\log n$ steps (\stars{1}).
+  \item \exr{mixing:exr:top-to-random}: the top-to-random shuffle makes
+        the deck exactly uniform at a random time $T$ with
+        $\E T\approx n\log n$ (\stars{1}).
 \end{tight}
 \end{essexercises}

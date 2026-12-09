@@ -3,19 +3,14 @@
 
 % ---------------------------------------------------------------------
 \solution{markov:exr:construction}
-For $U$ uniform on $[0,1)$, $\Prob(F(x,U)=s_k)$ is the length of the
-interval $[\sum_{j<k}P(x,s_j),\sum_{j\le k}P(x,s_j))$, which is
-$P(x,s_k)$; the intervals cover $[0,1)$ since the row sums to $1$. Now
-$(X_0,\dots,X_n)$ is a function of $(X_0,U_1,\dots,U_n)$, hence
-independent of $U_{n+1}$, so
-\[
-  \Prob(X_0=x_0,\dots,X_n=x_n,X_{n+1}=y)
-  =\Prob(X_0=x_0,\dots,X_n=x_n)\Prob(F(x_n,U_{n+1})=y)
-\]
-(\measure{Proposition~13.7}: on $\{X_n=x_n\}$,
-$F(X_n,U_{n+1})=F(x_n,U_{n+1})$), and
-the last factor is $P(x_n,y)$. By induction on $n$ the path formula of
-Definition~\ref*{book-markov:def:chain} holds.
+$\{Y_0=a,Y_1=a\}=\{X_0=1\}$, since $X_0=2$ gives $X_1=3$ and $Y_1=b$;
+then $X_2=3$ and $Y_2=b$, so the first probability is $0$.
+$\{Y_0=b,Y_1=a\}=\{X_0=3\}$, then $X_2=2$ and $Y_2=a$: the second is $1$.
+Both conditioning events have probability $\frac13$. If $Y$ were a
+Markov chain, $\Prob(Y_2=a\cond Y_0=y,Y_1=a)$ would not depend on $y$.
+If $f$ is injective, $\{Y_0=f(x_0),\dots,Y_n=f(x_n)\}=\{X_0=x_0,\dots,
+X_n=x_n\}$, so $Y$ satisfies the definition with the transition matrix
+$Q(f(x),f(y))=P(x,y)$ on $f(S)$.
 
 % ---------------------------------------------------------------------
 \solution{markov:exr:two-state}
@@ -57,11 +52,8 @@ the expected return time to a corner is $144/3=48$ moves.
 
 % ---------------------------------------------------------------------
 \solution{markov:exr:period}
-Let $d_x,d_y$ be the periods and choose $a,b$ with $P^a(x,y)>0$,
-$P^b(y,x)>0$. Then $P^{a+b}(x,x)>0$, so $d_x$ divides $a+b$; and for
-every $n$ with $P^n(y,y)>0$, $P^{a+n+b}(x,x)>0$, so $d_x$ divides
-$a+n+b$, hence $n$. So $d_x$ divides $d_y$, and by symmetry they are
-equal. For a walk on a connected graph, $P^2(x,x)>0$ (go to a neighbour
+By Lemma~\ref*{book-markov:lem:period} all states have the same period.
+For a walk on a connected graph, $P^2(x,x)>0$ (go to a neighbour
 and back), so the period is $1$ or $2$. If the graph is bipartite, every
 closed walk has even length and the period is $2$. Otherwise there is an
 odd cycle; walking from $x$ to it, around it, and back gives a closed

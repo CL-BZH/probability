@@ -53,20 +53,49 @@ for all $n$ and $x_0,\dots,x_n\in S$,
   \Prob(X_0=x_0,X_1=x_1,\dots,X_n=x_n)=\mu(x_0)P(x_0,x_1)\cdots
   P(x_{n-1},x_n).
 \]
-We write $\Prob_\mu$, and $\Prob_x$ when $\mu=\delta_x$.
 \end{definition}
 
-Equivalently, $\Prob(X_{n+1}=y\cond X_0=x_0,\dots,X_n=x)=P(x,y)$
-whenever the conditioning event has positive probability: the next step
-depends on the past only through the present. Summing the formula over
-$x_1,\dots,x_{n-1}$ gives $\Prob_\mu(X_n=y)=\mu P^n(y)$, where $P^n$ is
-the matrix power ($P^{m+n}=P^mP^n$, the Chapman--Kolmogorov equation).
-Chains exist for every $\mu$ and $P$: if $U_1,U_2,\dots$ are independent
-uniform variables and $X_0\sim\mu$ is independent of them, then
-$X_{n+1}=F(X_n,U_{n+1})$ is a Markov chain, where $F(x,\cdot)$ is the
-inverse distribution function of the law $P(x,\cdot)$ after enumerating
-$S$ (\cref{markov:exr:construction}). This is also how chains are
-simulated.
+Equivalently (together with $X_0\sim\mu$), $\Prob(X_{n+1}=y\cond
+X_0=x_0,\dots,X_n=x)=P(x,y)$ whenever the conditioning event has
+positive probability: divide the formula for $n+1$ by the formula for
+$n$; conversely, multiply the conditional probabilities, by induction on
+$n$. The next step depends on the past only through the present.
+Summing the formula over $x_1,\dots,x_{n-1}$ gives $\Prob(X_n=y)=\mu
+P^n(y)$, where $P^n$ is the matrix power ($P^{m+n}=P^mP^n$, the
+Chapman--Kolmogorov equation).
+
+\begin{proposition}[Existence, and the law of the path]
+\label{markov:prop:existence}
+For every law $\mu$ and transition matrix $P$ on $S$ there is a Markov
+chain with transition matrix $P$ and initial law $\mu$. The law of its
+path $(X_n)_{n\ge0}$, on $S^\N$ with the product $\sigma$-algebra, is
+the same for all such chains; we write it $\Prob_\mu$, and $\Prob_x$
+when $\mu=\delta_x$.
+\end{proposition}
+
+\begin{proof}
+\emph{Existence.} Enumerate $S=\{s_1,s_2,\dots\}$ and let $F(x,u)=s_k$
+for $\sum_{j<k}P(x,s_j)\le u<\sum_{j\le k}P(x,s_j)$; these intervals
+cover $[0,1)$, since the row sums to $1$. Let $X_0\sim\mu$ and
+$U_1,U_2,\dots$ be independent uniform on $[0,1)$, independent of $X_0$,
+and $X_{n+1}=F(X_n,U_{n+1})$. Then $\Prob(F(x,U)=s_k)$ is the length of
+the $k$-th interval, $P(x,s_k)$. The vector $(X_0,\dots,X_n)$ is a
+function of $(X_0,U_1,\dots,U_n)$, hence independent of $U_{n+1}$, and on
+$\{X_n=x_n\}$, $F(X_n,U_{n+1})=F(x_n,U_{n+1})$; so
+$\Prob(X_0=x_0,\dots,X_n=x_n,X_{n+1}=y)=\Prob(X_0=x_0,\dots,X_n=x_n)
+P(x_n,y)$ (\measure{Proposition~13.7}), and the formula of the
+definition follows by induction on $n$.
+
+\emph{Uniqueness of the law.} The cylinders $\{y\in S^\N:y_0=x_0,\dots,
+y_n=x_n\}$, together with $\emptyset$ and $S^\N$, form a $\pi$-system
+(two cylinders meet in a cylinder or in $\emptyset$) that generates the
+product $\sigma$-algebra and contains $S^\N$. The definition fixes the
+probability of every cylinder. By \measure{Theorem~4.16} (with the
+constant sequence $S^\N$), two laws of paths of chains with the same
+$\mu$ and $P$ agree.
+\end{proof}
+
+The construction of the proof is also how chains are simulated.
 
 \begin{example}[Random walks on graphs]
 \label{markov:ex:graph}
@@ -128,8 +157,8 @@ $\Prob(\theta_nX\in B\cond A,X_n=x)=\Prob_x(X\in B)$.
 
 \begin{proof}
 For $A=\{X_0=x_0,\dots,X_n=x_n\}$ with $x_n=x$ and a cylinder
-$B=\{y:y_0=x,y_1=z_1,\dots,y_k=z_k\}$, the formula of the definition
-gives
+$B=\{y:y_0=z_0,y_1=z_1,\dots,y_k=z_k\}$, both sides below vanish if
+$z_0\ne x$; if $z_0=x$, the formula of the definition gives
 \[
   \Prob(A,\theta_nX\in B)=\Prob(A)P(x,z_1)\cdots P(z_{k-1},z_k)=
   \Prob(A)\Prob_x(X\in B).
@@ -137,8 +166,10 @@ gives
 for every $A\in\mathcal F_n$ contained in $\{X_n=x\}$ (a countable
 disjoint union of such elementary events). For fixed $A$, both sides are
 probability measures in $B$ after division by $\Prob(A)$, equal on the
-cylinders, which form a $\pi$-system generating the product
-$\sigma$-algebra; by \measure{Theorem~4.16} they agree for every $B$.
+cylinders, on $\emptyset$ and on $S^\N$; as in the proof of
+\cref{markov:prop:existence}, these sets form a $\pi$-system containing
+$S^\N$ and generating the product $\sigma$-algebra, so by
+\measure{Theorem~4.16} the two measures agree for every $B$.
 \end{proof}
 
 A \emph{stopping time} is a random time $\tau\in\N\cup\{\infty\}$ with
@@ -162,6 +193,30 @@ Decompose according to the value of $\tau$: $A\cap\{\tau=n,X_n=x\}\in
 \mathcal F_n$, so by \cref{markov:prop:markov},
 $\Prob(A,\tau=n,X_n=x,\theta_nX\in B)=\Prob(A,\tau=n,X_n=x)
 \Prob_x(X\in B)$ for each $n$. Sum over $n$.
+\end{proof}
+
+\begin{corollary}[Excursions are independent]
+\label{markov:cor:excursions}
+Let $x$ be a state with $\Prob_x(\tau_x^+<\infty)=1$, $T_0=0<T_1<T_2<
+\dots$ the successive visits to $x$ (all finite under $\Prob_x$, by
+induction with \cref{markov:cor:strong}), and $E_j=(X_{T_{j-1}+k})_{0\le
+k<T_j-T_{j-1}}$ the $j$-th excursion, a finite sequence of states. Under
+$\Prob_x$ the excursions $E_1,E_2,\dots$ are independent and have the
+same law.
+\end{corollary}
+
+\begin{proof}
+Each $T_j$ is a stopping time ($\{T_j=n\}$ says that exactly $j$ of
+$X_1,\dots,X_n$ equal $x$ and $X_n=x$), and the first excursion is a
+measurable function $e$ of the path: $E_1=e(X)$, the path cut at its
+first return to $x$. The $(j+1)$-th excursion is the same function of
+the path after $T_j$: $E_{j+1}=e(\theta_{T_j}X)$. For sets $C_1,\dots,
+C_{j+1}$ of finite sequences, $A=\{E_1\in C_1,\dots,E_j\in C_j\}$ is
+determined before $T_j$ ($A\cap\{T_j=n\}$ depends only on
+$X_0,\dots,X_n$), and $X_{T_j}=x$. By \cref{markov:cor:strong},
+$\Prob_x(A,E_{j+1}\in C_{j+1})=\Prob_x(A)\Prob_x(E_1\in C_{j+1})$; by
+induction on $j$, $\Prob_x(E_1\in C_1,\dots,E_{j+1}\in C_{j+1})=
+\prod_{i\le j+1}\Prob_x(E_1\in C_i)$.
 \end{proof}
 
 % =====================================================================
@@ -190,9 +245,14 @@ Let $N_x=\sum_{n\ge0}\ind_{\{X_n=x\}}$ be the number of visits to $x$.
 
 \begin{proof}
 (i) Let $\tau^{(k)}$ be the time of the $k$-th return to $x$
-($\tau^{(1)}=\tau_x^+$), a stopping time. By the strong Markov property
-at $\tau^{(k)}$, on $\{\tau^{(k)}<\infty\}$ the chain restarts from $x$,
-so $\Prob_x(\tau^{(k+1)}<\infty)=\Prob_x(\tau^{(k)}<\infty)q$ and by
+($\tau^{(1)}=\tau_x^+$), a stopping time, as in the proof of
+\cref{markov:cor:excursions}. The event $\{\tau^{(k)}<\infty\}$ is
+determined before $\tau^{(k)}$, and $\{\tau^{(k+1)}<\infty\}$ is the event
+that the path after $\tau^{(k)}$ returns to $x$. By the strong Markov
+property at $\tau^{(k)}$ (\cref{markov:cor:strong}, with
+$X_{\tau^{(k)}}=x$), $\Prob_x(\tau^{(k+1)}<\infty)=\Prob_x(\tau^{(k)}<
+\infty)\Prob_x(\tau_x^+<\infty)=\Prob_x(\tau^{(k)}<\infty)q$ when
+$\Prob_x(\tau^{(k)}<\infty)>0$ (and both sides vanish otherwise), and by
 induction $\Prob_x(N_x>k)=\Prob_x(\tau^{(k)}<\infty)=q^k$. For $q=1$
 this is $1$ for all $k$; for $q<1$ it is a geometric law, of mean
 $\sum_kq^k=1/(1-q)$.
@@ -207,13 +267,15 @@ P^n(x,x)P^b(x,y)$, and summing over $n$ gives
 $\sum_mP^m(y,y)=\infty$: $y$ is recurrent.
 \end{proof}
 
-The simple random walk on $\Z^d$ is recurrent for $d=1,2$ and transient
-for $d\ge3$ (Pólya's theorem; \cref{markov:exr:polya} for $d=1,2$): a
-drunk man finds his way home, a drunk bird may not (as Kakutani put
-it). A finite irreducible
-chain is recurrent: return times are finite almost surely
-(\cref{markov:lem:finite-return} below). Much more is true: return
-times have finite mean.
+The simple random walk on $\Z^d$ is recurrent for $d=1,2$ and transient for
+$d\ge3$ (Pólya's theorem; \cref{markov:exr:polya} proves the cases $d=1,2$,
+and Grimmett--Stirzaker, Theorem~13.11.22, the case $d=3$; for $d>3$ the
+first three coordinates perform the walk on $\Z^3$ slowed down by
+independent geometric waiting times, which visits $0$ finitely often): a
+drunk man finds his way home, a drunk bird may not (as Kakutani put it). A
+finite irreducible chain is recurrent: return times are finite almost surely
+(\cref{markov:lem:finite-return} below). Much more is true: return times
+have finite mean.
 
 \begin{lemma}[Return times of finite chains]
 \label{markov:lem:finite-return}
@@ -299,8 +361,9 @@ $\pi(x)=1/\E_x\tau_x^+$.
 finite). Then $h(x)=\sum_yP(x,y)h(y)$ is an average of values
 $\le h(x)$, so $h(y)=h(x)$ whenever $P(x,y)>0$; by irreducibility,
 repeating the argument from these $y$, $h$ is constant. So the kernel
-of $P-I$ is the line of constants, $P-I$ has rank $\abs S-1$, and so
-does its transpose: the solutions of $\nu(P-I)=0$ form a line, which
+of $P-I$ is the line of constants, $P-I$ has rank $\abs S-1$ by
+rank--nullity (\linalg{Theorem~3.10}), and so does its transpose
+(\linalg{Theorem~3.34}): the solutions of $\nu(P-I)=0$ form a line, which
 contains exactly one law. Applied to every $x$, this shows that the
 stationary law obtained from any $x$ is the same, so Kac's formula holds
 at every state.
@@ -308,12 +371,15 @@ at every state.
 
 On a countable irreducible state space, a stationary law exists if and
 only if the chain is \emph{positive recurrent}, $\E_x\tau_x^+<\infty$;
-it is then unique and given by Kac's formula. The existence part is
-\cref{markov:thm:excursion}; uniqueness needs a different argument
-(Grimmett--Stirzaker, Section~6.4), which we do not give. The simple
-random walk on $\Z$ is recurrent but not positive recurrent: it returns
-to $0$ surely, but after an infinite expected time, and it has no
-stationary law (counting measure is invariant, but has infinite mass).
+it is then unique and given by Kac's formula. The ``if'' part is
+\cref{markov:thm:excursion}; the ``only if'' part and uniqueness are
+Grimmett--Stirzaker, Theorem~6.4.3, which we quote. The simple random
+walk on $\Z$ is recurrent (\cref{markov:exr:polya}) but has no stationary
+law: if $\pi$ were one, its translate $\pi(\cdot+1)$ would be one too,
+since $P$ commutes with translations; by uniqueness $\pi$ would be
+constant, and a constant cannot sum to $1$ over $\Z$. So the walk is not
+positive recurrent: it returns to $0$ surely, but after an infinite
+expected time.
 
 \paragraph{Reversibility.} The easiest way to find $\pi$ is a stronger,
 local balance.
@@ -379,12 +445,14 @@ We may assume $f\ge0$ (write $f=f^+-f^-$). Fix $x\in S$.
 
 \emph{Step 1: start at $x$ and cut into excursions.} Let
 $T_0=0<T_1<T_2<\dots$ be the successive visits to $x$, all finite by
-recurrence, $L_j=T_j-T_{j-1}$ and $Y_j=\sum_{T_{j-1}\le k<T_j}f(X_k)$. By
-the strong Markov property at each $T_j$ (\cref{markov:cor:strong}),
-under $\Prob_x$ the pairs $(L_j,Y_j)$ are independent with the same law
-as $(L_1,Y_1)$: each excursion is a fresh copy of the first one, whatever
-happened before. Their means are $\E_xL_1=\E_x\tau_x^+$ and
-$\E_xY_1=\sum_y\mu_x(y)f(y)$ (Tonelli), both finite.
+recurrence (\cref{markov:lem:finite-return}), $L_j=T_j-T_{j-1}$ and
+$Y_j=\sum_{T_{j-1}\le k<T_j}f(X_k)$. The pair $(L_j,Y_j)$ is a function (the
+length and the sum of $f$) of the $j$-th excursion, the same for every $j$,
+so by \cref{markov:cor:excursions}, under $\Prob_x$ the pairs $(L_j,Y_j)$
+are independent with the same law as $(L_1,Y_1)$: each excursion is a fresh
+copy of the first one, whatever happened before. Their means are
+$\E_xL_1=\E_x\tau_x^+$ and $\E_xY_1=\sum_y\mu_x(y)f(y)$ (Tonelli), both
+finite.
 
 \emph{Step 2: the law of large numbers.} By the strong law
 (\measure{Theorem~17.5}), $T_m/m\to\E_x\tau_x^+$ and
@@ -408,16 +476,33 @@ what Markov chain Monte Carlo relies on, and it holds even for periodic
 chains. The law of $X_n$ itself, however, need not converge: the walk on
 a cycle of even length alternates between even and odd states.
 
+Let $P$ be irreducible. For every $x$, the set $\{n\ge1:P^n(x,x)>0\}$ is
+not empty: if $S=\{x\}$ it contains $1$; otherwise go to another state
+and come back.
+
 \begin{definition}[Period]
 \label{markov:def:period}
-The \emph{period} of a state $x$ is the greatest common divisor of
-$\{n\ge1:P^n(x,x)>0\}$. An irreducible chain is \emph{aperiodic} if
-every state has period $1$.
+Let $P$ be irreducible. The \emph{period} of a state $x$ is the greatest
+common divisor of $\{n\ge1:P^n(x,x)>0\}$. The chain is \emph{aperiodic}
+if every state has period $1$.
 \end{definition}
 
-In an irreducible chain all states have the same period
-(\cref{markov:exr:period}). A loop $P(x,x)>0$ anywhere makes an
-irreducible chain aperiodic; this is why lazy chains are used.
+\begin{lemma}[The period is a class property]
+\label{markov:lem:period}
+In an irreducible chain all states have the same period. In particular a
+loop $P(x,x)>0$ at a single state makes the chain aperiodic.
+\end{lemma}
+
+\begin{proof}
+Let $d_x,d_y$ be the periods of $x,y$ and choose $a,b$ with
+$P^a(x,y)>0$, $P^b(y,x)>0$. Then $P^{a+b}(x,x)>0$, so $d_x$ divides
+$a+b$; and for every $n$ with $P^n(y,y)>0$, $P^{a+n+b}(x,x)\ge P^a(x,y)
+P^n(y,y)P^b(y,x)>0$, so $d_x$ divides $a+n+b$, hence $n$. So $d_x$
+divides $d_y$, and by symmetry they are equal. A loop at $x$ gives
+$d_x=1$, hence period $1$ everywhere.
+\end{proof}
+
+This is why lazy chains are used: they have a loop at every state.
 
 \begin{lemma}[Aperiodicity gives positive powers]
 \label{markov:lem:positive}
@@ -427,7 +512,10 @@ $r$ with $P^r(x,y)>0$ for all $x,y$.
 
 \begin{proof}
 \emph{Step 1: numbers.} Let $T\subset\{1,2,\dots\}$ be closed under
-addition with $\gcd T=1$. Some finite subset has gcd $1$, and by
+addition with $\gcd T=1$. Some finite subset has gcd $1$ (for an
+enumeration $t_1,t_2,\dots$ of $T$, $\gcd(t_1,\dots,t_k)$ is a
+non-increasing sequence of positive integers, hence eventually constant,
+and its final value divides every element of $T$, so it is $1$), and by
 Bézout's identity $1=\sum_ic_it_i$ with integers $c_i$ and $t_i\in T$.
 Grouping positive and negative coefficients, $1=p-q$ with $p\in T$ and
 $q\in T\cup\{0\}$. If $q=0$, $1\in T$ and $T$ contains every positive
@@ -514,7 +602,8 @@ how many steps a chain really needs to approach equilibrium, the
 The PageRank of a web page is the stationary probability of a random
 surfer who follows a uniformly chosen outgoing link with probability
 $1-a$ and jumps to a uniformly chosen page with probability $a$
-(typically $a=0.15$). The teleportation makes the chain irreducible and
+(typically $a=0.15$); from a page without links it always jumps to a
+uniform page. The teleportation makes the chain irreducible and
 aperiodic even on a web graph with dead ends and disconnected parts, and
 it makes every row of $P$ at least $a/N$ entrywise, so that $\alpha\ge a$
 with $r=1$ in \cref{markov:thm:convergence}: power iteration
@@ -554,13 +643,13 @@ at Stochastic Processes}, Chapters~1--2. \textbf{Durrett.} Chapter~5
 
 \section*{Exercises}
 
-\begin{exercise}[Constructing a chain]
+\begin{exercise}[A function of a chain need not be a chain]
 \label{markov:exr:construction}
-Enumerate $S=\{s_1,s_2,\dots\}$ and let $F(x,u)=s_k$ for
-$\sum_{j<k}P(x,s_j)\le u<\sum_{j\le k}P(x,s_j)$. Show that if
-$X_0\sim\mu$ and $U_1,U_2,\dots$ are independent uniform on $[0,1)$,
-independent of $X_0$, then $X_{n+1}=F(X_n,U_{n+1})$ defines a Markov
-chain with transition matrix $P$ and initial law $\mu$.
+Let $X$ be the chain on $\{1,2,3\}$ that moves deterministically
+$1\to2\to3\to1$, started from the uniform law, and $Y_n=f(X_n)$ with
+$f(1)=f(2)=a$, $f(3)=b$. Show that $\Prob(Y_2=a\cond Y_0=a,Y_1=a)=0$ and
+$\Prob(Y_2=a\cond Y_0=b,Y_1=a)=1$, so that $Y$ is not a Markov chain.
+Show that if $f$ is injective, $f(X)$ is a Markov chain.
 \end{exercise}
 
 \begin{exercise}[The two-state chain]
@@ -589,9 +678,9 @@ average to come back?
 
 \begin{exercise}[The period is a class property]
 \label{markov:exr:period}
-Show that two states of an irreducible chain have the same period, and
-that the simple random walk on a connected graph is aperiodic if and
-only if the graph is not bipartite.
+Show that the simple random walk on a connected graph with at least two
+vertices has period $1$ or $2$, and that it is aperiodic if and only if
+the graph is not bipartite.
 \end{exercise}
 
 \begin{exercise}[Recurrence of simple random walks]

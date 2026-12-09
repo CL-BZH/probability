@@ -14,18 +14,28 @@ variation.}
 A sequence $(X_n)_{n\ge0}$ with values in a countable set $S$ is a
 Markov chain with transition matrix $P$ and initial law $\mu$ if
 $\Prob(X_0=x_0,\dots,X_n=x_n)=\mu(x_0)P(x_0,x_1)\cdots P(x_{n-1},x_n)$
-for all $n$ and $x_0,\dots,x_n$. Then $\Prob_\mu(X_n=y)=\mu P^n(y)$.
+for all $n$ and $x_0,\dots,x_n$. Such a chain exists for every $\mu$
+and $P$, and the law $\Prob_\mu$ of its path on $S^\N$ is determined by
+$\mu$ and $P$ (\bk{markov:prop:existence}). Laws are row vectors:
+$\mu P(y)=\sum_x\mu(x)P(x,y)$, $P^n$ is the matrix power, and
+$\Prob_\mu(X_n=y)=\mu P^n(y)$. The chain is irreducible if for all $x,y$
+there is $n$ with $P^n(x,y)>0$.
 Random walks on graphs, $P(x,y)=1/\deg(x)$ for neighbours, and their
 lazy versions $\frac12(I+P)$ are the basic examples
 (\bk{markov:ex:graph}).
 \end{essdef}
 
 \begin{essthm}[3]{Markov and strong Markov properties}{markov:cor:strong}
-Let $\tau$ be a stopping time, $A$ an event determined before $\tau$,
+Let $X$ be a Markov chain with transition matrix $P$, $\mathcal F_n=
+\sigma(X_0,\dots,X_n)$, $\tau$ a stopping time ($\{\tau=n\}\in\mathcal
+F_n$ for all $n$) and $A$ an event determined before $\tau$
+($A\cap\{\tau=n\}\in\mathcal F_n$ for all $n$),
 and $x\in S$ with $\Prob(A,\tau<\infty,X_\tau=x)>0$. Given
 $A\cap\{\tau<\infty,X_\tau=x\}$, the path $(X_{\tau+k})_{k\ge0}$ is a
 Markov chain with transition matrix $P$ started at $x$. For
-$\tau=n$ this is the Markov property (\bk{markov:prop:markov}).
+$\tau=n$ this is the Markov property (\bk{markov:prop:markov}). In
+particular the successive excursions from a recurrent state $x$ are
+i.i.d.\ under $\Prob_x$ (\bk{markov:cor:excursions}).
 \end{essthm}
 
 \esssection{Recurrence and stationary laws}
@@ -42,8 +52,9 @@ walk on $\Z^d$ is recurrent for $d\le2$ and transient for $d\ge3$.
 \begin{essdef}[3]{Stationary law}{markov:def:stationary}
 A law $\pi$ on $S$ is stationary for $P$ if $\pi P=\pi$; a measure with
 $\mu P=\mu$ is invariant. For an irreducible recurrent chain, the
-expected number of visits to $y$ during an excursion from $x$ is an
-invariant measure, of total mass $\E_x\tau_x^+$
+expected number of visits to $y$ during an excursion from $x$, $\mu_x(y)$,
+is an invariant measure, of total mass $\E_x\tau_x^+$; when this is
+finite, $\pi=\mu_x/\E_x\tau_x^+$ is a stationary law
 (\bk{markov:thm:excursion}).
 \end{essdef}
 
@@ -72,20 +83,21 @@ and $f\colon S\to\R$. For every initial law, $\frac1n\sum_{k<n}f(X_k)
 \end{essthm}
 
 \begin{essproof}[2]{Cut the path into excursions}{markov:thm:ergodic}
-The setting is that of \bk{markov:thm:ergodic}, with $f\ge0$ and the
-chain started at $x$. By the strong Markov property at the successive
-visits to $x$, the excursion lengths $L_j$ and excursion sums $Y_j$ form
-i.i.d.\ pairs, with means $\E_x\tau_x^+$ and $\sum_y\mu_x(y)f(y)$. The
-strong law of large numbers applied to both, and the sandwich of
-$\frac1n\sum_{k<n}f(X_k)$ between consecutive visit times, give the limit
-$\sum_y\mu_x(y)f(y)/\E_x\tau_x^+=\sum_y\pi(y)f(y)$.
+The setting is that of \bk{markov:thm:ergodic}, with $f\ge0$ and the chain
+started at $x$, and $\mu_x$ as in \bk{markov:thm:excursion}. By
+\bk{markov:cor:excursions}, the excursion lengths $L_j$ and excursion sums
+$Y_j$ form i.i.d.\ pairs, with means $\E_x\tau_x^+$ and
+$\sum_y\mu_x(y)f(y)$. The strong law of large numbers applied to both, and
+the sandwich of $\frac1n\sum_{k<n}f(X_k)$ between consecutive visit times,
+give the limit $\sum_y\mu_x(y)f(y)/\E_x\tau_x^+=\sum_y\pi(y)f(y)$.
 \end{essproof}
 
 \begin{essdef}[3]{Period}{markov:def:period}
-The period of $x$ is the greatest common divisor of $\{n\ge1:P^n(x,x)
->0\}$; it is the same for all states of an irreducible chain, which is
-aperiodic if it is $1$. One loop $P(x,x)>0$ makes an irreducible chain
-aperiodic, which is why lazy chains are used. An irreducible aperiodic
+For an irreducible $P$, the period of $x$ is the greatest common
+divisor of the non-empty set $\{n\ge1:P^n(x,x)>0\}$; it is the same for
+all states (\bk{markov:lem:period}), and the chain is aperiodic if it
+is $1$. One loop $P(x,x)>0$ makes an irreducible chain aperiodic, which
+is why lazy chains are used. An irreducible aperiodic
 chain on a finite set has $P^r>0$ entrywise for some $r$
 (\bk{markov:lem:positive}).
 \end{essdef}
@@ -136,8 +148,9 @@ A transition matrix $P$ on a finite set.
 
 \begin{essexercises}
 \begin{tight}
-  \item \exr{markov:exr:construction}: every chain is driven by uniform
-        variables, $X_{n+1}=F(X_n,U_{n+1})$ (\stars{2}).
+  \item \exr{markov:exr:construction}: lumping the deterministic
+        $3$-cycle into two classes gives a process that is not Markov
+        (\stars{2}).
   \item \exr{markov:exr:two-state}: the two-state chain in closed form
         (\stars{3}).
   \item \exr{markov:exr:graph}: random walks on graphs and the king on a

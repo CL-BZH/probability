@@ -3,18 +3,16 @@
 
 % ---------------------------------------------------------------------
 \solution{entropy:exr:gaussian-kl}
-With $p,q$ the two densities,
-\[
-  \log\frac{p(X)}{q(X)}=\frac12\log\frac{\det\Sigma_0}{\det\Sigma_1}
-  -\frac12(X-m_1)\tp\Sigma_1^{-1}(X-m_1)+\frac12(X-m_0)\tp\Sigma_0^{-1}
-  (X-m_0).
-\]
-Under $P$, $X-m_1$ has mean $0$ and covariance $\Sigma_1$, and $X-m_0$
-has mean $m_1-m_0$ and covariance $\Sigma_1$. By
-Proposition~\ref*{book-vectors:prop:rules}(iv) the two quadratic forms
-have expectations $\tr(\Sigma_1^{-1}\Sigma_1)=n$ and
-$\tr(\Sigma_0^{-1}\Sigma_1)+(m_1-m_0)\tp\Sigma_0^{-1}(m_1-m_0)$, which
-gives the formula.
+With $n=1$, equal means, $\Sigma_1=1$ and $\Sigma_0=s^2$, the formula of
+Example~\ref*{book-entropy:ex:gaussians} gives
+$\KL PQ=\frac12(s^{-2}-1+\log s^2)$; exchanging the roles,
+$\KL QP=\frac12(s^2-1-\log s^2)$. With $u=s^2$, the difference is
+$\frac12(u-u^{-1}-2\log u)$, whose derivative $\frac12(1+u^{-2}-2u^{-1})
+=\frac12(1-u^{-1})^2$ is positive for $u\ne1$; it vanishes at $u=1$, so
+the two divergences are equal only for $s=1$. As $s\to\infty$,
+$\KL QP\sim\frac12s^2$ while $\KL PQ\sim\log s$: approximating a narrow
+law by a wide one (the forward direction from $P$) is cheap, the
+reverse is expensive.
 
 % ---------------------------------------------------------------------
 \solution{entropy:exr:mi-gaussian}
@@ -35,7 +33,7 @@ only logarithmically with the signal-to-noise ratio.
 
 % ---------------------------------------------------------------------
 \solution{entropy:exr:subadditive}
-By the chain rule and Corollary~\ref*{book-entropy:cor:entropy} applied
+By the chain rule and Proposition~\ref*{book-entropy:prop:mi} applied
 with $X=(X_1,\dots,X_{k-1})$,
 $H(X_1,\dots,X_n)=\sum_kH(X_k\cond X_{<k})\le\sum_kH(X_k)$. Equality
 holds if and only if $H(X_k\cond X_{<k})=H(X_k)$, that is
@@ -46,20 +44,23 @@ p(x_j)$, which is independence of $X_1,\dots,X_n$; the converse is
 clear.
 
 % ---------------------------------------------------------------------
-\solution{entropy:exr:products}
-If $P_i$ has density $L_i$ with respect to $Q_i$, then $P_1\otimes P_2$
-has density $L_1(x_1)L_2(x_2)$ with respect to $Q_1\otimes Q_2$ (check on
-rectangles), so its logarithm is $\log L_1(x_1)+\log L_2(x_2)$, whose
-expectation under $P_1\otimes P_2$ is $\KL{P_1}{Q_1}+\KL{P_2}{Q_2}$. If
-one of the $P_i$ has no density, neither has the product, and both sides
-are infinite. By induction $\KL{P^{\otimes n}}{Q^{\otimes n}}=
-n\KL PQ$. For Bernoulli laws with parameters $\frac12$ and
-$\frac12+\eps$,
-$\KL PQ=\frac12\log\frac1{1+2\eps}+\frac12\log\frac1{1-2\eps}=
--\frac12\log(1-4\eps^2)$, about $2\eps^2$, and by Pinsker
-$\TV{P^{\otimes n}-Q^{\otimes n}}\le\sqrt{-\frac n4\log(1-4\eps^2)}
-\approx\eps\sqrt{n}$. A coin with bias $\eps$ cannot be told apart from a
-fair one with fewer than about $1/\eps^2$ tosses.
+\solution{entropy:exr:products} If $P_i$ has density $L_i$ with respect to
+$Q_i$, then $P_1\otimes P_2$ has density $L_1(x_1)L_2(x_2)$ with respect to
+$Q_1\otimes Q_2$ (check on rectangles), so its logarithm is $\log
+L_1(x_1)+\log L_2(x_2)$, whose expectation under $P_1\otimes P_2$ is
+$\KL{P_1}{Q_1}+\KL{P_2}{Q_2}$. If one of the $P_i$ has no density, neither
+has the product, and both sides are infinite: if $P_1\otimes P_2$ had a
+density with respect to $Q_1\otimes Q_2$, then $Q_1(A)=0$ would give
+$(Q_1\otimes Q_2)(A\times \mathcal X_2)=0$, hence $P_1(A)=(P_1\otimes
+P_2)(A\times\mathcal X_2)=0$, and $P_1$ would have a density with respect to
+$Q_1$ by the Radon--Nikodym theorem; likewise for $P_2$. By induction
+$\KL{P^{\otimes n}}{Q^{\otimes n}}= n\KL PQ$. For Bernoulli laws with
+parameters $\frac12$ and $\frac12+\eps$, $\KL
+PQ=\frac12\log\frac1{1+2\eps}+\frac12\log\frac1{1-2\eps}=
+-\frac12\log(1-4\eps^2)$, about $2\eps^2$, and by Pinsker $\TV{P^{\otimes
+n}-Q^{\otimes n}}\le\sqrt{-\frac n4\log(1-4\eps^2)} \approx\eps\sqrt{n}$. A
+coin with bias $\eps$ cannot be told apart from a fair one with fewer than
+about $1/\eps^2$ tosses.
 
 % ---------------------------------------------------------------------
 \solution{entropy:exr:reverse}
@@ -77,9 +78,13 @@ $\KL pq$ and $\chi^2$ are infinite.)
 Let $\bar P=\frac1M\sum_kP_k^{\otimes n}$, the law of $Y$. The joint law
 of $(\theta,Y)$ has density $\frac{\dd P_j^{\otimes n}}{\dd\bar P}(y)$
 with respect to the product of its marginals, so
-$I(\theta;Y)=\frac1M\sum_j\KL{P_j^{\otimes n}}{\bar P}$. The divergence
-is convex in its second argument (the log-sum inequality, as in
-Theorem~\ref*{book-entropy:thm:dpi}), so
+$I(\theta;Y)=\frac1M\sum_j\KL{P_j^{\otimes n}}{\bar P}$. Write $p_j$ for
+the mass function of $P_j^{\otimes n}$ and $\bar p=\frac1M\sum_kp_k$.
+Since $-\log$ is convex, $-\log\bar p\le\frac1M\sum_k(-\log p_k)$
+wherever all $p_k>0$, so
+$\log\frac{p_j}{\bar p}\le\frac1M\sum_k\log\frac{p_j}{p_k}$ pointwise
+(if some $p_k=0<p_j$ the right side is $\infty$). Multiplying by $p_j$
+and summing (Lemma~\ref*{book-entropy:lem:densities}),
 $\KL{P_j^{\otimes n}}{\bar P}\le\frac1M\sum_k\KL{P_j^{\otimes n}}
 {P_k^{\otimes n}}\le n\beta$ by Exercise~\ref*{book-entropy:exr:products}.
 By Theorem~\ref*{book-entropy:thm:fano},

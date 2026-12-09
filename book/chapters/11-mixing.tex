@@ -49,7 +49,9 @@ Let
 \]
 For $\eps\in(0,1)$ the \emph{mixing time} is
 $t_{\mathrm{mix}}(\eps)=\min\{t:d(t)\le\eps\}$, and
-$t_{\mathrm{mix}}=t_{\mathrm{mix}}(\frac14)$.
+$t_{\mathrm{mix}}=t_{\mathrm{mix}}(\frac14)$. The set is not empty, since
+$d(t)\le(1-\alpha)^{\lfloor t/r\rfloor}\to0$ by
+\cref{markov:thm:convergence}.
 \end{definition}
 
 The worst starting point is used, so that $t_{\mathrm{mix}}$ is a
@@ -63,7 +65,12 @@ $t_{\mathrm{mix}}(\eps)\le\lceil\log_2(1/\eps)\rceil t_{\mathrm{mix}}$.
 \end{proposition}
 
 \begin{proof}
-$d\le\bar d\le2d$ is \cref{mixing:exr:dbar}. By Step~1 of the proof of
+Since $\pi P^t=\pi$, $P^t(x,\cdot)-\pi=\sum_y\pi(y)\bigl(P^t(x,\cdot)-
+P^t(y,\cdot)\bigr)$, so by the triangle inequality for the total
+variation norm $\TV{P^t(x,\cdot)-\pi}\le\sum_y\pi(y)\TV{P^t(x,\cdot)-
+P^t(y,\cdot)}\le\bar d(t)$. Conversely
+$\TV{P^t(x,\cdot)-P^t(y,\cdot)}\le\TV{P^t(x,\cdot)-\pi}+\TV{\pi-
+P^t(y,\cdot)}\le2d(t)$. This proves $d\le\bar d\le2d$. By Step~1 of the proof of
 \cref{markov:thm:convergence}, the total variation between two laws is
 contracted by $K=P^t$ by a factor at most $\bar d(t)$, so
 $\TV{P^{s+t}(x,\cdot)-P^{s+t}(y,\cdot)}=\TV{P^s(x,\cdot)K-P^s(y,\cdot)
@@ -96,10 +103,22 @@ coupling with equality.
 \end{proposition}
 
 \begin{proof}
-For any $A\subset S$, $\mu(A)-\nu(A)=\Prob(X\in A)-\Prob(Y\in A)\le
-\Prob(X\in A,Y\notin A)\le\Prob(X\ne Y)$. The optimal coupling is
-constructed in \cref{mixing:exr:optimal}: put $X=Y$ with the largest
-possible probability, $\sum_x\min(\mu(x),\nu(x))=1-\TV{\mu-\nu}$.
+\emph{The inequality.} For any $A\subset S$, $\mu(A)-\nu(A)=\Prob(X\in
+A)-\Prob(Y\in A)\le\Prob(X\in A,Y\notin A)\le\Prob(X\ne Y)$; take the
+supremum over $A$.
+
+\emph{An optimal coupling.} Let $p=\TV{\mu-\nu}$ and $m(x)=\min(\mu(x),
+\nu(x))$. Splitting the sum over $\{\mu>\nu\}$ and $\{\mu\le\nu\}$,
+$\sum_xm(x)=1-\TV{\mu-\nu}=1-p$ (\cref{entropy:lem:tv}). If $p=0$, then
+$\mu=\nu$ and $X=Y\sim\mu$ has $\Prob(X\ne Y)=0$. If $p=1$, any coupling
+has $\Prob(X\ne Y)\ge1$, for instance independent $X$ and $Y$. If
+$0<p<1$, with probability $1-p$ draw $X=Y$ from the law $m/(1-p)$, and
+otherwise draw $X$ from $(\mu-m)/p$ and, independently, $Y$ from
+$(\nu-m)/p$; these are laws, being non-negative with total mass $1$.
+Then $\Prob(X=x)=m(x)+(\mu(x)-m(x))=\mu(x)$, and likewise $Y\sim\nu$.
+The laws $(\mu-m)/p$ and $(\nu-m)/p$ have disjoint supports, contained
+in $\{\mu>\nu\}$ and $\{\nu>\mu\}$, so $X\ne Y$ exactly in the second
+case: $\Prob(X\ne Y)=p$.
 \end{proof}
 
 To bound $d(t)$ we couple two copies of the chain, started at $x$ and
@@ -121,6 +140,27 @@ $\{X_t\ne Y_t\}\subset\{\tau>t\}$ because the chains stay together after
 meeting. Apply \cref{mixing:prop:coupling} and take the maximum.
 \end{proof}
 
+\begin{lemma}[Exit time of the simple walk]
+\label{mixing:lem:exit}
+For the simple random walk on $\{0,\dots,m\}$ absorbed at $0$ and $m$,
+the expected absorption time from $k$ is $g(k)=k(m-k)\le m^2/4$.
+\end{lemma}
+
+\begin{proof}
+From any state, the walk is absorbed within $m$ steps with probability
+at least $2^{-m}$ ($m$ steps in the same direction), so the absorption
+time $T$ satisfies $\Prob_k(T>jm)\le(1-2^{-m})^j$ and $\E_kT<\infty$.
+Conditioning on the first step, by the Markov property,
+$g(k)=1+\frac12(g(k-1)+g(k+1))$ for $0<k<m$, with $g(0)=g(m)=0$. The
+function $k(m-k)$ satisfies these equations:
+$1+\frac12\bigl((k-1)(m-k+1)+(k+1)(m-k-1)\bigr)=1+\frac12(2k(m-k)-2)=
+k(m-k)$. The difference $u$ of two solutions satisfies
+$u(k)=\frac12(u(k-1)+u(k+1))$ inside and vanishes at $0$ and $m$: at an
+interior maximum of $u$ both neighbours take the same value, so the
+maximum propagates to the boundary and $\max u=0$; likewise $\min u=0$,
+and $u=0$. So $g(k)=k(m-k)$.
+\end{proof}
+
 \begin{example}[The lazy walk on a cycle]
 \label{mixing:ex:cycle}
 On $\Z/m\Z$, the lazy walk stays with probability $\frac12$ and moves to
@@ -131,7 +171,7 @@ Each copy stays with probability $\frac12$ and moves to each neighbour
 with probability $\frac14$, so each is a lazy walk. Before meeting,
 their clockwise distance $D_t$ performs a simple random walk on
 $\{0,\dots,m\}$, and they meet when $D_t$ hits $0$ or $m$. By
-\cref{mixing:exr:gambler-time}, $\E_k\tau=k(m-k)\le m^2/4$, so by Markov's
+\cref{mixing:lem:exit}, $\E_k\tau=k(m-k)\le m^2/4$, so by Markov's
 inequality $\Prob(\tau>t)\le m^2/(4t)$, and $t_{\mathrm{mix}}\le m^2$.
 The walk needs of order $m^2$ steps: in $t$ steps it travels a distance
 of order $\sqrt t$, and it must spread over the whole cycle
@@ -148,7 +188,8 @@ Couple two copies by choosing the \emph{same} coordinate and the
 two copies agree there forever; they have met once every coordinate has
 been chosen. By a union bound,
 $\Prob(\tau>t)\le n(1-\frac1n)^t\le ne^{-t/n}$, which is at most $\frac14$
-for $t=n\log n+n\log4$. So $t_{\mathrm{mix}}\le n\log n+n\log4$: the
+for $t\ge n\log n+n\log4$. So $t_{\mathrm{mix}}\le\lceil n\log n+
+n\log4\rceil$: the
 \emph{coupon collector} bound. The chain has $2^n$ states, and it mixes
 in a time polynomial in $n=\log_22^n$.
 \end{example}
@@ -178,9 +219,21 @@ $f,g$ by detailed balance. By the spectral theorem
 eigenvalues. They lie in $[-1,1]$, since $\abs{Pf(x)}\le\max\abs f$.
 The eigenvalue $1$ has the constants as eigenfunctions, and only them
 (harmonic functions are constant, proof of
-\cref{markov:thm:stationary}); $-1$ is not an eigenvalue since the chain
-is aperiodic (\cref{mixing:exr:minus-one}).
+\cref{markov:thm:stationary}). Finally $-1$ is not an eigenvalue. Let
+$Pf=-f$ with $f$ real and $x$ a point where $\abs f$ is maximal, say
+$f(x)>0$ (replace $f$ by $-f$). Then $-f(x)=\sum_yP(x,y)f(y)$ is an
+average of values $\ge-f(x)$, so $f(y)=-f(x)$ whenever $P(x,y)>0$.
+These $y$ also maximise $\abs f$; repeating, and by irreducibility,
+$f(X_n)=(-1)^nf(X_0)$ along every path of the chain. A return from $x$
+to $x$ needs $f(X_n)=f(x)$, so it happens only at even times $n$: the
+period is even, which contradicts aperiodicity unless $f=0$.
 \end{proof}
+
+Without aperiodicity $-1$ can be an eigenvalue, and the period is then
+even but need not be $2$: on $\{0,1,2,3\}$, the chain that moves
+deterministically $0\to1\to2\to3\to0$ has period $4$, and
+$f=(1,-1,1,-1)$ satisfies $Pf=-f$. Conversely every irreducible chain of
+even period has the eigenvalue $-1$ (\cref{mixing:exr:minus-one}).
 
 \begin{definition}[Spectral gap, relaxation time]
 \label{mixing:def:gap}
@@ -201,8 +254,8 @@ $t$,
   \TV{P^t(x,\cdot)-\pi}\le\frac12\lambda_*^t\sqrt{\frac{1-\pi(x)}
   {\pi(x)}},
   \qquad\text{so}\qquad
-  t_{\mathrm{mix}}(\eps)\le t_{\mathrm{rel}}\log\frac1{2\eps
-  \sqrt{\pi_{\min}}} .
+  t_{\mathrm{mix}}(\eps)\le\Bigl\lceil t_{\mathrm{rel}}\log\frac1{2\eps
+  \sqrt{\pi_{\min}}}\Bigr\rceil .
 \]
 Conversely, $d(t)\ge\frac12\lambda_*^t$ and
 $t_{\mathrm{mix}}(\eps)\ge(t_{\mathrm{rel}}-1)\log\frac1{2\eps}$.
@@ -212,8 +265,11 @@ $t_{\mathrm{mix}}(\eps)\ge(t_{\mathrm{rel}}-1)\log\frac1{2\eps}$.
 \emph{Step 1: the spectral expansion.} Let $h_t^x(y)=P^t(x,y)/\pi(y)$.
 The function $\delta_x/\pi(x)$ has coordinates
 $\inner{\delta_x/\pi(x)}{f_j}_\pi=f_j(x)$, so
-$\delta_x/\pi(x)=\sum_jf_j(x)f_j$; and by reversibility
-$h_t^x(y)=P^t(y,x)/\pi(x)=P^t(\delta_x/\pi(x))(y)$. Hence
+$\delta_x/\pi(x)=\sum_jf_j(x)f_j$ (recall $\pi(x)>0$,
+\cref{markov:thm:stationary}). Detailed balance holds for $P^t$: by
+induction on $t$, $\pi(x)P^{t+1}(x,y)=\sum_z\pi(x)P^t(x,z)P(z,y)=
+\sum_zP^t(z,x)\pi(z)P(z,y)=\sum_zP^t(z,x)P(y,z)\pi(y)=\pi(y)P^{t+1}(y,x)$.
+So $h_t^x(y)=P^t(y,x)/\pi(x)=P^t(\delta_x/\pi(x))(y)$. Hence
 $h_t^x=\sum_j\lambda_j^tf_j(x)f_j$, and since $\lambda_1=1$, $f_1=1$,
 \[
   \norm{h_t^x-1}_\pi^2=\sum_{j\ge2}\lambda_j^{2t}f_j(x)^2\le
@@ -225,8 +281,12 @@ using $\sum_jf_j(x)^2=\norm{\delta_x/\pi(x)}_\pi^2=1/\pi(x)$.
 \emph{Step 2: upper bound.} By Cauchy--Schwarz in $L^2(\pi)$,
 $\TV{P^t(x,\cdot)-\pi}=\frac12\sum_y\pi(y)\abs{h_t^x(y)-1}\le\frac12
 \norm{h_t^x-1}_\pi$. With $\lambda_*^t\le e^{-t/t_{\mathrm{rel}}}$
-($1-\gamma\le e^{-\gamma}$), the bound is at most $\eps$ as soon as
-$t\ge t_{\mathrm{rel}}\log(1/(2\eps\sqrt{\pi_{\min}}))$.
+($1-\gamma\le e^{-\gamma}$), the bound is at most $\eps$ for every
+integer $t\ge t_{\mathrm{rel}}\log(1/(2\eps\sqrt{\pi_{\min}}))$, hence for
+the smallest such integer. (The ceiling cannot be dropped: for
+$P=\bigl(\begin{smallmatrix}0.55&0.45\\0.45&0.55\end{smallmatrix}\bigr)$,
+$t_{\mathrm{mix}}(0.49)=1$ while
+$t_{\mathrm{rel}}\log(1/(2\eps\sqrt{\pi_{\min}}))\approx0.41$.)
 
 \emph{Step 3: lower bound.} Let $f$ be an eigenfunction with eigenvalue
 $\lambda$, $\abs\lambda=\lambda_*$. It is orthogonal to the constants,
@@ -237,9 +297,10 @@ $\sum_y\pi(y)f(y)=0$, so
 \]
 At a point $x$ where $\abs f$ is maximal, this gives
 $\lambda_*^t\le2d(t)$. At $t=t_{\mathrm{mix}}(\eps)$,
-$\lambda_*^t\le2\eps$, so $t\ge\log\frac1{2\eps}/\log\frac1{\lambda_*}$,
-and $\log\frac1{\lambda_*}\le\frac{1-\lambda_*}{\lambda_*}=
-\frac1{t_{\mathrm{rel}}-1}$.
+$\lambda_*^t\le2\eps$. If $\lambda_*=0$ the claim is trivial, as
+$t_{\mathrm{rel}}=1$. Otherwise $t\ge\log\frac1{2\eps}/\log
+\frac1{\lambda_*}$, and $\log\frac1{\lambda_*}\le\frac{1-\lambda_*}
+{\lambda_*}=\frac1{t_{\mathrm{rel}}-1}$.
 \end{proof}
 
 The relaxation time is the mixing time up to a factor $\log(1/\pi_{\min})$,
@@ -249,14 +310,27 @@ be large: the spectral upper bound is of order $n^2$ for the hypercube
 
 \begin{example}[The two examples, spectrally]
 \label{mixing:ex:spectra}
-For the lazy walk on $\Z/m\Z$, the functions $e^{2\pi ijx/m}$ are
-eigenfunctions, with eigenvalues $\frac12+\frac12\cos\frac{2\pi j}m$
-(\cref{mixing:exr:cycle-eigen}); so $\gamma_*=\frac12(1-\cos
-\frac{2\pi}m)\approx\pi^2/m^2$ and $t_{\mathrm{rel}}\approx m^2/\pi^2$,
-matching the coupling bound up to constants. For the lazy walk on
-$\{0,1\}^n$, the functions $(-1)^{\sum_{i\in I}x_i}$ are
-eigenfunctions with eigenvalues $1-\abs I/n$
-(\cref{mixing:exr:cube-eigen}), so $t_{\mathrm{rel}}=n$.
+For the lazy walk on $\Z/m\Z$, $\pi$ is uniform. Let $\theta=2\pi j/m$
+and $f_j(x)=e^{ijx\theta}$, $j=0,\dots,m-1$. Since $f_j(x\pm1)=e^{\pm
+i\theta}f_j(x)$, $Pf_j=(\frac12+\frac14(e^{i\theta}+e^{-i\theta}))f_j=
+(\frac12+\frac12\cos\theta)f_j$; the real and imaginary parts of $f_j$
+are real eigenfunctions with the same eigenvalue. The $m$ functions $f_j$
+are orthogonal for the uniform law ($\sum_xe^{2\pi i(j-l)x/m}=0$ for
+$j\ne l$), so these are all the eigenvalues. They lie in $[0,1]$, the
+largest below $1$ is for $j=1$, so $\gamma_*=\frac12(1-\cos\frac{2\pi}m)=
+\sin^2\frac\pi m$ and $t_{\mathrm{rel}}=1/\sin^2\frac\pi m\approx
+m^2/\pi^2$, matching the coupling bound up to constants.
+
+For the lazy walk on $\{0,1\}^n$, $\pi$ is uniform; for
+$I\subset\{1,\dots,n\}$ let $\chi_I(x)=(-1)^{\sum_{i\in I}x_i}$. A step
+chooses a coordinate $i$ and replaces $x_i$ by a fair bit: if $i\notin
+I$, $\chi_I$ does not change, and if $i\in I$, its average over the two
+values of the bit is $0$. So $P\chi_I=(1-\frac{\abs I}n)\chi_I$. Under
+the uniform law the coordinates are independent fair bits, so
+$\inner{\chi_I}{\chi_J}_\pi=\prod_{i\in I\triangle J}\E[(-1)^{x_i}]$,
+which is $1$ if $I=J$ and $0$ otherwise: the $2^n$ functions $\chi_I$
+are an orthonormal basis, the eigenvalues are $1-k/n$, $k=0,\dots,n$,
+and $t_{\mathrm{rel}}=n$.
 \end{example}
 
 \begin{figure}[ht]
@@ -303,9 +377,15 @@ shorter than the mixing time. A family of chains indexed by $n$ has a
 (1-\eps)\to1$ for every $\eps\in(0,\frac12)$. The lazy walk on the
 hypercube has a cutoff at $\frac12n\log n$, with a window of order $n$
 (Levin--Peres, Chapter~18); \cref{mixing:fig:cutoff} shows the
-transition sharpening as $n$ grows, while the walk on the cycle has no
-cutoff (its distance profile, in units of $m^2$, has a limit as
-$m\to\infty$, so the distance drops gradually).
+transition sharpening as $n$ grows. The lazy walk on the cycle has no
+cutoff (Levin--Peres, Example~18.5): by the spectral lower bound and
+\cref{mixing:ex:spectra}, $t_{\mathrm{mix}}(\eps)\ge(t_{\mathrm{rel}}-1)
+\log\frac1{2\eps}\ge(\frac{m^2}{\pi^2}-1)\log\frac1{2\eps}$, while
+$t_{\mathrm{mix}}(1-\eps)\le t_{\mathrm{mix}}\le m^2$ for $\eps\le\frac34$
+(\cref{mixing:ex:cycle}). So $t_{\mathrm{mix}}(\eps)/t_{\mathrm{mix}}
+(1-\eps)\ge(\frac1{\pi^2}-\frac1{m^2})\log\frac1{2\eps}$, which stays
+above $1$ as $m\to\infty$ once $\eps<\frac12e^{-\pi^2}$: the distance
+drops gradually, over a time of the order of the mixing time itself.
 
 \begin{figure}[ht]
 \centering
@@ -371,7 +451,7 @@ coupling).
   \item A reversible chain is self-adjoint in $L^2(\pi)$; with
         $t_{\mathrm{rel}}=1/(1-\lambda_*)$,
         $(t_{\mathrm{rel}}-1)\log\frac1{2\eps}\le t_{\mathrm{mix}}(\eps)\le
-        t_{\mathrm{rel}}\log\frac1{2\eps\sqrt{\pi_{\min}}}$.
+        \lceil t_{\mathrm{rel}}\log\frac1{2\eps\sqrt{\pi_{\min}}}\rceil$.
   \item Many families of chains show a cutoff: the distance drops from
         $1$ to $0$ in a window much shorter than the mixing time.
 \end{itemize}
@@ -379,53 +459,59 @@ coupling).
 
 \section*{Exercises}
 
-\begin{exercise}[Two distances]
+\begin{exercise}[The distance decreases]
 \label{mixing:exr:dbar}
-Show that $d(t)\le\bar d(t)\le2d(t)$.
-\hint{For the first inequality, write $\pi=\sum_y\pi(y)P^t(y,\cdot)$ and
-use convexity of the total variation norm.}
+Show that $d(t+1)\le d(t)$ and $\bar d(t+1)\le\bar d(t)$ for every $t$:
+the distance to stationarity never increases.
+\hint{$P^{t+1}(x,\cdot)-\pi=\sum_yP(x,y)(P^t(y,\cdot)-\pi)$.}
 \end{exercise}
 
-\begin{exercise}[The optimal coupling]
+\begin{exercise}[Coupling two coins]
 \label{mixing:exr:optimal}
-Let $p=\TV{\mu-\nu}\in(0,1)$ and $m(x)=\min(\mu(x),\nu(x))$. Construct
-$(X,Y)$ as follows: with probability $1-p$ draw $X=Y$ from the law
-$m/(1-p)$; otherwise draw $X$ from $(\mu-m)/p$ and $Y$ independently from
-$(\nu-m)/p$. Show that this is a coupling of $\mu$ and $\nu$ with
-$\Prob(X\ne Y)=p$.
+Let $0\le q\le p\le1$, $U$ uniform on $(0,1)$, $X=\ind_{\{U<p\}}$ and
+$Y=\ind_{\{U<q\}}$. Show that $(X,Y)$ is a coupling of the Bernoulli
+laws of parameters $p$ and $q$ with $\Prob(X\ne Y)=p-q=\TV{\mu-\nu}$, so
+that it is optimal, while independent $X$ and $Y$ give
+$\Prob(X\ne Y)=p(1-q)+q(1-p)$. When is the independent coupling optimal?
 \end{exercise}
 
-\begin{exercise}[Expected meeting time on the cycle]
+\begin{exercise}[Exit time with a drift]
 \label{mixing:exr:gambler-time}
-For the simple random walk on $\{0,\dots,m\}$ absorbed at $0$ and $m$,
-show that the expected absorption time from $k$ is $g(k)=k(m-k)$.
-\hint{$g(k)=1+\frac12(g(k-1)+g(k+1))$ with $g(0)=g(m)=0$.}
+A walk on $\{0,\dots,m\}$ moves up with probability $p\ne\frac12$ and
+down with probability $q=1-p$, and stops at $0$ and $m$. Show that the
+expected absorption time from $k$ is
+\[
+  g(k)=\frac k{q-p}-\frac m{q-p}\cdot\frac{1-(q/p)^k}{1-(q/p)^m},
+\]
+and compare with \cref{mixing:lem:exit} as $p\to\frac12$.
+\hint{As in the lemma, $g(k)=1+pg(k+1)+qg(k-1)$; try $k/(q-p)$ plus a
+solution of the homogeneous equation.}
 \end{exercise}
 
-\begin{exercise}[Aperiodic chains do not have the eigenvalue $-1$]
+\begin{exercise}[Even period gives the eigenvalue $-1$]
 \label{mixing:exr:minus-one}
-Show that if $Pf=-f$ with $f\ne0$ for an irreducible $P$, then
-$\abs f$ is constant and the period of the chain is even; in particular
-the chain is not aperiodic. Show by an example that the period need not
-be $2$.
+Let $P$ be irreducible on a finite set (not assumed aperiodic), with
+even period $d$, and fix a state $x$. Show that if $P^a(x,y)>0$ and
+$P^b(x,y)>0$ then $a\equiv b\pmod d$, so that each state $y$ has a class
+$c(y)\in\{0,\dots,d-1\}$; that $P(y,z)>0$ implies $c(z)\equiv
+c(y)+1\pmod d$; and that $f(y)=(-1)^{c(y)}$ satisfies $Pf=-f$.
 \end{exercise}
 
-\begin{exercise}[Eigenvalues on the cycle]
+\begin{exercise}[The simple walk on an odd cycle]
 \label{mixing:exr:cycle-eigen}
-Show that $f_j(x)=e^{2\pi ijx/m}$ satisfies $Pf_j=\lambda_jf_j$ for the
-lazy walk on $\Z/m\Z$, with $\lambda_j=\frac12+\frac12\cos\frac{2\pi
-j}m$, $j=0,\dots,m-1$, and deduce $t_{\mathrm{rel}}$. (Complex
-eigenfunctions are allowed: their real and imaginary parts are real
-eigenfunctions.)
+Let $m\ge3$ be odd and $P$ the simple (not lazy) random walk on
+$\Z/m\Z$. Show that it is aperiodic, that its eigenvalues are
+$\cos\frac{2\pi j}m$, $j=0,\dots,m-1$, and that $\lambda_*=\cos\frac\pi m$
+comes from the negative end of the spectrum. Compare its relaxation time
+with that of the lazy walk.
 \end{exercise}
 
-\begin{exercise}[Eigenvalues on the hypercube]
+\begin{exercise}[Two bounds on the hypercube]
 \label{mixing:exr:cube-eigen}
-For $I\subset\{1,\dots,n\}$ let $\chi_I(x)=(-1)^{\sum_{i\in I}x_i}$ on
-$\{0,1\}^n$. Show that $\chi_I$ is an eigenfunction of the lazy walk of
-\cref{mixing:ex:hypercube} with eigenvalue $1-\abs I/n$, that the $2^n$
-functions $\chi_I$ are orthonormal in $L^2(\pi)$, and deduce
-$t_{\mathrm{rel}}=n$.
+For the lazy walk on $\{0,1\}^n$, compute the spectral upper bound of
+\cref{mixing:thm:spectral} on $t_{\mathrm{mix}}$ and compare it with the
+coupling bound of \cref{mixing:ex:hypercube}, for $n=10$ and $n=100$.
+Which factor makes the spectral bound worse?
 \end{exercise}
 
 \begin{exercise}[Bottlenecks]

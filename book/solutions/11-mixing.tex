@@ -3,77 +3,87 @@
 
 % ---------------------------------------------------------------------
 \solution{mixing:exr:dbar}
-Since $\pi P^t=\pi$, $P^t(x,\cdot)-\pi=\sum_y\pi(y)\bigl(P^t(x,\cdot)-
-P^t(y,\cdot)\bigr)$, so by the triangle inequality for the total
-variation norm, $\TV{P^t(x,\cdot)-\pi}\le\sum_y\pi(y)\TV{P^t(x,\cdot)-
-P^t(y,\cdot)}\le\bar d(t)$. Conversely
-$\TV{P^t(x,\cdot)-P^t(y,\cdot)}\le\TV{P^t(x,\cdot)-\pi}+\TV{\pi-
-P^t(y,\cdot)}\le2d(t)$.
+Since $P^{t+1}=PP^t$ and $\pi=\sum_yP(x,y)\pi$,
+$P^{t+1}(x,\cdot)-\pi=\sum_yP(x,y)\bigl(P^t(y,\cdot)-\pi\bigr)$, so by the
+triangle inequality $\TV{P^{t+1}(x,\cdot)-\pi}\le\sum_yP(x,y)
+\TV{P^t(y,\cdot)-\pi}\le d(t)$; take the maximum over $x$. Likewise
+$P^{t+1}(x,\cdot)-P^{t+1}(x',\cdot)=\sum_{y,y'}P(x,y)P(x',y')\bigl(
+P^t(y,\cdot)-P^t(y',\cdot)\bigr)$, of total variation at most
+$\bar d(t)$.
 
 % ---------------------------------------------------------------------
 \solution{mixing:exr:optimal}
-For two laws, $\TV{\mu-\nu}=1-\sum_xm(x)$ (the sets where $\mu>\nu$ and
-$\nu\ge\mu$ split the sum), so $m/(1-p)$ is a law, and $(\mu-m)/p$,
-$(\nu-m)/p$ are non-negative with total mass $1$. Then
-$\Prob(X=x)=(1-p)\frac{m(x)}{1-p}+p\frac{\mu(x)-m(x)}p=\mu(x)$, and
-likewise $Y\sim\nu$. The laws $(\mu-m)/p$ and $(\nu-m)/p$ have disjoint
-supports ($\mu-m>0$ only where $\mu>\nu$, and $\nu-m>0$ only where
-$\nu>\mu$), so in the second case $X\ne Y$ surely, while in the first
-$X=Y$. So $\Prob(X\ne Y)=p$, the lower bound of
-Proposition~\ref*{book-mixing:prop:coupling}.
+$X$ is $1$ with probability $p$ and $Y$ with probability $q$, so
+$(X,Y)$ is a coupling. Since $q\le p$, $X\ne Y$ exactly when $q\le U<p$,
+of probability $p-q$. The total variation between the two Bernoulli
+laws is $\frac12(\abs{p-q}+\abs{(1-p)-(1-q)})=p-q$, so the coupling is
+optimal by Proposition~\ref*{book-mixing:prop:coupling}. For independent
+$X,Y$, $\Prob(X\ne Y)=p(1-q)+q(1-p)$, and $p(1-q)+q(1-p)-(p-q)=2q(1-p)$,
+which is $0$ exactly when $q=0$ or $p=1$: the independent coupling is
+optimal only when one of the coins is deterministic.
 
 % ---------------------------------------------------------------------
 \solution{mixing:exr:gambler-time}
-The absorption time from $k$ is finite in mean (the walk is absorbed
-within $m$ steps with probability at least $2^{-m}$, from any state).
-Conditioning on the first step, by the Markov property,
-$g(k)=1+\frac12(g(k-1)+g(k+1))$ for $0<k<m$, and $g(0)=g(m)=0$. The
-function $k(m-k)$ satisfies these equations:
-$1+\frac12\bigl((k-1)(m-k+1)+(k+1)(m-k-1)\bigr)=1+\frac12(2k(m-k)-2)=
-k(m-k)$. The difference of two solutions is harmonic for the walk
-inside $\{1,\dots,m-1\}$ and vanishes at $0$ and $m$; by the maximum
-principle (as in the proof of Theorem~\ref*{book-markov:thm:stationary})
-it is $0$. So $g(k)=k(m-k)\le m^2/4$.
+As in the proof of Lemma~\ref*{book-mixing:lem:exit}, the absorption time
+has finite mean, and conditioning on the first step gives
+$g(k)=1+pg(k+1)+qg(k-1)$ for $0<k<m$, with $g(0)=g(m)=0$. The function
+$k/(q-p)$ is a solution of the equation:
+$1+\frac{p(k+1)+q(k-1)}{q-p}=1+\frac{k+p-q}{q-p}=\frac k{q-p}$. The
+homogeneous equation $u(k)=pu(k+1)+qu(k-1)$ has the solutions $A+B(q/p)^k$
+(the roots of $pr^2-r+q=0$ are $1$ and $q/p$, distinct since
+$p\ne\frac12$), and two values $u(0),u(m)$ determine one of them. So
+$g(k)=\frac k{q-p}+A(1-(q/p)^k)$, and $g(m)=0$ gives
+$A=-\frac m{(q-p)(1-(q/p)^m)}$, which is the formula. Uniqueness: the
+difference of two solutions satisfies the homogeneous equation with zero
+boundary values, hence is $0$. As $p\to\frac12$, write $q/p=1+\eta$
+with $\eta\to0$ and $q-p\sim\eta/2$; expanding
+$1-(1+\eta)^k=-k\eta-\binom k2\eta^2+O(\eta^3)$, the two terms of order
+$1/\eta$ cancel and $g(k)\to k(m-k)$, the value of the lemma.
 
 % ---------------------------------------------------------------------
 \solution{mixing:exr:minus-one}
-The state space is finite and $f$ real (the standing assumptions), so
-$\abs f$ has a maximum. Let $x$ maximise $\abs f$, and say $f(x)>0$
-(replace $f$ by $-f$).
-Then $-f(x)=\sum_yP(x,y)f(y)$ is an average of values $\ge-f(x)$, so
-$f(y)=-f(x)$ whenever $P(x,y)>0$. Repeating from these $y$, which also
-maximise $\abs f$, and using irreducibility, $\abs f$ is constant and
-$f$ changes sign at every step of the chain: $f(X_n)=(-1)^nf(X_0)$. A
-return to $x$ requires $f(X_n)=f(x)$, so it happens only at even times:
-the period is even, and the chain is not aperiodic. The period can
-be larger than $2$: on the cycle $0\to1\to2\to3\to0$, moved around
-deterministically, $f=(1,-1,1,-1)$ satisfies $Pf=-f$, and the period is
-$4$.
+\emph{Classes.} Take $c$ with $P^c(y,x)>0$ (irreducibility). Then
+$P^{a+c}(x,x)\ge P^a(x,y)P^c(y,x)>0$, so $d$ divides $a+c$, and likewise
+$b+c$; hence $d$ divides $a-b$. Every $y$ is reached from $x$, so
+$c(y)=a\bmod d$ for any $a$ with $P^a(x,y)>0$ is well defined. If
+$P(y,z)>0$ and $P^a(x,y)>0$, then $P^{a+1}(x,z)>0$, so $c(z)\equiv
+c(y)+1$.
+
+\emph{The eigenfunction.} Since $d$ is even, $(-1)^{c}$ only depends on
+$c\bmod d$, so $(-1)^{c(z)}=-(-1)^{c(y)}$ whenever $P(y,z)>0$. Hence
+$Pf(y)=\sum_zP(y,z)(-1)^{c(z)}=-(-1)^{c(y)}\sum_zP(y,z)=-f(y)$, and
+$f\ne0$. Together with the lemma of the text, an irreducible chain on a
+finite set has the eigenvalue $-1$ if and only if its period is even.
 
 % ---------------------------------------------------------------------
 \solution{mixing:exr:cycle-eigen}
-With $\theta=2\pi j/m$, $f_j(x\pm1)=e^{\pm i\theta}f_j(x)$, so
-$Pf_j(x)=\bigl(\frac12+\frac14(e^{i\theta}+e^{-i\theta})\bigr)f_j(x)=
-\bigl(\frac12+\frac12\cos\theta\bigr)f_j(x)$. The $m$ functions $f_j$
-are orthogonal for the uniform $\pi$, so these are all the eigenvalues.
-They lie in $[0,1]$, the largest below $1$ is for $j=1$ (and $m-1$), and
-$t_{\mathrm{rel}}=\frac1{\frac12(1-\cos(2\pi/m))}=\frac1{\sin^2(\pi/m)}
-\sim\frac{m^2}{\pi^2}$.
+\emph{Aperiodicity.} From $0$, the walk returns in $2$ steps ($0\to1\to0$)
+and in $m$ steps (once around); $\gcd(2,m)=1$ for $m$ odd.
+
+\emph{Eigenvalues.} With $\theta=2\pi j/m$ and $f_j(x)=e^{ijx\theta}$,
+$Pf_j=\frac12(e^{i\theta}+e^{-i\theta})f_j=\cos\theta\,f_j$, and the $m$
+functions $f_j$ are orthogonal for the uniform law, so these are all the
+eigenvalues. The values of $2\pi j/m$ closest to $\pi$ are
+$\pi\pm\frac\pi m$ (for $j=\frac{m\pm1}2$), so the smallest eigenvalue is
+$-\cos\frac\pi m$; the largest below $1$ is $\cos\frac{2\pi}m$. Since
+$\cos\frac\pi m>\cos\frac{2\pi}m$, $\lambda_*=\cos\frac\pi m$, from the
+negative end. Then $t_{\mathrm{rel}}=1/(1-\cos\frac\pi m)=1/(2\sin^2
+\frac\pi{2m})\approx2m^2/\pi^2$, twice the relaxation time
+$1/\sin^2\frac\pi m\approx m^2/\pi^2$ of the lazy walk: the near-periodic
+oscillation of the simple walk, between even and odd states, decays more
+slowly than the diffusion of the lazy walk.
 
 % ---------------------------------------------------------------------
-\solution{mixing:exr:cube-eigen}
-One step chooses a coordinate $i$ and replaces $x_i$ by a fair bit. If
-$i\notin I$, $\chi_I$ does not change; if $i\in I$, the average of
-$\chi_I$ over the two values of the bit is $0$. So
-$P\chi_I(x)=\bigl(1-\frac{\abs I}n\bigr)\chi_I(x)+\frac{\abs I}n\cdot0$.
-Under the uniform law the coordinates are independent fair bits, so
-$\inner{\chi_I}{\chi_J}_\pi=\E[\chi_{I\triangle J}]=\prod_{i\in
-I\triangle J}\E[(-1)^{x_i}]$, which is $1$ if $I=J$ and $0$ otherwise.
-The $2^n$ functions are an orthonormal basis, the eigenvalues are
-$1-k/n$, $k=0,\dots,n$, all non-negative, and $\lambda_*=1-\frac1n$:
-$t_{\mathrm{rel}}=n$. The spectral upper bound gives
-$t_{\mathrm{mix}}\le n\log(2^{n/2}\cdot2)$, of order $n^2$, the coupling
-bound $n\log n$, and the truth is $\frac12n\log n$.
+\solution{mixing:exr:cube-eigen} With $t_{\mathrm{rel}}=n$
+(Example~\ref*{book-mixing:ex:spectra}), $\eps=\frac14$ and
+$\pi_{\min}=2^{-n}$, the spectral bound is $\lceil n\log(2\cdot
+2^{n/2})\rceil=\lceil n(1+\frac n2)\log2\rceil$: $42$ for $n=10$ and $3536$
+for $n=100$. The coupling bound $\lceil n\log n+n\log4\rceil$ is $37$ for
+$n=10$ and $600$ for $n=100$. The spectral bound grows like
+$\frac12n^2\log2$ because of the factor $\log(1/\sqrt{\pi_{\min}})= \frac
+n2\log2$, the price of starting from a single point of a space of $2^n$
+states; the coupling bound, of order $n\log n$, is close to the truth
+$\frac12n\log n$.
 
 % ---------------------------------------------------------------------
 \solution{mixing:exr:bottleneck}

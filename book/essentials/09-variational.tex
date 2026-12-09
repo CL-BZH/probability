@@ -13,13 +13,13 @@ reparametrisation.}
 \esssection{Exponential families and maximum entropy}
 
 \begin{essdef}[3]{Exponential family}{variational:def:expfam}
-Let $\nu$ be a measure on $\mathcal X$ and $T\colon\mathcal X\to\R^k$
-measurable. The log-partition function is $A(\theta)=\log\int
-e^{\theta\tp T}\dd\nu\in(-\infty,\infty]$, $\Theta=\{A<\infty\}$, and the
-exponential family is the set of laws with densities $p_\theta=
-\exp(\theta\tp T-A(\theta))$ with respect to $\nu$, $\theta\in\Theta$.
-Categorical laws (softmax), Gaussians ($T(x)=(x,x^2)$), Poisson and
-exponential laws are examples (\bk{variational:ex:families}).
+Let $\nu$ be a non-zero $\sigma$-finite measure on $\mathcal X$ and
+$T\colon\mathcal X\to\R^k$ measurable. The log-partition function is
+$A(\theta)=\log\int e^{\theta\tp T}\dd\nu\in(-\infty,\infty]$,
+$\Theta=\{A<\infty\}$, and the exponential family is the set of laws with
+densities $p_\theta= \exp(\theta\tp T-A(\theta))$ with respect to $\nu$,
+$\theta\in\Theta$. Categorical laws (softmax), Gaussians ($T(x)=(x,x^2)$),
+Poisson and exponential laws are examples (\bk{variational:ex:families}).
 \end{essdef}
 
 \begin{essthm}[3]{The log-partition function}{variational:prop:log-partition}
@@ -46,7 +46,8 @@ p_\theta$ is affine in $T$.
 \begin{essthm}[3]{Donsker--Varadhan and Gibbs}{variational:thm:dv}
 Let $P,Q$ be probability measures on the same space.
 \begin{tight}
-  \item For measurable $g$ with $\E_Qe^g<\infty$ and $\E_Pg$ defined,
+  \item For measurable $g$ with values in $[-\infty,\infty)$, $\E_Qe^g<
+        \infty$ and $\E_Pg$ defined,
         $\E_Pg-\log\E_Qe^g\le\KL PQ$, with equality for $g=\log
         \frac{\dd P}{\dd Q}$ when $\KL PQ<\infty$.
   \item For bounded $g$, $\log\E_Qe^g=\sup_P(\E_Pg-\KL PQ)$, attained
@@ -57,8 +58,12 @@ alone; part (ii) is the free energy of statistical physics.
 \end{essthm}
 
 \begin{essthm}[3]{Evidence lower bound}{variational:thm:elbo}
-Fix $x$ with $0<p(x)<\infty$. For every density $q$ on the latent space
-with $\E_q\abs{\log p(x,Z)-\log q(Z)}<\infty$,
+A latent variable model has a joint density $p(x,z)$ of an observation
+$x$ and a latent $z$ (densities in $z$ with respect to Lebesgue or
+counting measure), the evidence $p(x)=\int p(x,z)\dd z$ and the posterior
+$p(z\cond x)=p(x,z)/p(x)$. Fix $x$ with $0<p(x)<\infty$. For every
+density $q$ on the latent space with $\E_q\abs{\log p(x,Z)-\log q(Z)}<
+\infty$, $Z\sim q$,
 \[
   \log p(x)=\underbrace{\E_q\bigl[\log p(x,Z)-\log q(Z)\bigr]}
   _{\mathrm{ELBO}(q)}+\KL q{p(\cdot\cond x)} .
@@ -69,9 +74,11 @@ posterior.
 \end{essthm}
 
 \begin{essthm}[3]{EM increases the likelihood}{variational:thm:em}
-For a model $p_\theta(x,z)$, given $\theta_t$, let $q_t=p_{\theta_t}
-(\cdot\cond x)$ (E-step) and let $\theta_{t+1}$ maximise $\theta\mapsto
-\E_{q_t}\log p_\theta(x,Z)$ (M-step). Then $\log p_{\theta_{t+1}}(x)\ge
+For a model $p_\theta(x,z)$ as in \bk{variational:thm:elbo}, with
+$0<p_\theta(x)<\infty$ for all $\theta$, given $\theta_t$ let
+$q_t=p_{\theta_t}(\cdot\cond x)$ (E-step), of finite entropy, and let
+$\theta_{t+1}$ maximise $\theta\mapsto\E_{q_t}\log p_\theta(x,Z)$ (M-step),
+finite at $\theta_t$ and $\theta_{t+1}$. Then $\log p_{\theta_{t+1}}(x)\ge
 \log p_{\theta_t}(x)$. For a Gaussian mixture, the E-step computes
 responsibilities by Bayes' formula and the M-step weighted means and
 variances (\bk{variational:ex:gmm}).
@@ -94,11 +101,13 @@ best $q_j$ is $\tilde q_j$.
 \end{essthm}
 
 \begin{essthm}[3]{Two gradient estimators}{variational:prop:reparam}
-Let $q_\phi$ be a family of densities and $f$ a function. Under
-conditions allowing differentiation under the integral,
+Let $q_\phi$ be a family of densities and $f$ a function. If $\phi
+\mapsto q_\phi(z)$ is differentiable and $\abs f\,\norm{\nabla_\phi
+q_\phi}\le G$ with $G$ integrable, for $\phi$ in an open set,
 $\nabla_\phi\E_{q_\phi}f(Z)=\E_{q_\phi}[f(Z)\nabla_\phi\log q_\phi(Z)]$
-(score function). If $Z=g_\phi(\eps)$ with $\eps$ of a fixed law and the
-derivatives are dominated, $\nabla_\phi\E f(g_\phi(\eps))=\E\nabla_\phi
+(score function). If $Z=g_\phi(\eps)$ with $\eps$ of a fixed law, $g$
+and $f$ differentiable, and $\nabla_\phi f(g_\phi(\eps))$ dominated by an
+integrable function of $\eps$, $\nabla_\phi\E f(g_\phi(\eps))=\E\nabla_\phi
 f(g_\phi(\eps))$ (reparametrisation). A variational autoencoder trains
 its ELBO with the second.
 \end{essthm}

@@ -50,8 +50,9 @@ entropy, the one that adds no information beyond the constraints.
 
 \begin{definition}[Exponential family]
 \label{variational:def:expfam}
-Let $\nu$ be a measure on a space $\mathcal X$ (counting measure on a
-countable set, or a density times Lebesgue measure on $\R^n$) and
+Let $\nu$ be a non-zero $\sigma$-finite measure on a space $\mathcal X$
+(in the examples, a weighted counting measure on a countable set, or a
+density times Lebesgue measure on $\R^n$) and
 $T\colon\mathcal X\to\R^k$ measurable. For $\theta\in\R^k$, let
 $A(\theta)=\log\int e^{\theta\tp T(x)}\dd\nu(x)\in(-\infty,\infty]$, the
 \emph{log-partition function}, and $\Theta=\{\theta:A(\theta)<\infty\}$.
@@ -91,7 +92,11 @@ with equality if and only if $p=p_\theta$.
 \end{theorem}
 
 \begin{proof}
-Since $\log p_\theta=\theta\tp T-A(\theta)$,
+Since $\log p_\theta=\theta\tp T-A(\theta)$, and $\int p\,(\theta\tp
+T-A(\theta))\dd\nu=\theta\tp\mu-A(\theta)$ is finite, the integral
+$\KL p{p_\theta}=\int p\log\frac p{p_\theta}\dd\nu\in[0,\infty]$
+(\cref{entropy:lem:densities}) splits: $\int p\log p\dd\nu$ exists in
+$(-\infty,\infty]$, $H_\nu(p)$ exists in $[-\infty,\infty)$, and
 \[
   \KL p{p_\theta}=\int p\log p\dd\nu-\int p\,(\theta\tp T-A(\theta))
   \dd\nu=-H_\nu(p)-\theta\tp\mu+A(\theta).
@@ -109,8 +114,8 @@ the canonical models of ``what we know is these averages''.
 
 \begin{proposition}[The log-partition function]
 \label{variational:prop:log-partition}
-On the interior of $\Theta$, $A$ is convex and infinitely
-differentiable, with
+$\Theta$ is convex and $A$ is convex on it. On the interior of $\Theta$,
+$A$ is infinitely differentiable, with
 \[
   \nabla A(\theta)=\E_\theta[T(X)],\qquad
   \nabla^2A(\theta)=\Cov_\theta(T(X)).
@@ -118,8 +123,8 @@ differentiable, with
 \end{proposition}
 
 \begin{proof}
-By Hölder's inequality with exponents $1/\lambda$ and $1/(1-\lambda)$,
-for $\lambda\in[0,1]$,
+By Hölder's inequality (\measure{Theorem~12.6}) with exponents
+$1/\lambda$ and $1/(1-\lambda)$, for $\lambda\in(0,1)$,
 \[
   e^{A(\lambda\theta+(1-\lambda)\theta')}\le e^{\lambda A(\theta)+
   (1-\lambda)A(\theta')},
@@ -138,8 +143,16 @@ $e^{r\norm T_1}\le\sum_se^{rs\tp T}$ over the sign vectors $s\in\{\pm1\}^k$,
 $\abs{T_j}e^{(\theta')\tp T}\le\frac1r\sum_s e^{(\theta'+rs)\tp T}$; each
 term is at most the sum of $e^{v\tp T}$ over the vertices $v$ of
 $\theta+[-2r,2r]^k$ (the exponential is convex in $v$), which is integrable.
-Second derivatives are handled in the same way, with
-$\abs{T_iT_j}\le2e^{r\norm T_1}/r^2$.
+Derivatives of every order are handled in the same way: a monomial of
+degree $j$ in the coordinates of $T$ is at most $\norm T_1^j\le
+j!\,e^{r\norm T_1}/r^j$ in absolute value (since $s^j/j!\le e^s$), so the
+same domination holds for it. By induction on the order, applying
+\measure{Theorem~6.21} in one coordinate of $\theta'$ at a time, all
+partial derivatives of $\theta'\mapsto\int e^{(\theta')\tp T}\dd\nu$
+exist near $\theta$ and are obtained by differentiating under the
+integral; they are continuous by dominated convergence. So $e^A$, hence
+$A$, is infinitely differentiable, and the formulas for $\nabla A$ and
+$\nabla^2A$ are the computation above.
 \end{proof}
 
 \begin{corollary}[Maximum likelihood is moment matching]
@@ -151,10 +164,15 @@ maximises it if and only if $\E_\theta T=\bar T$.
 \end{corollary}
 
 \begin{proof}
-$\frac1n\sum_i\log p_\theta(x_i)=\theta\tp\bar T-A(\theta)$, concave by
-\cref{variational:prop:log-partition}, with gradient $\bar T-\nabla
-A(\theta)=\bar T-\E_\theta T$. A concave differentiable function is
-maximal exactly where its gradient vanishes.
+$\frac1n\sum_i\log p_\theta(x_i)=\theta\tp\bar T-A(\theta)$, concave on
+$\Theta$ by \cref{variational:prop:log-partition}, with gradient $\bar
+T-\nabla A(\theta)=\bar T-\E_\theta T$ in the interior. At an interior
+maximiser the gradient vanishes. Conversely, if the gradient vanishes at
+an interior $\theta$ and $\theta'\in\Theta$, then $s\mapsto\ell(\theta+
+s(\theta'-\theta))$ is concave on $[0,1]$ with derivative $0$ at $0$, so
+it lies below its tangent at $0$ (\acml{Theorem~8.17}, in dimension
+one): $\ell(\theta')\le\ell(\theta)$. So $\theta$ maximises $\ell$ over
+all of $\Theta$.
 \end{proof}
 
 The Hessian $\nabla^2A(\theta)=\Cov_\theta T$ is the Fisher information
@@ -175,32 +193,39 @@ log-partition function.
 \label{variational:thm:dv}
 Let $P,Q$ be probability measures on the same space.
 \begin{enumerate}
-  \item For every measurable $g$ with $\E_Q[e^g]<\infty$ and $\E_P[g]$
-        defined,
-        $\E_P[g]-\log\E_Q[e^g]\le\KL PQ$, and if $\KL PQ<\infty$ there
-        is equality for $g=\log\frac{\dd P}{\dd Q}$:
+  \item For every measurable $g$ with values in $[-\infty,\infty)$
+        ($e^{-\infty}=0$) with $\E_Q[e^g]<\infty$ and $\E_P[g]$ defined,
+        $\E_P[g]-\log\E_Q[e^g]\le\KL PQ$. If $\KL PQ<\infty$ there is
+        equality for $g=\log\frac{\dd P}{\dd Q}$, so that then
         \[
           \KL PQ=\sup_g\bigl(\E_P[g]-\log\E_Q[e^g]\bigr).
         \]
   \item Dually, for $g$ bounded,
-        $\log\E_Q[e^g]=\sup_P\bigl(\E_P[g]-\KL PQ\bigr)$, the supremum
-        being attained at the \emph{tilted} law
-        $Q_g=e^gQ/\E_Q[e^g]$.
+        $\log\E_Q[e^g]=\sup_P\bigl(\E_P[g]-\KL PQ\bigr)$ (a law with
+        $\KL PQ=\infty$ contributes $-\infty$), the supremum being
+        attained at the \emph{tilted} law $Q_g=e^gQ/\E_Q[e^g]$, for which
+        $\KL{Q_g}Q=\E_{Q_g}[g]-\log\E_Q[e^g]$ is finite.
 \end{enumerate}
 \end{theorem}
 
 \begin{proof}
-Let $Q_g$ be the probability with density $e^g/\E_Q[e^g]$ with respect
-to $Q$. If $\KL PQ=\infty$ there is nothing to prove in (i). Otherwise
-$P$ has a density $L$ with respect to $Q$, and with respect to $Q_g$ it
-has the density $L\E_Q[e^g]e^{-g}$, so
+If $\KL PQ=\infty$ there is nothing to prove in (i). Otherwise $P$ has a
+density $L$ with respect to $Q$. If $\E_Q[e^g]=0$, then $g=-\infty$
+$Q$-almost surely, hence $P$-almost surely, and the left side is
+$-\infty$. If $P(g=-\infty)>0$, again $\E_P[g]=-\infty$. Otherwise let
+$Q_g$ be the probability with density $e^g/\E_Q[e^g]$ with respect to
+$Q$; $P$ has the density $L\E_Q[e^g]e^{-g}$ with respect to $Q_g$ (on
+$\{g>-\infty\}$, which carries $P$), so
 \[
   \KL P{Q_g}=\E_P\bigl[\log L+\log\E_Q[e^g]-g\bigr]=\KL PQ+\log\E_Q[e^g]
   -\E_P[g].
 \]
 Since $\KL P{Q_g}\ge0$, this is (i), with equality exactly when
-$P=Q_g$, which holds for $g=\log L$. The same identity, read as
-$\E_P[g]-\KL PQ=\log\E_Q[e^g]-\KL P{Q_g}$, gives (ii).
+$P=Q_g$. For $g=\log L$, $\E_Q[e^g]=\E_QL=1$, $P(L=0)=\int_{\{L=0\}}L\dd
+Q=0$, and $\E_P[g]=\KL PQ$: equality. The same identity, read as
+$\E_P[g]-\KL PQ=\log\E_Q[e^g]-\KL P{Q_g}$ for $\KL PQ<\infty$, gives
+(ii); for $g$ bounded, $\KL{Q_g}Q=\E_{Q_g}[\log(e^g/\E_Q[e^g])]$ is
+finite.
 \end{proof}
 
 \begin{mlthread}[Estimating divergences and mutual information]
@@ -226,7 +251,9 @@ A \emph{latent variable model} explains an observation $x$ through an
 unobserved $z$: a prior density $p(z)$ and a likelihood $p(x\cond z)$
 give the joint density $p(x,z)$, the \emph{evidence}
 $p(x)=\int p(x,z)\dd z$, and the posterior $p(z\cond x)=p(x,z)/p(x)$
-(\cref{vectors:sec:conditional}). The evidence is the likelihood of the
+(\cref{vectors:sec:conditional}). Densities in $z$ are with respect to a
+fixed measure on the latent space, Lebesgue or counting measure, and
+$\dd z$ denotes it. The evidence is the likelihood of the
 model, and computing it is an integral over all latent configurations,
 usually intractable. A lower bound is tractable.
 
@@ -263,15 +290,21 @@ maximising $F$ alternately in $q$ and in $\theta$.
 
 \begin{theorem}[EM increases the likelihood]
 \label{variational:thm:em}
-Given $\theta_t$, let $q_t=p_{\theta_t}(\cdot\cond x)$ (E-step) and let
-$\theta_{t+1}$ maximise $\theta\mapsto\E_{q_t}[\log p_\theta(x,Z)]$
-(M-step). Then $\log p_{\theta_{t+1}}(x)\ge\log p_{\theta_t}(x)$.
+Assume $0<p_\theta(x)<\infty$ for every $\theta$. Given $\theta_t$, let
+$q_t=p_{\theta_t}(\cdot\cond x)$ (E-step), assume that its entropy
+$h(q_t)=-\E_{q_t}\log q_t(Z)$ is finite, and let $\theta_{t+1}$ maximise
+$\theta\mapsto\E_{q_t}[\log p_\theta(x,Z)]$ (M-step), this expectation
+being finite at $\theta_t$ and $\theta_{t+1}$. Then $\log
+p_{\theta_{t+1}}(x)\ge\log p_{\theta_t}(x)$.
 \end{theorem}
 
 \begin{proof}
 $F(q,\theta)=\E_q[\log p_\theta(x,Z)]+h(q)$, where the entropy term
-$h(q)=-\E_q\log q$ does not depend on $\theta$. By
-\cref{variational:thm:elbo},
+$h(q)=-\E_q\log q$ does not depend on $\theta$; for $q=q_t$ and
+$\theta=\theta_t,\theta_{t+1}$ both terms are finite, so the
+integrability hypothesis of \cref{variational:thm:elbo} holds. By that
+theorem (with equality at $\theta_t$, since $q_t$ is then the
+posterior),
 $\log p_{\theta_t}(x)=F(q_t,\theta_t)\le F(q_t,\theta_{t+1})\le\log
 p_{\theta_{t+1}}(x)$: the equality because $q_t$ is the posterior for
 $\theta_t$, the first inequality by the M-step, the second because the
@@ -307,8 +340,8 @@ decreases, but it can stall near a saddle point before escaping.
     ylabel={average log-likelihood}]
   \addplot[bookaccent, thick, mark=*, mark size=0.9pt] table[x=it, y=ll]
     {figures/variational-em.dat};
-\nextgroupplot[xmin=-4, xmax=5, ymin=0, xlabel={$x$},
-    legend pos=north west]
+\nextgroupplot[xmin=-4, xmax=7.5, ymin=0, xlabel={$x$},
+    legend pos=north east]
   \addplot[black, thick, dashed] table[x=x, y=true]
     {figures/variational-dens.dat};
   \addlegendentry{true}
@@ -394,20 +427,26 @@ $1$. Mean field is overconfident (\cref{variational:fig:meanfield}).
     tick label style={font=\scriptsize}, label style={font=\small}]
   \pgfplotsinvokeforeach{1,2}{
     \addplot[bookaccent, thick, domain=0:360, samples=120]
-      ({#1*cos(x)}, {#1*(0.8*cos(x)+0.6*sin(x))});
+      ({#1*cos(x)}, {#1*(\mfrho*cos(x)+\mfsd*sin(x))});
     \addplot[bookpitfall, thick, dashed, domain=0:360, samples=120]
-      ({#1*0.6*cos(x)}, {#1*0.6*sin(x)});
+      ({#1*\mfsd*cos(x)}, {#1*\mfsd*sin(x)});
   }
 \end{axis}
 \end{tikzpicture}
 \caption{A Gaussian posterior with unit variances and correlation
-$\rho=0.8$ (blue, ellipses of one and two standard deviations) and its
-mean-field approximation (red, dashed): a product of Gaussians with
-variances $1-\rho^2=0.36$. The approximation is far too narrow along
-the long axis of the posterior (standard deviation $0.6$ against
-$1.34$) and slightly too wide across it ($0.6$ against $0.45$): it
-matches the conditional, not the marginal, spread, and underestimates
-the marginal standard deviations by a factor $0.6$; minimising the
+$\rho=\pgfmathprintnumber[precision=1]{\mfrho}$ (blue, ellipses of one
+and two standard deviations, the images of circles by the Cholesky
+factor) and its mean-field approximation (red, dashed): a product of
+Gaussians with variances $1-\rho^2=\pgfmathprintnumber[precision=2]
+{\mfvar}$. The approximation is far too narrow along the long axis of
+the posterior (standard deviation
+$\pgfmathprintnumber[precision=2]{\mfsd}$ against
+$\sqrt{1+\rho}=\pgfmathprintnumber[precision=2]{\mflong}$) and slightly
+too wide across it ($\pgfmathprintnumber[precision=2]{\mfsd}$ against
+$\sqrt{1-\rho}=\pgfmathprintnumber[precision=2]{\mfshort}$): it matches
+the conditional, not the marginal, spread, and underestimates the
+marginal standard deviations by a factor
+$\pgfmathprintnumber[precision=2]{\mfsd}$; minimising the
 reverse divergence penalises mass where the posterior has little.}
 \label{variational:fig:meanfield}
 \end{figure}
@@ -426,10 +465,13 @@ around it.
 \label{variational:prop:reparam}
 Let $q_\phi$ be a family of densities and $f$ a function.
 \begin{enumerate}
-  \item \emph{Score function.} Under conditions allowing
-        differentiation under the integral,
+  \item \emph{Score function.} If $\phi\mapsto q_\phi(z)$ is
+        differentiable for every $z$, and $\abs{f(z)}\,\norm{\nabla_\phi
+        q_\phi(z)}\le G(z)$ for all $\phi$ in an open set, with $G$
+        integrable, then on that set
         $\nabla_\phi\E_{q_\phi}[f(Z)]=\E_{q_\phi}\bigl[f(Z)\nabla_\phi\log
-        q_\phi(Z)\bigr]$.
+        q_\phi(Z)\bigr]$, where $\nabla_\phi\log q_\phi=\nabla_\phi
+        q_\phi/q_\phi$ on $\{q_\phi>0\}$.
   \item \emph{Reparametrisation.} If $Z=g_\phi(\eps)$ with $\eps$ of a
         fixed law, $g$ and $f$ differentiable and the derivatives
         dominated by an integrable function, then
@@ -439,9 +481,12 @@ Let $q_\phi$ be a family of densities and $f$ a function.
 \end{proposition}
 
 \begin{proof}
-(i) $\nabla_\phi\int fq_\phi=\int f\nabla_\phi q_\phi=\int fq_\phi
-\nabla_\phi\log q_\phi$. (ii) The law of $\eps$ does not depend on
-$\phi$, so this is differentiation under the integral
+(i) By \measure{Theorem~6.21}, one coordinate of $\phi$ at a time,
+$\nabla_\phi\int fq_\phi=\int f\nabla_\phi q_\phi$. Where $q_\phi(z)=0$,
+$\phi\mapsto q_\phi(z)\ge0$ has a minimum, so $\nabla_\phi q_\phi(z)=0$;
+elsewhere $\nabla_\phi q_\phi=q_\phi\nabla_\phi\log q_\phi$. So the integral
+is $\int fq_\phi\nabla_\phi\log q_\phi$. (ii) The law of $\eps$ does not
+depend on $\phi$, so this is differentiation under the integral
 (\measure{Theorem~6.21}).
 \end{proof}
 
@@ -487,11 +532,13 @@ and Gibbs variational formulas). \textbf{Kroese--Chan.} Section~6.6
 \begin{chaptersummary}
 \begin{itemize}
   \item Under constraints $\E T=\mu$, the maximum entropy law is
-        $p_\theta\propto e^{\theta\tp T}$, an exponential family; its
+        $p_\theta\propto e^{\theta\tp T}$ when some $\theta$ has
+        $\E_\theta T=\mu$, a member of an exponential family; its
         log-partition $A$ is convex with $\nabla A=\E_\theta T$ and
         $\nabla^2A=\Cov_\theta T$, and maximum likelihood matches the
         moments of $T$.
-  \item Donsker--Varadhan: $\KL PQ=\sup_g(\E_Pg-\log\E_Qe^g)$; Gibbs:
+  \item Donsker--Varadhan: $\KL PQ=\sup_g(\E_Pg-\log\E_Qe^g)$ when
+        $\KL PQ<\infty$; Gibbs:
         $\log\E_Qe^g=\sup_P(\E_Pg-\KL PQ)$, attained at the tilted law.
   \item $\log p(x)=\mathrm{ELBO}(q)+\KL q{p(\cdot\cond x)}$; EM
         alternates the exact posterior and a maximisation, and never
@@ -566,11 +613,12 @@ $\KL{\Normal(\mu,\diag\sigma^2)}{\Normal(0,I)}=\frac12\sum_j(\sigma_j^2+
 
 \begin{exercise}[The information bottleneck]
 \label{variational:exr:bottleneck}
-Let $Y\to X\to T$ be a Markov chain: a label $Y$, an input $X$, and a
+Let $Y\to X\to T$ be a Markov chain of discrete variables: a label $Y$,
+an input $X$, and a
 representation $T$ computed from $X$ with extra randomness independent
 of $Y$. Show that $I(T;Y)\le I(T;X)$ and $I(T;Y)\le I(X;Y)$, and that the
 objective $I(T;X)-\beta I(T;Y)$, minimised over representations, has
-value $0$ at a constant $T$ and $H(X)-\beta I(X;Y)$ at $T=X$ (for
-discrete variables with finite entropy). For which $\beta$ is keeping
+value $0$ at a constant $T$ and $H(X)-\beta I(X;Y)$ at $T=X$ (when
+$H(X)<\infty$). For which $\beta$ is keeping
 everything better than keeping nothing?
 \end{exercise}

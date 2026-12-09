@@ -15,7 +15,9 @@ Data $z=(x,y)$ are drawn from a law $P$ on $\R^p\times\R$, and a loss
 $\ell(h,z)$ measures how badly a predictor $h$ does on $z$. The risk is
 $R(h)=\E\ell(h,z)$, the empirical risk on a sample $S=(z_1,\dots,z_n)$
 of independent draws is $\hat R_S(h)=\frac1n\sum_i\ell(h,z_i)$, and ERM
-returns a minimiser $\hat h$ of $\hat R_S$ over a class $\mathcal H$.
+returns a minimiser $\hat h$ of $\hat R_S$ over a class $\mathcal H$
+(one exists for the $0$--$1$ loss, as $\hat R_S$ takes at most $n+1$
+values).
 With the loss class $\mathcal F=\{z\mapsto\ell(h,z):h\in\mathcal H\}$
 one writes $Pf=\E f(z)$ and $P_nf=\frac1n\sum_if(z_i)$.
 \end{essdef}
@@ -28,7 +30,9 @@ $\hat R_S(h^*)-R(h^*)$ add up to the excess risk.
 \end{essthm}
 
 \begin{essthm}[3]{Finite classes}{generalisation:thm:finite}
-Let $\mathcal H$ be finite and $\ell\in[0,1]$. With probability at least
+In the setting of ERM (\bk{generalisation:sec:erm}), with a sample of
+$n$ independent draws, let $\mathcal H$ be finite, $\ell\in[0,1]$ and
+$\delta\in(0,1)$. With probability at least
 $1-\delta$, $\sup_{h\in\mathcal H}\abs{R(h)-\hat R_S(h)}\le\sqrt{\log(2
 \abs{\mathcal H}/\delta)/(2n)}$: Hoeffding's inequality for each $h$ and
 a union bound. The class enters only through $\log\abs{\mathcal H}$.
@@ -37,8 +41,9 @@ a union bound. The class enters only through $\log\abs{\mathcal H}$.
 \esssection{Rademacher complexity}
 
 \begin{essdef}[3]{Rademacher complexity}{generalisation:def:rademacher}
-Let $\eps_1,\dots,\eps_n$ be independent fair signs. The empirical
-Rademacher complexity of a class $\mathcal F$ on the sample $S$ is
+Let $\eps_1,\dots,\eps_n$ be independent fair signs, independent of the
+sample $S=(z_1,\dots,z_n)$. The empirical Rademacher complexity of a
+class $\mathcal F$ (with an integrable envelope) on $S$ is
 $\hat{\mathfrak R}_S(\mathcal F)=\E_\eps[\sup_{f\in\mathcal F}\frac1n
 \sum_i\eps_if(z_i)]$, the expectation being over the signs only, and
 the Rademacher complexity is $\mathfrak R_n(\mathcal F)=\E\hat{\mathfrak
@@ -46,7 +51,9 @@ R}_S(\mathcal F)$. It measures how well the class can follow pure noise.
 \end{essdef}
 
 \begin{essthm}[3]{Symmetrisation}{generalisation:thm:symmetrisation}
-For a class $\mathcal F$ of functions with values in $[0,1]$,
+For a class $\mathcal F$ of functions with values in $[0,1]$, with
+$Pf=\E f(z)$, $P_nf=\frac1n\sum_if(z_i)$ and $\mathfrak R_n$ as in
+\bk{generalisation:def:rademacher},
 $\E\sup_f(Pf-P_nf)\le2\mathfrak R_n(\mathcal F)$ and
 $\E\sup_f(P_nf-Pf)\le2\mathfrak R_n(\mathcal F)$.
 \end{essthm}
@@ -75,7 +82,8 @@ differences $\frac1n$; the second form is computable from the data.
 \end{essthm}
 
 \begin{essthm}[3]{Massart's finite class lemma}{generalisation:lem:massart}
-Let $A\subset\R^n$ be finite, with $\norm a\le r$ for every $a\in A$.
+Let $A\subset\R^n$ be finite, with $\norm a\le r$ for every $a\in A$,
+and $\eps_1,\dots,\eps_n$ independent fair signs.
 Then $\E[\max_{a\in A}\frac1n\sum_i\eps_ia_i]\le r\sqrt{2\log\abs A}/n$:
 each $\sum_i\eps_ia_i$ is sub-Gaussian with variance proxy $\norm a^2$,
 and the maximum of sub-Gaussian variables applies.
@@ -96,8 +104,10 @@ Let $\mathcal H$ be a class of functions $\R^p\to\{0,1\}$. It shatters
 $x_1,\dots,x_n$ if it realises all $2^n$ patterns $(h(x_1),\dots,
 h(x_n))$. The growth function $\Pi_{\mathcal H}(n)$ is the largest number
 of patterns on $n$ points, and the VC dimension is the largest $n$ such
-that some set of $n$ points is shattered. Thresholds on $\R$ have VC
-dimension $1$, intervals $2$, linear classifiers on $\R^p$ $p+1$, and
+that some set of $n$ points is shattered, $\infty$ if there is no
+largest. Thresholds on $\R$ have VC
+dimension $1$, intervals $2$, linear classifiers on $\R^p$ $p+1$
+(the upper bound quoted), and
 $\{\ind_{\{\sin(\theta x)>0\}}:\theta\in\R\}$ has one parameter and
 infinite VC dimension (\bk{generalisation:ex:vc}).
 \end{essdef}
@@ -109,15 +119,20 @@ If $\mathcal H$ has VC dimension $d<\infty$, then $\Pi_{\mathcal H}(n)
 \end{essthm}
 
 \begin{essthm}[3]{VC generalisation bound}{generalisation:thm:vc}
-Let $\mathcal H$ be a class of binary classifiers of VC dimension
-$d\ge1$, with the $0$--$1$ loss and $n\ge d$. Then $\mathfrak R_n
-(\mathcal F)\le\sqrt{2d\log(en/d)/n}$, and with probability at least
-$1-\delta$, for every $h\in\mathcal H$,
+In the setting of ERM (\bk{generalisation:sec:erm}), let $\mathcal H$ be
+a class of binary classifiers of VC dimension $d\ge1$, labels in
+$\{0,1\}$, the $0$--$1$ loss, $\mathcal F$ its loss class, and $n\ge d$.
+Then $\mathfrak R_n(\mathcal F)\le\sqrt{2d\log(en/d)/n}$, and with
+probability at least $1-\delta$, for every $h\in\mathcal H$,
 \[
   R(h)\le\hat R_S(h)+2\sqrt{\frac{2d\log(en/d)}n}
   +\sqrt{\frac{\log(1/\delta)}{2n}}.
 \]
-ERM then has excess risk $O(\sqrt{d\log(n/d)/n})$, whatever the law $P$.
+The other side holds the same way; with a union bound,
+$\sup_h\abs{R(h)-\hat R_S(h)}\le2\sqrt{2d\log(en/d)/n}+
+\sqrt{\log(2/\delta)/(2n)}$, so ERM has excess risk
+$O(\sqrt{d\log(n/d)/n})$ with probability $1-\delta$, whatever the law
+$P$.
 \end{essthm}
 
 \begin{essmethod}[3]{bound the generalisation gap of a class}
@@ -129,8 +144,9 @@ A class $\mathcal H$, a loss with values in $[0,1]$, $n$ samples.
         Massart's lemma on the finitely many loss vectors (binary
         classes, with Sauer--Shelah), or a direct computation (norm
         constraints).
-  \item Add $\sqrt{\log(1/\delta)/(2n)}$ from the bounded differences
-        inequality.
+  \item The gap $\sup(Pf-P_nf)$ is at most twice the Rademacher
+        complexity (symmetrisation) plus $\sqrt{\log(1/\delta)/(2n)}$
+        (bounded differences); the same holds for $\sup(P_nf-Pf)$.
   \item For ERM, double the uniform deviation to bound the excess risk.
 \end{steps}
 \end{essmethod}
@@ -142,9 +158,10 @@ A class $\mathcal H$, a loss with values in $[0,1]$, $n$ samples.
         (\exr{generalisation:exr:sine}), while bounded-norm linear
         predictors have a complexity free of the dimension.
   \item Measurability: a supremum over an uncountable class need not be
-        a random variable. Classes are taken countable, or with suprema
-        equal to suprema over a countable subclass (intervals with
-        rational endpoints).
+        a random variable. For a Vitali set $N\subset[0,1]$, one
+        uniform point $z_1$ and the class $\{\ind_{\{a\}}:a\in N\}$,
+        $\sup_fP_1f=\ind_N(z_1)$ is not one. Classes are taken countable,
+        or with suprema equal to suprema over a countable subclass.
   \item These bounds do not explain deep learning: a network that fits
         random labels has maximal Rademacher complexity on its training
         set, so the bound is vacuous, yet it generalises on real labels.

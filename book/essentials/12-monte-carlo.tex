@@ -11,11 +11,12 @@ conditional expectation needs nested sampling, which is biased.}
 \esssection{The Monte Carlo estimator}
 
 \begin{essdef}[3]{Monte Carlo estimator}{montecarlo:prop:ci}
-Let $X$ have law $p$, $f(X)$ integrable and $I=\E f(X)$. With
-independent $X_1,\dots,X_N\sim p$, $\hat I_N=\frac1N\sum_if(X_i)$ is
-unbiased and consistent. If $\sigma^2=\Var f(X)\in(0,\infty)$, its
-variance is $\sigma^2/N$, and with the sample standard deviation
-$\hat\sigma_N$, $\hat I_N\pm1.96\,\hat\sigma_N/\sqrt N$ is an asymptotic
+Let $X$ have law $p$, $f(X)$ integrable and $I=\E f(X)$. With independent
+$X_1,\dots,X_N\sim p$, $\hat I_N=\frac1N\sum_if(X_i)$ is unbiased and
+consistent. If $\sigma^2=\Var f(X)\in(0,\infty)$, its variance is
+$\sigma^2/N$, and with the sample standard deviation $\hat\sigma_N$,
+$\hat\sigma_N^2=\frac1N\sum_if(X_i)^2-\hat I_N^2$, $\hat
+I_N\pm1.96\,\hat\sigma_N/\sqrt N$ is an asymptotic
 $95\%$ confidence interval for $I$. The rate $N^{-1/2}$ does not depend
 on the dimension of $X$.
 \end{essdef}
@@ -44,10 +45,13 @@ $f\ge0$.
 \end{essthm}
 
 \begin{essdef}[3]{Self-normalised weights, effective sample size}{montecarlo:sec:importance}
-If $p=\tilde p/Z$ is known only up to $Z$, let $\tilde w=\tilde p/q$
-($q>0$ wherever $p>0$). The self-normalised estimator $\tilde I_N=
-\sum_i\tilde w(Y_i)f(Y_i)/\sum_i\tilde w(Y_i)$ does not need $Z$; it is
-consistent, with a bias of order $1/N$. The effective sample size
+The setting is that of \bk{montecarlo:prop:is}: $Y_1,\dots,Y_N$
+independent with density $q$, and $I=\E_pf$. If $p=\tilde p/Z$ is known
+only up to $Z$, let $\tilde w=\tilde p/q$ ($q>0$ wherever $p>0$) and
+$\tilde w_i=\tilde w(Y_i)$. The self-normalised estimator $\tilde I_N=
+\sum_i\tilde w_if(Y_i)/\sum_i\tilde w_i$ does not need $Z$; it is
+consistent and biased, with a bias that tends to $0$ (of order $1/N$ by
+a first-order expansion, not proved). The effective sample size
 $\mathrm{ESS}=(\sum_i\tilde w_i)^2/\sum_i\tilde w_i^2\in[1,N]$ is $N$ for
 equal weights and $1$ when one weight carries everything.
 \end{essdef}
@@ -57,7 +61,8 @@ For $I=\Prob(Z>4)\approx3\cdot10^{-5}$, $Z$ standard normal, plain Monte
 Carlo has relative standard deviation $\sqrt{(1-I)/(IN)}$ and needs
 about $3\cdot10^6$ samples for $10\%$ accuracy. Sampling from
 $\Normal(4,1)$ with weights $w(y)=e^{-4y+8}$ puts half the samples in
-the event and divides the relative error by about $100$: exponential
+the event and divides the relative standard deviation per sample by
+about $84$, since $\E_q[\ind_{\{Y>4\}}w^2]=e^{16}\Prob(Z>8)$: exponential
 tilting.
 \end{essex}
 
@@ -72,25 +77,33 @@ antithetic pairs $(U_i,1-U_i)$ do no worse than $2N$ independent samples
 (\bk{montecarlo:prop:antithetic}).
 \end{essthm}
 
-\begin{essthm}[2]{Stratification (\exr{montecarlo:exr:stratified})}{}
-Split the space into strata of known probabilities $p_k$ and sample
-$p_kN$ points from each conditional law. The stratified estimator is
-unbiased with variance $\frac1N\sum_kp_k\sigma_k^2\le\frac1N\Var f(X)$,
-$\sigma_k^2$ the variance within stratum $k$: the law of total variance
-removes the between-strata part. Neyman's allocation $N_k\propto
-p_k\sigma_k$ gives $\frac1N(\sum_kp_k\sigma_k)^2$.
+\begin{essthm}[2]{Stratification}{montecarlo:prop:stratified}
+To estimate $I=\E f(X)$, $f(X)$ square integrable, split the range of
+$X$ into strata $A_k$ of known probabilities $p_k>0$ and draw $N_k$
+independent points from each conditional law of $X$ given $X\in A_k$.
+With $\hat I_k$ the mean of $f$ over stratum $k$ and $\sigma_k^2$ the
+variance of $f(X)$ given $X\in A_k$, the stratified estimator
+$\sum_kp_k\hat I_k$ is unbiased with variance $\sum_kp_k^2\sigma_k^2/N_k$.
+For $N_k=p_kN$ this is $\frac1N\sum_kp_k\sigma_k^2\le\frac1N\Var f(X)$:
+the law of total variance removes the between-strata part. Neyman's
+allocation $N_k\propto p_k\sigma_k$ gives $\frac1N(\sum_kp_k\sigma_k)^2$,
+the best possible (\exr{montecarlo:exr:stratified}).
 \end{essthm}
 
 \esssection{Nested Monte Carlo}
 
 \begin{essthm}[2]{Bias of nested Monte Carlo}{montecarlo:prop:nested}
 Let $J=\E g(\mu(X))$ with $\mu(x)=\E[h(X,Y)\cond X=x]$, and $\hat
-J_{N,M}=\frac1N\sum_ig(\hat\mu_M(X_i))$ with $M$ inner samples per outer
-sample. If $\abs{g''}\le K$ and $v(x)=\Var(h(X,Y)\cond X=x)$, then
+J_{N,M}=\frac1N\sum_ig(\hat\mu_M(X_i))$, $\hat\mu_M(X_i)=\frac1M\sum_j
+h(X_i,Y_{ij})$, with $N$ independent outer samples $X_i$ and, given them,
+$M$ independent inner samples $Y_{ij}$ from the law of $Y$ given $X=X_i$.
+If $h(X,Y)$ is square integrable, $g(\mu(X))$ integrable, $g$ twice
+differentiable with $\abs{g''}\le K$, and $v(x)=\Var(h(X,Y)\cond X=x)$,
+then
 $\abs{\E\hat J_{N,M}-J}\le\frac K{2M}\E v(X)$ and $\E(\hat J_{N,M}-J)^2
 \le\frac1N\Var g(\hat\mu_M(X))+(\frac K{2M}\E v(X))^2$. With a budget
-$NM=C$, the best choice $M\sim C^{1/3}$ gives an error of order
-$C^{-2/3}$ instead of $C^{-1}$.
+$NM=C$, the choice $M$ of order $C^{1/3}$ gives a mean square error of
+order $C^{-2/3}$ instead of $C^{-1}$.
 \end{essthm}
 
 \begin{essmethod}[3]{estimate an expectation by sampling}
@@ -121,7 +134,8 @@ $I=\E_pf$.
         exponential proposal of rate $\lambda$ needs $\lambda<2$
         (\exr{montecarlo:exr:heavy}).
   \item Rejection fails in high dimension: sampling $\Normal(0,I_d)$ from
-        $\Normal(0,s^2I_d)$ needs $M=s^d$ (\exr{montecarlo:exr:rejection-dim}).
+        $\Normal(0,s^2I_d)$, $s>1$, needs $M=s^d$
+        (\exr{montecarlo:exr:rejection-dim}).
   \item Antithetic variables can hurt: for $f(u)=(u-\frac12)^2$, $f(U)=
         f(1-U)$ and the variance doubles (\exr{montecarlo:exr:antithetic}).
 \end{tight}

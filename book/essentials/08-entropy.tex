@@ -15,31 +15,34 @@ the largest differential entropy.}
 For a discrete variable $X$ with mass function $p$, the entropy is
 $H(X)=-\sum_xp(x)\log p(x)=\E[-\log p(X)]\in[0,\infty]$. For a pair,
 $H(X,Y)=\E[-\log p(X,Y)]$ and $H(Y\cond X)=\E[-\log p(Y\cond X)]=\sum_x
-p(x)H(Y\cond X=x)$. If $H(X)<\infty$, the chain rule
-$H(X,Y)=H(X)+H(Y\cond X)$ holds (\bk{entropy:prop:chain}).
+p(x)H(Y\cond X=x)$, with $p(y\cond x)=p(x,y)/p(x)$ and $H(Y\cond X=x)$ the
+entropy of the law $p(\cdot\cond x)$. The chain rule
+$H(X,Y)=H(X)+H(Y\cond X)$ holds in $[0,\infty]$, also conditionally on a
+third variable (\bk{entropy:prop:chain}).
 \end{essdef}
 
 \begin{essdef}[3]{Kullback--Leibler divergence}{entropy:def:kl}
 For probability measures $P,Q$ on the same space, $\KL PQ=\E_P[\log
 \frac{\dd P}{\dd Q}]\in[0,\infty]$ if $P$ has a density with respect to
-$Q$, and $\KL PQ=\infty$ otherwise. For mass functions it is $\sum_x
-p(x)\log\frac{p(x)}{q(x)}$, for densities $\int p\log\frac pq$.
+$Q$, and $\KL PQ=\infty$ otherwise. For densities $p,q$ with respect to
+a common $\sigma$-finite measure it is $\int p\log\frac pq$, with
+$p\log\frac p0=\infty$ for $p>0$: $\sum_xp(x)\log\frac{p(x)}{q(x)}$ for
+mass functions (\bk{entropy:lem:densities}).
 \end{essdef}
 
 \begin{essthm}[3]{Gibbs' inequality and its consequences}{entropy:thm:gibbs}
 $\KL PQ\ge0$, with equality if and only if $P=Q$. Consequently, if $X$
 takes $m$ values then $0\le H(X)\le\log m$, with equality on the right
-only for the uniform law, and for discrete $X,Y$ with finite entropies
-$H(Y\cond X)\le H(Y)$: conditioning reduces entropy on average
-(\bk{entropy:cor:entropy}).
+only for the uniform law (\bk{entropy:cor:entropy}).
 \end{essthm}
 
 \begin{essdef}[3]{Mutual information}{entropy:def:mi}
 For random vectors $X,Y$, $I(X;Y)=\KL{\Prob_{(X,Y)}}{\Prob_X\otimes
 \Prob_Y}\ge0$, with equality if and only if $X$ and $Y$ are independent:
 it detects all dependence, not only the linear part. For discrete
-variables with finite entropies, $I(X;Y)=H(Y)-H(Y\cond X)=H(X)+H(Y)-
-H(X,Y)$.
+variables with $H(Y)<\infty$, $I(X;Y)=H(Y)-H(Y\cond X)$, so
+$H(Y\cond X)\le H(Y)$: conditioning reduces entropy on average; if
+$H(X)$ is finite too, $I(X;Y)=H(X)+H(Y)-H(X,Y)$ (\bk{entropy:prop:mi}).
 \end{essdef}
 
 \begin{essex}[3]{Two Gaussians}{entropy:ex:gaussians}
@@ -60,21 +63,29 @@ it is $\frac12(s^2-1-\log s^2)$, not symmetric in $s\leftrightarrow1/s$.
 Let $p,q$ be mass functions on a countable set and $K(y\cond x)$ a
 channel (for each $x$, a mass function in $y$), with $pK(y)=\sum_xp(x)
 K(y\cond x)$. Then $\KL{pK}{qK}\le\KL pq$: processing cannot increase a
-divergence. If $X\to Y\to Z$ is a Markov chain, $I(X;Z)\le I(X;Y)$. The
-proof is the log-sum inequality $\sum_ia_i\log\frac{a_i}{b_i}\ge a\log
-\frac ab$, $a=\sum_ia_i$, $b=\sum_ib_i$ (\bk{entropy:lem:logsum}).
+divergence. If $X\to Y\to Z$ is a Markov chain of discrete variables
+(given $Y$, $Z$ is independent of $X$), $I(X;Z)\le I(X;Y)$. The proof is
+the log-sum inequality $\sum_ia_i\log\frac{a_i}{b_i}\ge a\log\frac ab$,
+$a=\sum_ia_i$, $b=\sum_ib_i$ (\bk{entropy:lem:logsum}). For any laws
+$P,Q$ and measurable map $T$, $\KL{P_T}{Q_T}\le\KL PQ$ for the image
+laws, by the conditional Jensen inequality applied to $\E_Q[\frac{\dd
+P}{\dd Q}\cond T]$, the density of $P_T$ (\bk{entropy:prop:dpi-map}).
 \end{essthm}
 
 \begin{essthm}[3]{Pinsker's inequality}{entropy:thm:pinsker}
-For mass functions $p,q$ on a countable set, $\TV{p-q}\le\sqrt{\KL
-pq/2}$. The indicator of $\{p>q\}$ is a channel to two points, which
+The total variation distance is $\TV{P-Q}=\sup_A\abs{P(A)-Q(A)}$; for
+mass functions it is $\frac12\sum_x\abs{p(x)-q(x)}=1-\sum_x\min(p,q)$,
+attained at $A=\{p>q\}$, and every test has total error at least
+$1-\TV{p-q}$ (\bk{entropy:lem:tv}). Pinsker: $\TV{P-Q}\le\sqrt{\KL
+PQ/2}$, for arbitrary laws. The indicator of $\{p>q\}$ is a channel to
+two points, which
 reduces the inequality to Bernoulli laws. It cannot be reversed: the
 total variation can be small while the divergence is infinite
 (\exr{entropy:exr:reverse}).
 \end{essthm}
 
 \begin{essthm}[2]{Fano's inequality}{entropy:thm:fano}
-Let $X$ be uniform on a set of $M\ge2$ elements, $Y$ any random vector,
+Let $X$ be uniform on a set of $M\ge2$ elements, $Y$ a discrete variable,
 and $\hat X=g(Y)$ an estimator of $X$. Then $\Prob(\hat X\ne X)\ge1-
 \frac{I(X;Y)+\log2}{\log M}$: an estimator cannot be reliable unless the
 observation carries about $\log M$ nats of information on $X$.
@@ -83,12 +94,15 @@ observation carries about $\log M$ nats of information on $X$.
 \begin{essdef}[3]{$f$-divergence}{entropy:def:f}
 Let $f\colon(0,\infty)\to\R$ be convex with $f(1)=0$, extended to $0$ by
 its limit. For $P$ with density $L$ with respect to $Q$,
-$D_f(P\,\Vert\,Q)=\E_Q[f(L)]\ge0$. The choices $t\log t$, $\frac12
-\abs{t-1}$, $(t-1)^2$, $(\sqrt t-1)^2$ and $-\log t$ give
-$\KL PQ$, the total variation, $\chi^2$, twice the squared Hellinger
-distance and $\KL QP$; the data processing inequality holds for every
-$f$. Fenchel--Young gives $D_f(P\,\Vert\,Q)\ge\E_P[g]-\E_Q[f^*(g)]$ for
-every $g$, the basis of $f$-GANs.
+$D_f(P\,\Vert\,Q)=\E_Q[f(L)]\ge0$, which exists since $f$ lies above an
+affine function. The choices $t\log t$, $\frac12\abs{t-1}$, $(t-1)^2$,
+$(\sqrt t-1)^2$ and $-\log t$ give $\KL PQ$, the total variation,
+$\chi^2=\E_Q[L^2]-1$, $\E_Q[(\sqrt L-1)^2]$ (twice the squared Hellinger
+distance) and $\KL QP$; the data processing inequality holds for every
+$f$ (\bk{entropy:prop:dpi-map}). With the convex conjugate
+$f^*(s)=\sup_{t\ge0}(st-f(t))$, Fenchel--Young gives $D_f(P\,\Vert\,Q)
+\ge\E_P[g]-\E_Q[f^*(g)]$ for every $g$ for which both expectations make
+sense, the basis of $f$-GANs; for $\KL PQ$, $f^*(s)=e^{s-1}$.
 \end{essdef}
 
 \esssection{Differential entropy}
@@ -130,11 +144,13 @@ Laws $P,Q$, or a pair $(X,Y)$.
 
 \begin{esspitfall}
 \begin{tight}
-  \item The divergence is not a distance: $\KL PQ\ne\KL QP$, and neither
-        satisfies the triangle inequality. Minimising $\KL pq$ over $q$
-        (maximum likelihood) covers all the mass of $p$; minimising
-        $\KL qp$ (variational inference) stays inside the mass of $p$,
-        often on a single mode.
+  \item The divergence is not a distance: for $P=\Normal(0,1)$,
+        $Q=\Normal(0,2)$, $\KL QP\approx0.153$ and $\KL PQ\approx0.097$; for
+        $P_k=\Normal(k,1)$, $\KL{P_0}{P_2}=2>\frac12+\frac12=
+        \KL{P_0}{P_1}+\KL{P_1}{P_2}$ (\bk{entropy:ex:gaussians}). Minimising
+        $\KL pq$ over $q$ (maximum likelihood) covers all the mass of $p$;
+        minimising $\KL qp$ (variational inference) stays inside the mass of
+        $p$, often on a single mode.
   \item Differential entropy is not an entropy: it can be negative
         ($\log a$ for the uniform law on $[0,a]$) and changes under
         changes of variables, $h(AX+b)=h(X)+\log\abs{\det A}$.
@@ -144,7 +160,8 @@ Laws $P,Q$, or a pair $(X,Y)$.
 
 \begin{essexercises}
 \begin{tight}
-  \item \exr{entropy:exr:gaussian-kl}: the divergence between Gaussians
+  \item \exr{entropy:exr:gaussian-kl}: $\KL PQ$ and $\KL QP$ between
+        $\Normal(0,1)$ and $\Normal(0,s^2)$ differ unless $s=1$
         (\stars{3}).
   \item \exr{entropy:exr:mi-gaussian}: $I(X;Y)=-\frac12\log(1-\rho^2)$
         and the capacity of the Gaussian channel (\stars{2}).
