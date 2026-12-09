@@ -92,8 +92,8 @@ $x$, and the filter has no closed form.
 
 \begin{theorem}[Bayesian filtering]
 \label{filtering:thm:filtering}
-Let $\pi_0=p_0$. For $k\ge1$, the predictive and filtering densities
-satisfy
+With the convention $p(x_0\cond y_{1:0})=p_0$, for $k\ge1$ the predictive
+and filtering densities satisfy
 \begin{align*}
   p(x_k\cond y_{1:k-1})&=\int f(x_k\cond x_{k-1})\,
   p(x_{k-1}\cond y_{1:k-1})\dd x_{k-1}
@@ -139,9 +139,10 @@ For $k<n$,
 \begin{proof}
 Integrating the factorisation over $x_{0:k-1}$ and $x_{k+2:n}$ gives
 \[
-  p(x_k,x_{k+1},y_{1:n})=\alpha_k(x_k)f(x_{k+1}\cond x_k)\beta(x_{k+1}),
+  p(x_k,x_{k+1},y_{1:n})=\alpha_k(x_k)f(x_{k+1}\cond x_k)
+  \beta_{k+1}(x_{k+1}),
 \]
-where $\beta(x_{k+1})=p(y_{k+1:n}\cond x_{k+1})$ collects the factors
+where $\beta_{k+1}(x_{k+1})=p(y_{k+1:n}\cond x_{k+1})$ collects the factors
 from time $k+1$ on. As a function of $x_k$, the conditional density of
 $X_k$ given $X_{k+1}=x_{k+1}$ and $Y_{1:n}$ is therefore proportional to
 $\alpha_k(x_k)f(x_{k+1}\cond x_k)$: it does not involve $y_{k+1:n}$, and
@@ -155,10 +156,12 @@ Integrate against $p(x_{k+1}\cond y_{1:n})$.
 
 The smoother runs backwards from $p(x_n\cond y_{1:n})$, the last
 filtering density, reusing the stored filtering and predictive
-densities. The proof also gives the \emph{two-filter} form
-$p(x_k\cond y_{1:n})\propto\alpha_k(x_k)\beta(x_k)$, the
-\emph{forward--backward algorithm} of hidden Markov models, with a
-backward recursion for $\beta$.
+densities. Integrating the identity of the proof over $x_{k+1}$ gives
+the \emph{two-filter} form $p(x_k\cond y_{1:n})\propto\alpha_k(x_k)
+\tilde\beta_k(x_k)$, with $\tilde\beta_k(x_k)=p(y_{k+1:n}\cond x_k)=
+\int f(x_{k+1}\cond x_k)g(y_{k+1}\cond x_{k+1})\tilde\beta_{k+1}
+(x_{k+1})\dd x_{k+1}$ and $\tilde\beta_n=1$: the
+\emph{forward--backward algorithm} of hidden Markov models.
 
 % =====================================================================
 \section{The Kalman filter}
@@ -343,8 +346,10 @@ nonlinearity mild on the scale of the uncertainty.
 If $Y=X^2+V$ and $X$ has a symmetric prior, the observation does not
 tell the sign of $X$, and for large $y$ the posterior has two modes near
 $\pm\sqrt y$. The EKF linearises at the prior mean $0$, where $h'(0)=0$,
-and does not update at all (\cref{filtering:exr:ekf}); the UKF returns
-one wide Gaussian centred at $0$. Divergence also happens when the
+and does not update at all (\cref{filtering:exr:ekf}); the UKF does
+no better: by the symmetry of the sigma points its cross-covariance
+between $X$ and $Y$ is zero, so its gain vanishes too, and both filters
+return the prior, one Gaussian centred at $0$. Divergence also happens when the
 linearisation error is large compared with $P$: the filter becomes
 overconfident and then ignores the data. Particle filters represent
 multimodal laws, at a cost that grows with the dimension.
@@ -432,7 +437,9 @@ $\E[\varphi(X_k)\cond y_{1:k}]$ as $N\to\infty$, with mean square error
 of order $1/N$; when the model forgets its initial condition fast enough,
 the constant does not grow with $k$; and the product of the recorded
 $\hat p(y_k\cond y_{1:k-1})$ is an unbiased estimator of the likelihood
-$p(y_{1:n})$ (theorems of Del Moral; see Särkkä--Svensson). The last
+$p(y_{1:n})$ (theorems of Del Moral; Särkkä--Svensson, Section~16.3.5,
+for the likelihood estimate and particle MCMC, and Section~17.2 for
+pointers to the convergence results). The last
 fact makes particle filters usable inside Metropolis--Hastings for
 parameter inference (\emph{particle MCMC}): an unbiased positive
 estimate of the likelihood can replace the likelihood in the acceptance
@@ -578,7 +585,7 @@ In the scalar model $X_k=aX_{k-1}+W_k$, $Y_k=X_k+V_k$, with $\Var W=q$
 and $\Var V=r$, propose $x_k$ from the law of $X_k$ given
 $X_{k-1}=x_{k-1}$ and $Y_k=y_k$ instead of from the transition. Find
 this law and the corresponding weight factor
-$f(x_k\cond x_{k-1})g(y_k\cond x_k)/q(x_k\cond x_{k-1},y_k)$, and show
+$f(x_k\cond x_{k-1})g(y_k\cond x_k)/p(x_k\cond x_{k-1},y_k)$, and show
 that it does not depend on $x_k$: it is $p(y_k\cond x_{k-1})$, the
 density of $\Normal(ax_{k-1},q+r)$ at $y_k$.
 \end{exercise}

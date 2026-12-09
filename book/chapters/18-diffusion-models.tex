@@ -146,8 +146,14 @@ Differentiating under the integral sign (\measure{Theorem~6.21}; the
 derivative of $\varphi_\sigma$ is bounded),
 $\nabla p_t(x)=\int-\frac{x-\alpha_tx_0}{\sigma_t^2}\varphi_{\sigma_t}
 (x-\alpha_tx_0)\,p_0(\dd x_0)$. Given $X_t=x$, $X_0$ has the law
-$\varphi_{\sigma_t}(x-\alpha_tx_0)p_0(\dd x_0)/p_t(x)$ (Bayes' formula,
-\measure{Proposition~15.8}), so dividing by $p_t(x)$,
+$\varphi_{\sigma_t}(x-\alpha_tx_0)p_0(\dd x_0)/p_t(x)$: for bounded
+Borel $h$ and $\psi$, by Tonelli,
+$\E[h(X_0)\psi(X_t)]=\int\psi(x)\bigl[\int h(x_0)\varphi_{\sigma_t}
+(x-\alpha_tx_0)\,p_0(\dd x_0)/p_t(x)\bigr]p_t(x)\dd x$, which is the
+defining property of $\E[h(X_0)\cond X_t]$ (the argument of
+\measure{Proposition~15.8}, with $p_0(\dd x_0)$ in place of a density;
+it extends to $h(x_0)=x_0$, as $\E\norm{X_0}^2<\infty$). So dividing by
+$p_t(x)$,
 $\nabla\log p_t(x)=-\E[(x-\alpha_tX_0)/\sigma_t^2\cond X_t=x]$; and
 $(X_t-\alpha_tX_0)/\sigma_t=Z$. The second formula is the first with
 $Z=(X_t-\alpha_tX_0)/\sigma_t$.
@@ -163,7 +169,10 @@ point; for many points it is a weighted average of such pulls
 
 Consider now a forward equation $\dd X_t=b(t,X_t)\dd t+g(t)\dd B_t$ with
 a scalar diffusion coefficient, as in both examples, and its reversal
-$Y_s=X_{T-s}$, $0\le s\le T$.
+$Y_s=X_{T-s}$, $0\le s\le T$. \Cref{sde:thm:existence}, Dynkin's
+formula and \cref{sde:prop:fp} hold with the same proofs when $b$ and
+$\sigma$ also depend continuously on $t$ (Lipschitz in $x$ uniformly in
+$t$).
 
 \begin{theorem}[Time reversal]
 \label{diffusion:thm:reversal}
@@ -174,8 +183,7 @@ solves the Fokker--Planck equation of
   \dd Y_s=\bigl(-b(T-s,Y_s)+g(T-s)^2\nabla\log p_{T-s}(Y_s)\bigr)\dd s
   +g(T-s)\dd\bar B_s ,
 \]
-for a Brownian motion $\bar B$: the reversed equation, started from
-$p_T$, has marginals $p_{T-s}$.
+for a Brownian motion $\bar B$.
 \end{theorem}
 
 \begin{proof}
@@ -188,8 +196,8 @@ $-\nabla\cdot(\tilde bq)+\frac12g^2\Delta q=\nabla\cdot(bq)-g^2\nabla
 so it equals $\nabla\cdot(bq)-\frac12g^2\Delta q=\partial_sq$.
 \end{proof}
 
-The theorem says that the marginals are right, provided the
-Fokker--Planck equation of the reversed process has a unique solution,
+So the reversed equation, started from $p_T$, has the marginals
+$p_{T-s}$, provided its Fokker--Planck equation has a unique solution,
 which holds under regularity conditions that we do not discuss. More is
 true: the reversed process $Y$ itself, as a path, solves the reversed
 equation for a Brownian motion $\bar B$ built from $X$ (a theorem of
@@ -212,12 +220,12 @@ $-\nabla\cdot(vp)=-\nabla\cdot(bp)+\frac12g^2\nabla\cdot(p\nabla\log p)
 =-\nabla\cdot(bp)+\frac12g^2\Delta p=\partial_tp$.
 \end{proof}
 
-By \acml{Theorem~26.18}, the flow of the ODE $\dot x=v(t,x)$ transports a
-law by the continuity equation; when that equation determines the law,
-moving the points of $p_s$ along the flow from time $s$ to time $t$
-gives $p_t$. Integrating the ODE backwards from a sample of $p_T$ gives
-a sample of $p_0$, with no noise: a deterministic map from noise to
-data, a \emph{continuous normalising flow}. The same theorem gives the
+By \acml{Theorem~26.18 and Remark~26.15}, the flow of the ODE $\dot
+x=v(t,x)$ transports a law by the continuity equation; when that equation
+determines the law, moving the points of $p_s$ along the flow from time $s$
+to time $t$ gives $p_t$. Integrating the ODE backwards from a sample of
+$p_T$ gives a sample of $p_0$, with no noise: a deterministic map from noise
+to data, a \emph{continuous normalising flow}. The same theorem gives the
 log-density along a trajectory, $\log p_0(x_0)=\log p_T(x_T)+\int_0^T
 \nabla\cdot v(t,x_t)\dd t$, so the likelihood of a data point can be
 computed exactly, which the SDE sampler cannot do.
@@ -240,7 +248,7 @@ computed exactly, which the SDE sampler cannot do.
       {figures/diffusion-paths.dat};}
 \end{groupplot}
 \end{tikzpicture}
-\caption{Twenty samples from $\Normal(0,1)$ at $t=1$ carried to $t=0$ by
+\caption{Twenty samples from $\Normal(0,1)$ at $t=1$ carried to $t=0.001$ by
 the reversed SDE (left, Euler--Maruyama) and by the probability flow
 ODE (right, Heun's method), both with $500$ steps and the exact score
 of the mixture of \cref{diffusion:fig:density}. The ODE paths do not
@@ -347,9 +355,11 @@ section explains what the loss targets, not why the result generalises.
 % =====================================================================
 
 Replace the score by $s_\theta$ in the reversed equation, and start it
-from the prior $\Normal(0,I_n)$ instead of $p_T$: the model generates
+from a prior $\pi_T$ instead of $p_T$ ($\Normal(0,I_n)$ for the
+variance-preserving process, $\Normal(0,\sigma_T^2I_n)$ for the
+variance-exploding one): the model generates
 $\dd Y_s=(-b+g^2s_\theta)(T-s,Y_s)\dd s+g(T-s)\dd\bar B_s$, $Y_0\sim
-\Normal(0,I_n)$, and its output $Y_T$ has some law $q_\theta$. How far is
+\pi_T$, and its output $Y_T$ has some law $q_\theta$. How far is
 $q_\theta$ from $p_0$?
 
 \begin{theorem}[Divergence bound]
@@ -359,7 +369,7 @@ Assume that Girsanov's theorem applies to the two reversed equations
 of \cref{diffusion:thm:reversal} has, as a path, the law of the
 reversed equation started from $p_T$. Then
 \[
-  \KL{p_0}{q_\theta}\le\KL{p_T}{\Normal(0,I_n)}+\frac12\int_0^Tg(t)^2\,
+  \KL{p_0}{q_\theta}\le\KL{p_T}{\pi_T}+\frac12\int_0^Tg(t)^2\,
   \E\bigl\|s_\theta(t,X_t)-\nabla\log p_t(X_t)\bigr\|^2\dd t .
 \]
 \end{theorem}
@@ -370,7 +380,7 @@ reversed process and of the model. Both start with different laws and
 then follow equations with the same diffusion coefficient and drifts
 differing by $g^2(\nabla\log p-s_\theta)$. The chain rule for the
 divergence splits $\KL{\mathbb P}{\mathbb Q}$ into the divergence of the
-initial laws, $\KL{p_T}{\Normal(0,I_n)}$, plus the average over the
+initial laws, $\KL{p_T}{\pi_T}$, plus the average over the
 initial point of the divergence between the conditional path laws. By
 Girsanov's theorem, as in \cref{ito:cor:kl} and the remark after it,
 the latter is $\frac12\E_{\mathbb P}\int_0^T\norm{g(\nabla\log
@@ -383,16 +393,17 @@ inequality (\cref{entropy:thm:dpi}) gives $\KL{p_0}{q_\theta}\le
 \end{proof}
 
 The first term is small when the noising runs long enough
-(\cref{diffusion:exr:forgetting}); the second is the explicit score
-matching loss with weight $\frac12g(t)^2$, which by
-\cref{diffusion:thm:dsm} differs from the denoising loss by a constant.
-So training by denoising with this \emph{likelihood weighting} minimises
-an upper bound on $\KL{p_0}{q_\theta}$, that is (up to the entropy of
-$p_0$) maximises a lower bound on the expected log-likelihood, as the
-evidence lower bound of \cref{ch:variational} does. In practice the
-uniform weighting $\lambda=1$ for $\eps_\theta$ often gives better
-samples, at the cost of a looser bound. The discretisation of the
-sampler adds a third error, controlled as in \cref{sde:thm:euler}.
+(\cref{diffusion:exr:forgetting}); the second is the explicit score matching
+loss with weight $\frac12g(t)^2$, which by \cref{diffusion:thm:dsm} differs
+from the denoising loss by a constant. So training by denoising with this
+\emph{likelihood weighting} minimises an upper bound on
+$\KL{p_0}{q_\theta}$, that is (up to the entropy of $p_0$) maximises a lower
+bound on the expected log-likelihood, as the evidence lower bound of
+\cref{ch:variational} does. In practice the uniform weighting $\lambda=1$
+for $\eps_\theta$ often gives better samples, but it is no longer a bound on
+the divergence: the likelihood weight $g^2/(2\sigma_t^2)$ for $\eps_\theta$
+is unbounded near $t=0$. The discretisation of the sampler adds a third
+error, controlled as in \cref{sde:thm:euler}.
 
 % =====================================================================
 \section{Discrete time: DDPM}
@@ -429,7 +440,9 @@ $\hat x_0=(x_k-\sqrt{1-\bar\alpha_k}\,\eps_\theta(k,x_k))/
 \]
 from $x_K\sim\Normal(0,I_n)$, with fresh noise $\xi_k$. With
 $s_\theta=-\eps_\theta/\sqrt{1-\bar\alpha_k}$ this is, to first order in
-$\beta_k$, the Euler--Maruyama step of the reversed SDE:
+$\beta_k$, the Euler--Maruyama step of the reversed SDE (for the noise
+term, as long as $1-\bar\alpha_k$ is large compared with $\beta_k$, that
+is away from the first steps):
 $x_{k-1}\approx x_k+\beta_k(\frac12x_k+s_\theta)+\sqrt{\beta_k}\,\xi_k$.
 The evidence lower bound of the chain is a sum over $k$ of divergences
 between Gaussians, each a weighted squared error of noise predictions;
@@ -463,8 +476,9 @@ whose targets have the right conditional expectation.
 \end{mlthread}
 
 \begin{sources}
-\textbf{Murphy} (\emph{Advanced Topics}): Chapter~25, Sections~25.2 (DDPM),
-25.3 (score-based models and score matching), 25.4 (the SDE view and the
+\textbf{Murphy} (\emph{Advanced Topics}): Section~24.3 (score matching:
+basic, denoising, sliced); Chapter~25, Sections~25.2 (DDPM), 25.3
+(score-based generative models), 25.4 (the SDE view and the
 probability flow ODE), 25.6 (guidance). \textbf{Särkkä--Solin.} Chapter~5
 (Fokker--Planck equation), Chapter~6 (linear SDEs), Section~7.3 (Girsanov).
 The time reversal of diffusions is due to Anderson (1982), and to Haussmann
@@ -480,11 +494,12 @@ framework to Song et al.\ (2021); DDPM to Ho, Jain and Abbeel (2020).
   \item Tweedie: $\nabla\log p_t(x)=-\E[Z\cond X_t=x]/\sigma_t$; the score
         is the best prediction of the noise.
   \item Reversal: $\dd Y=(-b+g^2\nabla\log p)\dd s+g\dd\bar B$ has the
-        marginals $p_{T-s}$; the probability flow ODE $\dot x=b-\frac12
+        marginals $p_{T-s}$ (under uniqueness for its Fokker--Planck
+        equation); the probability flow ODE $\dot x=b-\frac12
         g^2\nabla\log p$ transports them deterministically.
   \item Score matching: implicit (integration by parts), sliced (random
         projections), denoising (regress the noise, by Pythagoras).
-  \item $\KL{p_0}{q_\theta}\le\KL{p_T}{\Normal(0,I)}+\frac12\int g^2
+  \item $\KL{p_0}{q_\theta}\le\KL{p_T}{\pi_T}+\frac12\int g^2
         \E\norm{s_\theta-\nabla\log p_t}^2\dd t$; DDPM is the
         discrete-time version, sampled ancestrally.
 \end{itemize}

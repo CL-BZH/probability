@@ -14,7 +14,7 @@ Writes, in book/figures/:
                     (every 10th point written);
   sde-hist.dat      histograms (as densities) of 200 independent chains of
                     the unadjusted Langevin algorithm with h = 0.01 and
-                    h = 0.05, run to time 100 after a burn-in of 10;
+                    h = 0.05, run for 100 time units after a burn-in of 10;
   sde-target.dat    the density e^{-U} / Z;
   sde.tex           the fitted slopes of the two errors (log-log
                     regression in h).

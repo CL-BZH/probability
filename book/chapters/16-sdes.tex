@@ -216,7 +216,9 @@ time $t$; $\eps$ is built from increments of $B$ after $t$. If the
 eigenvalues of $A$ have negative real parts, $\norm{e^{As}}$ decays
 exponentially, so $P_\infty$ is finite and $e^{At}P_0e^{A\tp t}\to0$.
 Letting $t\to\infty$ in $P(t)$ shows $P(t)\to P_\infty$, and $P_\infty$
-solves the Lyapunov equation because $P'(t)\to0$. If $P$ is another
+solves the Lyapunov equation: differentiating the formula for $P(t)$,
+$P'(t)=e^{At}(AP_0+P_0A\tp+SS\tp)e^{A\tp t}\to0$, while
+$P'(t)=AP(t)+P(t)A\tp+SS\tp\to AP_\infty+P_\infty A\tp+SS\tp$. If $P$ is another
 solution, $R=P-P_\infty$ satisfies $AR+RA\tp=0$, so
 $\frac{\dd}{\dd t}(e^{At}Re^{A\tp t})=0$ and
 $R=e^{At}Re^{A\tp t}\to0$.
@@ -296,8 +298,9 @@ $\E f(X_t)=u(t,x)$.
 \end{proof}
 
 Conversely, when $b$, $\sigma$ and $f$ are smooth with bounded
-derivatives, $P_tf$ is smooth and solves the backward equation
-(Särkkä--Solin, Theorem~5.11). The name comes from the variable $x$,
+derivatives, $P_tf$ is smooth and solves the backward equation (a
+classical result, not proved here; Särkkä--Solin, Theorem~5.11, states
+the equation for the transition density). The name comes from the variable $x$,
 the starting point, in which the equation is written.
 
 \begin{proposition}[Forward or Fokker--Planck equation]
@@ -398,9 +401,9 @@ the \emph{weak error} $\abs{\E f(X_T)-\E f(\hat X_N)}$ is of order $h$ for
 smooth $f$ and coefficients (\emph{weak order} $1$; Särkkä--Solin,
 Section~8.3), because the errors of single steps have mean of order $h^2$
 and partly cancel. \Cref{sde:fig:orders} shows both orders on geometric
-Brownian motion. When $\sigma$ is constant, the strong order is $1$; for
-multiplicative noise, the Milstein scheme adds the term needed for strong
-order $1$ (Särkkä--Solin, Algorithm~8.2).
+Brownian motion. When $\sigma$ is constant and $b$ smooth, the strong order
+is $1$; for multiplicative noise, the Milstein scheme adds the term needed
+for strong order $1$ (Särkkä--Solin, Algorithm~8.2).
 
 \begin{figure}[ht]
 \centering
@@ -435,7 +438,7 @@ $\frac12$ and $1$. Data from \texttt{tools/sde\_data.py}.}
 \begin{pitfall}[Explicit schemes can explode]
 The Euler--Maruyama scheme for the stable equation $\dd X=-\theta X\dd
 t+\sigma\dd B$ is unstable when $h>2/\theta$
-(\cref{sde:exr:euler-stability}), For drifts that grow faster than
+(\cref{sde:exr:euler-stability}). For drifts that grow faster than
 linearly, such as $-x^3$ or the $-4x(x^2-1)$ of \cref{sde:fig:langevin},
 a large enough excursion is amplified at every step, and the moments of
 $\hat X_N$ tend to infinity as $h\to0$, although the solution has finite
@@ -500,7 +503,8 @@ almost surely, for every $t$,
 \[
   \norm{X_t-Y_t}\le e^{-mt}\norm{X_0-Y_0} .
 \]
-Consequently, for every $1$-Lipschitz $g$ and every $x$,
+Consequently, admitting that $\pi$ is stationary, for every
+$1$-Lipschitz $g$ and every $x$,
 $\abs{\E g(X^x_t)-\int g\dd\pi}\le e^{-mt}\int\norm{x-y}\,\pi(\dd y)$.
 \end{theorem}
 
@@ -513,7 +517,9 @@ $\langle x-y,\nabla U(x)-\nabla U(y)\rangle=\int_0^1(x-y)\tp
 $\frac{\dd}{\dd t}\norm{D_t}^2=-2\langle D_t,\nabla U(X_t)-\nabla
 U(Y_t)\rangle\le-2m\norm{D_t}^2$, and $e^{2mt}\norm{D_t}^2$ is
 non-increasing. For the consequence, take $X_0=x$ and $Y_0\sim\pi$
-independent of $B$; then $Y_t\sim\pi$ by stationarity, and
+independent of $B$ ($\pi$ has a finite second moment, since
+$U(y)\ge U(0)+\nabla U(0)\cdot y+\frac m2\norm y^2$); then $Y_t\sim\pi$
+by stationarity, and
 $\abs{\E g(X_t)-\E g(Y_t)}\le\E\norm{X_t-Y_t}\le e^{-mt}\E\norm{x-Y_0}$.
 \end{proof}
 
@@ -525,8 +531,11 @@ very slow: in a double well, the process crosses the barrier between
 the wells at a rate exponentially small in its height (Kramers' law).
 In \cref{sde:fig:langevin} the barrier has height $1$ and is crossed
 every few time units; for $U=5(x^2-1)^2$, with height $5$, crossings
-are rarer by a factor of order $e^4\approx55$, and an average over a
-short run sees only one well.
+are rarer by a factor of about $10$ (the factor $e^4\approx55$ of the
+barrier, divided by $5$ because the curvatures at the wells and at the
+barrier are $5$ times larger), and an average over a short run may see
+only one well. Here $\nabla U$ is only locally Lipschitz; the solution
+still exists for all times, because the drift points inwards.
 
 \begin{figure}[ht]
 \centering
@@ -557,9 +566,11 @@ path of the Euler--Maruyama scheme with $h=0.01$; it spends most of
 its time near the minima $\pm1$ and crosses the barrier at $0$ every
 few time units.
 Right: histograms of $200$ independent chains of the unadjusted Langevin
-algorithm on $[10,100]$, against $\pi\propto e^{-U}$ (dashed). With
-$h=0.05$ the stationary law of the chain is visibly flatter than $\pi$:
-the bias of order $h$ of \cref{mcmc:exr:ula}. Data from
+algorithm on $[10,110]$, against $\pi\propto e^{-U}$ (dashed). With
+$h=0.05$ the long-run histogram of the chain is visibly flatter than
+$\pi$: the bias of order $h$ of \cref{mcmc:exr:ula} (strictly, this
+chain has no stationary law, by the pitfall above, but it never
+reaches the region where it escapes). Data from
 \texttt{tools/sde\_data.py}.}
 \label{sde:fig:langevin}
 \end{figure}
