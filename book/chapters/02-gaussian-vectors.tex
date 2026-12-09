@@ -1,24 +1,841 @@
-% Chapter 2: Gaussian Vectors (plan)
+% Chapter 2: Gaussian Vectors
 \chapter{Gaussian Vectors}
 \label{ch:gaussian}
 \chaptersubtitle{The law that linear algebra describes completely}
 
-\begin{chapterplan}
+\begin{chapterintro}
+Most laws on $\R^n$ are infinite-dimensional objects; Gaussian laws are
+described by a vector and a matrix. Every question about them, whether
+two blocks are independent, what one block says about another, how a
+quadratic form is distributed, reduces to linear algebra on the
+covariance matrix. This is why they are everywhere in machine learning:
+as noise models, as priors, as the posterior of linear models, as the
+state of a Kalman filter, as the finite-dimensional laws of Gaussian
+processes, and as the limit of sums by the central limit theorem.
+
+You will learn:
 \begin{itemize}
-  \item Gaussian vectors defined by their linear forms; the characteristic
-        function $e^{i u\tp m-u\tp\Sigma u/2}$; existence for every symmetric
-        positive semidefinite $\Sigma$.
-  \item The density when $\Sigma$ is invertible; degenerate Gaussian vectors
-        live on an affine subspace.
-  \item Uncorrelated components of a Gaussian vector are independent; the
-        pitfall of jointly non-Gaussian vectors with Gaussian marginals.
-  \item Conditioning by the Schur complement: the conditional law of one block
-        given the other, and the linear predictor of Chapter~1 as the
-        conditional expectation.
-  \item Quadratic forms: the chi-square law, Cochran's theorem for orthogonal
-        projections, the sample mean and variance.
-  \item The multivariate central limit theorem (Cram\'er--Wold).
-  \item Exercises: the Kalman update as Gaussian conditioning; whitening and
-        PCA.
+  \item the definition of a Gaussian vector through its linear forms,
+        its characteristic function, and the existence of the law
+        $\Normal(m,\Sigma)$ for every $\Sigma\psd0$;
+  \item that uncorrelated blocks of a Gaussian vector are independent,
+        and why Gaussian marginals do not make a Gaussian vector;
+  \item the conditional law of one block given another, through the
+        Schur complement, and the meaning of zeros in the inverse
+        covariance;
+  \item the chi-square laws, Cochran's theorem on orthogonal
+        projections, and the independence of the sample mean and
+        variance;
+  \item the central limit theorem for random vectors.
 \end{itemize}
-\end{chapterplan}
+\prerequisites{\cref{ch:vectors}; normal variables and the central limit
+theorem (\measure{Chapters~14 and~17}); the spectral theorem and
+orthogonal projections (\linalg{Chapters~9 and~10}).}
+\end{chapterintro}
+
+A real random variable is \emph{normal} with mean $\mu$ and variance
+$\sigma^2>0$, written $\Normal(\mu,\sigma^2)$, if it has the density
+$(2\pi\sigma^2)^{-1/2}e^{-(x-\mu)^2/(2\sigma^2)}$. We also call the
+constant $\mu$ normal with variance $0$, and write
+$\Normal(\mu,0)=\delta_\mu$. With this convention a variable is
+$\Normal(\mu,\sigma^2)$ exactly when its characteristic function is
+$e^{i\mu t-\sigma^2t^2/2}$ (\measure{Proposition~14.20} and
+\measure{Theorem~14.21}; for $\sigma=0$ both sides say $X=\mu$ almost
+surely).
+
+% =====================================================================
+\section{Definition and existence}
+\label{gaussian:sec:definition}
+% =====================================================================
+
+A Gaussian vector could be defined as $m+LZ$ with $Z$ standard
+Gaussian, as in \cref{ch:vectors}. The definition below says the same
+thing (\cref{gaussian:thm:existence}) without choosing $L$, and it is the
+one that passes to infinite dimension in \cref{ch:processes}.
+
+\begin{definition}[Gaussian vector]
+\label{gaussian:def:gaussian}
+A random vector $X$ in $\R^n$ is \emph{Gaussian} if $u\tp X$ is a normal
+variable, possibly of variance $0$, for every $u\in\R^n$.
+\end{definition}
+
+Taking $u$ a basis vector shows that every coordinate is normal, hence
+square integrable: a Gaussian vector has a mean $m$ and a covariance
+$\Sigma$, and then $u\tp X\sim\Normal(u\tp m,u\tp\Sigma u)$ by
+\cref{vectors:prop:rules}(i).
+
+\begin{proposition}[Characteristic function]
+\label{gaussian:prop:cf}
+A random vector $X$ in $\R^n$ is Gaussian with mean $m$ and covariance
+$\Sigma$ if and only if
+\[
+  \varphi_X(u)=\exp\Bigl(iu\tp m-\tfrac12u\tp\Sigma u\Bigr)\qquad
+  (u\in\R^n).
+\]
+\end{proposition}
+
+\begin{proof}
+If $X$ is Gaussian, $u\tp X\sim\Normal(u\tp m,u\tp\Sigma u)$, so
+$\varphi_X(u)=\varphi_{u\tp X}(1)=e^{iu\tp m-\frac12u\tp\Sigma u}$.
+Conversely, if $\varphi_X$ has this form, then for $u\in\R^n$ and
+$t\in\R$, $\varphi_{u\tp X}(t)=\varphi_X(tu)=e^{it\,u\tp m-\frac12t^2
+u\tp\Sigma u}$, the characteristic function of
+$\Normal(u\tp m,u\tp\Sigma u)$; by uniqueness, $u\tp X$ has this law.
+So $X$ is Gaussian, and since $\E[u\tp X]=u\tp m$ and
+$\Var(u\tp X)=u\tp\Sigma u$ for every $u$, its mean is $m$ and its
+covariance is $\Sigma$ (a symmetric matrix is determined by its
+quadratic form, by polarisation).
+\end{proof}
+
+\begin{theorem}[Existence and uniqueness of the law]
+\label{gaussian:thm:existence}
+For every $m\in\R^n$ and every symmetric positive semidefinite $\Sigma$
+there is a Gaussian vector with mean $m$ and covariance $\Sigma$, and
+all of them have the same law, written $\Normal(m,\Sigma)$. If $Z$ is
+standard Gaussian and $LL\tp=\Sigma$, then $m+LZ\sim\Normal(m,\Sigma)$.
+\end{theorem}
+
+\begin{proof}
+By \cref{vectors:ex:gaussian-cf}, $m+LZ$ has the characteristic function
+of \cref{gaussian:prop:cf}, so it is Gaussian with mean $m$ and
+covariance $\Sigma$; such an $L$ exists, for instance $\Sigma^{1/2}$
+(\linalg{Theorem~10.11}). Two Gaussian vectors with the same $m$ and
+$\Sigma$ have the same characteristic function, hence the same law
+(\cref{vectors:thm:uniqueness}).
+\end{proof}
+
+\begin{proposition}[Stability]
+\label{gaussian:prop:stability}
+Let $X\sim\Normal(m,\Sigma)$ in $\R^n$.
+\begin{enumerate}
+  \item For $A\in\R^{k\times n}$ and $b\in\R^k$,
+        $AX+b\sim\Normal(Am+b,A\Sigma A\tp)$. In particular every
+        subvector of $X$ is Gaussian.
+  \item If $Y\sim\Normal(m',\Sigma')$ in $\R^l$ is independent of $X$,
+        then $(X,Y)$ is Gaussian with mean $(m,m')$ and block-diagonal
+        covariance $\diag(\Sigma,\Sigma')$; if $l=n$, $X+Y\sim
+        \Normal(m+m',\Sigma+\Sigma')$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) $v\tp(AX+b)=(A\tp v)\tp X+v\tp b$ is normal for every $v$, and the
+mean and covariance are given by \cref{vectors:prop:rules}(i).
+(ii) By independence (\cref{vectors:cor:independence}),
+$\varphi_{(X,Y)}(u,v)=\varphi_X(u)\varphi_Y(v)
+=\exp\bigl(i(u\tp m+v\tp m')-\frac12(u\tp\Sigma u+v\tp\Sigma'v)\bigr)$,
+the characteristic function of the stated Gaussian law. Then
+$X+Y=(I\ I)(X,Y)$ is Gaussian by (i), with covariance $\Sigma+\Sigma'$.
+\end{proof}
+
+\paragraph{Densities and degenerate vectors.} If $\Sigma$ is positive
+definite, $\Normal(m,\Sigma)$ has the density
+\[
+  \frac{1}{(2\pi)^{n/2}\sqrt{\det\Sigma}}
+  \exp\Bigl(-\tfrac12(x-m)\tp\Sigma^{-1}(x-m)\Bigr),
+\]
+computed in \cref{vectors:sec:transformations}. If $\Sigma$ is singular,
+of rank $r<n$, there is no density on $\R^n$
+(\cref{vectors:thm:covariance}): the vector lives on the affine subspace
+$m+\Img\Sigma$, of dimension $r$, and has a Gaussian density there.
+Indeed, write $\Sigma=U_r\Lambda_rU_r\tp$ with the orthonormal
+eigenvectors $U_r\in\R^{n\times r}$ of the non-zero eigenvalues
+$\Lambda_r=\diag(\lambda_1,\dots,\lambda_r)$ (\linalg{Theorem~10.8});
+then $X\eqd m+U_r\Lambda_r^{1/2}W$ with $W$ standard Gaussian in
+$\R^r$, by \cref{gaussian:thm:existence} with $L=U_r\Lambda_r^{1/2}$.
+Degenerate Gaussian vectors are not exotic: the residuals of a linear
+regression, the increments of a Brownian bridge, and the counts of a
+multinomial in the limit (\cref{gaussian:exr:pearson}) are all of this
+kind.
+
+% =====================================================================
+\section{Independence}
+\label{gaussian:sec:independence}
+% =====================================================================
+
+For Gaussian vectors the covariance, which only sees linear dependence,
+sees all the dependence.
+
+\begin{theorem}[Uncorrelated blocks are independent]
+\label{gaussian:thm:independence}
+Let $(Y,V)$ be a Gaussian vector in $\R^k\times\R^l$. Then $Y$ and $V$
+are independent if and only if $\Cov(Y,V)=0$. In particular the
+coordinates of a Gaussian vector are independent if and only if its
+covariance matrix is diagonal.
+\end{theorem}
+
+\begin{proof}
+Independence implies $\Cov(Y,V)=0$ (\cref{vectors:prop:rules}(iii)). For
+the converse, $(Y,V)\sim\Normal(m,\Sigma)$ is equal in law to $m+LZ$
+with $Z$ standard Gaussian (\cref{gaussian:thm:existence}), and
+\cref{vectors:exr:blocks} shows that the blocks of such a vector are
+independent when $\Sigma_{YV}=0$. Directly: the characteristic function
+of $(Y,V)$ is $\varphi_Y(v)\varphi_V(w)e^{-v\tp\Sigma_{YV}w}$, which
+factorises when $\Sigma_{YV}=0$; conclude with
+\cref{vectors:cor:independence}. Applied to the blocks $X_1$ and
+$(X_2,\dots,X_n)$, then inductively, this gives the statement about
+coordinates.
+\end{proof}
+
+\begin{pitfall}[Gaussian coordinates do not make a Gaussian vector]
+The theorem needs $(Y,V)$ to be \emph{jointly} Gaussian. With $X$
+standard normal and $S=\pm1$ an independent fair sign, $(X,SX)$ has two
+standard normal coordinates and correlation $0$
+(\cref{vectors:fig:uncorrelated}), and the coordinates are not
+independent. There is no contradiction: $(X,SX)$ is not Gaussian, since
+$X+SX$ equals $0$ with probability $\frac12$ and $2X$ otherwise, which is
+not a normal law (it has an atom without being constant). Being
+Gaussian is a property of the joint law, tested on all linear forms.
+\end{pitfall}
+
+\begin{corollary}[Rotation invariance]
+\label{gaussian:cor:rotation}
+If $Z\sim\Normal(0,I_n)$ and $Q$ is orthogonal, then $QZ\sim\Normal(0,I_n)$.
+Equivalently, the coordinates of $Z$ in any orthonormal basis are
+independent standard normal variables.
+\end{corollary}
+
+\begin{proof}
+$QZ\sim\Normal(0,QQ\tp)=\Normal(0,I_n)$ by
+\cref{gaussian:prop:stability}(i). The coordinates of $Z$ in an
+orthonormal basis $q_1,\dots,q_n$ are the $q_j\tp Z$, the coordinates of
+$Q\tp Z$, where $Q$ has columns $q_j$.
+\end{proof}
+
+\begin{example}[Sum and difference]
+\label{gaussian:ex:sum-difference}
+If $X$ and $Y$ are independent $\Normal(0,1)$, then $X+Y$ and $X-Y$ are
+independent $\Normal(0,2)$: the vector $(X+Y,X-Y)$ is Gaussian (a linear
+image of $(X,Y)$) with covariance $\diag(2,2)$. This is the rotation by
+$45$ degrees of $(X,Y)$, scaled by $\sqrt2$.
+\end{example}
+
+\begin{keyidea}[Gaussian computations are linear algebra]
+For a Gaussian vector, independence is orthogonality in the inner
+product $\inner uv_\Sigma=u\tp\Sigma v$ on linear forms:
+$u\tp X$ and $v\tp X$ are independent exactly when $u\tp\Sigma v=0$.
+Choosing a basis that diagonalises $\Sigma$ splits a Gaussian vector
+into independent normal coordinates, and most proofs in this chapter
+are such a choice of basis.
+\end{keyidea}
+
+% =====================================================================
+\section{Conditioning}
+\label{gaussian:sec:conditioning}
+% =====================================================================
+
+For a general pair $(X,Y)$ the conditional expectation $\E[Y\mid X]$ is
+some Borel function of $X$, and the best affine predictor of
+\cref{vectors:thm:predictor} is only an approximation of it. For a
+Gaussian pair the two coincide, and the whole conditional law is
+Gaussian with a covariance that does not depend on the observed value.
+The proof rests on a lemma that is useful on its own: to condition on
+$X$ a function of $X$ and of a variable independent of $X$, freeze $X$
+and integrate out the rest.
+
+\begin{lemma}[Freezing]
+\label{gaussian:lem:freezing}
+Let $X$ and $E$ be independent random vectors in $\R^k$ and $\R^l$, and
+$g\colon\R^k\times\R^l\to\R$ Borel and bounded. Then
+$\E[g(X,E)\mid X]=h(X)$, where $h(x)=\E[g(x,E)]$.
+\end{lemma}
+
+\begin{proof}
+$h$ is Borel and bounded by Fubini's theorem applied to
+$\Prob_X\otimes\Prob_E$ (it is the integral of $g(x,\cdot)$ against
+$\Prob_E$). For Borel $B\subset\R^k$, the law of $(X,E)$ is
+$\Prob_X\otimes\Prob_E$ (\cref{vectors:prop:marginal}(ii)), so by the
+transfer formula and Fubini
+\[
+  \E\bigl[g(X,E)\ind_B(X)\bigr]=\int\ind_B(x)\Bigl(\int g(x,e)
+  \dd\Prob_E(e)\Bigr)\dd\Prob_X(x)=\E\bigl[h(X)\ind_B(X)\bigr],
+\]
+which is the defining property of $\E[g(X,E)\mid X]$ on
+$\sigma(X)=\{\{X\in B\}\}$.
+\end{proof}
+
+\begin{theorem}[Gaussian conditioning]
+\label{gaussian:thm:conditioning}
+Let $(X,Y)$ be Gaussian in $\R^k\times\R^l$, with means $m_X,m_Y$,
+covariance blocks $\Sigma_{XX},\Sigma_{XY},\Sigma_{YY}$, and
+$\Sigma_{XX}$ invertible. Let
+\[
+  \hat y(x)=m_Y+\Sigma_{YX}\Sigma_{XX}^{-1}(x-m_X),\qquad
+  S=\Sigma_{YY}-\Sigma_{YX}\Sigma_{XX}^{-1}\Sigma_{XY}.
+\]
+Then the error $E=Y-\hat y(X)$ is independent of $X$ and
+$E\sim\Normal(0,S)$. Consequently:
+\begin{enumerate}
+  \item $\E[Y\mid X]=\hat y(X)$: the conditional expectation is the
+        best affine predictor;
+  \item given $X$, $Y$ has the law $\Normal(\hat y(X),S)$: for every
+        bounded Borel $g$, $\E[g(Y)\mid X]=h(X)$ with
+        $h(x)=\int g\dd\Normal(\hat y(x),S)$;
+  \item $\Cov(Y\mid X)=S$, which does not depend on $X$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: the error is independent of $X$.} The vector $(X,E)$ is a
+linear image of $(X,Y)$, hence Gaussian
+(\cref{gaussian:prop:stability}). By \cref{vectors:thm:predictor},
+$E$ has mean $0$, covariance $S$, and $\Cov(E,X)=0$. By
+\cref{gaussian:thm:independence}, $E$ and $X$ are independent, and
+$E\sim\Normal(0,S)$.
+
+\emph{Step 2: the conditional law.} Write $Y=\hat y(X)+E$. For bounded
+Borel $g$, \cref{gaussian:lem:freezing} applied to
+$(x,e)\mapsto g(\hat y(x)+e)$ gives $\E[g(Y)\mid X]=h(X)$ with
+$h(x)=\E[g(\hat y(x)+E)]$, and $\hat y(x)+E\sim\Normal(\hat y(x),S)$:
+this is (ii).
+
+\emph{Step 3: the moments.} By the rules of conditional expectation
+(\measure{Theorem~15.4}, (iv) and (vii)), applied coordinatewise,
+$\E[Y\mid X]=\hat y(X)+\E[E\mid X]=\hat y(X)+\E E=\hat y(X)$, which is
+(i). Then $Y-\E[Y\mid X]=E$, and $\E[EE\tp\mid X]=\E[EE\tp]=S$ by
+independence, which is (iii).
+\end{proof}
+
+\begin{intuition}
+Observing $X$ moves the mean of $Y$ along the regression line and
+shrinks its covariance from $\Sigma_{YY}$ to the Schur complement $S$,
+by the same amount whatever value was observed. Only the mean depends
+on the data. This is special to Gaussian laws: in
+\cref{vectors:ex:posterior} the posterior spread depends strongly on
+the observed $y$.
+\end{intuition}
+
+\begin{example}[Two correlated normal variables]
+\label{gaussian:ex:bivariate}
+Let $(X,Y)$ be Gaussian with variances $\sigma_X^2,\sigma_Y^2>0$ and
+correlation $\rho\in(-1,1)$. Then given $X=x$,
+\[
+  Y\sim\Normal\Bigl(m_Y+\rho\frac{\sigma_Y}{\sigma_X}(x-m_X),\;
+  \sigma_Y^2(1-\rho^2)\Bigr).
+\]
+The slope of the regression line is $\rho\sigma_Y/\sigma_X$, and the
+conditional variance is a fraction $1-\rho^2$ of the variance of $Y$.
+The regression line is not the major axis of the ellipses of constant
+density: it passes through the points where the ellipses have vertical
+tangents (\cref{gaussian:fig:conditioning} and
+\cref{gaussian:exr:tangent}). Galton called the effect ``regression to
+the mean'': with $\abs\rho<1$, the predicted $Y$ is fewer standard
+deviations from its mean than the observed $X$.
+\end{example}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=9cm, height=7cm, axis equal image, xmin=-3.3,
+    xmax=3.3, ymin=-3, ymax=3, xlabel={$x$}, ylabel={$y$},
+    tick label style={font=\scriptsize}, label style={font=\small}]
+  % ellipses x' Sigma^{-1} x = c^2, Sigma = [[1,.7],[.7,1]]; L = chol
+  \pgfplotsinvokeforeach{1,2,3}{
+    \addplot[bookaccent!60, domain=0:360, samples=120]
+      ({#1*cos(x)}, {#1*(0.7*cos(x)+0.71414*sin(x))});
+  }
+  % major axis and regression line
+  \addplot[black!40, dashed, domain=-3:3] {x};
+  \addplot[bookpitfall, thick, domain=-3.3:3.3] {0.7*x};
+  % conditional densities at x0 = -2, 0.5, 2, scaled by 1.6
+  \pgfplotsinvokeforeach{-2,0.5,2}{
+    \addplot[bookdef, thick, domain=-3:3, samples=80]
+      ({#1+1.6*exp(-(x-0.7*#1)^2/(2*0.51))/sqrt(2*pi*0.51)}, {x});
+    \addplot[bookdef, thin] coordinates {(#1,-3) (#1,3)};
+  }
+\end{axis}
+\end{tikzpicture}
+\caption{\Cref{gaussian:ex:bivariate} with $m=0$, $\sigma_X=\sigma_Y=1$
+and $\rho=0.7$. Blue: the ellipses of constant density
+$x\tp\Sigma^{-1}x=c^2$, $c=1,2,3$. Dashed: their major axis $y=x$. Red:
+the regression line $y=0.7x$, which crosses each ellipse where its
+tangent is vertical. Green: the conditional densities of $Y$ given
+$X=-2$, $0.5$ and $2$, drawn sideways on the vertical lines. They are
+normal, centred on the regression line, all with the same variance
+$1-\rho^2=0.51$.}
+\label{gaussian:fig:conditioning}
+\end{figure}
+
+\paragraph{The precision matrix.} When $\Sigma$ is invertible, its
+inverse $\Lambda=\Sigma^{-1}$ is the \emph{precision matrix}. It is
+what appears in the density, and its blocks give the conditional laws
+directly.
+
+\begin{proposition}[Conditioning with the precision matrix]
+\label{gaussian:prop:precision}
+Let $(X,Y)\sim\Normal(m,\Sigma)$ in $\R^k\times\R^l$ with $\Sigma$
+positive definite, and write $\Lambda=\Sigma^{-1}$ in blocks
+$\Lambda_{XX},\Lambda_{XY},\Lambda_{YY}$. Then $\Lambda_{YY}$ is
+invertible, and
+\[
+  S=\Lambda_{YY}^{-1},\qquad
+  \hat y(x)=m_Y-\Lambda_{YY}^{-1}\Lambda_{YX}(x-m_X).
+\]
+In particular, for $i\ne j$, the conditional covariance of $(X_i,X_j)$
+given the other coordinates of a vector $X\sim\Normal(m,\Sigma)$ is
+diagonal if and only if $\Lambda_{ij}=0$; then $X_i$ and $X_j$ are
+independent under the conditional law, which is Gaussian.
+\end{proposition}
+
+\begin{proof}
+$\Sigma_{XX}$ is positive definite, being a principal block of
+$\Sigma$, so the block factorisation
+\[
+  \Sigma=\begin{pmatrix}I&0\\B&I\end{pmatrix}
+  \begin{pmatrix}\Sigma_{XX}&0\\0&S\end{pmatrix}
+  \begin{pmatrix}I&B\tp\\0&I\end{pmatrix},\qquad
+  B=\Sigma_{YX}\Sigma_{XX}^{-1},
+\]
+can be checked by multiplying out. The outer factors are invertible,
+with inverses obtained by changing $B$ into $-B$, so $S$ is invertible
+and
+\[
+  \Lambda=\begin{pmatrix}I&-B\tp\\0&I\end{pmatrix}
+  \begin{pmatrix}\Sigma_{XX}^{-1}&0\\0&S^{-1}\end{pmatrix}
+  \begin{pmatrix}I&0\\-B&I\end{pmatrix}
+  =\begin{pmatrix}\Sigma_{XX}^{-1}+B\tp S^{-1}B&-B\tp S^{-1}\\
+  -S^{-1}B&S^{-1}\end{pmatrix}.
+\]
+So $\Lambda_{YY}=S^{-1}$ and $\Lambda_{YX}=-S^{-1}B$, that is
+$B=-\Lambda_{YY}^{-1}\Lambda_{YX}$, which gives $\hat y$. For the last
+statement take $Y=(X_i,X_j)$ and $X$ the other coordinates: the
+conditional covariance $\Lambda_{YY}^{-1}$ is the inverse of
+$\bigl(\begin{smallmatrix}\Lambda_{ii}&\Lambda_{ij}\\\Lambda_{ij}&
+\Lambda_{jj}\end{smallmatrix}\bigr)$, diagonal if and only if
+$\Lambda_{ij}=0$. Under the conditional law
+$\Normal(\hat y(x),\Lambda_{YY}^{-1})$, diagonal covariance means
+independent coordinates (\cref{gaussian:thm:independence}).
+\end{proof}
+
+Zeros of $\Sigma$ say that coordinates are independent; zeros of
+$\Lambda$ say that they are independent \emph{given all the others}.
+The two patterns are very different: for the autoregressive sequence
+of \cref{gaussian:exr:ar}, $\Sigma$ has no zero at all and $\Lambda$ is
+tridiagonal.
+
+\begin{mlthread}[Gaussian graphical models and linear Gaussian models]
+A Gaussian graphical model draws an edge between $i$ and $j$ when
+$\Lambda_{ij}\ne0$; by \cref{gaussian:prop:precision}, missing edges
+are conditional independences. The graphical lasso estimates a sparse
+$\Lambda$ from data by penalising $\sum_{i\ne j}\abs{\Lambda_{ij}}$ in
+the Gaussian log-likelihood. Many latent variable models are linear
+Gaussian: in factor analysis and probabilistic PCA, a latent
+$W\sim\Normal(0,I_q)$ produces the observation $X=\mu+AW+\eps$, with
+noise $\eps\sim\Normal(0,\Psi)$ independent of $W$. Then $(W,X)$ is
+Gaussian, $X\sim\Normal(\mu,AA\tp+\Psi)$ gives the likelihood, and
+\cref{gaussian:thm:conditioning} gives the posterior of the latent code,
+$\Normal\bigl(A\tp(AA\tp+\Psi)^{-1}(x-\mu),\,I-A\tp(AA\tp+\Psi)^{-1}A
+\bigr)$. The Kalman filter (\cref{gaussian:exr:kalman} and
+\cref{ch:filtering}) applies the same computation at each time step.
+\end{mlthread}
+
+% =====================================================================
+\section{Quadratic forms and the chi-square laws}
+\label{gaussian:sec:chi-square}
+% =====================================================================
+
+The squared norm of a standard Gaussian vector measures how far a
+Gaussian observation is from its mean, in units of standard deviation.
+Its law appears in confidence regions, in tests, and in the geometry of
+high dimension (\cref{ch:highdim}).
+
+\begin{definition}[Chi-square law]
+\label{gaussian:def:chi-square}
+For $k\ge1$, the \emph{chi-square law with $k$ degrees of freedom},
+$\chi^2_k$, is the law of $\norm Z^2=Z_1^2+\dots+Z_k^2$ for
+$Z\sim\Normal(0,I_k)$.
+\end{definition}
+
+\begin{proposition}[Density of the chi-square laws]
+\label{gaussian:prop:chi-square}
+$\chi^2_k$ has the density
+\[
+  g_k(x)=\frac{x^{k/2-1}e^{-x/2}}{2^{k/2}\,\Gamma(k/2)}\qquad(x>0),
+\]
+where $\Gamma(a)=\int_0^\infty s^{a-1}e^{-s}\dd s$. Its mean is $k$ and
+its variance $2k$.
+\end{proposition}
+
+\begin{proof}
+For $a>0$ let $g^{(a)}(x)=x^{a-1}e^{-x/2}/(2^a\Gamma(a))$ for $x>0$ and
+$0$ otherwise; it is a probability density (substitute $x=2s$). We show
+that $\chi^2_k$ has the density $g^{(k/2)}$.
+
+\emph{Step 1: $k=1$.} For $x>0$,
+$\Prob(Z_1^2\le x)=\Prob(-\sqrt x\le Z_1\le\sqrt x)=2\int_0^{\sqrt x}
+\gamma_1(t)\dd t$, with $\gamma_1$ the standard normal density.
+Differentiating, $Z_1^2$ has the density
+$2\gamma_1(\sqrt x)\cdot\frac1{2\sqrt x}=(2\pi x)^{-1/2}e^{-x/2}$. This
+is a multiple of $g^{(1/2)}$, and both integrate to $1$, so it is
+$g^{(1/2)}$ (and $\Gamma(\frac12)=\sqrt\pi$).
+
+\emph{Step 2: sums.} For $a,b>0$ and $x>0$,
+\[
+  (g^{(a)}*g^{(b)})(x)=\frac{e^{-x/2}}{2^{a+b}\Gamma(a)\Gamma(b)}
+  \int_0^xs^{a-1}(x-s)^{b-1}\dd s
+  =C_{a,b}\,x^{a+b-1}e^{-x/2},
+\]
+substituting $s=xt$, with a constant $C_{a,b}$. A convolution of
+probability densities is a probability density (Tonelli), and so is
+$g^{(a+b)}$, which is proportional to the same function: they are equal.
+By \cref{vectors:prop:sum} and independence, $Z_1^2+\dots+Z_k^2$ has the
+density $g^{(1/2)}*\dots*g^{(1/2)}=g^{(k/2)}$.
+
+\emph{Step 3: moments.} $\E[Z_1^2]=1$ (\measure{Example~14.4}), and
+the same integration by parts, with $z^3$ in place of $z$, gives
+$\E[Z_1^4]=3\E[Z_1^2]=3$. So $\Var(Z_1^2)=2$; add over the $k$
+independent coordinates.
+\end{proof}
+
+For $k=2$, $g_2(x)=\frac12e^{-x/2}$: the exponential law of mean $2$, as
+found with polar coordinates in \cref{vectors:ex:polar}.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=10cm, height=5.5cm, xmin=0, xmax=16, ymin=0,
+    ymax=0.55, xlabel={$x$}, tick label style={font=\scriptsize},
+    label style={font=\small}, legend style={font=\scriptsize,
+    draw=none}, legend pos=north east, samples=150]
+  \addplot[bookaccent, thick, domain=0.05:16]
+    {x^(-0.5)*exp(-x/2)/(sqrt(2)*sqrt(pi))};
+  \addlegendentry{$k=1$}
+  \addplot[bookexample, thick, domain=0:16] {exp(-x/2)/2};
+  \addlegendentry{$k=2$}
+  \addplot[bookdef, thick, domain=0:16] {x*exp(-x/2)/4};
+  \addlegendentry{$k=4$}
+  \addplot[bookkey, thick, domain=0:16] {x^3*exp(-x/2)/(16*6)};
+  \addlegendentry{$k=8$}
+\end{axis}
+\end{tikzpicture}
+\caption{The chi-square densities $g_k$ for $k=1,2,4,8$. The mean is
+$k$, the standard deviation $\sqrt{2k}$: relative to its mean,
+$\norm Z^2$ concentrates as the dimension grows, a first sign of the
+concentration phenomena of \cref{ch:highdim}.}
+\label{gaussian:fig:chi-square}
+\end{figure}
+
+\begin{theorem}[Cochran]
+\label{gaussian:thm:cochran}
+Let $Z\sim\Normal(0,I_n)$, and let $P_1,\dots,P_j$ be the orthogonal
+projections onto mutually orthogonal subspaces $E_1,\dots,E_j$ of $\R^n$,
+of dimensions $r_1,\dots,r_j$. Then $P_1Z,\dots,P_jZ$ are independent,
+and $\norm{P_iZ}^2\sim\chi^2_{r_i}$.
+\end{theorem}
+
+\begin{proof}
+Choose an orthonormal basis $q_1,\dots,q_n$ of $\R^n$ made of
+orthonormal bases of $E_1,\dots,E_j$, completed by a basis of the
+orthogonal complement of their sum. By \cref{gaussian:cor:rotation},
+the coordinates $W_l=q_l\tp Z$ are independent standard normal. Now
+$P_iZ=\sum_{q_l\in E_i}W_lq_l$ (\linalg{Proposition~9.19}) depends only
+on the $W_l$ with $q_l\in E_i$; these groups are disjoint, so the $P_iZ$
+are independent (\measure{Proposition~13.7}), and
+$\norm{P_iZ}^2=\sum_{q_l\in E_i}W_l^2\sim\chi^2_{r_i}$.
+\end{proof}
+
+\begin{corollary}[Sample mean and sample variance]
+\label{gaussian:cor:sample}
+Let $X_1,\dots,X_N$ be independent $\Normal(\mu,\sigma^2)$, $\sigma>0$,
+$N\ge2$, and let $\bar X=\frac1N\sum_kX_k$ and
+$Q=\sum_k(X_k-\bar X)^2$. Then $\bar X$ and $Q$ are independent,
+$\bar X\sim\Normal(\mu,\sigma^2/N)$, and $Q/\sigma^2\sim\chi^2_{N-1}$.
+\end{corollary}
+
+\begin{proof}
+$Z=(X-\mu\mathbf1)/\sigma\sim\Normal(0,I_N)$, with $\mathbf1=(1,\dots,
+1)\tp$. Let $P_1$ be the projection onto the line spanned by
+$\mathbf 1$, $P_1z=\bar z\mathbf1$, and $P_2=I-P_1$ the projection onto
+its orthogonal complement, of dimension $N-1$. Then
+$\bar X=\mu+\sigma\bar Z$ is a function of $P_1Z$, and
+$Q=\sigma^2\norm{P_2Z}^2$. Conclude with \cref{gaussian:thm:cochran};
+$\bar X$ is normal with variance $\sigma^2/N$ by
+\cref{gaussian:prop:stability}.
+\end{proof}
+
+So $Q/(N-1)$ is an unbiased estimator of $\sigma^2$
+(\cref{vectors:exr:quadratic}), and for Gaussian data it carries no
+information about $\bar X$. The independence fails for every other law
+with finite variance; this is a classical characterisation of the
+normal law, which we do not prove.
+
+\begin{corollary}[Mahalanobis distance]
+\label{gaussian:cor:mahalanobis}
+If $X\sim\Normal(m,\Sigma)$ in $\R^n$ with $\Sigma$ positive definite,
+then $(X-m)\tp\Sigma^{-1}(X-m)\sim\chi^2_n$. Hence the ellipsoid
+$\{x:(x-m)\tp\Sigma^{-1}(x-m)\le c^2\}$ has probability
+$\int_0^{c^2}g_n$.
+\end{corollary}
+
+\begin{proof}
+$Z=\Sigma^{-1/2}(X-m)\sim\Normal(0,I_n)$ and
+$(X-m)\tp\Sigma^{-1}(X-m)=\norm Z^2$.
+\end{proof}
+
+% =====================================================================
+\section{The central limit theorem in $\R^n$}
+\label{gaussian:sec:clt}
+% =====================================================================
+
+Gaussian vectors are also the limits of normalised sums of independent
+vectors. Convergence in distribution is defined as for random variables
+(\measure{Definition~17.1}), with test functions on $\R^n$.
+
+\begin{definition}[Convergence in distribution]
+\label{gaussian:def:distribution}
+Random vectors $X_N$ in $\R^n$ \emph{converge in distribution} to $X$
+if $\E[f(X_N)]\to\E[f(X)]$ for every bounded continuous
+$f\colon\R^n\to\R$.
+\end{definition}
+
+If $X_N\to X$ in distribution and $g\colon\R^n\to\R^k$ is continuous,
+then $g(X_N)\to g(X)$ in distribution, since $f\circ g$ is bounded and
+continuous for every bounded continuous $f$. This \emph{continuous
+mapping} property is used constantly in statistics.
+
+The link with characteristic functions is Lévy's continuity theorem,
+proved for random variables in \measure{Theorem~17.6}. Its proof in
+$\R^n$ follows the same lines, with an extra compactness argument in
+$\R^n$; we quote it.
+
+\begin{theorem}[Lévy's continuity theorem in $\R^n$]
+\label{gaussian:thm:levy}
+Random vectors $X_N$ in $\R^n$ converge in distribution to $X$ if and
+only if $\varphi_{X_N}(u)\to\varphi_X(u)$ for every $u\in\R^n$.
+(Durrett, \emph{Probability: Theory and Examples}, Theorem~3.10.5.)
+\end{theorem}
+
+\begin{theorem}[Central limit theorem in $\R^n$]
+\label{gaussian:thm:clt}
+Let $\xi_1,\xi_2,\dots$ be independent random vectors in $\R^n$ with the
+same law, square integrable, with mean $m$ and covariance $\Sigma$. Then
+\[
+  \frac1{\sqrt N}\sum_{k=1}^N(\xi_k-m)\longrightarrow\Normal(0,\Sigma)
+  \qquad\text{in distribution.}
+\]
+\end{theorem}
+
+\begin{proof}
+Let $T_N$ be the normalised sum and $u\in\R^n$. The real variables
+$u\tp(\xi_k-m)$ are independent, with the same law, mean $0$ and
+variance $u\tp\Sigma u$. If $u\tp\Sigma u>0$, the central limit theorem
+on $\R$ (\measure{Theorem~17.8}) and Lévy's theorem on $\R$ give
+$\varphi_{u\tp T_N}(1)\to e^{-\frac12u\tp\Sigma u}$. If $u\tp\Sigma u=0$,
+then $u\tp(\xi_k-m)=0$ almost surely (\cref{vectors:thm:covariance}),
+so $u\tp T_N=0$ and $\varphi_{u\tp T_N}(1)=1=e^{-\frac12u\tp\Sigma u}$.
+In both cases $\varphi_{T_N}(u)=\varphi_{u\tp T_N}(1)\to
+e^{-\frac12u\tp\Sigma u}$, the characteristic function of
+$\Normal(0,\Sigma)$; conclude with \cref{gaussian:thm:levy}.
+\end{proof}
+
+The proof is the Cramér--Wold idea again: to prove a statement about
+the law of a vector, prove it for every linear form.
+
+\begin{figure}[ht]
+\centering
+\input{figures/gaussian-clt}
+\begin{tikzpicture}
+\foreach \N/\name/\pos in {1/one/0, 4/four/4.6, 64/sixtyfour/9.2} {
+\begin{axis}[at={(\pos cm,0)}, width=5.2cm, height=5.2cm,
+    axis equal image, xmin=-4, xmax=6, ymin=-5, ymax=7,
+    xtick={-2,0,2,4}, ytick={-4,0,4},
+    tick label style={font=\scriptsize}, title={\small $N=\N$}]
+  \addplot[only marks, mark size=0.5pt, bookaccent!70]
+    table[x=x, y=y] {figures/gaussian-clt-\N.dat};
+  \draw[bookpitfall, thick, rotate around={\cltangle:(axis cs:0,0)}]
+    (axis cs:0,0) ellipse [x radius=\cltaxisone, y radius=\cltaxistwo];
+\end{axis}
+}
+\end{tikzpicture}
+\caption{The central limit theorem in $\R^2$: $500$ samples of
+$N^{-1/2}\sum_{k\le N}\xi_k$, with
+$\xi=(E_1-1,E_1+E_2-2)$, $E_1,E_2$ independent exponential with mean
+$1$, so that $\Sigma=\bigl(\begin{smallmatrix}1&1\\1&2\end{smallmatrix}
+\bigr)$. The ellipse contains $90\%$ of the limit law
+$\Normal(0,\Sigma)$ (\cref{gaussian:cor:mahalanobis}). For $N=1$ the
+cloud is skewed and cut off at $x=-1$; the fraction of points with
+$x<-1$ is $\pgfmathprintnumber[precision=3]{\cltbelowone}$,
+$\pgfmathprintnumber[precision=3]{\cltbelowfour}$ and
+$\pgfmathprintnumber[precision=3]{\cltbelowsixtyfour}$ for
+$N=1,4,64$, against $0.159$ for the limit. Data from
+\texttt{tools/gaussian\_data.py}.}
+\label{gaussian:fig:clt}
+\end{figure}
+
+\begin{sources}
+\textbf{Le Gall.} Chapter~1, Sections~1.1--1.2 (Gaussian variables and
+vectors, independence, conditioning in Gaussian spaces).
+\textbf{Garet--Kurtzmann.} Chapter~12 (Gaussian vectors, densities,
+independence, the multivariate central limit theorem, chi-square
+limits). \textbf{Ouvrard.} Volume~2, Chapter~13 (existence, marginals,
+regression and the Gaussian linear model). \textbf{Grimmett--Stirzaker.}
+Sections~4.9--4.10 (the multivariate normal law, chi-square and the
+sample variance). \textbf{Rasmussen--Williams.} Appendix~A.2 (Gaussian
+identities, conditioning and the precision matrix).
+\textbf{Durrett.} Section~3.10 (limit theorems in $\R^d$).
+\end{sources}
+
+\begin{chaptersummary}
+\begin{itemize}
+  \item $X$ is Gaussian if every $u\tp X$ is normal; equivalently
+        $\varphi_X(u)=e^{iu\tp m-\frac12u\tp\Sigma u}$. The law
+        $\Normal(m,\Sigma)$ exists for every $\Sigma\psd0$ and is the
+        law of $m+LZ$ for any $LL\tp=\Sigma$.
+  \item Affine images and independent concatenations of Gaussian
+        vectors are Gaussian. Blocks of a Gaussian vector are
+        independent if and only if they are uncorrelated; Gaussian
+        coordinates alone are not enough.
+  \item Given $X$, a Gaussian $Y$ is $\Normal(\hat y(X),S)$ with the
+        affine predictor $\hat y$ and the Schur complement $S$; in
+        precision form, $S=\Lambda_{YY}^{-1}$, and $\Lambda_{ij}=0$ means
+        conditional independence.
+  \item $\norm Z^2\sim\chi^2_k$, of density
+        $x^{k/2-1}e^{-x/2}/(2^{k/2}\Gamma(k/2))$; projections of $Z$ on
+        orthogonal subspaces are independent (Cochran), which makes the
+        sample mean and variance of Gaussian data independent.
+  \item Normalised sums of independent square integrable vectors
+        converge in distribution to $\Normal(0,\Sigma)$.
+\end{itemize}
+\end{chaptersummary}
+
+\section*{Exercises}
+
+\begin{exercise}[Normal marginals, no Gaussian vector]
+\label{gaussian:exr:marginals}
+Let $X$ be standard normal, $c>0$, and $Y=X$ if $\abs X\le c$, $Y=-X$
+otherwise.
+\begin{enumerate}
+  \item Show that $Y$ is standard normal.
+  \item Show that $c\mapsto\Cov(X,Y)$ is continuous, and that there is a
+        $c$ with $\Cov(X,Y)=0$.
+  \item For this $c$, show that $X$ and $Y$ are not independent, and
+        that $(X,Y)$ is not Gaussian.
+\end{enumerate}
+\hint{For (iii), consider $X+Y$.}
+\end{exercise}
+
+\begin{exercise}[The tangent points]
+\label{gaussian:exr:tangent}
+In \cref{gaussian:ex:bivariate}, show that the regression line
+$y=m_Y+\rho\frac{\sigma_Y}{\sigma_X}(x-m_X)$ meets every ellipse
+$(x,y)\Sigma^{-1}(x,y)\tp=c^2$ (with $m=0$) at the two points where its
+tangent is vertical.
+\hint{For fixed $x$, the quadratic form is smallest in $y$ at the
+conditional mean.}
+\end{exercise}
+
+\begin{exercise}[The Kalman update]
+\label{gaussian:exr:kalman}
+A state $X\sim\Normal(m,P)$ in $\R^k$ is observed through
+$Y=HX+V$, with $H\in\R^{l\times k}$ and noise $V\sim\Normal(0,R)$
+independent of $X$, $R$ positive definite. Show that given $Y=y$, $X$
+is Gaussian with mean $m+K(y-Hm)$ and covariance $(I-KH)P$, where
+$K=PH\tp(HPH\tp+R)^{-1}$ is the \emph{Kalman gain}. Interpret the limits
+$R\to0$ and $R\to\infty$ when $k=l=1$ and $H=1$.
+\end{exercise}
+
+\begin{exercise}[Conditioning on a degenerate vector]
+\label{gaussian:exr:pseudo}
+Let $(X,Y)$ be Gaussian, with $\Sigma_{XX}$ possibly singular, and let
+$\Sigma_{XX}^+$ be its Moore--Penrose inverse. Show that
+$E=Y-m_Y-\Sigma_{YX}\Sigma_{XX}^+(X-m_X)$ is independent of $X$, so that
+the conclusions of \cref{gaussian:thm:conditioning} hold with
+$\Sigma_{XX}^+$ in place of $\Sigma_{XX}^{-1}$.
+\hint{$X-m_X\in\Img\Sigma_{XX}$ almost surely, and
+$\Sigma_{XX}^+\Sigma_{XX}$ is the orthogonal projection onto
+$\Img\Sigma_{XX}$. Show also that $\Sigma_{YX}$ vanishes on
+$\Ker\Sigma_{XX}$.}
+\end{exercise}
+
+\begin{exercise}[An autoregressive sequence]
+\label{gaussian:exr:ar}
+Let $\abs a<1$, $X_1\sim\Normal(0,\frac1{1-a^2})$, and
+$X_t=aX_{t-1}+\eps_t$ for $t=2,\dots,n$, with $\eps_2,\dots,\eps_n$
+independent $\Normal(0,1)$ and independent of $X_1$.
+\begin{enumerate}
+  \item Show that $X=(X_1,\dots,X_n)$ is Gaussian with
+        $\Cov(X_s,X_t)=\frac{a^{\abs{s-t}}}{1-a^2}$.
+  \item Show that the precision matrix is tridiagonal: compute the
+        density of $X$ as a product of conditional densities.
+  \item Interpret: given its two neighbours, $X_t$ is independent of
+        the rest of the sequence.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Gaussian integration by parts]
+\label{gaussian:exr:stein}
+\leavevmode
+\begin{enumerate}
+  \item Let $Z$ be standard normal and $f\colon\R\to\R$ of class $C^1$
+        with $f$ and $f'$ of at most polynomial growth. Show that
+        $\E[Zf(Z)]=\E[f'(Z)]$. Deduce $\E[Z^{2k}]=(2k-1)(2k-3)\cdots1$.
+  \item Let $X\sim\Normal(0,\Sigma)$ in $\R^n$ and $f\colon\R^n\to\R$ of
+        class $C^1$ with $f$ and $\nabla f$ of at most polynomial growth.
+        Show that $\E[Xf(X)]=\Sigma\,\E[\nabla f(X)]$.
+\end{enumerate}
+\hint{For (i), integrate by parts using $\gamma_1'(z)=-z\gamma_1(z)$.
+For (ii), write $X=\Sigma^{1/2}Z$ and apply (i) to each coordinate of
+$Z$, the others being frozen.}
+\end{exercise}
+
+\begin{exercise}[The first principal component]
+\label{gaussian:exr:pca}
+Let $X\sim\Normal(0,\Sigma)$ in $\R^n$, with eigenvalues
+$\lambda_1\ge\dots\ge\lambda_n$ of $\Sigma$ and orthonormal eigenvectors
+$q_1,\dots,q_n$.
+\begin{enumerate}
+  \item Show that the coordinates $q_i\tp X$ are independent
+        $\Normal(0,\lambda_i)$.
+  \item Show that $\Var(u\tp X)\le\lambda_1$ for every unit vector $u$,
+        with equality for $u=q_1$.
+  \item Show that $\E\norm{X-q_1q_1\tp X}^2=\lambda_2+\dots+\lambda_n$:
+        among the projections onto a line, this one loses the least
+        variance.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[A statistic free of the parameters]
+\label{gaussian:exr:student}
+With the notation of \cref{gaussian:cor:sample}, let
+$T=\sqrt N(\bar X-\mu)\big/\sqrt{Q/(N-1)}$. Show that the law of $T$
+depends on neither $\mu$ nor $\sigma$, and express $T$ as
+$U/\sqrt{V/(N-1)}$ with $U$ standard normal and $V\sim\chi^2_{N-1}$
+independent. (This is Student's $t$ law with $N-1$ degrees of freedom.)
+\end{exercise}
+
+\begin{exercise}[Confidence ellipses]
+\label{gaussian:exr:ellipse}
+\leavevmode
+\begin{enumerate}
+  \item In dimension $2$, show that the ellipse
+        $\{x:(x-m)\tp\Sigma^{-1}(x-m)\le c^2\}$ has probability
+        $1-e^{-c^2/2}$ under $\Normal(m,\Sigma)$, and find $c$ for a
+        probability $0.95$.
+  \item In dimension $n$, show that the probability of the ellipsoid
+        with $c^2=n$ tends to $\frac12$ as $n\to\infty$.
+\end{enumerate}
+\hint{For (ii), use the central limit theorem for $\norm Z^2$.}
+\end{exercise}
+
+\begin{exercise}[Pearson's chi-square statistic]
+\label{gaussian:exr:pearson}
+Let $X^{(N)}$ be the counts of $N$ independent experiments with $c$
+outcomes of probabilities $p_1,\dots,p_c>0$
+(\cref{vectors:exr:multinomial}).
+\begin{enumerate}
+  \item Show that $Y_N=(X^{(N)}-Np)/\sqrt N$ converges in distribution
+        to $\Normal(0,\diag(p)-pp\tp)$.
+  \item Let $D=\diag(p)$. Show that if $Y\sim\Normal(0,D-pp\tp)$, then
+        $D^{-1/2}Y\sim\Normal(0,I-ss\tp)$ with $s=(\sqrt{p_1},\dots,
+        \sqrt{p_c})\tp$, and that $\norm{D^{-1/2}Y}^2\sim\chi^2_{c-1}$.
+  \item Deduce that $\sum_j(X^{(N)}_j-Np_j)^2/(Np_j)$ converges in
+        distribution to $\chi^2_{c-1}$.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Independent Gaussian sums]
+\label{gaussian:exr:sums}
+Let $Z\sim\Normal(0,I_n)$ and $a,b\in\R^n$. Show that $a\tp Z$ and
+$b\tp Z$ are independent if and only if $a\tp b=0$, and that
+$\norm Z^2-(a\tp Z)^2$ is independent of $a\tp Z$ when $\norm a=1$.
+\end{exercise}

@@ -27,8 +27,8 @@ Analysis*](https://github.com/CL-BZH/functional-analysis) (Hilbert
 spaces). Results of other books are cited by number and not proved
 again.
 
-**Status: in progress.** Chapter 1 is *drafted* (written, not yet
-checked); the other chapters are *planned*. `PLAN.md` records the plan
+**Status: in progress.** The chapters marked *drafted* below are
+written, not yet checked; the others are *planned*. `PLAN.md` records the plan
 of the book and the state of the work.
 
 The PDFs are rebuilt by GitHub Actions on every push to `main`:
@@ -42,7 +42,7 @@ The PDFs are rebuilt by GitHub Actions on every push to `main`:
 |---|---|---|---|
 | | **I. Gaussian Structure** | | |
 | 1 | Random Vectors | drafted | Grimmett–Stirzaker 2.5, 4.5–4.8, 5.7–5.9; Garet–Kurtzmann 5–6, 9 |
-| 2 | Gaussian Vectors | planned | Le Gall 1, Garet–Kurtzmann 12, Ouvrard 13 |
+| 2 | Gaussian Vectors | drafted | Le Gall 1, Garet–Kurtzmann 12, Ouvrard 13 |
 | 3 | Gaussian Processes | planned | Rasmussen–Williams 2, 4–5; Le Gall 1 |
 | | **II. Concentration** | | |
 | 4 | Sub-Gaussian and Sub-Exponential Variables | planned | Vershynin 2, Boucheron–Lugosi–Massart 2 |

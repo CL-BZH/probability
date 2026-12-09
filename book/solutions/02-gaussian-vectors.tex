@@ -1,0 +1,225 @@
+% Solutions to the exercises of Chapter 2: Gaussian Vectors
+\solchapter{ch:gaussian}{Gaussian Vectors}
+
+% ---------------------------------------------------------------------
+\solution{gaussian:exr:marginals}
+(i) Let $A=\{\abs X>c\}$. Since $X\eqd-X$ and $A$ is the same event for
+$X$ and $-X$, the pairs $(X,\ind_A)$ and $(-X,\ind_A)$ have the same law.
+Hence for every $t$,
+\[
+  \Prob(Y\le t)=\Prob(X\le t,A^c)+\Prob(-X\le t,A)
+  =\Prob(X\le t,A^c)+\Prob(X\le t,A)=\Prob(X\le t).
+\]
+
+(ii) $\E X=\E Y=0$ and $XY=X^2(\ind_{A^c}-\ind_A)$, so
+$\Cov(X,Y)=f(c)=2\E[X^2\ind_{\{\abs X\le c\}}]-1$. By dominated
+convergence ($X^2$ is integrable) $f$ is continuous, $f(c)\to-1$ as
+$c\to0$ and $f(c)\to1$ as $c\to\infty$; by the intermediate value
+theorem $f(c)=0$ for some $c>0$.
+
+(iii) $\abs Y=\abs X$, so $\Prob(\abs X\le1,\abs Y>1)=0$, while
+$\Prob(\abs X\le1)\Prob(\abs Y>1)>0$: $X$ and $Y$ are not independent.
+And $X+Y=2X\ind_{A^c}$ equals $0$ on $A$, an event of positive
+probability, without being almost surely constant; so it is not normal
+(a normal variable of positive variance has a density, one of variance
+$0$ is constant). Hence $(X,Y)$ is not Gaussian, which is consistent
+with Theorem~\ref*{book-gaussian:thm:independence}: it requires a
+Gaussian vector.
+
+% ---------------------------------------------------------------------
+\solution{gaussian:exr:tangent}
+Take $m=0$ and write $Q(x,y)=(x,y)\Sigma^{-1}(x,y)\tp$. The density of
+$(X,Y)$ is $C\,e^{-Q/2}$, and also the product of the density of $X$,
+$C_1e^{-x^2/(2\sigma_X^2)}$, and of the conditional density of $Y$ given
+$X=x$, which is $\Normal(\hat y(x),S)$ by
+Theorem~\ref*{book-gaussian:thm:conditioning} with
+$\hat y(x)=\rho\frac{\sigma_Y}{\sigma_X}x$ and $S=\sigma_Y^2(1-\rho^2)$.
+Comparing the exponents (two quadratic forms that differ by a constant
+and both vanish at $0$ are equal),
+\[
+  Q(x,y)=\frac{x^2}{\sigma_X^2}+\frac{(y-\hat y(x))^2}{S}.
+\]
+On the ellipse $Q=c^2$, $x^2\le c^2\sigma_X^2$, with equality exactly at
+the two points $x=\pm c\sigma_X$, $y=\hat y(x)$. These are the points of
+the ellipse with extreme abscissa, where the tangent is vertical, and
+they lie on the regression line.
+
+% ---------------------------------------------------------------------
+\solution{gaussian:exr:kalman}
+$(X,V)$ is Gaussian by Proposition~\ref*{book-gaussian:prop:stability}(ii),
+so $(X,Y)$, a linear image, is Gaussian too. Its moments are
+$\E Y=Hm$, $\Cov(X,Y)=\Cov(X,HX+V)=PH\tp$ (as $\Cov(X,V)=0$), and
+$\Cov(Y)=HPH\tp+R$, which is positive definite since $R$ is. By
+Theorem~\ref*{book-gaussian:thm:conditioning}, with the roles of $X$ and
+$Y$ exchanged, given $Y=y$ the state is Gaussian with mean and
+covariance
+\[
+  m+PH\tp(HPH\tp+R)^{-1}(y-Hm)=m+K(y-Hm)
+\]
+and
+\[
+  P-PH\tp(HPH\tp+R)^{-1}HP=(I-KH)P .
+\]
+For $k=l=1$ and $H=1$, $K=\frac P{P+R}$. As $R\to0$, $K\to1$: the
+posterior mean tends to the observation $y$ and the variance to $0$,
+the measurement is trusted completely. As $R\to\infty$, $K\to0$: the
+posterior stays at the prior $\Normal(m,P)$, the measurement is
+ignored. In between, the posterior mean is the average of $m$ and $y$
+weighted by the precisions $1/P$ and $1/R$.
+
+% ---------------------------------------------------------------------
+\solution{gaussian:exr:pseudo}
+Write $\Sigma=\Sigma_{XX}$ and $\Pi=\Sigma^+\Sigma$, the orthogonal
+projection onto $\Img\Sigma$ ($\Sigma$ is symmetric).
+
+\emph{$\Sigma_{YX}$ vanishes on $\Ker\Sigma$.} If $\Sigma v=0$, then
+$v\tp X$ is almost surely constant
+(Theorem~\ref*{book-vectors:thm:covariance}(ii)), so
+$\Sigma_{YX}v=\Cov(Y,v\tp X)=0$. Hence $\Sigma_{YX}(I-\Pi)=0$, as
+$I-\Pi$ projects onto $\Ker\Sigma=(\Img\Sigma)^\perp$.
+
+\emph{Independence.} $(X,E)$ is a linear image of $(X,Y)$, hence
+Gaussian, and
+$\Cov(E,X)=\Sigma_{YX}-\Sigma_{YX}\Sigma^+\Sigma=\Sigma_{YX}(I-\Pi)=0$.
+By Theorem~\ref*{book-gaussian:thm:independence}, $E$ and $X$ are
+independent. Steps~2 and~3 of the proof of
+Theorem~\ref*{book-gaussian:thm:conditioning} use nothing else, so
+$\E[Y\mid X]=m_Y+\Sigma_{YX}\Sigma^+(X-m_X)$ and the conditional law is
+Gaussian with covariance $\Cov(E)=\Sigma_{YY}-\Sigma_{YX}\Sigma^+
+\Sigma_{XY}$ (expand, using $\Sigma^+\Sigma\Sigma^+=\Sigma^+$).
+
+% ---------------------------------------------------------------------
+\solution{gaussian:exr:ar}
+(i) $X$ is a linear image of the Gaussian vector
+$(X_1,\eps_2,\dots,\eps_n)$, whose coordinates are independent. If
+$\Var(X_{t-1})=\frac1{1-a^2}$, then
+$\Var(X_t)=a^2\Var(X_{t-1})+1=\frac1{1-a^2}$, since $\eps_t$ is
+independent of $X_{t-1}$; so all variances are $\frac1{1-a^2}$. For
+$s<t$, $X_t=a^{t-s}X_s+\sum_{j=s+1}^ta^{t-j}\eps_j$, and the sum is
+independent of $X_s$, so $\Cov(X_s,X_t)=a^{t-s}\Var(X_s)$.
+
+(ii) The map $(x_1,e_2,\dots,e_n)\mapsto(x_1,\dots,x_n)$ with
+$x_t=ax_{t-1}+e_t$ is linear, lower triangular with ones on the
+diagonal, hence of determinant $1$; its inverse is $e_t=x_t-ax_{t-1}$.
+By Theorem~\ref*{book-vectors:thm:diffeo} and the product density of
+$(X_1,\eps)$, $X$ has the density proportional to
+\[
+  \exp\Bigl(-\tfrac12\Bigl[(1-a^2)x_1^2+\sum_{t=2}^n(x_t-ax_{t-1})^2
+  \Bigr]\Bigr)=\exp\bigl(-\tfrac12x\tp\Lambda x\bigr).
+\]
+Expanding, the only products of different coordinates are the
+$-2ax_tx_{t-1}$: $\Lambda$ is tridiagonal, with $\Lambda_{t,t-1}=-a$,
+$\Lambda_{11}=\Lambda_{nn}=1$ and $\Lambda_{tt}=1+a^2$ otherwise.
+
+(iii) By Proposition~\ref*{book-gaussian:prop:precision}, for $1<t<n$
+the conditional mean of $X_t$ given all the other coordinates is
+\[
+  -\Lambda_{tt}^{-1}\sum_{j\ne t}\Lambda_{tj}x_j
+  =\frac a{1+a^2}(x_{t-1}+x_{t+1}),
+\]
+and its conditional variance is $\frac1{1+a^2}$: the conditional law of $X_t$ depends only on its two
+neighbours, and $X_t$ is conditionally independent of every
+non-neighbour ($\Lambda_{tj}=0$ for $\abs{t-j}\ge2$). This is the Markov
+property of the sequence, read on the precision matrix, while the
+covariance matrix has no zero at all.
+
+% ---------------------------------------------------------------------
+\solution{gaussian:exr:stein}
+(i) The functions $f\gamma_1$ and $f'\gamma_1$ are integrable, and
+$\gamma_1'(z)=-z\gamma_1(z)$. Integrating by parts on $[-R,R]$,
+\[
+  \int_{-R}^Rzf(z)\gamma_1(z)\dd z=\bigl[-f\gamma_1\bigr]_{-R}^R
+  +\int_{-R}^Rf'(z)\gamma_1(z)\dd z ,
+\]
+and the boundary term tends to $0$ since $f$ grows at most polynomially.
+By dominated convergence $\E[Zf(Z)]=\E[f'(Z)]$. With
+$f(z)=z^{2k-1}$, $\E[Z^{2k}]=(2k-1)\E[Z^{2k-2}]$, and by induction
+$\E[Z^{2k}]=(2k-1)(2k-3)\cdots1$.
+
+(ii) $X\eqd\Sigma^{1/2}Z$ with $Z$ standard Gaussian, so we may take
+$X=\Sigma^{1/2}Z$. Let $g(z)=f(\Sigma^{1/2}z)$; by the chain rule
+$\nabla g(z)=\Sigma^{1/2}\nabla f(\Sigma^{1/2}z)$, and $g,\nabla g$ grow
+at most polynomially. The coordinates of $Z$ are independent, so by
+Fubini we may integrate first in $z_j$, the others fixed, and (i) gives
+$\E[Z_jg(Z)]=\E[\partial_jg(Z)]$. Hence $\E[Zg(Z)]=\E[\nabla g(Z)]
+=\Sigma^{1/2}\E[\nabla f(X)]$, and
+$\E[Xf(X)]=\Sigma^{1/2}\E[Zg(Z)]=\Sigma\,\E[\nabla f(X)]$. This identity,
+\emph{Stein's lemma}, reappears in score matching
+(Chapter~\ref*{book-ch:diffusion}).
+
+% ---------------------------------------------------------------------
+\solution{gaussian:exr:pca}
+(i) Let $Q$ have columns $q_i$. Then $Q\tp X\sim\Normal(0,Q\tp\Sigma Q)
+=\Normal(0,\diag(\lambda_1,\dots,\lambda_n))$
+(Proposition~\ref*{book-gaussian:prop:stability}), whose coordinates are
+independent by Theorem~\ref*{book-gaussian:thm:independence}.
+
+(ii) Write $u=\sum_ic_iq_i$ with $\sum_ic_i^2=1$. Then
+$\Var(u\tp X)=u\tp\Sigma u=\sum_i\lambda_ic_i^2\le\lambda_1$, with
+equality for $u=q_1$.
+
+(iii) $X-q_1q_1\tp X=\sum_{i\ge2}(q_i\tp X)q_i$, so
+$\E\norm{X-q_1q_1\tp X}^2=\sum_{i\ge2}\E[(q_i\tp X)^2]=
+\sum_{i\ge2}\lambda_i$. For any unit $u$, by Pythagoras,
+$\E\norm{X-uu\tp X}^2=\E\norm X^2-\E[(u\tp X)^2]=\tr\Sigma-u\tp\Sigma u
+\ge\tr\Sigma-\lambda_1$, by (ii).
+
+% ---------------------------------------------------------------------
+\solution{gaussian:exr:student}
+Let $U=\sqrt N(\bar X-\mu)/\sigma$ and $V=Q/\sigma^2$. By
+Corollary~\ref*{book-gaussian:cor:sample}, $U\sim\Normal(0,1)$,
+$V\sim\chi^2_{N-1}$, and they are independent; so the law of $(U,V)$ is
+$\Normal(0,1)\otimes\chi^2_{N-1}$, which involves neither $\mu$ nor
+$\sigma$. Dividing numerator and denominator of $T$ by $\sigma$,
+$T=U/\sqrt{V/(N-1)}$, a fixed Borel function of $(U,V)$; its law is the
+image of that product law, and does not depend on $\mu$ or $\sigma$.
+This is what makes $T$ usable for confidence intervals on $\mu$ when
+$\sigma$ is unknown.
+
+% ---------------------------------------------------------------------
+\solution{gaussian:exr:ellipse}
+(i) By Corollary~\ref*{book-gaussian:cor:mahalanobis} the probability is
+$\Prob(V\le c^2)$ with $V\sim\chi^2_2$, the exponential law of mean $2$:
+$1-e^{-c^2/2}$. It equals $0.95$ for $c^2=2\log20\approx5.99$, that is
+$c\approx2.45$: the $95\%$ ellipse is wider than ``two standard
+deviations'' in each direction.
+
+(ii) The probability is $\Prob(\norm Z^2\le n)$ with
+$\norm Z^2=\sum_{j\le n}Z_j^2$, a sum of independent variables of mean
+$1$ and variance $2$. By the central limit theorem
+(\measure{Theorem~17.8}), $(\norm Z^2-n)/\sqrt{2n}$ converges in
+distribution to $\Normal(0,1)$, whose distribution function is
+continuous; so (\measure{Proposition~17.2})
+$\Prob(\norm Z^2\le n)=\Prob\bigl((\norm Z^2-n)/\sqrt{2n}\le0\bigr)\to
+\frac12$. In high dimension the ``one standard deviation'' ellipsoid
+holds only about half of the mass.
+
+% ---------------------------------------------------------------------
+\solution{gaussian:exr:pearson}
+(i) $X^{(N)}=\sum_{k\le N}e_{J_k}$ is a sum of independent vectors with
+the law of $e_J$, of mean $p$ and covariance $D-pp\tp$
+(Exercise~\ref*{book-vectors:exr:multinomial}). By
+Theorem~\ref*{book-gaussian:thm:clt}, $Y_N\to\Normal(0,D-pp\tp)$.
+
+(ii) By Proposition~\ref*{book-gaussian:prop:stability},
+$D^{-1/2}Y$ is Gaussian with covariance
+$D^{-1/2}(D-pp\tp)D^{-1/2}=I-ss\tp$, since $D^{-1/2}p=s$. As $\norm s^2=\sum_jp_j=1$, $P=I-ss\tp$ is the
+orthogonal projection onto $s^\perp$, of rank $c-1$, and $PP\tp=P$; so
+$D^{-1/2}Y\eqd PZ$ with $Z\sim\Normal(0,I_c)$, and
+$\norm{PZ}^2\sim\chi^2_{c-1}$ by Theorem~\ref*{book-gaussian:thm:cochran}.
+
+(iii) The statistic is $\norm{D^{-1/2}Y_N}^2$, a continuous function of
+$Y_N$. By the continuous mapping property it converges in distribution
+to the law of $\norm{D^{-1/2}Y}^2$, which is $\chi^2_{c-1}$ by (ii).
+One degree of freedom is lost because the counts sum to $N$.
+
+% ---------------------------------------------------------------------
+\solution{gaussian:exr:sums}
+$(a\tp Z,b\tp Z)$ is Gaussian with covariance
+$\Cov(a\tp Z,b\tp Z)=a\tp b$; by
+Theorem~\ref*{book-gaussian:thm:independence}, independence holds if and
+only if $a\tp b=0$. If $\norm a=1$, let $P_1=aa\tp$ and $P_2=I-aa\tp$,
+the projections onto the line of $a$ and onto $a^\perp$. Then
+$a\tp Z$ is a function of $P_1Z$, and
+$\norm Z^2-(a\tp Z)^2=\norm{P_2Z}^2$ by Pythagoras; they are
+independent by Theorem~\ref*{book-gaussian:thm:cochran}.

@@ -75,7 +75,7 @@ own.
 | Ch. | Title | Prefix | State |
 |---|---|---|---|
 | 1 | Random Vectors | `vectors` | drafted (14 exercises, 4 figures) |
-| 2 | Gaussian Vectors | `gaussian` | plan |
+| 2 | Gaussian Vectors | `gaussian` | drafted (11 exercises, 3 figures) |
 | 3 | Gaussian Processes | `processes` | plan |
 | 4 | Sub-Gaussian and Sub-Exponential Variables | `subgaussian` | plan |
 | 5 | Martingale and Efron–Stein Methods | `differences` | plan |
