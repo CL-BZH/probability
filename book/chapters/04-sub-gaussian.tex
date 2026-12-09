@@ -1,19 +1,698 @@
-% Chapter 4: Sub-Gaussian and Sub-Exponential Variables (plan)
+% Chapter 4: Sub-Gaussian and Sub-Exponential Variables
 \chapter{Sub-Gaussian and Sub-Exponential Variables}
 \label{ch:subgaussian}
 \chaptersubtitle{Tails that decay like a Gaussian or an exponential}
 
-\begin{chapterplan}
+\begin{chapterintro}
+The central limit theorem says that a sum of $n$ independent variables
+fluctuates on the scale $\sqrt n$, but it says nothing about a fixed
+$n$: how likely is the empirical error of a classifier, computed on
+$1000$ test points, to be off by more than $0.05$? Learning theory,
+bandit algorithms and randomised numerical methods need bounds that
+hold for every $n$, with explicit constants, and that decay fast in the
+deviation. This chapter builds them from one idea, the Chernoff method:
+bound the moment generating function, then apply Markov's inequality to
+an exponential. Two classes of variables come out of it: the
+sub-Gaussian ones, whose tails decay like $e^{-t^2}$, and the
+sub-exponential ones, whose tails decay like $e^{-t}$.
+
+You will learn:
 \begin{itemize}
-  \item The Chernoff method; Hoeffding's inequality for bounded variables.
-  \item Sub-Gaussian variables: equivalent definitions (tails, moments, moment
-        generating function), the $\psi_2$ norm, sums of independent
-        sub-Gaussian variables.
-  \item Sub-exponential variables, the $\psi_1$ norm; Bernstein's and
-        Bennett's inequalities.
-  \item Maxima of sub-Gaussian variables: $\E\max_{i\le
-        N}X_i\le\sigma\sqrt{2\log N}$.
-  \item Machine learning: confidence bounds for bandits, the sample complexity
-        of estimating a mean.
+  \item the Chernoff method and the exact Gaussian tails;
+  \item Hoeffding's lemma and Hoeffding's inequality for bounded
+        variables;
+  \item sub-Gaussian variables: equivalent definitions through the
+        moment generating function, the tails and the $\psi_2$ norm, and
+        sums of independent ones;
+  \item sub-exponential variables and Bernstein's inequality, which uses
+        the variance;
+  \item the maximum of $N$ sub-Gaussian variables, of order
+        $\sqrt{2\log N}$.
 \end{itemize}
-\end{chapterplan}
+\prerequisites{Expectation, Markov's inequality and independence
+(\measure{Chapters~13 and~14}); \cref{ch:gaussian} for the Gaussian
+examples.}
+\end{chapterintro}
+
+\input{figures/subgaussian-tails}\input{figures/subgaussian-max}%
+
+% =====================================================================
+\section{The Chernoff method}
+\label{subgaussian:sec:chernoff}
+% =====================================================================
+
+Markov's inequality, $\Prob(Y\ge s)\le\E Y/s$ for $Y\ge0$
+(\measure{Proposition~14.5}), is weak, but it becomes strong when
+applied to a fast-growing function of the variable. Chebyshev applies
+it to $(X-\E X)^2$; Chernoff applies it to $e^{\lambda X}$, with a free
+parameter $\lambda>0$ to optimise.
+
+\begin{proposition}[Chernoff bound]
+\label{subgaussian:prop:chernoff}
+Let $X$ be a random variable and $\psi(\lambda)=\log\E[e^{\lambda X}]
+\in(-\infty,\infty]$ its \emph{log-moment generating function}. For
+every $t\in\R$,
+\[
+  \Prob(X\ge t)\le\inf_{\lambda\ge0}e^{-\lambda t+\psi(\lambda)}
+  =\exp\Bigl(-\sup_{\lambda\ge0}\bigl(\lambda t-\psi(\lambda)\bigr)\Bigr).
+\]
+If $X_1,\dots,X_n$ are independent, the log-moment generating function
+of their sum is the sum of theirs.
+\end{proposition}
+
+\begin{proof}
+For $\lambda\ge0$, $\{X\ge t\}\subset\{e^{\lambda X}\ge e^{\lambda t}\}$,
+so Markov's inequality gives $\Prob(X\ge t)\le e^{-\lambda t}
+\E[e^{\lambda X}]$; take the infimum over $\lambda$. For independent
+variables, $\E[e^{\lambda\sum X_i}]=\prod_i\E[e^{\lambda X_i}]$
+(\measure{Theorem~14.12}, extended to $[0,\infty]$-valued variables by
+monotone convergence).
+\end{proof}
+
+\begin{example}[Gaussian variables]
+\label{subgaussian:ex:gaussian}
+For $X\sim\Normal(0,\sigma^2)$, $\psi(\lambda)=\lambda^2\sigma^2/2$
+(\cref{subgaussian:exr:mgf}, by completing the square). The supremum of
+$\lambda t-\lambda^2\sigma^2/2$ is reached at $\lambda=t/\sigma^2$, and
+the Chernoff bound is
+\[
+  \Prob(X\ge t)\le e^{-t^2/(2\sigma^2)}\qquad(t\ge0).
+\]
+\end{example}
+
+How good is it? The exact Gaussian tail is known up to a factor that
+tends to $1$.
+
+\begin{proposition}[Gaussian tails]
+\label{subgaussian:prop:mills}
+Let $Z$ be standard normal, with density $\gamma$. For $t>0$,
+\[
+  \frac t{1+t^2}\,\gamma(t)\le\Prob(Z>t)\le\frac{\gamma(t)}t .
+\]
+\end{proposition}
+
+\begin{proof}
+\emph{Upper bound.} On $[t,\infty)$, $1\le s/t$, so
+$\Prob(Z>t)=\int_t^\infty\gamma(s)\dd s\le\frac1t\int_t^\infty
+s\gamma(s)\dd s=\frac{\gamma(t)}t$, since $s\gamma(s)=-\gamma'(s)$.
+
+\emph{Lower bound.} The derivative of $-\gamma(s)/s$ is
+$\gamma(s)(1+s^{-2})$, so
+$\frac{\gamma(t)}t=\int_t^\infty(1+s^{-2})\gamma(s)\dd s
+\le(1+t^{-2})\Prob(Z>t)$.
+\end{proof}
+
+So $\Prob(Z>t)\sim\gamma(t)/t=e^{-t^2/2}/(t\sqrt{2\pi})$: the Chernoff
+bound $e^{-t^2/2}$ has the right exponent and loses only the factor
+$t\sqrt{2\pi}$. For bounds that will be combined with union bounds over
+many events, the exponent is what matters.
+
+\paragraph{Bounded variables.} The key estimate for bounded variables
+is that their log-moment generating function is no larger than that of
+a Gaussian with variance $(b-a)^2/4$.
+
+\begin{lemma}[Hoeffding's lemma]
+\label{subgaussian:lem:hoeffding}
+Let $X$ take values in $[a,b]$, with $\E X=0$. Then for every
+$\lambda\in\R$,
+\[
+  \E[e^{\lambda X}]\le\exp\Bigl(\frac{\lambda^2(b-a)^2}8\Bigr).
+\]
+\end{lemma}
+
+\begin{proof}
+The idea: $\psi(\lambda)=\log\E[e^{\lambda X}]$ has $\psi(0)=0$,
+$\psi'(0)=\E X=0$, and its second derivative is a variance, which a
+variable in $[a,b]$ keeps below $(b-a)^2/4$.
+
+\emph{Step 1: derivatives.} $X$ is bounded, so $\E[e^{\lambda X}]$ is
+finite and $C^\infty$ in $\lambda$, with derivatives
+$\E[X^ke^{\lambda X}]$ (\measure{Theorem~6.21}). Let $Q_\lambda$ be the
+probability with density $e^{\lambda X}/\E[e^{\lambda X}]$ with respect
+to $\Prob$, the \emph{tilted} law. Then
+$\psi'(\lambda)=\E[Xe^{\lambda X}]/\E[e^{\lambda X}]=\E_{Q_\lambda}[X]$
+and
+\[
+  \psi''(\lambda)=\frac{\E[X^2e^{\lambda X}]}{\E[e^{\lambda X}]}
+  -\Bigl(\frac{\E[Xe^{\lambda X}]}{\E[e^{\lambda X}]}\Bigr)^2
+  =\Var_{Q_\lambda}(X).
+\]
+
+\emph{Step 2: variances on $[a,b]$.} Under any probability, a variable
+$Y$ with values in $[a,b]$ has $\Var(Y)\le\E[(Y-\frac{a+b}2)^2]
+\le\frac{(b-a)^2}4$, the variance being the smallest mean square
+deviation from a constant. So $\psi''\le(b-a)^2/4$.
+
+\emph{Step 3: Taylor.} $\psi(\lambda)=\psi(0)+\lambda\psi'(0)+
+\frac{\lambda^2}2\psi''(\theta)$ for some $\theta$ between $0$ and
+$\lambda$, which gives $\psi(\lambda)\le\lambda^2(b-a)^2/8$.
+\end{proof}
+
+\begin{theorem}[Hoeffding's inequality]
+\label{subgaussian:thm:hoeffding}
+Let $X_1,\dots,X_n$ be independent, $X_i$ with values in $[a_i,b_i]$, and
+$S=\sum_iX_i$. For every $t\ge0$,
+\[
+  \Prob(S-\E S\ge t)\le\exp\Bigl(-\frac{2t^2}{\sum_i(b_i-a_i)^2}\Bigr),
+  \qquad
+  \Prob(\abs{S-\E S}\ge t)\le2\exp\Bigl(-\frac{2t^2}{\sum_i(b_i-a_i)^2}
+  \Bigr).
+\]
+\end{theorem}
+
+\begin{proof}
+$X_i-\E X_i$ is centred with values in an interval of length
+$b_i-a_i$, so by \cref{subgaussian:lem:hoeffding} and independence,
+$\log\E[e^{\lambda(S-\E S)}]\le\lambda^2D/8$ with
+$D=\sum_i(b_i-a_i)^2$. By \cref{subgaussian:prop:chernoff},
+$\Prob(S-\E S\ge t)\le\exp(-\lambda t+\lambda^2D/8)$, and $\lambda=4t/D$
+gives the first bound. Apply it to $-X_i$ for the lower tail, and add.
+\end{proof}
+
+For $n$ variables in $[0,1]$ and their mean $\bar X$, this reads
+$\Prob(\abs{\bar X-\E\bar X}\ge\eps)\le2e^{-2n\eps^2}$: the deviation
+$\eps$ is controlled at the scale $1/\sqrt n$ of the central limit
+theorem, for every $n$, with an exponential tail.
+
+\begin{mlthread}[How many test points?]
+A classifier with unknown error rate $p$ is evaluated on $n$
+independent test points; the empirical error $\hat p$ is a mean of $n$
+indicators. By Hoeffding, $\abs{\hat p-p}<\eps$ with probability at
+least $1-\delta$ as soon as $2e^{-2n\eps^2}\le\delta$, that is
+$n\ge\log(2/\delta)/(2\eps^2)$: about $1500$ points for $\eps=0.035$
+and $\delta=0.05$, whatever the classifier. If $k$ classifiers are
+compared on the same test set, a union bound replaces $\delta$ by
+$\delta/k$, which costs only $\log k$ in $n$. This logarithmic price of
+union bounds is what makes learning from finitely many hypotheses
+possible (\cref{ch:generalisation}). Bandit algorithms use the same
+bound in reverse: the upper confidence bound
+$\hat\mu_a+\sqrt{\log(1/\delta)/(2n_a)}$ of an arm pulled $n_a$ times is
+optimistic with probability $1-\delta$.
+\end{mlthread}
+
+% =====================================================================
+\section{Sub-Gaussian variables}
+\label{subgaussian:sec:subgaussian}
+% =====================================================================
+
+The proof of Hoeffding's inequality used only one property of the
+summands: a log-moment generating function bounded by that of a
+Gaussian. Variables with this property form a class closed under
+independent sums.
+
+\begin{definition}[Sub-Gaussian variable]
+\label{subgaussian:def:subgaussian}
+An integrable random variable $X$ is \emph{sub-Gaussian with variance
+proxy $\sigma^2$} if
+\[
+  \E\bigl[e^{\lambda(X-\E X)}\bigr]\le e^{\lambda^2\sigma^2/2}\qquad
+  \text{for every }\lambda\in\R .
+\]
+\end{definition}
+
+Examples: $\Normal(\mu,\sigma^2)$ (with equality); a fair sign $\pm1$,
+with $\sigma^2=1$ (\cref{subgaussian:exr:rademacher}); any variable with
+values in $[a,b]$, with $\sigma^2=(b-a)^2/4$ (Hoeffding's lemma). The
+variance proxy bounds the variance: expanding both sides near
+$\lambda=0$ gives $\Var(X)\le\sigma^2$ (\cref{subgaussian:exr:variance}).
+
+\begin{proposition}[Sums and tails]
+\label{subgaussian:prop:sums}
+\leavevmode
+\begin{enumerate}
+  \item If $X$ is sub-Gaussian with variance proxy $\sigma^2$, then
+        $\Prob(X-\E X\ge t)\le e^{-t^2/(2\sigma^2)}$ and
+        $\Prob(\abs{X-\E X}\ge t)\le2e^{-t^2/(2\sigma^2)}$ for $t\ge0$.
+  \item If $X_1,\dots,X_n$ are independent and sub-Gaussian with
+        variance proxies $\sigma_i^2$, and $a\in\R^n$, then
+        $\sum_ia_iX_i$ is sub-Gaussian with variance proxy
+        $\sum_ia_i^2\sigma_i^2$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) As in \cref{subgaussian:ex:gaussian}, the Chernoff bound with
+$\lambda=t/\sigma^2$; apply it to $-X$ for the lower tail. (ii) By
+independence,
+$\E[e^{\lambda\sum a_i(X_i-\E X_i)}]=\prod_i\E[e^{(\lambda a_i)(X_i-
+\E X_i)}]\le\prod_ie^{\lambda^2a_i^2\sigma_i^2/2}$.
+\end{proof}
+
+The moment generating function is a convenient definition for sums, but
+a sub-Gaussian variable is really one with Gaussian tails. The next
+theorem makes this precise through a norm.
+
+\begin{definition}[The $\psi_2$ norm]
+\label{subgaussian:def:psi2}
+For a random variable $X$, let
+$\norm X_{\psi_2}=\inf\{K>0:\E[e^{X^2/K^2}]\le2\}$, with
+$\inf\varnothing=\infty$.
+\end{definition}
+
+For $X$ standard normal, $\E[e^{X^2/K^2}]=(1-2/K^2)^{-1/2}$ for $K^2>2$
+(\cref{subgaussian:exr:mgf}), which equals $2$ for $K^2=8/3$; so
+$\norm X_{\psi_2}=\sqrt{8/3}$. For a variable with
+$\abs X\le M$, $\norm X_{\psi_2}\le M/\sqrt{\log2}$. The $\psi_2$ norm is
+a norm on the space of variables where it is finite
+(\cref{subgaussian:exr:norm}).
+
+\begin{lemma}[An elementary inequality]
+\label{subgaussian:lem:elementary}
+For every real $x$, $e^x\le x+e^{x^2}$.
+\end{lemma}
+
+\begin{proof}
+For $x\le0$, Taylor's formula with remainder $e^\xi x^3/6\le0$ gives
+$e^x\le1+x+\frac{x^2}2$, so $e^x-x\le1+x^2\le e^{x^2}$. For
+$0\le x\le1$, $e^x=1+x+\sum_{k\ge2}\frac{x^k}{k!}\le1+x+x^2(e-2)\le
+1+x+x^2\le x+e^{x^2}$. For $x\ge1$, $x\le x^2$, so $e^x\le e^{x^2}\le
+x+e^{x^2}$.
+\end{proof}
+
+\begin{theorem}[Equivalent descriptions]
+\label{subgaussian:thm:equivalent}
+Let $X$ be a centred random variable.
+\begin{enumerate}
+  \item If $X$ is sub-Gaussian with variance proxy $\sigma^2$, then
+        $\Prob(\abs X\ge t)\le2e^{-t^2/(2\sigma^2)}$ for $t\ge0$, and
+        $\norm X_{\psi_2}\le\sqrt6\,\sigma$.
+  \item If $\Prob(\abs X\ge t)\le2e^{-t^2/c^2}$ for every $t\ge0$, then
+        $\norm X_{\psi_2}\le\sqrt3\,c$.
+  \item If $\norm X_{\psi_2}\le K<\infty$, then $X$ is sub-Gaussian with
+        variance proxy $2K^2$.
+\end{enumerate}
+In particular a centred $X$ is sub-Gaussian if and only if
+$\norm X_{\psi_2}<\infty$, if and only if its tails are bounded by
+$2e^{-t^2/c^2}$ for some $c$, and the three parameters $\sigma$,
+$\norm X_{\psi_2}$, $c$ are within constant factors of each other.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: tails give the norm.} Suppose
+$\Prob(\abs X\ge t)\le2e^{-t^2/c^2}$ and let $K>c$. For a non-negative
+variable $Y$ and an increasing $C^1$ function $g$ with $g(0)=0$,
+$\E[g(Y)]=\int_0^\infty g'(t)\Prob(Y>t)\dd t$ (Tonelli applied to
+$g(Y)=\int_0^Y g'$). With $Y=\abs X$ and $g(t)=e^{t^2/K^2}-1$,
+\[
+  \E[e^{X^2/K^2}]-1\le\int_0^\infty\frac{2t}{K^2}e^{t^2/K^2}
+  2e^{-t^2/c^2}\dd t=\frac4{K^2}\cdot\frac1{2(c^{-2}-K^{-2})}
+  =\frac{2c^2}{K^2-c^2}.
+\]
+This is at most $1$ when $K^2\ge3c^2$, which proves (ii).
+
+\emph{Step 2: proof of (i).} The tail bound is
+\cref{subgaussian:prop:sums}(i). It is the hypothesis of Step 1 with
+$c^2=2\sigma^2$, which gives $\norm X_{\psi_2}\le\sqrt{3\cdot2}\,\sigma$.
+
+\emph{Step 3: the norm gives the moment generating function.} Let
+$\norm X_{\psi_2}\le K$; by monotone convergence the infimum in the
+definition is attained, so $\E[e^{X^2/K^2}]\le2$. By
+\cref{subgaussian:lem:elementary} and $\E X=0$,
+$\E[e^{\lambda X}]\le\E[\lambda X]+\E[e^{\lambda^2X^2}]=
+\E[e^{\lambda^2X^2}]$. If $\lambda^2K^2\le1$, Jensen's inequality for the
+concave function $u\mapsto u^{\lambda^2K^2}$ gives
+$\E[e^{\lambda^2X^2}]=\E[(e^{X^2/K^2})^{\lambda^2K^2}]\le2^{\lambda^2K^2}
+\le e^{\lambda^2K^2}$. If $\lambda^2K^2>1$, use instead
+$\lambda X\le\frac{\lambda^2K^2}2+\frac{X^2}{2K^2}$:
+\[
+  \E[e^{\lambda X}]\le e^{\lambda^2K^2/2}\,\E\bigl[e^{X^2/(2K^2)}\bigr]
+  \le e^{\lambda^2K^2/2}\sqrt2\le e^{\lambda^2K^2},
+\]
+by Jensen again and $\sqrt2\le e^{1/2}<e^{\lambda^2K^2/2}$. In both
+cases $\E[e^{\lambda X}]\le e^{\lambda^2(2K^2)/2}$, which is (iii).
+\end{proof}
+
+\begin{keyidea}[Three faces of the same property]
+A centred variable is sub-Gaussian when its moment generating function
+is dominated by a Gaussian one (convenient for sums), when its tails
+decay like $e^{-t^2/c^2}$ (what one wants to use), and when
+$\E e^{X^2/K^2}$ is finite for some $K$ (a norm, convenient for
+estimates). The constants differ, but only by absolute factors, so the
+$\psi_2$ norm can be used as \emph{the} scale of a sub-Gaussian
+variable. Its moments then grow like $\E\abs X^p\le(C\sqrt p\,K)^p$
+(\cref{subgaussian:exr:moments}).
+\end{keyidea}
+
+\begin{pitfall}[Bounded is not the same as well-concentrated]
+Hoeffding's lemma uses only the range $[a,b]$, and gives the variance
+proxy $(b-a)^2/4$ even when the variance is much smaller. A Bernoulli
+variable with $p=0.01$ has variance $0.0099$ and variance proxy $\frac14$
+in Hoeffding's lemma: for sums of rare events Hoeffding's inequality is
+off by orders of magnitude (\cref{subgaussian:fig:tails}). Even the
+best variance proxy of a Bernoulli($p$) variable is of order
+$1/\log(1/p)$ for small $p$ (a result of Kearns and Saul, which we do not
+prove), much larger than $p$: sub-Gaussian bounds cannot see a small
+variance. Bernstein's inequality, below, can.
+\end{pitfall}
+
+% =====================================================================
+\section{Sub-exponential variables and Bernstein's inequality}
+\label{subgaussian:sec:bernstein}
+% =====================================================================
+
+Squares of Gaussians, exponential and Poisson variables have tails
+$e^{-ct}$, not $e^{-ct^2}$: their moment generating function is finite
+only near $0$. They are the sub-exponential variables.
+
+\begin{definition}[Sub-exponential variable]
+\label{subgaussian:def:subexp}
+An integrable random variable $X$ is \emph{sub-exponential with
+parameters $(\nu^2,b)$} if
+\[
+  \E\bigl[e^{\lambda(X-\E X)}\bigr]\le e^{\lambda^2\nu^2/2}\qquad
+  \text{for }\abs\lambda<1/b .
+\]
+\end{definition}
+
+\begin{example}[The square of a Gaussian]
+\label{subgaussian:ex:chi2}
+Let $Z$ be standard normal and $X=Z^2$, of mean $1$. For $\lambda<\frac12$,
+$\E[e^{\lambda Z^2}]=(1-2\lambda)^{-1/2}$ (\cref{subgaussian:exr:mgf}),
+so $\log\E[e^{\lambda(X-1)}]=-\lambda-\frac12\log(1-2\lambda)$. With
+$u=2\lambda$ and $\abs u\le\frac12$,
+$-\frac12\log(1-u)-\frac u2=\frac12\sum_{k\ge2}\frac{u^k}k
+\le\frac{u^2}4\sum_{j\ge0}\abs u^j\le\frac{u^2}2=2\lambda^2$. So $Z^2$ is
+sub-exponential with parameters $(4,4)$. It is not sub-Gaussian: its
+moment generating function is infinite for $\lambda\ge\frac12$.
+\end{example}
+
+\begin{proposition}[Sub-exponential tails]
+\label{subgaussian:prop:subexp-tail}
+If $X$ is sub-exponential with parameters $(\nu^2,b)$, then for $t\ge0$
+\[
+  \Prob(X-\E X\ge t)\le
+  \begin{cases}e^{-t^2/(2\nu^2)}&\text{if }0\le t\le\nu^2/b,\\
+  e^{-t/(2b)}&\text{if }t>\nu^2/b,\end{cases}
+\]
+that is $\Prob(X-\E X\ge t)\le\exp\bigl(-\frac12\min(\frac{t^2}{\nu^2},
+\frac tb)\bigr)$. Independent sums add the $\nu_i^2$ and take the
+largest $b_i$.
+\end{proposition}
+
+\begin{proof}
+By Chernoff, $\Prob(X-\E X\ge t)\le\exp(-\lambda t+\lambda^2\nu^2/2)$
+for $0\le\lambda<1/b$. If $t\le\nu^2/b$, the unconstrained optimum
+$\lambda=t/\nu^2$ is allowed ($\le1/b$; by continuity the bound holds at
+$\lambda=1/b$ too) and gives $e^{-t^2/(2\nu^2)}$. If $t>\nu^2/b$, take
+$\lambda\uparrow1/b$: the exponent tends to
+$-\frac tb+\frac{\nu^2}{2b^2}\le-\frac tb+\frac t{2b}=-\frac t{2b}$. For
+sums, multiply the moment generating functions, for
+$\abs\lambda<1/\max_ib_i$.
+\end{proof}
+
+For small deviations a sub-exponential variable behaves like a Gaussian
+of variance $\nu^2$; for large ones, its tail is exponential. The
+transition at $t=\nu^2/b$ is visible in Bernstein's inequality, which
+gives such parameters to bounded variables with a small variance.
+
+\begin{theorem}[Bernstein's inequality]
+\label{subgaussian:thm:bernstein}
+Let $X_1,\dots,X_n$ be independent and centred, with $\abs{X_i}\le M$
+and $\Var(X_i)=\sigma_i^2$, and let $S=\sum_iX_i$ and
+$v=\sum_i\sigma_i^2$. For every $t\ge0$,
+\[
+  \Prob(S\ge t)\le\exp\Bigl(-\frac{t^2}{2(v+Mt/3)}\Bigr).
+\]
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: the moment generating function.} For $k\ge2$,
+$\E\abs{X_i}^k\le M^{k-2}\E[X_i^2]=M^{k-2}\sigma_i^2$, and
+$k!\ge2\cdot3^{k-2}$. For $0\le\lambda<3/M$, expanding the exponential
+(the series converges absolutely, so $\E$ and $\sum$ commute),
+\[
+  \E[e^{\lambda X_i}]=1+\sum_{k\ge2}\frac{\lambda^k\E[X_i^k]}{k!}
+  \le1+\frac{\lambda^2\sigma_i^2}2\sum_{k\ge2}\Bigl(\frac{\lambda M}3
+  \Bigr)^{k-2}=1+\frac{\lambda^2\sigma_i^2}{2(1-\lambda M/3)},
+\]
+and $1+u\le e^u$. By independence,
+$\log\E[e^{\lambda S}]\le\frac{\lambda^2v}{2(1-\lambda M/3)}$.
+
+\emph{Step 2: Chernoff.} Take $\lambda=t/(v+Mt/3)$, which is $<3/M$.
+Then $1-\lambda M/3=v/(v+Mt/3)$, so
+$\frac{\lambda^2v}{2(1-\lambda M/3)}=\frac{\lambda^2(v+Mt/3)}2=
+\frac{t^2}{2(v+Mt/3)}$, while $\lambda t=\frac{t^2}{v+Mt/3}$. The
+Chernoff exponent is $-\frac{t^2}{2(v+Mt/3)}$.
+\end{proof}
+
+For $t\le3v/M$, Bernstein's bound is $e^{-t^2/(4v)}$ or better, a
+Gaussian tail with the \emph{true} variance $v$; beyond, it is at most
+$e^{-3t/(4M)}$. Hoeffding's inequality has $\frac14\sum(b_i-a_i)^2$ in
+place of $v$, a quantity that sees only the ranges, and cannot adapt to
+a small variance.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=10cm, height=6cm, ymode=log, xmin=0, xmax=30,
+    ymin=1e-16, ymax=2, xlabel={$t$}, ylabel={$\Prob(S-5\ge t)$},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    legend style={font=\scriptsize, draw=none}, legend pos=south west]
+  \addplot[bookaccent, very thick] table[x=t, y=exact]
+    {figures/subgaussian-tails.dat};
+  \addlegendentry{exact binomial tail}
+  \addplot[bookpitfall, thick, dashed] table[x=t, y=hoeffding]
+    {figures/subgaussian-tails.dat};
+  \addlegendentry{Hoeffding $e^{-2t^2/n}$}
+  \addplot[bookdef, thick, dotted] table[x=t, y=bernstein]
+    {figures/subgaussian-tails.dat};
+  \addlegendentry{Bernstein}
+\end{axis}
+\end{tikzpicture}
+\caption{Tails of $S=X_1+\dots+X_{100}$ for independent Bernoulli
+variables with $p=0.05$ (mean $5$, variance $4.75$), on a logarithmic
+scale. At $t=10$ the exact tail is
+$\pgfmathprintnumber[sci,precision=1]{\tailexact}$, Bernstein's bound
+$\pgfmathprintnumber[sci,precision=1]{\tailbern}$ and Hoeffding's
+$\pgfmathprintnumber[precision=3]{\tailhoeff}$: using the variance gains
+two orders of magnitude here, and more further out. Data from
+\texttt{tools/subgaussian\_data.py}.}
+\label{subgaussian:fig:tails}
+\end{figure}
+
+% =====================================================================
+\section{Maxima}
+\label{subgaussian:sec:maxima}
+% =====================================================================
+
+Many quantities in learning are maxima: the largest error over a class
+of predictors, the largest coordinate of a noise vector, the largest
+inner product between a random direction and a fixed set. For
+sub-Gaussian variables, the expected maximum of $N$ of them grows only
+like $\sqrt{\log N}$, and independence is not needed.
+
+\begin{theorem}[Maximum of sub-Gaussian variables]
+\label{subgaussian:thm:max}
+Let $X_1,\dots,X_N$ be centred and sub-Gaussian with variance proxy
+$\sigma^2$, not necessarily independent. Then
+\[
+  \E\max_{i\le N}X_i\le\sigma\sqrt{2\log N},\qquad
+  \E\max_{i\le N}\abs{X_i}\le\sigma\sqrt{2\log(2N)},
+\]
+and for $t\ge0$,
+$\Prob\bigl(\max_iX_i\ge\sigma\sqrt{2\log N}+t\bigr)\le e^{-t^2/(2\sigma^2)}$.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: expectation.} For $\lambda>0$, by Jensen's inequality for
+the exponential, then $\max\le\sum$ for positive numbers,
+\[
+  e^{\lambda\E\max_iX_i}\le\E\bigl[e^{\lambda\max_iX_i}\bigr]
+  =\E\bigl[\max_ie^{\lambda X_i}\bigr]\le\sum_i\E[e^{\lambda X_i}]
+  \le Ne^{\lambda^2\sigma^2/2}.
+\]
+So $\E\max_iX_i\le\frac{\log N}\lambda+\frac{\lambda\sigma^2}2$, and
+$\lambda=\sqrt{2\log N}/\sigma$ gives $\sigma\sqrt{2\log N}$ (for $N=1$
+the bound $0$ is $\E X_1$). For the absolute values, apply this to the
+$2N$ variables $\pm X_i$.
+
+\emph{Step 2: tail.} With $u=\sigma\sqrt{2\log N}+t$, a union bound and
+\cref{subgaussian:prop:sums}(i) give
+$\Prob(\max_iX_i\ge u)\le Ne^{-u^2/(2\sigma^2)}\le
+Ne^{-(2\sigma^2\log N+t^2)/(2\sigma^2)}=e^{-t^2/(2\sigma^2)}$, using
+$u^2\ge2\sigma^2\log N+t^2$.
+\end{proof}
+
+For independent standard Gaussians the bound is sharp to first order:
+$\E\max_iZ_i/\sqrt{2\log N}\to1$ (\cref{subgaussian:exr:max-lower} gives
+the lower bound in probability). The convergence is slow
+(\cref{subgaussian:fig:max}).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=10cm, height=5.6cm, xmode=log, log basis x=2,
+    xmin=2, xmax=16384, ymin=0, ymax=4.8, xlabel={$N$},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    legend style={font=\scriptsize, draw=none}, legend pos=south east]
+  \addplot[bookpitfall, thick, dashed] table[x=N, y=bound]
+    {figures/subgaussian-max.dat};
+  \addlegendentry{$\sqrt{2\log N}$}
+  \addplot[bookaccent, thick, mark=*, mark size=1.2pt] table[x=N, y=emax]
+    {figures/subgaussian-max.dat};
+  \addlegendentry{$\E\max_{i\le N}Z_i$ (simulated)}
+\end{axis}
+\end{tikzpicture}
+\caption{The expected maximum of $N$ independent standard normal
+variables, estimated from $1000$ repetitions, against the bound of
+\cref{subgaussian:thm:max}. At $N=2^{14}$ the ratio is
+$\pgfmathprintnumber[precision=3]{\maxratio}$: the bound is
+asymptotically sharp, but the ratio tends to $1$ only like
+$1-O(\log\log N/\log N)$. Data from \texttt{tools/subgaussian\_data.py}.}
+\label{subgaussian:fig:max}
+\end{figure}
+
+\begin{mlthread}[Union bounds and the price of a large class]
+\Cref{subgaussian:thm:max} is the simplest instance of a theme of
+\cref{ch:generalisation}: the largest deviation among $N$ random
+quantities exceeds a single one by a factor $\sqrt{\log N}$ only. For a
+finite class of $N$ predictors with losses in $[0,1]$, the gap between
+empirical and true risk is at most $\sqrt{\log(2N/\delta)/(2n)}$ for all
+of them at once with probability $1-\delta$ (Hoeffding plus a union
+bound). For infinite classes, $\log N$ is replaced by a measure of
+complexity: covering numbers, the Rademacher complexity or the VC
+dimension.
+\end{mlthread}
+
+\begin{sources}
+\textbf{Vershynin.} Chapter~2 (Hoeffding, Chernoff, sub-Gaussian and
+sub-exponential variables, the $\psi_2$ and $\psi_1$ norms, Bernstein).
+\textbf{Boucheron--Lugosi--Massart.} Chapter~2 (the Cramér--Chernoff
+method, sub-Gaussian and sub-gamma variables, Hoeffding, Bennett,
+Bernstein, maxima). \textbf{Mitzenmacher--Upfal.} Chapter~4 (Chernoff
+bounds for sums of Bernoulli variables). \textbf{Rubinstein--Kroese}
+and \textbf{Shalev-Shwartz--Ben-David} (Appendix~B) use these bounds
+for sample sizes.
+\end{sources}
+
+\begin{chaptersummary}
+\begin{itemize}
+  \item Chernoff: $\Prob(X\ge t)\le\exp(-\sup_{\lambda\ge0}(\lambda t-
+        \psi(\lambda)))$, and log-moment generating functions add over
+        independent sums. For a Gaussian this gives $e^{-t^2/2\sigma^2}$,
+        sharp up to a factor $t\sqrt{2\pi}$.
+  \item Hoeffding: a centred variable in $[a,b]$ has
+        $\psi(\lambda)\le\lambda^2(b-a)^2/8$, so a sum of independent
+        bounded variables deviates by $t$ with probability at most
+        $2\exp(-2t^2/\sum(b_i-a_i)^2)$.
+  \item Sub-Gaussian: $\E e^{\lambda(X-\E X)}\le e^{\lambda^2\sigma^2/2}$;
+        equivalently Gaussian tails, or a finite $\psi_2$ norm, with
+        constants within absolute factors. Variance proxies add over
+        independent sums.
+  \item Sub-exponential: the same bound for $\abs\lambda<1/b$ only;
+        tails $\exp(-\frac12\min(t^2/\nu^2,t/b))$. Bernstein's inequality
+        $\exp(-t^2/(2(v+Mt/3)))$ uses the variance $v$.
+  \item $N$ sub-Gaussian variables have $\E\max\le\sigma\sqrt{2\log N}$,
+        independent or not.
+\end{itemize}
+\end{chaptersummary}
+
+\section*{Exercises}
+
+\begin{exercise}[Gaussian moment generating functions]
+\label{subgaussian:exr:mgf}
+Let $Z$ be standard normal. Show that $\E[e^{\lambda Z}]=e^{\lambda^2/2}$
+for $\lambda\in\R$, and that $\E[e^{\lambda Z^2}]=(1-2\lambda)^{-1/2}$
+for $\lambda<\frac12$, the expectation being infinite for
+$\lambda\ge\frac12$.
+\hint{Complete the square in the exponent.}
+\end{exercise}
+
+\begin{exercise}[Random signs]
+\label{subgaussian:exr:rademacher}
+Let $\eps=\pm1$ with probability $\frac12$ each. Show that
+$\E[e^{\lambda\eps}]=\cosh\lambda\le e^{\lambda^2/2}$, and deduce that
+$\Prob(\abs{\sum_ia_i\eps_i}\ge t)\le2e^{-t^2/(2\norm a^2)}$ for
+independent signs and $a\in\R^n$. Compare with the bound from
+Hoeffding's lemma.
+\end{exercise}
+
+\begin{exercise}[The variance proxy bounds the variance]
+\label{subgaussian:exr:variance}
+Show that a sub-Gaussian variable with variance proxy $\sigma^2$ has
+$\Var(X)\le\sigma^2$, and find the smallest variance proxy of a variable
+uniform on $\{-1,1\}$ and of one uniform on $[-1,1]$.
+\hint{For the uniform law on $[-1,1]$, compare the power series of
+$\frac{\sinh\lambda}\lambda$ and of $e^{\lambda^2/6}$ term by term.}
+\end{exercise}
+
+\begin{exercise}[Moments of sub-Gaussian variables]
+\label{subgaussian:exr:moments}
+Let $\Prob(\abs X\ge t)\le2e^{-t^2/c^2}$ for $t\ge0$. Show that for
+$p\ge1$, $\E\abs X^p\le pc^p\Gamma(p/2)$, and deduce
+$(\E\abs X^p)^{1/p}\le Cc\sqrt p$ for an absolute constant $C$.
+\hint{$\E\abs X^p=\int_0^\infty pt^{p-1}\Prob(\abs X>t)\dd t$, and
+$\Gamma(x)\le x^x$ for $x\ge1$.}
+\end{exercise}
+
+\begin{exercise}[The $\psi_2$ norm is a norm]
+\label{subgaussian:exr:norm}
+Show that $\norm{aX}_{\psi_2}=\abs a\,\norm X_{\psi_2}$ and
+$\norm{X+Y}_{\psi_2}\le\norm X_{\psi_2}+\norm Y_{\psi_2}$, for any
+random variables $X,Y$ on the same space (not necessarily independent),
+and that $\norm X_{\psi_2}=0$ implies $X=0$ almost surely.
+\hint{For the triangle inequality, use the convexity of
+$u\mapsto e^{u^2}$: with $K=\norm X_{\psi_2}+\norm Y_{\psi_2}$,
+$\frac{X+Y}K$ is a convex combination of $\frac X{\norm X_{\psi_2}}$
+and $\frac Y{\norm Y_{\psi_2}}$.}
+\end{exercise}
+
+\begin{exercise}[Concentration of the chi-square law]
+\label{subgaussian:exr:chi2}
+Let $Z\sim\Normal(0,I_k)$. Using \cref{subgaussian:ex:chi2} and
+\cref{subgaussian:prop:subexp-tail}, show that for $t\ge0$,
+\[
+  \Prob\Bigl(\Bigl|\frac{\norm Z^2}k-1\Bigr|\ge t\Bigr)\le
+  2\exp\Bigl(-\frac k8\min(t^2,t)\Bigr).
+\]
+What does this say about $\norm Z/\sqrt k$?
+\end{exercise}
+
+\begin{exercise}[Exponential variables]
+\label{subgaussian:exr:exponential}
+Let $X$ be exponential with mean $1$. Show that $X$ is not sub-Gaussian,
+and that it is sub-exponential with parameters $(2,2)$.
+\hint{$\log\E[e^{\lambda(X-1)}]=-\lambda-\log(1-\lambda)$ for
+$\lambda<1$.}
+\end{exercise}
+
+\begin{exercise}[Bennett's inequality]
+\label{subgaussian:exr:bennett}
+In the setting of \cref{subgaussian:thm:bernstein}, show that
+$\E[e^{\lambda X_i}]\le\exp\bigl(\frac{\sigma_i^2}{M^2}(e^{\lambda M}-1-
+\lambda M)\bigr)$ for $\lambda\ge0$, and deduce
+\[
+  \Prob(S\ge t)\le\exp\Bigl(-\frac v{M^2}\,h\Bigl(\frac{Mt}v\Bigr)\Bigr),
+  \qquad h(u)=(1+u)\log(1+u)-u .
+\]
+Show that $h(u)\ge\frac{u^2}{2(1+u/3)}$, which recovers Bernstein's
+inequality.
+\hint{$\frac{e^{x}-1-x}{x^2}$ is non-decreasing in $x$.}
+\end{exercise}
+
+\begin{exercise}[The maximum of Gaussians is at least $\sqrt{\log N}$]
+\label{subgaussian:exr:max-lower}
+Let $Z_1,\dots,Z_N$ be independent standard normal. Using
+\cref{subgaussian:prop:mills}, show that
+$\Prob(\max_iZ_i\le\sqrt{\log N})\to0$ as $N\to\infty$.
+\end{exercise}
+
+\begin{exercise}[Sums of dependent sub-Gaussian variables]
+\label{subgaussian:exr:dependent}
+Let $X_1,\dots,X_n$ be centred and sub-Gaussian with variance proxies
+$\sigma_i^2$, with no independence assumption. Show that
+$\sum_iX_i$ is sub-Gaussian with variance proxy $(\sum_i\sigma_i)^2$,
+and that this cannot be improved in general.
+\hint{Hölder's inequality with exponents $p_i=\sum_j\sigma_j/\sigma_i$.}
+\end{exercise}
+
+\begin{exercise}[Confidence bounds for bandits]
+\label{subgaussian:exr:ucb}
+An arm gives independent rewards in $[0,1]$ with mean $\mu$. After $n$
+pulls, let $\hat\mu_n$ be the mean reward. Show that
+$\Prob\bigl(\mu>\hat\mu_n+\sqrt{\log(1/\delta)/(2n)}\bigr)\le\delta$.
+With $K$ arms, each pulled at most $T$ times, which $\delta$ makes all
+the upper confidence bounds $\hat\mu+\sqrt{\log(1/\delta)/(2n)}$, for all
+arms and all $n\le T$, simultaneously valid with probability
+$1-\delta_0$?
+\end{exercise}

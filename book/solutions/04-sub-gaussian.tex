@@ -1,0 +1,182 @@
+% Solutions to the exercises of Chapter 4: Sub-Gaussian and Sub-Exponential
+% Variables
+\solchapter{ch:subgaussian}{Sub-Gaussian and Sub-Exponential Variables}
+
+% ---------------------------------------------------------------------
+\solution{subgaussian:exr:mgf}
+Completing the square, $\lambda z-\frac{z^2}2=-\frac{(z-\lambda)^2}2+
+\frac{\lambda^2}2$, so
+$\E[e^{\lambda Z}]=e^{\lambda^2/2}\int\gamma(z-\lambda)\dd z=
+e^{\lambda^2/2}$ (translation invariance). For the square,
+$\lambda z^2-\frac{z^2}2=-\frac{(1-2\lambda)z^2}2$. If $\lambda<\frac12$,
+the substitution $z=u/\sqrt{1-2\lambda}$ gives
+$\E[e^{\lambda Z^2}]=(1-2\lambda)^{-1/2}\int\gamma(u)\dd u=
+(1-2\lambda)^{-1/2}$. If $\lambda\ge\frac12$, the integrand
+$e^{\lambda z^2}\gamma(z)$ is at least $\frac1{\sqrt{2\pi}}$, not
+integrable on $\R$.
+
+% ---------------------------------------------------------------------
+\solution{subgaussian:exr:rademacher}
+$\E[e^{\lambda\eps}]=\frac12(e^\lambda+e^{-\lambda})=\cosh\lambda=
+\sum_k\frac{\lambda^{2k}}{(2k)!}\le\sum_k\frac{\lambda^{2k}}{2^kk!}=
+e^{\lambda^2/2}$, since $(2k)!\ge2^kk!$ (each of the $k$ factors
+$(2j)(2j-1)$, $j\le k$, is at least $2j$). So $\eps$ is sub-Gaussian with
+variance proxy $1$, and by Proposition~\ref*{book-subgaussian:prop:sums}(ii)
+and (i), $\sum a_i\eps_i$ has variance proxy $\norm a^2$, which gives the
+bound. Hoeffding's lemma, for $\eps\in [-1,1]$, gives the variance proxy
+$\frac{2^2}4=1$ too: for signs the two bounds coincide.
+
+% ---------------------------------------------------------------------
+\solution{subgaussian:exr:variance}
+Let $Y=X-\E X$. Since $X$ is sub-Gaussian, $\E[e^{\lambda Y}]$ is finite
+for all $\lambda$, hence a $C^\infty$ function equal to
+$1+\frac{\lambda^2}2\E[Y^2]+o(\lambda^2)$ at $0$ (differentiation under
+the integral, as in the proof of Lemma~\ref*{book-subgaussian:lem:hoeffding}).
+The bound $e^{\lambda^2\sigma^2/2}=1+\frac{\lambda^2\sigma^2}2+
+o(\lambda^2)$ then forces $\E[Y^2]\le\sigma^2$. For a sign the variance
+is $1$, and $1$ is a variance proxy
+(Exercise~\ref*{book-subgaussian:exr:rademacher}): it is the smallest.
+For the uniform law on $[-1,1]$, the variance is $\frac13$, and
+\[
+  \E[e^{\lambda U}]=\frac{\sinh\lambda}\lambda=\sum_k\frac{\lambda^{2k}}
+  {(2k+1)!}\le\sum_k\frac{\lambda^{2k}}{6^kk!}=e^{\lambda^2/6},
+\]
+because $(2k+1)!\ge6^kk!$ (true for $k=0,1$, and the left side is
+multiplied by $(2k+2)(2k+3)\ge6(k+1)$ when $k$ increases by $1$). So the
+smallest variance proxy is $\frac13$, better than Hoeffding's $1$.
+
+% ---------------------------------------------------------------------
+\solution{subgaussian:exr:moments}
+By the formula $\E[g(Y)]=\int_0^\infty g'(t)\Prob(Y>t)\dd t$ (proof of
+Theorem~\ref*{book-subgaussian:thm:equivalent}), with $g(t)=t^p$,
+\[
+  \E\abs X^p\le\int_0^\infty pt^{p-1}2e^{-t^2/c^2}\dd t
+  =pc^p\int_0^\infty s^{p/2-1}e^{-s}\dd s=pc^p\Gamma(p/2),
+\]
+substituting $s=t^2/c^2$, $\dd t=\frac c{2\sqrt s}\dd s$. For $p\ge2$,
+$\Gamma(p/2)\le(p/2)^{p/2}$, so
+$(\E\abs X^p)^{1/p}\le p^{1/p}c\sqrt{p/2}\le Cc\sqrt p$, as
+$p^{1/p}\le e^{1/e}$; for $1\le p\le2$ use
+$(\E\abs X^p)^{1/p}\le(\E X^2)^{1/2}$ and the case $p=2$. The moments of a
+sub-Gaussian variable grow like those of a Gaussian, $\sqrt p$ times the
+scale.
+
+% ---------------------------------------------------------------------
+\solution{subgaussian:exr:norm}
+Homogeneity: $\E[e^{(aX)^2/K^2}]\le2$ if and only if
+$\E[e^{X^2/(K/\abs a)^2}]\le2$. If $\norm X_{\psi_2}=0$, then
+$\E[e^{X^2/K^2}]\le2$ for every $K>0$, and by Fatou's lemma, on
+$\{X\ne0\}$, where $e^{X^2/K^2}\to\infty$ as $K\to0$, we get
+$\Prob(X\ne0)=0$. Triangle inequality: let $a=\norm X_{\psi_2}$,
+$b=\norm Y_{\psi_2}$, both positive (otherwise the claim is trivial),
+and $K=a+b$. Then $\frac{X+Y}K=\frac aK\frac Xa+\frac bK\frac Yb$, and
+$u\mapsto e^{u^2}$ is convex, so
+\[
+  \E\bigl[e^{(X+Y)^2/K^2}\bigr]\le\frac aK\E\bigl[e^{X^2/a^2}\bigr]
+  +\frac bK\E\bigl[e^{Y^2/b^2}\bigr]\le2 ,
+\]
+using that the infimum in the definition is attained (proof of
+Theorem~\ref*{book-subgaussian:thm:equivalent}, Step~3).
+
+% ---------------------------------------------------------------------
+\solution{subgaussian:exr:chi2}
+By Example~\ref*{book-subgaussian:ex:chi2}, each $Z_j^2-1$ is
+sub-exponential with parameters $(4,4)$, so $\norm Z^2-k$ is
+sub-exponential with parameters $(4k,4)$
+(Proposition~\ref*{book-subgaussian:prop:subexp-tail}). Its upper tail
+at $kt$ is at most $\exp\bigl(-\frac12\min(\frac{k^2t^2}{4k},\frac{kt}4)
+\bigr)=\exp(-\frac k8\min(t^2,t))$, and the same holds for $k-\norm Z^2$,
+since the bound on the moment generating function is symmetric in
+$\lambda$. So $\norm Z^2/k$ is within $t$ of $1$ with probability at
+least $1-2e^{-kt^2/8}$ for $t\le1$. For the norm, $\abs{\norm Z/\sqrt k
+-1}\ge t$ implies $\abs{\norm Z^2/k-1}\ge t$ (as
+$\abs{r^2-1}=\abs{r-1}(r+1)\ge\abs{r-1}$ for $r\ge0$): $\norm Z$ is
+$\sqrt k+O(1)$ with overwhelming probability. A standard Gaussian vector
+of $\R^k$ lies near the sphere of radius $\sqrt k$
+(Chapter~\ref*{book-ch:highdim}).
+
+% ---------------------------------------------------------------------
+\solution{subgaussian:exr:exponential}
+$\Prob(X>t)=e^{-t}$, while a sub-Gaussian variable has
+$\Prob(X-1>t)\le e^{-t^2/(2\sigma^2)}$, which is $o(e^{-t})$; so $X$ is
+not sub-Gaussian. For $\lambda<1$,
+$\E[e^{\lambda X}]=\frac1{1-\lambda}$, so
+$\log\E[e^{\lambda(X-1)}]=-\lambda-\log(1-\lambda)=\sum_{k\ge2}
+\frac{\lambda^k}k$. For $\abs\lambda\le\frac12$ this is at most
+$\frac{\lambda^2}2\sum_{j\ge0}\abs\lambda^j\le\lambda^2=
+\frac{\lambda^2\cdot2}2$: parameters $(2,2)$.
+
+% ---------------------------------------------------------------------
+\solution{subgaussian:exr:bennett}
+\emph{The function $\phi(x)=(e^x-1-x)/x^2$} (with $\phi(0)=\frac12$) is
+$\sum_{k\ge2}x^{k-2}/k!$, a power series with non-negative coefficients,
+non-decreasing on $[0,\infty)$; on $(-\infty,0]$ it is also
+non-decreasing (its derivative is
+$((x-2)e^x+x+2)/x^3$, and $(x-2)e^x+x+2$ has the sign of $x$, being $0$
+at $0$ with derivative $(x-1)e^x+1\ge0$).
+
+\emph{Moment generating function.} For $\lambda\ge0$, $\lambda X_i\le
+\lambda M$, so $e^{\lambda X_i}-1-\lambda X_i=\lambda^2X_i^2
+\phi(\lambda X_i)\le\lambda^2X_i^2\phi(\lambda M)$. Taking expectations,
+$\E[e^{\lambda X_i}]\le1+\lambda^2\sigma_i^2\phi(\lambda M)\le
+\exp\bigl(\frac{\sigma_i^2}{M^2}(e^{\lambda M}-1-\lambda M)\bigr)$.
+
+\emph{Chernoff.} $\Prob(S\ge t)\le\exp\bigl(-\lambda t+\frac v{M^2}
+(e^{\lambda M}-1-\lambda M)\bigr)$. The exponent is minimal at
+$e^{\lambda M}=1+u$, $u=Mt/v$, where it equals
+$-\frac v{M^2}\bigl((1+u)\log(1+u)-u\bigr)$.
+
+\emph{Comparison.} Let $f(u)=\frac{u^2}{2(1+u/3)}$. Both $h$ and $f$
+vanish with their derivatives at $0$, and
+$h''(u)=\frac1{1+u}\ge\frac1{(1+u/3)^3}=f''(u)$, since
+$(1+u/3)^3\ge1+u$. Integrating twice, $h\ge f$ on $[0,\infty)$, and
+$\frac v{M^2}f(\frac{Mt}v)=\frac{t^2}{2(v+Mt/3)}$: Bernstein's
+inequality. For large $t$, Bennett's bound decays like
+$e^{-(t/M)\log(Mt/v)}$, a Poisson-like tail, slightly faster than
+Bernstein's exponential.
+
+% ---------------------------------------------------------------------
+\solution{subgaussian:exr:max-lower}
+Let $t=\sqrt{\log N}$ and $p=\Prob(Z_1>t)$. By
+Proposition~\ref*{book-subgaussian:prop:mills},
+$p\ge\frac t{1+t^2}\frac{e^{-t^2/2}}{\sqrt{2\pi}}=\frac t{1+t^2}\cdot
+\frac1{\sqrt{2\pi N}}$. By independence and $1-p\le e^{-p}$,
+\[
+  \Prob\bigl(\max_iZ_i\le t\bigr)=(1-p)^N\le e^{-Np}
+  \le\exp\Bigl(-\frac{\sqrt N\,t}{(1+t^2)\sqrt{2\pi}}\Bigr)\to0,
+\]
+since $\sqrt N\sqrt{\log N}/(1+\log N)\to\infty$. Together with
+Theorem~\ref*{book-subgaussian:thm:max}, the maximum is between
+$\sqrt{\log N}$ and about $\sqrt{2\log N}$; a sharper choice
+$t=\sqrt{(2-\eps)\log N}$ in the same argument shows that
+$\sqrt{2\log N}$ is the right constant.
+
+% ---------------------------------------------------------------------
+\solution{subgaussian:exr:dependent}
+Let $s=\sum_j\sigma_j$ and $p_i=s/\sigma_i$ (if some $\sigma_i=0$,
+$X_i=0$ almost surely and can be dropped), so that $\sum_i1/p_i=1$. By
+Hölder's inequality for $n$ factors,
+\[
+  \E\Bigl[\prod_ie^{\lambda X_i}\Bigr]\le\prod_i\bigl(\E[e^{\lambda p_i
+  X_i}]\bigr)^{1/p_i}\le\prod_ie^{\lambda^2p_i\sigma_i^2/2}
+  =e^{\lambda^2\sum_ip_i\sigma_i^2/2}=e^{\lambda^2s^2/2}.
+\]
+The bound is attained when $X_i=\sigma_iZ$ for a single standard normal
+$Z$: then $\sum X_i=sZ$, of variance $s^2$, and a variance proxy is at
+least the variance (Exercise~\ref*{book-subgaussian:exr:variance}).
+Independence turns $(\sum\sigma_i)^2$ into $\sum\sigma_i^2$, a gain by a
+factor up to $n$.
+
+% ---------------------------------------------------------------------
+\solution{subgaussian:exr:ucb}
+The rewards are independent in $[0,1]$, so by
+Theorem~\ref*{book-subgaussian:thm:hoeffding} applied to their sum,
+$\Prob(\mu-\hat\mu_n\ge\eps)\le e^{-2n\eps^2}$, which equals $\delta$
+for $\eps=\sqrt{\log(1/\delta)/(2n)}$. There are at most $KT$ pairs
+(arm, number of pulls); by a union bound, all the bounds hold
+simultaneously with probability at least $1-KT\delta$, so
+$\delta=\delta_0/(KT)$ suffices, at the price of the confidence width
+$\sqrt{\log(KT/\delta_0)/(2n)}$. (In an adaptive algorithm the number of
+pulls is random; the union over all $n\le T$ handles this, since the
+$n$-th sample of an arm can be taken from a fixed sequence of
+independent rewards.)

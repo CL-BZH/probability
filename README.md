@@ -45,7 +45,7 @@ The PDFs are rebuilt by GitHub Actions on every push to `main`:
 | 2 | Gaussian Vectors | drafted | Le Gall 1, Garet–Kurtzmann 12, Ouvrard 13 |
 | 3 | Gaussian Processes | drafted | Rasmussen–Williams 2, 4–5; Le Gall 1 |
 | | **II. Concentration** | | |
-| 4 | Sub-Gaussian and Sub-Exponential Variables | planned | Vershynin 2, Boucheron–Lugosi–Massart 2 |
+| 4 | Sub-Gaussian and Sub-Exponential Variables | drafted | Vershynin 2, Boucheron–Lugosi–Massart 2 |
 | 5 | Martingale and Efron–Stein Methods | planned | Boucheron–Lugosi–Massart 3, 6 |
 | 6 | Concentration in High Dimension | planned | Vershynin 3–5 |
 | 7 | Uniform Bounds and Generalisation | planned | Shalev-Shwartz–Ben-David 4–6, 26; Mohri et al. 3 |
