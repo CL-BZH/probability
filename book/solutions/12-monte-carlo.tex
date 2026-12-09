@@ -39,14 +39,13 @@ the second moment of the estimator's summand is
   -2)x}\dd x,
 \]
 finite if and only if $\lambda<2$, and then equal to
-$\frac2{\lambda(2-\lambda)^3}$. The variance is this minus
-$(\E_pX)^2=1$. Minimising it means maximising
-$\log\lambda+3\log(2-\lambda)$, whose derivative
-$\frac1\lambda-\frac3{2-\lambda}$ vanishes at $\lambda=\frac12$, where the second moment is $\frac{2}{0.5\cdot1.5^3}
-\approx1.19$: a variance of $0.19$, against $1$ for plain Monte Carlo.
-The best proposal has heavier tails than $p$, as the optimal
-$q^*\propto xe^{-x}$ suggests; one with $\lambda\ge2$ has infinite
-variance, although each weight is finite.
+$\frac2{\lambda(2-\lambda)^3}$. The variance is this minus $(\E_pX)^2=1$.
+Minimising it means maximising $\log\lambda+3\log(2-\lambda)$, whose
+derivative $\frac1\lambda-\frac3{2-\lambda}$ vanishes at $\lambda=\frac12$,
+where the second moment is $\frac{2}{0.5\cdot1.5^3} \approx1.19$: a variance
+of $0.19$, against $1$ for plain Monte Carlo. The best proposal has heavier
+tails than $p$, as the optimal $q^*\propto xe^{-x}$ suggests; one with
+$\lambda\ge2$ has infinite variance, although each weight is finite.
 
 % ---------------------------------------------------------------------
 \solution{montecarlo:exr:ess}

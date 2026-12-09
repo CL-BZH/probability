@@ -86,7 +86,7 @@ own.
 | 10 | Markov Chains | `markov` | drafted (8 exercises, 3 figures) |
 | 11 | Mixing Times | `mixing` | drafted (8 exercises, 2 figures) |
 | 12 | Monte Carlo Methods | `montecarlo` | drafted (8 exercises, 3 figures) |
-| 13 | Markov Chain Monte Carlo | `mcmc` | plan |
+| 13 | Markov Chain Monte Carlo | `mcmc` | drafted (7 exercises, 3 figures) |
 | 14 | Brownian Motion | `brownian` | plan |
 | 15 | The Itô Integral | `ito` | plan |
 | 16 | Stochastic Differential Equations | `sde` | plan |

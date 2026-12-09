@@ -1,14 +1,522 @@
-% Chapter 13: Markov Chain Monte Carlo (plan)
+% Chapter 13: Markov Chain Monte Carlo
 \chapter{Markov Chain Monte Carlo}
 \label{ch:mcmc}
 \chaptersubtitle{Sampling from a law known up to a constant}
 
-\begin{chapterplan}
+\begin{chapterintro}
+A Bayesian posterior is known up to its normalising constant, the
+evidence, which is exactly what cannot be computed. Rejection and
+importance sampling (\cref{ch:montecarlo}) need a proposal close to the
+target, which in high dimension we rarely have. Markov chain Monte Carlo
+turns the problem around: construct a Markov chain whose stationary law
+is the target, run it, and use the ergodic theorem to average along the
+path. Detailed balance makes the construction easy, and only ratios of
+the target density are needed, so the constant cancels. The price is
+correlation between successive samples, which the mixing theory of
+\cref{ch:mixing} quantifies.
+
+You will learn:
 \begin{itemize}
-  \item The Metropolis--Hastings algorithm and its reversibility.
-  \item The Gibbs sampler.
-  \item Langevin proposals: the Metropolis-adjusted Langevin algorithm.
-  \item Diagnostics: burn-in, autocorrelation, effective sample size.
-  \item An introduction to Hamiltonian Monte Carlo.
+  \item Markov kernels on $\R^d$, stationarity and reversibility;
+  \item the Metropolis--Hastings algorithm and why it is reversible;
+  \item random walk Metropolis and the choice of the step size;
+  \item the Gibbs sampler, and its slowness for correlated targets;
+  \item gradient-based proposals: the Metropolis-adjusted Langevin
+        algorithm;
+  \item the asymptotic variance of averages, autocorrelation and the
+        effective sample size;
+  \item an introduction to Hamiltonian Monte Carlo.
 \end{itemize}
-\end{chapterplan}
+\prerequisites{\cref{ch:markov,ch:mixing,ch:montecarlo}.}
+\end{chapterintro}
+
+\input{figures/mcmc}%
+
+% =====================================================================
+\section{Markov kernels on general spaces}
+\label{mcmc:sec:kernels}
+% =====================================================================
+
+Posteriors live on $\R^d$, so we need chains with a continuous state
+space. A \emph{Markov kernel} on $\R^d$ is a map $K(x,A)$, for
+$x\in\R^d$ and Borel $A$, which is a probability measure in $A$ for each
+$x$ and a Borel function of $x$ for each $A$. A Markov chain with kernel
+$K$ satisfies $\Prob(X_{n+1}\in A\cond X_0,\dots,X_n)=K(X_n,A)$. A
+probability $\pi$ is \emph{stationary} if
+$\pi K(A)=\int K(x,A)\,\pi(\dd x)=\pi(A)$ for all $A$, and $K$ is
+\emph{reversible} with respect to $\pi$ if
+\[
+  \int_A K(x,B)\,\pi(\dd x)=\int_B K(x,A)\,\pi(\dd x)\qquad
+  \text{for all Borel }A,B,
+\]
+written $\pi(\dd x)K(x,\dd y)=\pi(\dd y)K(y,\dd x)$: under $\pi$, a step
+from $A$ to $B$ is as likely as a step from $B$ to $A$. Taking
+$B=\R^d$ shows that a reversible $\pi$ is stationary, exactly as in
+\cref{markov:prop:reversible}.
+
+The theory of \cref{ch:markov} extends to such chains, with
+irreducibility defined with respect to $\pi$ (every set of positive
+$\pi$-measure is reached with positive probability from every
+starting point). We quote the result that justifies MCMC.
+
+\begin{theorem}[Convergence of MCMC]
+\label{mcmc:thm:convergence}
+Let $K$ have stationary law $\pi$, be $\pi$-irreducible and aperiodic.
+Then for $\pi$-almost every $x$,
+$\TV{K^n(x,\cdot)-\pi}\to0$, and for every $f$ with
+$\int\abs f\dd\pi<\infty$, $\frac1n\sum_{k<n}f(X_k)\to\int f\dd\pi$
+almost surely. (Tierney, \emph{Annals of Statistics} 1994; see
+Gamerman--Lopes, Chapter~4, and Rosenthal, \emph{A First Look at
+Stochastic Processes}, Sections~2.6 and~4.8.)
+\end{theorem}
+
+For the algorithms below, irreducibility and aperiodicity hold under
+mild conditions (a proposal density positive everywhere, for
+instance), and the real question is the speed.
+
+% =====================================================================
+\section{The Metropolis--Hastings algorithm}
+\label{mcmc:sec:mh}
+% =====================================================================
+
+Let the target $\pi$ have a density $\pi(x)=\tilde\pi(x)/Z$ on $\R^d$,
+with $\tilde\pi$ computable and $Z$ unknown, and let $q(x,y)$ be a
+\emph{proposal} density: for each $x$, a density in $y$ that we can
+sample.
+
+\begin{definition}[Metropolis--Hastings]
+\label{mcmc:def:mh}
+From the current state $x$, draw $y\sim q(x,\cdot)$ and accept it with
+probability
+\[
+  \alpha(x,y)=\min\Bigl(1,\frac{\tilde\pi(y)q(y,x)}{\tilde\pi(x)
+  q(x,y)}\Bigr)
+\]
+(and $\alpha=1$ if the denominator vanishes); if accepted the chain
+moves to $y$, otherwise it stays at $x$.
+\end{definition}
+
+The kernel is
+$K(x,\dd y)=q(x,y)\alpha(x,y)\dd y+r(x)\delta_x(\dd y)$, with
+$r(x)=1-\int q(x,y)\alpha(x,y)\dd y$ the probability of rejection.
+
+\begin{theorem}[Metropolis--Hastings is reversible]
+\label{mcmc:thm:mh}
+The Metropolis--Hastings kernel is reversible with respect to $\pi$; in
+particular $\pi$ is stationary.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: the moving part.} For $x\ne y$ with
+$\pi(x)q(x,y)>0$,
+$\pi(x)q(x,y)\alpha(x,y)=\min\bigl(\pi(x)q(x,y),\pi(y)q(y,x)\bigr)$,
+which is symmetric in $(x,y)$ (the constant $Z$ cancels in the ratio).
+If $\pi(x)q(x,y)=0$, the left side vanishes, and so does
+$\pi(y)q(y,x)\alpha(y,x)$: either $\pi(y)q(y,x)=0$, or $\alpha(y,x)=0$
+because its ratio has numerator $\pi(x)q(x,y)=0$.
+
+\emph{Step 2: integrate.} For Borel $A,B$,
+\[
+  \int_AK(x,B)\pi(x)\dd x=\int_A\int_B\pi(x)q(x,y)\alpha(x,y)\dd y\dd x+
+  \int_{A\cap B}r(x)\pi(x)\dd x .
+\]
+By Step~1 and Fubini the first term is symmetric in $(A,B)$, and the
+second obviously is.
+\end{proof}
+
+Only the ratio $\tilde\pi(y)/\tilde\pi(x)$ is needed: the normalising
+constant never appears. Two choices of proposal are standard.
+\begin{itemize}
+  \item \emph{Random walk Metropolis}: $q(x,y)=\varphi(y-x)$ with
+        $\varphi$ symmetric, typically $\Normal(0,s^2I)$; then
+        $\alpha=\min(1,\tilde\pi(y)/\tilde\pi(x))$: always accept a move
+        uphill, accept a move downhill with the ratio of the densities.
+  \item \emph{Independence sampler}: $q(x,y)=g(y)$ does not depend on
+        $x$; it is good when $g$ is close to $\pi$ with heavier tails
+        (\cref{mcmc:exr:independence}).
+\end{itemize}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=1 by 3, vertical sep=0.25cm,
+    xticklabels at=edge bottom}, width=11cm, height=3.1cm, xmin=1,
+    xmax=500, ymin=-4, ymax=4, ytick={-3,0,3},
+    tick label style={font=\scriptsize}, label style={font=\small}]
+\nextgroupplot[ylabel={$s=0.1$}]
+  \addplot[bookexample] table[x=n, y=small] {figures/mcmc-rwm.dat};
+\nextgroupplot[ylabel={$s=2.4$}]
+  \addplot[bookaccent] table[x=n, y=good] {figures/mcmc-rwm.dat};
+\nextgroupplot[ylabel={$s=25$}, xlabel={step}]
+  \addplot[bookpitfall] table[x=n, y=large] {figures/mcmc-rwm.dat};
+\end{groupplot}
+\end{tikzpicture}
+\caption{Random walk Metropolis for the standard normal target, started
+at $3$, with three proposal standard deviations $s$. Too small (top):
+almost every proposal is accepted (rate
+$\pgfmathprintnumber[precision=2]{\acca}$), but the chain crawls, and
+$1000$ steps are worth about $\pgfmathprintnumber[precision=0]{\essa}$
+independent samples. Too large (bottom): almost every proposal is
+rejected (rate $\pgfmathprintnumber[precision=2]{\accc}$), the chain
+stays stuck for long stretches, and $1000$ steps are worth about
+$\pgfmathprintnumber[precision=0]{\essc}$. In between (middle, rate
+$\pgfmathprintnumber[precision=2]{\accb}$), $1000$ steps are worth
+about $\pgfmathprintnumber[precision=0]{\essb}$. Effective sample sizes
+from $20000$ steps; data from \texttt{tools/mcmc\_data.py}.}
+\label{mcmc:fig:rwm}
+\end{figure}
+
+\begin{pitfall}[Acceptance rate is not efficiency]
+A high acceptance rate is no sign of a good sampler: small steps are
+almost always accepted and go nowhere (\cref{mcmc:fig:rwm}). For random
+walk Metropolis on targets that are products of many identical factors,
+the optimal acceptance rate tends to $0.234$ as the dimension grows,
+with a step size of order $d^{-1/2}$ (a theorem of Roberts, Gelman and
+Gilks, which we do not prove): in high dimension, random walks must take
+small steps, and need of order $d$ steps to move across the target.
+\end{pitfall}
+
+% =====================================================================
+\section{The Gibbs sampler}
+\label{mcmc:sec:gibbs}
+% =====================================================================
+
+When the target is a law of several blocks
+$x=(x_1,\dots,x_k)$ and the \emph{full conditional} laws
+$\pi(x_j\cond x_{-j})$ can be sampled, update one block at a time from
+its conditional law given the others.
+
+\begin{proposition}[Gibbs updates are reversible]
+\label{mcmc:prop:gibbs}
+The kernel that replaces $x_j$ by a draw from $\pi(\cdot\cond x_{-j})$
+and keeps $x_{-j}$ is reversible with respect to $\pi$. It is the
+Metropolis--Hastings kernel with proposal $q(x,y)=\pi(y_j\cond x_{-j})$
+for $y_{-j}=x_{-j}$, whose acceptance probability is always $1$.
+\end{proposition}
+
+\begin{proof}
+For $y$ with $y_{-j}=x_{-j}$,
+\[
+  \frac{\pi(y)q(y,x)}{\pi(x)q(x,y)}=\frac{\pi(y_j,x_{-j})\,\pi(x_j\cond
+  x_{-j})}{\pi(x_j,x_{-j})\,\pi(y_j\cond x_{-j})}=1,
+\]
+since
+$\pi(x_j,x_{-j})=\pi(x_j\cond x_{-j})\pi(x_{-j})$ and likewise for $y$.
+Apply \cref{mcmc:thm:mh}.
+\end{proof}
+
+Cycling through the blocks in a fixed order (\emph{systematic scan})
+composes reversible kernels with the same stationary law; the
+composition keeps $\pi$ stationary, though it is not reversible in
+general. Choosing the block at random (\emph{random scan}) is a mixture
+of reversible kernels, hence reversible. Gibbs sampling is natural for
+hierarchical models and models with latent variables, where conditioning
+on the latent variables makes the parameters conditionally conjugate
+(\cref{mcmc:exr:augmentation}).
+
+\begin{example}[Gibbs sampling a correlated Gaussian]
+\label{mcmc:ex:gibbs}
+Let $\pi=\Normal(0,\Sigma)$ in $\R^2$ with unit variances and
+correlation $\rho$. By \cref{gaussian:ex:bivariate}, the conditionals
+are $x_1\cond x_2\sim\Normal(\rho x_2,1-\rho^2)$ and symmetrically.
+After a full sweep, $x_1'=\rho x_2'+\dots=\rho^2x_1+$ independent noise:
+the first coordinate is an autoregressive sequence with coefficient
+$\rho^2$ (\cref{mcmc:exr:gibbs-gauss}). For $\rho=0.95$, $\rho^2=0.9025$
+and successive samples are almost identical: the sampler moves along the
+axes, in small steps across a narrow diagonal ridge
+(\cref{mcmc:fig:gibbs}). Reparametrising to decorrelate the blocks, or
+updating them jointly, is the remedy.
+\end{example}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1, horizontal sep=1.3cm},
+    width=6.4cm, height=6cm, tick label style={font=\scriptsize},
+    label style={font=\small}, legend style={font=\scriptsize,
+    draw=none, fill=none}]
+\nextgroupplot[axis equal image, xmin=-3, xmax=3, ymin=-3, ymax=3,
+    xlabel={$x_1$}, ylabel={$x_2$}]
+  \pgfplotsinvokeforeach{1,2}{
+    \addplot[black!35, domain=0:360, samples=100]
+      ({#1*cos(x)}, {#1*(0.95*cos(x)+0.3122*sin(x))});
+  }
+  \addplot[bookpitfall, thick, mark=*, mark size=0.8pt] table[x=x, y=y]
+    {figures/mcmc-gibbs.dat};
+\nextgroupplot[xmin=0, xmax=40, ymin=0, ymax=1, xlabel={lag $k$},
+    ylabel={autocorrelation}, legend pos=north east]
+  \addplot[bookaccent, only marks, mark=*, mark size=1pt] table[x=k,
+    y=emp05] {figures/mcmc-acf.dat};
+  \addlegendentry{$\rho=0.5$}
+  \addplot[bookaccent] table[x=k, y=th05] {figures/mcmc-acf.dat};
+  \addplot[bookpitfall, only marks, mark=*, mark size=1pt] table[x=k,
+    y=emp95] {figures/mcmc-acf.dat};
+  \addlegendentry{$\rho=0.95$}
+  \addplot[bookpitfall] table[x=k, y=th95] {figures/mcmc-acf.dat};
+\end{groupplot}
+\end{tikzpicture}
+\caption{The Gibbs sampler for a bivariate normal law with unit
+variances. Left: $20$ sweeps for $\rho=0.95$, started at $(-2.5,-2.5)$,
+with the ellipses of one and two standard deviations; each move is
+parallel to an axis, and the chain needs many of them to travel along
+the ridge. Right: the autocorrelation of the first coordinate after
+$2\cdot10^5$ sweeps (dots), against the exact $\rho^{2k}$ (lines). Data
+from \texttt{tools/mcmc\_data.py}.}
+\label{mcmc:fig:gibbs}
+\end{figure}
+
+% =====================================================================
+\section{Gradient-based proposals}
+\label{mcmc:sec:langevin}
+% =====================================================================
+
+A random walk proposes blindly. When $\log\pi$ is differentiable, its
+gradient points towards higher density, and a proposal can follow it.
+The \emph{Langevin diffusion}
+$\dd X_t=\nabla\log\pi(X_t)\dd t+\sqrt2\dd B_t$, studied in
+\cref{ch:sde}, has $\pi$ as stationary law; its Euler discretisation
+with step $h$ gives the proposal
+\[
+  y=x+h\nabla\log\pi(x)+\sqrt{2h}\,\xi,\qquad\xi\sim\Normal(0,I),
+\]
+so that $q(x,y)$ is the density of $\Normal(x+h\nabla\log\pi(x),2hI)$ at
+$y$. Used without correction, it is the \emph{unadjusted Langevin
+algorithm}, whose stationary law differs from $\pi$ by a bias of order
+$h$ (\cref{mcmc:exr:ula}). With the Metropolis--Hastings correction of
+\cref{mcmc:def:mh}, it is the \emph{Metropolis-adjusted Langevin
+algorithm} (MALA), exactly reversible with respect to $\pi$ by
+\cref{mcmc:thm:mh}. In high dimension MALA can take steps of order
+$d^{-1/3}$, against $d^{-1/2}$ for random walk Metropolis (a result of
+Roberts and Rosenthal, quoted): gradients buy speed.
+
+% =====================================================================
+\section{How good are the averages?}
+\label{mcmc:sec:diagnostics}
+% =====================================================================
+
+The samples of a chain are correlated, and $N$ correlated samples are
+worth fewer than $N$ independent ones. For a stationary sequence the
+loss is measured by the autocorrelations.
+
+\begin{proposition}[Variance of averages along a stationary chain]
+\label{mcmc:prop:asymptotic}
+Let $(X_k)$ be a stationary sequence (the law of $(X_{k+j})_{j}$ does
+not depend on $k$) and $f$ with $\sigma^2=\Var f(X_0)\in(0,\infty)$. Let
+$\rho_j=\Corr(f(X_0),f(X_j))$ and suppose $\sum_j\abs{\rho_j}<\infty$.
+Then
+\[
+  N\Var\Bigl(\frac1N\sum_{k=0}^{N-1}f(X_k)\Bigr)\longrightarrow
+  \sigma^2\Bigl(1+2\sum_{j\ge1}\rho_j\Bigr)=\sigma^2\tau_{\mathrm{int}} .
+\]
+\end{proposition}
+
+\begin{proof}
+By stationarity $\Cov(f(X_k),f(X_l))=\sigma^2\rho_{\abs{k-l}}$, and
+there are $N-j$ pairs at distance $j\ge1$, so
+\[
+  N\Var\Bigl(\frac1N\sum_kf(X_k)\Bigr)=\frac1N\Bigl(N\sigma^2+2\sum_{j=1}
+  ^{N-1}(N-j)\sigma^2\rho_j\Bigr)=\sigma^2\Bigl(1+2\sum_{j=1}^{N-1}
+  \Bigl(1-\frac jN\Bigr)\rho_j\Bigr),
+\]
+which tends to the limit by dominated convergence for series, the terms
+being bounded by $\abs{\rho_j}$.
+\end{proof}
+
+The factor $\tau_{\mathrm{int}}=1+2\sum_j\rho_j$ is the
+\emph{integrated autocorrelation time}, and $N/\tau_{\mathrm{int}}$ the
+\emph{effective sample size} of the run: averages over $N$ steps have
+the variance of averages over $N/\tau_{\mathrm{int}}$ independent
+samples. For an autoregressive sequence with coefficient $a$,
+$\rho_j=a^j$ and $\tau_{\mathrm{int}}=\frac{1+a}{1-a}$
+(\cref{mcmc:exr:ar1}): about $19.5$ for the Gibbs sampler of
+\cref{mcmc:ex:gibbs} with $\rho=0.95$, where $a=\rho^2$. A central limit
+theorem holds with this variance for reversible chains with
+$\tau_{\mathrm{int}}<\infty$ (Kipnis--Varadhan; quoted), which justifies
+error bars $\hat\sigma\sqrt{\tau_{\mathrm{int}}/N}$, with
+$\tau_{\mathrm{int}}$ estimated from the empirical autocorrelations
+truncated where they become noise.
+
+\begin{keyidea}[Practical rules]
+Run several chains from dispersed starting points; discard an initial
+\emph{burn-in}, during which the chains forget their start; compare the
+chains, through the potential scale reduction $\hat R$, the ratio of
+the total variance to the within-chain variance, which should be close
+to $1$; report the effective sample size, not the number of steps. None
+of these diagnostics can prove convergence: a chain trapped in one mode
+of a multimodal target looks perfectly stationary.
+\end{keyidea}
+
+% =====================================================================
+\section{Hamiltonian Monte Carlo}
+\label{mcmc:sec:hmc}
+% =====================================================================
+
+Hamiltonian Monte Carlo makes long, nearly deterministic moves that
+still leave $\pi$ invariant. Add a \emph{momentum} $p\in\R^d$,
+independent of $x$ and $\Normal(0,I)$, and consider the joint density
+$\tilde\pi(x,p)\propto e^{-H(x,p)}$ with the \emph{Hamiltonian}
+$H(x,p)=U(x)+\frac12\norm p^2$, $U=-\log\tilde\pi$. Hamilton's equations
+$\dot x=p$, $\dot p=-\nabla U(x)$ conserve $H$; their numerical
+integration by the \emph{leapfrog} scheme with step $h$,
+\[
+  p_{1/2}=p-\tfrac h2\nabla U(x),\qquad x'=x+hp_{1/2},\qquad
+  p'=p_{1/2}-\tfrac h2\nabla U(x'),
+\]
+does not conserve $H$ exactly, but it has the two properties that make
+an exact correction possible.
+
+\begin{lemma}[Leapfrog]
+\label{mcmc:lem:leapfrog}
+Let $\Psi$ be the composition of $L$ leapfrog steps and
+$F(x,p)=(x,-p)$. Then $\Phi=F\circ\Psi$ is an involution,
+$\Phi\circ\Phi=\id$, and $\abs{\det D\Phi}=1$.
+\end{lemma}
+
+\begin{proof}
+Each of the three substeps is a \emph{shear}: it adds to one block a
+function of the other, $(x,p)\mapsto(x,p+g(x))$ or
+$(x,p)\mapsto(x+hp,p)$; its Jacobian matrix is block triangular with
+identity blocks on the diagonal, of determinant $1$, and so is $F$ up to
+sign. By the chain rule the composition has determinant $\pm1$. For the
+involution, check one leapfrog step: starting from $(x',-p')$, the
+first half step gives $-p'-\frac h2\nabla U(x')=-p_{1/2}$, the position
+step gives $x'-hp_{1/2}=x$, and the last half step gives
+$-p_{1/2}-\frac h2\nabla U(x)=-p$. So $F\circ\Psi_1\circ F\circ\Psi_1=
+\id$ for one step $\Psi_1$, and by induction
+$\Psi\circ F\circ\Psi=F$ for $L$ steps, that is $\Phi\circ\Phi=\id$.
+\end{proof}
+
+\begin{theorem}[Hamiltonian Monte Carlo]
+\label{mcmc:thm:hmc}
+From $x$: draw $p\sim\Normal(0,I)$, compute $(x^*,p^*)=\Phi(x,p)$, and
+move to $x^*$ with probability
+$\min(1,e^{H(x,p)-H(x^*,p^*)})$, otherwise stay at $x$. This leaves
+$\pi$ invariant.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: the deterministic move.} On $z=(x,p)$, the kernel
+$K(z,\cdot)=\alpha(z)\delta_{\Phi(z)}+(1-\alpha(z))\delta_z$ with
+$\alpha(z)=\min(1,\tilde\pi(\Phi z)/\tilde\pi(z))$ is reversible with
+respect to $\tilde\pi$. Indeed, for Borel $A,B$, the moving part gives
+$\int\ind_A(z)\ind_B(\Phi z)\alpha(z)\tilde\pi(z)\dd z$, and
+$\alpha(z)\tilde\pi(z)=\min(\tilde\pi(z),\tilde\pi(\Phi z))$ is invariant
+under $z\mapsto\Phi z$. The change of variables $w=\Phi z$, with
+Jacobian $1$ and $\Phi(w)=z$ (\cref{mcmc:lem:leapfrog}), turns the
+integral into $\int\ind_A(\Phi w)\ind_B(w)\alpha(w)\tilde\pi(w)\dd w$,
+the same expression with $A$ and $B$ exchanged; the staying part is
+symmetric.
+
+\emph{Step 2: the momentum refresh.} Drawing a fresh $p$ is a Gibbs
+update of the block $p$ for $\tilde\pi$, which is $\pi\otimes
+\Normal(0,I)$; it leaves $\tilde\pi$ invariant. The composition leaves
+$\tilde\pi$ invariant, hence its $x$-marginal $\pi$. Since only $x^*$
+is kept, the final momentum flip $F$ does not matter in practice.
+\end{proof}
+
+With $L$ leapfrog steps of size $h$, a proposal travels a distance of
+order $Lh$ along the level sets of $H$, and the acceptance probability
+stays high because the leapfrog error in $H$ is small. HMC can move
+across the target in far fewer iterations than a random walk, at the
+cost of $L$ gradient evaluations per iteration; with tuning of $h$ and
+$L$ (the No-U-Turn sampler chooses $L$ automatically), it is the
+default sampler of probabilistic programming languages such as Stan.
+
+\begin{mlthread}[Sampling in machine learning]
+MCMC is used for Bayesian neural networks (stochastic gradient Langevin
+dynamics adds noise to stochastic gradient descent so that, with
+decreasing steps, the iterates sample the posterior), for energy-based
+models (whose training needs samples of $e^{-E_\theta(x)}/Z_\theta$ to
+estimate the gradient of $\log Z_\theta$), and inside diffusion models,
+whose samplers can be corrected by Langevin steps on the learned score
+(\cref{ch:diffusion}).
+\end{mlthread}
+
+\begin{sources}
+\textbf{Gamerman--Lopes.} Chapter~4 (Markov chains on general spaces),
+Chapter~5 (Gibbs sampling), Chapter~6 (Metropolis--Hastings),
+Chapter~7 (further topics: convergence diagnostics, Hamiltonian
+methods). \textbf{Rubinstein--Kroese.} Chapter~6 (Markov chain Monte
+Carlo). \textbf{Kroese--Chan.} Sections~7.4--7.6. \textbf{Murphy.}
+\emph{Advanced Topics}, Chapter~12 (MCMC: Metropolis--Hastings, Gibbs,
+HMC, Langevin, diagnostics). \textbf{Rosenthal.} \emph{A First Look at
+Stochastic Processes}, Sections~2.6 and~4.8.
+\end{sources}
+
+\begin{chaptersummary}
+\begin{itemize}
+  \item A chain with stationary law $\pi$, irreducible and aperiodic,
+        converges to $\pi$ and its averages to $\pi$-expectations.
+  \item Metropolis--Hastings accepts $y\sim q(x,\cdot)$ with probability
+        $\min(1,\pi(y)q(y,x)/(\pi(x)q(x,y)))$; it is reversible and needs
+        $\pi$ only up to a constant.
+  \item Random walk steps must be neither too small nor too large;
+        Gibbs sampling updates blocks from their conditionals and is slow
+        when they are strongly correlated; MALA follows the gradient.
+  \item Averages over $N$ steps have variance
+        $\sigma^2\tau_{\mathrm{int}}/N$, with
+        $\tau_{\mathrm{int}}=1+2\sum\rho_j$; the effective sample size is
+        $N/\tau_{\mathrm{int}}$.
+  \item Hamiltonian Monte Carlo makes long leapfrog moves, a volume
+        preserving involution after a momentum flip, corrected by
+        $\min(1,e^{-\Delta H})$.
+\end{itemize}
+\end{chaptersummary}
+
+\section*{Exercises}
+
+\begin{exercise}[Metropolis--Hastings on a finite set]
+\label{mcmc:exr:finite}
+On a finite set with target $\pi>0$ and a symmetric proposal matrix $Q$,
+write the transition matrix of Metropolis--Hastings, check detailed
+balance directly, and show that the chain is irreducible when $Q$ is.
+\end{exercise}
+
+\begin{exercise}[Barker's acceptance rule]
+\label{mcmc:exr:barker}
+Show that replacing $\alpha$ by
+$\beta(x,y)=\frac{\pi(y)q(y,x)}{\pi(x)q(x,y)+\pi(y)q(y,x)}$ still gives
+a kernel reversible with respect to $\pi$, and that $\beta\le\alpha$:
+Barker's rule rejects more often.
+\end{exercise}
+
+\begin{exercise}[The independence sampler]
+\label{mcmc:exr:independence}
+Let $q(x,y)=g(y)$ with $\pi\le Mg$. Show that the kernel satisfies
+$K(x,A)\ge\frac1M\pi(A)$ for all $x$ and $A$, and deduce that
+$\TV{K^n(x,\cdot)-\pi}\le(1-\frac1M)^n$.
+\hint{Doeblin: $K=\frac1M\pi+(1-\frac1M)R$ for a kernel $R$; argue as in
+\cref{markov:thm:convergence}.}
+\end{exercise}
+
+\begin{exercise}[Gibbs on a Gaussian]
+\label{mcmc:exr:gibbs-gauss}
+In \cref{mcmc:ex:gibbs}, show that after each full sweep
+$x_1'=\rho^2x_1+\eta$ with $\eta\sim\Normal(0,1-\rho^4)$ independent of
+$x_1$, and compute $\tau_{\mathrm{int}}$ for the first coordinate.
+\end{exercise}
+
+\begin{exercise}[Autoregressive sequences]
+\label{mcmc:exr:ar1}
+For a stationary sequence with $\rho_j=a^j$, $\abs a<1$, show that
+$\tau_{\mathrm{int}}=\frac{1+a}{1-a}$. What is $\tau_{\mathrm{int}}$ for
+$a<0$, and what does it mean?
+\end{exercise}
+
+\begin{exercise}[The bias of unadjusted Langevin]
+\label{mcmc:exr:ula}
+For the target $\Normal(0,1)$, $\nabla\log\pi(x)=-x$, and the
+unadjusted Langevin chain is $X_{k+1}=(1-h)X_k+\sqrt{2h}\xi_k$. For
+$0<h<2$, find its stationary law, and show that its variance is
+$\frac1{1-h/2}$, not $1$.
+\end{exercise}
+
+\begin{exercise}[Data augmentation for a mixture]
+\label{mcmc:exr:augmentation}
+Data $x_1,\dots,x_n$ come from the mixture $\frac12\Normal(\mu_1,1)+
+\frac12\Normal(\mu_2,1)$, with independent priors $\mu_k\sim
+\Normal(0,s^2)$. Introduce the labels $z_i\in\{1,2\}$. Give the full
+conditional laws of each $z_i$ given $(\mu,x)$ and of $(\mu_1,\mu_2)$
+given $(z,x)$, and describe the Gibbs sampler. Why does it rarely swap
+the two labels, and why is that a problem?
+\end{exercise}
