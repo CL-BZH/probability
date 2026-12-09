@@ -118,15 +118,15 @@ is ``within'': knowing $Y$ fixes the width of the chord, not its centre.
 
 % ---------------------------------------------------------------------
 \solution{vectors:exr:beta-gamma}
-$(X,Y)$ has the density $e^{-x-y}$ on $U=(0,\infty)^2$, and
-$\Prob((X,Y)\in U)=1$. The map $g(x,y)=(x+y,x/(x+y))$ is a bijection
-of $U$ onto $V=(0,\infty)\times(0,1)$, with inverse
+$(X,Y)$ has the density $e^{-x-y}$ on $D=(0,\infty)^2$, and
+$\Prob((X,Y)\in D)=1$. The map $g(x,y)=(x+y,x/(x+y))$ is a bijection
+of $D$ onto $D'=(0,\infty)\times(0,1)$, with inverse
 $g^{-1}(u,v)=(uv,u(1-v))$; both are $C^1$. The Jacobian matrix of
 $g^{-1}$ is $\bigl(\begin{smallmatrix}v&u\\1-v&-u\end{smallmatrix}\bigr)$,
 of determinant $-uv-u(1-v)=-u$. By
 Theorem~\ref*{book-vectors:thm:diffeo}, $(U,V)=g(X,Y)$ has the density
 \[
-  e^{-uv-u(1-v)}\,u=ue^{-u}\cdot\ind_{(0,1)}(v)\qquad\text{on }V .
+  e^{-uv-u(1-v)}\,u=ue^{-u}\cdot\ind_{(0,1)}(v)\qquad\text{on }D' .
 \]
 It is the product of the density $ue^{-u}$ on $(0,\infty)$ and of the
 uniform density on $(0,1)$, so by

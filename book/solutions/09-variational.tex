@@ -3,17 +3,16 @@
 \solchapter{ch:variational}{Maximum Entropy and Variational Inference}
 
 % ---------------------------------------------------------------------
-\solution{variational:exr:geometric}
-With $T(x)=x$ and the counting measure, the exponential family is
-$p_\theta(x)\propto e^{\theta x}=r^x$ with $r=e^\theta$, defined for
-$r<1$: the geometric laws $p(x)=(1-r)r^x$, of mean $r/(1-r)$. Taking
-$r=\mu/(1+\mu)$ gives mean $\mu$, and by
+\solution{variational:exr:geometric} With $T(x)=x$ and the counting measure,
+the exponential family is $p_\theta(x)\propto e^{\theta x}=r^x$ with
+$r=e^\theta$, defined for $r<1$: the geometric laws $p(x)=(1-r)r^x$, of mean
+$r/(1-r)$. Taking $r=\mu/(1+\mu)$ gives mean $\mu$, and by
 Theorem~\ref*{book-variational:thm:maxent} this geometric law has the
 largest entropy among all laws on $\N$ with mean $\mu$. With
-$\nu(\{x\})=1/x!$, $p_\theta(x)\propto e^{\theta x}/x!$ is the Poisson
-law of mean $e^\theta$, so the Poisson law of mean $\mu$ maximises the
-entropy relative to $\nu$, $-\sum_xp(x)\log(p(x)x!)$. The base measure
-is part of the modelling: it says what ``uniform'' means.
+$\nu(\{x\})=1/x!$, the law with mass function proportional to $e^{\theta
+x}/x!$ is the Poisson law of mean $e^\theta$, so the Poisson law of mean
+$\mu$ maximises the entropy relative to $\nu$, $-\sum_xp(x)\log(p(x)x!)$.
+The base measure is part of the modelling: it says what ``uniform'' means.
 
 % ---------------------------------------------------------------------
 \solution{variational:exr:gaussian-mle}

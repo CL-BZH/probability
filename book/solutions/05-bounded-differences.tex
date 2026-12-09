@@ -69,6 +69,21 @@ near the top. The bounded differences constant $c_i=1$, by contrast,
 gives $\Var(Z)\le\frac n4$, off by a factor $n^3$.
 
 % ---------------------------------------------------------------------
+\solution{differences:exr:lis}
+$L_i$ is a function of the inputs other than the $i$-th, and
+$\E^{(i)}L$ is the orthogonal projection of $L$ on the square
+integrable functions of these inputs (\measure{Theorem~15.3}), so
+$\E[(L-\E^{(i)}L)^2]\le\E[(L-L_i)^2]$. Removing a point shortens the
+longest increasing subsequences by at most one, so $L-L_i\in\{0,1\}$,
+and $L-L_i=1$ only if the $i$-th point lies on every longest increasing
+subsequence, in particular on a fixed one, which has $L$ points. Hence
+$\sum_i(L-L_i)^2=\sum_i(L-L_i)\le L$. By
+Theorem~\ref*{book-differences:thm:efron-stein},
+$\Var L\le\sum_i\E[(L-L_i)^2]\le\E L$. For $n=1000$ this bounds the
+standard deviation by $\sqrt{\E L}\approx7.6$, half the worst-case bound
+$\sqrt n/2\approx15.8$, but still far from the true value, about $2.7$.
+
+% ---------------------------------------------------------------------
 \solution{differences:exr:stability}
 (i) Let $S^i$ be $S$ with $z_i$ replaced by $z_i'$. By stability,
 $\abs{\ell(A_S,z)-\ell(A_{S^i},z)}\le\beta$ for every $z$, so

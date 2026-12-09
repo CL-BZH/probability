@@ -6,8 +6,9 @@ Writes, in book/figures/:
                        independent uniform points, over 2000 repetitions,
                        as a density;
   differences-lis.tex  the sample mean and standard deviation of L, the
-                       Efron--Stein bound sqrt(n)/2 on its standard
-                       deviation, and the half-width of the 95% interval
+                       worst-case bound sqrt(n)/2 on its standard
+                       deviation, the Efron--Stein bound sqrt(E L) with
+                       average influences, and the half-width of the 95% interval
                        given by the bounded differences inequality,
                        sqrt(n log(2/0.05) / 2).
 
@@ -54,6 +55,7 @@ open(OUT + "differences-lis.dat", "w").write("\n".join(lines) + "\n")
 write_macros("differences-lis.tex", {
     "lismean": L.mean(), "lissd": L.std(ddof=1),
     "lisesbound": math.sqrt(n) / 2,
+    "lisesavg": math.sqrt(L.mean()),
     "lismcd": math.sqrt(n * math.log(2 / 0.05) / 2)})
 print("mean %.2f sd %.3f ES bound %.2f McD half-width %.2f"
       % (L.mean(), L.std(ddof=1), math.sqrt(n) / 2,

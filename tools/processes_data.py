@@ -17,7 +17,7 @@ Writes, in book/figures/:
                          for the l that maximises the marginal likelihood;
   processes.tex          that l, the maximal log marginal likelihood, and
                          the posterior standard deviation at x = 2.5 and at
-                         x = 5 (the edge of the data).
+                         x = 5 (beyond the data, which lie in [0, 4]).
 
 Run from the repository root:  python3 tools/processes_data.py
 """

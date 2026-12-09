@@ -31,7 +31,7 @@ You will learn:
         and the matrix Bernstein inequality (statement).
 \end{itemize}
 \prerequisites{\cref{ch:gaussian,ch:subgaussian}; the operator norm and
-the spectral theorem (\linalg{Chapters~9 and~10}).}
+the spectral theorem (\linalg{Chapters~10 and~11}).}
 \end{chapterintro}
 
 \input{figures/highdim}%
@@ -179,12 +179,13 @@ least $1-1/N$, for all $i,j$,
 \end{theorem}
 
 \begin{proof}
-\emph{Step 1: one vector.} Let $v\ne0$ and $u=v/\norm v$. The rows
-$g_l$ of $G$ are independent $\Normal(0,I_n)$, so the $g_l\tp u$ are
+\emph{Step 1: one vector.} Let $v\ne0$ and $w=v/\norm v$. The rows
+$g_l$ of $G$ are independent $\Normal(0,I_n)$, so the $g_l\tp w$ are
 independent standard normal (\cref{gaussian:prop:stability}), and
-$\norm{Av}^2/\norm v^2=\frac1k\sum_{l\le k}(g_l\tp u)^2$ has the law of
+$\norm{Av}^2/\norm v^2=\frac1k\sum_{l\le k}(g_l\tp w)^2$ has the law of
 $\norm W^2/k$ with $W\sim\Normal(0,I_k)$. By Step~1 of the proof of
-\cref{highdim:thm:norm}, in dimension $k$ and with $u=\eps<1$,
+\cref{highdim:thm:norm}, in dimension $k$ and with $\eps<1$ in place of
+$u$,
 \[
   \Prob\Bigl(\Bigl|\frac{\norm{Av}^2}{\norm v^2}-1\Bigr|\ge\eps\Bigr)
   \le2e^{-k\eps^2/8}\le2N^{-3}.
@@ -197,8 +198,9 @@ $\frac{N^2}2\cdot2N^{-3}=\frac1N$.
 \end{proof}
 
 The target dimension depends on the number of points and the accuracy,
-not on $n$: $10^4$ points of $\R^{10^6}$ fit in a few thousand
-dimensions with distances preserved to $10\%$. The constant $24$ is not
+not on $n$: $10^4$ points of $\R^{10^6}$ fit in about $6000$
+dimensions with distances preserved to $10\%$ (squared distances to
+$19\%$). The constant $24$ is not
 optimal, and the map need not be Gaussian: independent signs $\pm1$, or
 sparse matrices, work too, which makes the projection fast.
 
@@ -455,7 +457,8 @@ Bernstein, Section~5.4). \textbf{Blum--Hopcroft--Kannan.} Chapter~2
 (the geometry of high dimension, the Gaussian annulus theorem, random
 projections). \textbf{Boucheron--Lugosi--Massart.} Chapter~5
 (Gaussian concentration). \textbf{Murphy.} \emph{Advanced Topics},
-Section~6.6 on random projections and sketching.
+Section~18.2.6 (random features for kernels) and Section~6.9.6
+(sketching and coresets).
 \end{sources}
 
 \begin{chaptersummary}

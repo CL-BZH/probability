@@ -371,10 +371,11 @@ invertible, and
   S=\Lambda_{YY}^{-1},\qquad
   \hat y(x)=m_Y-\Lambda_{YY}^{-1}\Lambda_{YX}(x-m_X).
 \]
-In particular, for $i\ne j$, the conditional covariance of $(X_i,X_j)$
-given the other coordinates of a vector $X\sim\Normal(m,\Sigma)$ is
-diagonal if and only if $\Lambda_{ij}=0$; then $X_i$ and $X_j$ are
-independent under the conditional law, which is Gaussian.
+In particular, for $i\ne j$, the conditional covariance of $(V_i,V_j)$
+given the other coordinates of a vector $V\sim\Normal(m,\Sigma)$ in
+$\R^n$, $n\ge3$, with $\Lambda=\Sigma^{-1}$, is diagonal if and only if
+$\Lambda_{ij}=0$; then $V_i$ and $V_j$ are independent under the
+conditional law, which is Gaussian.
 \end{proposition}
 
 \begin{proof}
@@ -398,7 +399,7 @@ and
 \]
 So $\Lambda_{YY}=S^{-1}$ and $\Lambda_{YX}=-S^{-1}B$, that is
 $B=-\Lambda_{YY}^{-1}\Lambda_{YX}$, which gives $\hat y$. For the last
-statement take $Y=(X_i,X_j)$ and $X$ the other coordinates: the
+statement take $Y=(V_i,V_j)$ and $X$ the other coordinates of $V$: the
 conditional covariance $\Lambda_{YY}^{-1}$ is the inverse of
 $\bigl(\begin{smallmatrix}\Lambda_{ii}&\Lambda_{ij}\\\Lambda_{ij}&
 \Lambda_{jj}\end{smallmatrix}\bigr)$, diagonal if and only if
@@ -410,8 +411,8 @@ independent coordinates (\cref{gaussian:thm:independence}).
 Zeros of $\Sigma$ say that coordinates are independent; zeros of
 $\Lambda$ say that they are independent \emph{given all the others}.
 The two patterns are very different: for the autoregressive sequence
-of \cref{gaussian:exr:ar}, $\Sigma$ has no zero at all and $\Lambda$ is
-tridiagonal.
+of \cref{gaussian:exr:ar} with $a\ne0$, $\Sigma$ has no zero at all and
+$\Lambda$ is tridiagonal.
 
 \begin{mlthread}[Gaussian graphical models and linear Gaussian models]
 A Gaussian graphical model draws an edge between $i$ and $j$ when
@@ -557,7 +558,7 @@ So $Q/(N-1)$ is an unbiased estimator of $\sigma^2$
 (\cref{vectors:exr:quadratic}), and for Gaussian data it carries no
 information about $\bar X$. The independence fails for every other law
 with finite variance; this is a classical characterisation of the
-normal law, which we do not prove.
+normal law (due to Geary and to Lukacs), which we do not prove.
 
 \begin{corollary}[Mahalanobis distance]
 \label{gaussian:cor:mahalanobis}
@@ -663,8 +664,9 @@ $N=1,4,64$, against $0.159$ for the limit. Data from
 \end{figure}
 
 \begin{sources}
-\textbf{Le Gall.} Chapter~1, Sections~1.1--1.2 (Gaussian variables and
-vectors, independence, conditioning in Gaussian spaces).
+\textbf{Le Gall.} Chapter~1, Sections~1.1--1.3 (Gaussian variables and
+vectors; Gaussian spaces, independence and conditioning, Theorem~1.9 and
+Corollary~1.10).
 \textbf{Garet--Kurtzmann.} Chapter~12 (Gaussian vectors, densities,
 independence, the multivariate central limit theorem, chi-square
 limits). \textbf{Ouvrard.} Volume~2, Chapter~13 (existence, marginals,

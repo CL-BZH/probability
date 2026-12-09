@@ -44,7 +44,8 @@ sections.
   edition, CRC Press, 2019.
 - R. Durrett, *Probability: Theory and Examples*, 5th edition, Cambridge
   University Press.
-- O. Kallenberg, *Foundations of Modern Probability*, Springer.
+- O. Kallenberg, *Foundations of Modern Probability*, 3rd edition,
+  Springer.
 - J. S. Rosenthal, *A First Look at Rigorous Probability Theory*, World
   Scientific; *A First Look at Stochastic Processes*, World Scientific.
 - R. Bhattacharya, E. C. Waymire, *A Basic Course in Probability

@@ -334,15 +334,15 @@ variable. Its moments then grow like $\E\abs X^p\le(C\sqrt p\,K)^p$
 \end{keyidea}
 
 \begin{pitfall}[Bounded is not the same as well-concentrated]
-Hoeffding's lemma uses only the range $[a,b]$, and gives the variance
-proxy $(b-a)^2/4$ even when the variance is much smaller. A Bernoulli
-variable with $p=0.01$ has variance $0.0099$ and variance proxy $\frac14$
-in Hoeffding's lemma: for sums of rare events Hoeffding's inequality is
-off by orders of magnitude (\cref{subgaussian:fig:tails}). Even the
-best variance proxy of a Bernoulli($p$) variable is of order
-$1/\log(1/p)$ for small $p$ (a result of Kearns and Saul, which we do not
-prove), much larger than $p$: sub-Gaussian bounds cannot see a small
-variance. Bernstein's inequality, below, can.
+Hoeffding's lemma uses only the range $[a,b]$, and gives the variance proxy
+$(b-a)^2/4$ even when the variance is much smaller. A Bernoulli variable
+with $p=0.01$ has variance $0.0099$ and variance proxy $\frac14$ in
+Hoeffding's lemma: for sums of rare events Hoeffding's inequality is off by
+orders of magnitude (\cref{subgaussian:fig:tails}). Even the best variance
+proxy of a Bernoulli($p$) variable is of order $1/\log(1/p)$ for small $p$
+(the Kearns--Saul inequality; its optimality is due to Buldygin and
+Moskvichova; we do not prove them), much larger than $p$: sub-Gaussian
+bounds cannot see a small variance. Bernstein's inequality, below, can.
 \end{pitfall}
 
 % =====================================================================
@@ -428,7 +428,9 @@ $k!\ge2\cdot3^{k-2}$. For $0\le\lambda<3/M$, expanding the exponential
 and $1+u\le e^u$. By independence,
 $\log\E[e^{\lambda S}]\le\frac{\lambda^2v}{2(1-\lambda M/3)}$.
 
-\emph{Step 2: Chernoff.} Take $\lambda=t/(v+Mt/3)$, which is $<3/M$.
+\emph{Step 2: Chernoff.} If $v=0$, then $S=0$ almost surely and there
+is nothing to prove; assume $v>0$. Take $\lambda=t/(v+Mt/3)$, which is
+$<3/M$.
 Then $1-\lambda M/3=v/(v+Mt/3)$, so
 $\frac{\lambda^2v}{2(1-\lambda M/3)}=\frac{\lambda^2(v+Mt/3)}2=
 \frac{t^2}{2(v+Mt/3)}$, while $\lambda t=\frac{t^2}{v+Mt/3}$. The
@@ -465,7 +467,7 @@ scale. At $t=10$ the exact tail is
 $\pgfmathprintnumber[sci,precision=1]{\tailexact}$, Bernstein's bound
 $\pgfmathprintnumber[sci,precision=1]{\tailbern}$ and Hoeffding's
 $\pgfmathprintnumber[precision=3]{\tailhoeff}$: using the variance gains
-two orders of magnitude here, and more further out. Data from
+almost two orders of magnitude here, and more further out. Data from
 \texttt{tools/subgaussian\_data.py}.}
 \label{subgaussian:fig:tails}
 \end{figure}
@@ -515,7 +517,8 @@ $u^2\ge2\sigma^2\log N+t^2$.
 
 For independent standard Gaussians the bound is sharp to first order:
 $\E\max_iZ_i/\sqrt{2\log N}\to1$ (\cref{subgaussian:exr:max-lower} gives
-the lower bound in probability). The convergence is slow
+a lower bound of the same order, and its solution the sharp
+constant). The convergence is slow
 (\cref{subgaussian:fig:max}).
 
 \begin{figure}[ht]
@@ -561,8 +564,9 @@ sub-exponential variables, the $\psi_2$ and $\psi_1$ norms, Bernstein).
 method, sub-Gaussian and sub-gamma variables, Hoeffding, Bennett,
 Bernstein, maxima). \textbf{Mitzenmacher--Upfal.} Chapter~4 (Chernoff
 bounds for sums of Bernoulli variables). \textbf{Rubinstein--Kroese}
-and \textbf{Shalev-Shwartz--Ben-David} (Appendix~B) use these bounds
-for sample sizes.
+(Appendix~A.8.2, the Chernoff bound for randomised algorithms) and
+\textbf{Shalev-Shwartz--Ben-David} (Appendix~B) use these bounds for
+sample sizes.
 \end{sources}
 
 \begin{chaptersummary}

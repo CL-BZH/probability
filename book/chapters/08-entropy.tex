@@ -103,15 +103,13 @@ $\KL PQ\ge0$, with equality if and only if $P=Q$.
 \end{theorem}
 
 \begin{proof}
-Assume $L=\frac{\dd P}{\dd Q}$ exists (otherwise $\KL PQ=\infty$). The
-function $\phi(t)=t\log t$ is strictly convex on $[0,\infty)$, and
-$\KL PQ=\int L\log L\dd Q=\E_Q[\phi(L)]$ (\measure{Proposition~11.1};
-the negative part of $\phi(L)$ is bounded by $e^{-1}$, so the
-expectation exists). By Jensen's inequality
-(\measure{Theorem~14.7}),
-$\E_Q[\phi(L)]\ge\phi(\E_QL)=\phi(1)=0$. Equality in Jensen's inequality
-for a strictly convex function forces $L$ to be $Q$-almost surely
-constant, equal to $\E_QL=1$, that is $P=Q$.
+Assume $L=\frac{\dd P}{\dd Q}$ exists (otherwise $\KL PQ=\infty$). Then
+$\KL PQ=\int L\log L\dd Q$ (\measure{Proposition~11.1}; the negative
+part of $L\log L$ is bounded by $e^{-1}$, so the integral exists). For
+$t\ge0$, $t\log t\ge t-1$, with equality only at $t=1$, since
+$t\log t-t+1$ is strictly convex with minimum $0$ at $t=1$. Hence
+$\KL PQ\ge\E_Q[L-1]=0$, and equality forces $L\log L-L+1=0$
+$Q$-almost surely, that is $L=1$ $Q$-almost surely: $P=Q$.
 \end{proof}
 
 \begin{corollary}[Consequences for entropy]
@@ -217,9 +215,9 @@ $\sum_ia_i\log\frac{a_i}{b_i}\ge a\log\frac ab$.
 \end{lemma}
 
 \begin{proof}
-If $b=0$ or some $b_i=0<a_i$ the left side is $\infty$; if $a=0$ both
-sides are $0$. Otherwise drop the indices with $a_i=0$ (which decrease
-$b$, hence increase the right side, so it suffices to prove the
+If $a=0$ both sides are $0$. If some $b_i=0<a_i$ (in particular if $b=0<a$)
+the left side is $\infty$. Otherwise drop the indices with $a_i=0$ (which
+decrease $b$, hence increase the right side, so it suffices to prove the
 inequality for the remaining ones) and apply Jensen to the convex
 $\phi(t)=t\log t$ with weights $b_i/b$ at the points $a_i/b_i$:
 $\sum_i\frac{b_i}b\phi\bigl(\frac{a_i}{b_i}\bigr)\ge\phi\bigl(\frac ab
@@ -239,7 +237,10 @@ $I(X;Z)\le I(X;Y)$.
 \begin{proof}
 For each $y$, apply the log-sum inequality to $a_x=p(x)K(y\cond x)$ and
 $b_x=q(x)K(y\cond x)$ (a countable version, obtained from the finite one
-by monotone limits):
+by letting the number of terms tend to infinity: since
+$a\log(a/b)\ge a-b$, the negative parts of the terms are summable, so
+the partial sums converge in $(-\infty,\infty]$; the same remark allows
+exchanging the sums over $x$ and $y$ below):
 $\sum_xp(x)K(y\cond x)\log\frac{p(x)}{q(x)}\ge pK(y)\log\frac{pK(y)}
 {qK(y)}$. Summing over $y$ and using $\sum_yK(y\cond x)=1$ gives the
 inequality. For the Markov chain, the joint law of $(X,Z)$ is obtained
@@ -280,7 +281,8 @@ $d(a,b)=a\log\frac ab+(1-a)\log\frac{1-a}{1-b}$ is the divergence between
 Bernoulli laws.
 
 \emph{Step 2: two points.} Fix $a$ and let $g(b)=d(a,b)-2(a-b)^2$ for
-$b\in(0,1]$, $b\le a$. Then $g(a)=0$ and
+$b\in(0,1)$, $b\le a$ ($b=1$ would force $a=1$, impossible for
+$A=\{p>q\}$). Then $g(a)=0$ and
 \[
   g'(b)=-\frac ab+\frac{1-a}{1-b}+4(a-b)=(a-b)\Bigl(4-\frac1{b(1-b)}
   \Bigr)\le0,
@@ -289,7 +291,9 @@ since $b(1-b)\le\frac14$. So $g$ is non-increasing and $g(b)\ge g(a)=0$
 for $b\le a$: $d(a,b)\ge2(a-b)^2$. (If $b=0<a$, $d=\infty$.)
 \end{proof}
 
-The bound is useful when the divergence is small; when it is large,
+The inequality holds for arbitrary probability measures, with the same
+proof, given data processing for the map $\ind_A$. The bound is useful
+when the divergence is small; when it is large,
 $\TV{p-q}\le1$ is better. Divergences between products add up
 (\cref{entropy:exr:products}), while total variations do not, which is
 why Pinsker is the usual way to bound the total variation between laws
@@ -342,7 +346,8 @@ with the same basic properties.
 
 \begin{definition}[$f$-divergence]
 \label{entropy:def:f}
-Let $f\colon[0,\infty)\to\R$ be convex with $f(1)=0$. For $P$ with a
+Let $f\colon(0,\infty)\to\R$ be convex with $f(1)=0$, extended by
+$f(0)=\lim_{t\to0}f(t)\in(-\infty,\infty]$. For $P$ with a
 density $L$ with respect to $Q$, the \emph{$f$-divergence} is
 $D_f(P\,\Vert\,Q)=\E_Q[f(L)]$.
 \end{definition}
@@ -446,7 +451,7 @@ processing, Fano's inequality), Chapter~8 (differential entropy, the
 Gaussian as maximum entropy law), Section~11.6 (Pinsker's inequality).
 \textbf{Boucheron--Lugosi--Massart.} Chapter~4 (variational formulas,
 Pinsker). \textbf{Murphy.} \emph{Advanced Topics}, Chapter~5
-(information theory for machine learning, $f$-divergences).
+(information theory), Section~2.7 ($f$-divergences).
 \textbf{Mohri et al.} Appendix~E (entropy and divergences).
 \end{sources}
 

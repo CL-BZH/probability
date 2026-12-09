@@ -78,7 +78,7 @@ own.
 | 2 | Gaussian Vectors | `gaussian` | drafted (11 exercises, 3 figures) |
 | 3 | Gaussian Processes | `processes` | drafted (10 exercises, 3 figures) |
 | 4 | Sub-Gaussian and Sub-Exponential Variables | `subgaussian` | drafted (11 exercises, 2 figures) |
-| 5 | Martingale and Efron–Stein Methods | `differences` | drafted (7 exercises, 1 figure) |
+| 5 | Martingale and Efron–Stein Methods | `differences` | drafted (8 exercises, 1 figure) |
 | 6 | Concentration in High Dimension | `highdim` | drafted (7 exercises, 3 figures) |
 | 7 | Uniform Bounds and Generalisation | `generalisation` | drafted (7 exercises, 2 figures) |
 | 8 | Entropy and Divergence | `entropy` | drafted (8 exercises, 1 figure) |

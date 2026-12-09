@@ -204,7 +204,8 @@ On $T=\R$ (or $\R^d$ with $\abs{s-t}$ replaced by $\norm{s-t}$), with a
         stationary Ornstein--Uhlenbeck process (\cref{ch:ito});
   \item the \emph{periodic} kernel
         $\sigma_f^2\exp\bigl(-\frac2{\ell^2}\sin^2\frac{\pi(s-t)}p\bigr)$,
-        whose paths have period $p$ (\cref{processes:exr:periodic});
+        for which $X_{t+p}=X_t$ almost surely for every $t$
+        (\cref{processes:exr:periodic});
   \item the \emph{linear} kernel $s\tp t$, and more generally
         $\phi(s)\tp\Sigma_p\phi(t)$ for a feature map $\phi$ (see
         \cref{processes:prop:weight-space});
@@ -220,7 +221,8 @@ sum of kernels is the covariance of a sum of independent processes
 \end{example}
 
 The first three are \emph{stationary}: $k(s,t)$ depends only on $s-t$,
-so the law of the process is invariant under translations of $T$. By
+so the law of the centred Gaussian process is invariant under
+translations of $T$. By
 Bochner's theorem (\funcan{Theorem~9.14}), a continuous stationary
 kernel is the Fourier transform of a finite measure, its \emph{spectral
 measure}; how fast that measure decays at high frequencies decides how
@@ -230,7 +232,7 @@ rough the paths are.
 \centering
 \begin{tikzpicture}
 \begin{groupplot}[group style={group size=3 by 1, horizontal sep=0.9cm},
-    width=5.3cm, height=4.6cm, xmin=0, xmax=5, ymin=-3, ymax=3,
+    width=5.3cm, height=4.6cm, xmin=0, xmax=5, ymin=-3.6, ymax=3.6,
     tick label style={font=\scriptsize}, xtick={0,1,2,3,4,5},
     ytick={-2,0,2}]
 \def\samples{figures/processes-samples.dat}
@@ -386,18 +388,19 @@ of $y$, and $k(t)\tp K_\sigma^{-1}k(t)\ge0$.
     table[x=x, y=y] {figures/processes-train.dat};
 \end{axis}
 \end{tikzpicture}
-\caption{Gaussian process regression of eight noisy observations (red)
-of $f(t)=\sin2t+0.3t$ (dashed), with the squared exponential kernel
+\caption{Gaussian process regression of eight noisy observations (red) of
+$f(t)=\sin2t+0.3t$ (dashed), with the squared exponential kernel
 ($\sigma_f=1$) and noise standard deviation
 $\sigma=\pgfmathprintnumber[precision=1]{\gpnoise}$. The length scale
-$\ell=\pgfmathprintnumber[precision=2]{\gpbestell}$ maximises the
-marginal likelihood (\cref{processes:fig:ml}). Blue: the posterior mean
-and the band of two posterior standard deviations; orange and green:
-two posterior sample paths. The posterior standard deviation is
+$\ell=\pgfmathprintnumber[precision=2]{\gpbestell}$ maximises the marginal
+likelihood (\cref{processes:fig:ml}). Blue: the posterior mean and the band
+of two posterior standard deviations; orange and green: two posterior sample
+paths. The posterior standard deviation is
 $\pgfmathprintnumber[precision=2]{\gpsdmid}$ at $t=2.5$, between data
-points, and $\pgfmathprintnumber[precision=2]{\gpsdend}$ at $t=5$, far
-from the data, where the posterior returns to the prior
-$\mathrm{GP}(0,k)$. Data from \texttt{tools/processes\_data.py}.}
+points, and $\pgfmathprintnumber[precision=2]{\gpsdend}$ at $t=5$, beyond
+the last input, where the posterior is on its way back to the prior
+$\mathrm{GP}(0,k)$ (standard deviation $1$). Data from
+\texttt{tools/processes\_data.py}.}
 \label{processes:fig:regression}
 \end{figure}
 
@@ -422,8 +425,8 @@ function next (the hyperparameters of a network, say), by maximising an
 \emph{acquisition function} such as $\hat m(t)+\beta\sqrt{\hat k(t,t)}$,
 which trades exploitation (a large mean) against exploration (a large
 uncertainty). A warning on terms: the paths of $\mathrm{GP}(0,k)$ are
-almost surely \emph{not} in $H_k$ when $H_k$ is infinite-dimensional,
-although the posterior mean is.
+almost surely \emph{not} in $H_k$ when $H_k$ is infinite-dimensional
+(a result of Driscoll), although the posterior mean is.
 \end{mlthread}
 
 \begin{example}[Bayesian linear regression]
@@ -469,28 +472,29 @@ $u_i$ and eigenvalues $\lambda_i\ge\sigma^2$. Then
   \log p(y\cond\theta)=-\frac12\sum_{i=1}^n\Bigl(\frac{(u_i\tp y)^2}
   {\lambda_i}+\log\lambda_i\Bigr)-\frac n2\log(2\pi),
 \]
-and, as a function of $\lambda_i$ alone, the $i$-th term is largest
-when $\lambda_i=(u_i\tp y)^2$.
+and, as a function of $\lambda_i\in(0,\infty)$ alone, the $i$-th term
+is largest at $\lambda_i=(u_i\tp y)^2$ when this number is positive (and
+is decreasing in $\lambda_i$ when it is $0$).
 \end{proposition}
 
 \begin{proof}
 $K_\sigma^{-1}=\sum_i\lambda_i^{-1}u_iu_i\tp$ and $\log\det K_\sigma=
 \sum_i\log\lambda_i$ (\linalg{Theorem~10.8}). The function
-$\lambda\mapsto-c/\lambda-\log\lambda$ on $(0,\infty)$, $c>0$, has
+$\lambda\mapsto-c/\lambda-\log\lambda$ on $(0,\infty)$ is decreasing for
+$c=0$; for $c>0$ it has
 derivative $c/\lambda^2-1/\lambda$, positive for $\lambda<c$ and
 negative for $\lambda>c$: it is largest at $\lambda=c$.
 \end{proof}
 
 \begin{intuition}
-Each direction $u_i$ of the data space has a prior variance $\lambda_i$.
-A flexible model (a short length scale) spreads its variance over many
-directions: it can fit any data, so it fits these data well, but the
-determinant penalises it for the many data sets it could also have
-fitted. A rigid model (a long length scale) puts all its variance in a
-few smooth directions; if the data do not lie there, the fit term
-collapses. The marginal likelihood is largest in between: this is the
-automatic \emph{Occam's razor} of Bayesian model selection
-(\cref{processes:fig:ml}).
+Each direction $u_i$ of the data space has a prior variance $\lambda_i$. A
+flexible model (a short length scale) spreads its variance over many
+directions: it can fit any data, so its fit term never collapses, but the
+determinant penalises it for the many data sets it could also have fitted. A
+rigid model (a long length scale) puts all its variance in a few smooth
+directions; if the data do not lie there, the fit term collapses. The
+marginal likelihood is largest in between: this is the automatic
+\emph{Occam's razor} of Bayesian model selection (\cref{processes:fig:ml}).
 \end{intuition}
 
 \begin{figure}[ht]
@@ -516,8 +520,11 @@ automatic \emph{Occam's razor} of Bayesian model selection
 \caption{The log marginal likelihood of the data of
 \cref{processes:fig:regression}, as a function of the length scale of
 the squared exponential kernel ($\sigma_f=1$, $\sigma=0.2$ fixed), with
-its data-fit and complexity terms. Short length scales fit the data but
-pay in complexity; long ones are simple but cannot follow the data.
+its data-fit and complexity terms. The complexity term increases with
+the length scale. The data-fit term is best near $\ell=0.5$, stays
+moderate for shorter length scales ($\sigma_f=1$ is fixed, so
+$K_\sigma$ tends to $(1+\sigma^2)I$), and collapses for $\ell>1$, where
+the model cannot follow the data.
 The maximum, $\pgfmathprintnumber[precision=2]{\gpbestml}$, is at
 $\ell=\pgfmathprintnumber[precision=2]{\gpbestell}$ (red line). Data
 from \texttt{tools/processes\_data.py}.}
@@ -538,8 +545,8 @@ function-space views), Chapter~4 (covariance functions), Chapter~5
 Section~1.3 (Gaussian processes and Gaussian spaces).
 \textbf{Särkkä--Solin.} Chapter~12, for the link between Gaussian
 processes and stochastic differential equations.
-\textbf{Kallenberg.} Chapter~8 (processes and Kolmogorov's extension
-theorem in general index sets). \textbf{Murphy.} \emph{Advanced
+\textbf{Kallenberg} (3rd edition). Theorem~8.23 (Kolmogorov's extension
+theorem for an arbitrary index set). \textbf{Murphy.} \emph{Advanced
 Topics}, Chapter~18 (Gaussian processes in machine learning).
 \end{sources}
 

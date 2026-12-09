@@ -8,10 +8,11 @@ outside this event $Y_t=0$ for every $t\in F$. So $Y_F=0=X_F$ almost
 surely, and the finite-dimensional laws agree (all are $\delta_0$). Every
 path $t\mapsto X_t(\omega)=0$ is continuous, while the path of $Y$ is the
 indicator of the point $U(\omega)\in[0,1]$, which jumps at $U(\omega)$.
-The set of continuous paths has probability $1$ under the law of $X$ and
-is not even an event for the product $\sigma$-algebra
-(Lemma~\ref*{book-processes:lem:countable}): the two laws on
-$(\R^{[0,1]},\Borel^{[0,1]})$ are equal.
+Every path of $X$ is continuous and no path of $Y$ is, yet the two laws
+on $(\R^{[0,1]},\Borel^{[0,1]})$ are equal: the set of continuous paths
+is not an event of the product $\sigma$-algebra
+(Lemma~\ref*{book-processes:lem:countable}), so the law cannot see
+it.
 
 % ---------------------------------------------------------------------
 \solution{processes:exr:sum}
@@ -139,7 +140,8 @@ $\Var(d)=\hat k(x',x')+\sigma^2$. As $(Y,Y')$ and $(Y,d)$ generate the
 same $\sigma$-algebra,
 \[
   \E[f(t)\mid Y,Y']=\E[f(t)\mid Y]+\E[e\mid Y,d]
-  =\E[f(t)\mid Y]+\frac{\hat k(t,x')}{\hat k(x',x')+\sigma^2}\,d ,
+  =\E[f(t)\mid Y]+\beta d,\qquad\beta=\frac{\hat k(t,x')}
+  {\hat k(x',x')+\sigma^2},
 \]
 using the independence of $(e,d)$ and $Y$ and the Gaussian conditioning
 of $e$ on $d$. The new error is $e-\beta d$, of variance

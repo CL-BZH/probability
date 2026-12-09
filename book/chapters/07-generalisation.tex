@@ -40,8 +40,8 @@ You will learn:
 % =====================================================================
 
 Data are pairs $z=(x,y)$, an input and a label, drawn from an unknown
-probability law $P$ on $\mathcal Z=\R^d\times\R$. A \emph{predictor} is
-a function $h\colon\R^d\to\R$, and a \emph{loss} $\ell(h,z)$ measures
+probability law $P$ on $\mathcal Z=\R^p\times\R$. A \emph{predictor} is
+a function $h\colon\R^p\to\R$, and a \emph{loss} $\ell(h,z)$ measures
 how badly $h$ does on $z$: the $0$--$1$ loss
 $\ind_{\{h(x)\ne y\}}$ for classification, the squared loss
 $(h(x)-y)^2$ for regression. The \emph{risk} of $h$ is
@@ -231,14 +231,14 @@ vector machines (\cref{generalisation:exr:margin}).
 \label{generalisation:sec:vc}
 % =====================================================================
 
-For binary classifiers, $h\colon\R^d\to\{0,1\}$, the Rademacher
+For binary classifiers, $h\colon\R^p\to\{0,1\}$, the Rademacher
 complexity depends only on how many different labellings the class can
 produce on the sample. Counting them leads to a purely combinatorial
 measure of size.
 
 \begin{definition}[Shattering, growth function, VC dimension]
 \label{generalisation:def:vc}
-Let $\mathcal H$ be a class of functions $\R^d\to\{0,1\}$. For points
+Let $\mathcal H$ be a class of functions $\R^p\to\{0,1\}$. For points
 $x_1,\dots,x_n$, the set of \emph{patterns}
 $\mathcal H(x_1,\dots,x_n)=\{(h(x_1),\dots,h(x_n)):h\in\mathcal H\}
 \subset\{0,1\}^n$ has at most $2^n$ elements; if it has all of them,
@@ -268,7 +268,7 @@ measuring complexity.
 \begin{tikzpicture}[scale=0.9]
   \begin{scope}
     \foreach \p in {(0,0),(2,0),(1,1.6)} \fill[bookaccent] \p circle (2.5pt);
-    \draw[bookpitfall, thick] (-0.4,1.2) -- (2.4,-0.4);
+    \draw[bookpitfall, thick] (1.0,-0.4) -- (2.6,1.0);
     \node[font=\scriptsize] at (1,-0.7) {one of the $8$ labellings};
     \fill[bookexample] (2,0) circle (2.5pt);
   \end{scope}
@@ -308,7 +308,7 @@ fraction of the $2^n$ labellings.
 \label{generalisation:lem:sauer}
 If $\mathcal H$ has VC dimension $d<\infty$, then for every $n$,
 \[
-  \Pi_{\mathcal H}(n)\le\sum_{i=0}^d\binom ni,\qquad\text{and for }n\ge d,
+  \Pi_{\mathcal H}(n)\le\sum_{i=0}^d\binom ni,\qquad\text{and for }n\ge d\ge1,
   \quad\Pi_{\mathcal H}(n)\le\Bigl(\frac{en}d\Bigr)^d .
 \]
 \end{lemma}
@@ -389,8 +389,10 @@ for the converse, which we do not prove).
 \end{tikzpicture}
 \caption{The uniform deviation over all intervals $I\subset[0,1]$, for
 $n$ independent uniform points, estimated from $400$ repetitions,
-against the bound of \cref{generalisation:thm:vc} for the class of
-intervals ($d=2$). Both decay at the rate $1/\sqrt n$ up to the
+against the bound $2\sqrt{2d\log(en/d)/n}$ that symmetrisation,
+Massart's lemma and Sauer--Shelah give for each one-sided deviation for
+the class of intervals ($d=2$; the two-sided one is at most twice
+that). Both decay at the rate $1/\sqrt n$ up to the
 logarithm, but at $n=10^4$ the bound is
 $\pgfmathprintnumber[precision=1]{\genratio}$ times too large: the
 constants of symmetrisation and union bounds add up. Data from

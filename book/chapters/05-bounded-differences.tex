@@ -247,8 +247,9 @@ a countable class $\mathcal H$ of predictors with losses in $[0,1]$, the
 worst gap
 $\Phi=\sup_{h\in\mathcal H}\bigl(R(h)-\hat R_n(h)\bigr)$ between true
 risk and empirical risk on $n$ independent samples changes by at most
-$1/n$ when one sample changes, so it is within $\sqrt{\log(1/\delta)/
-(2n)}$ of its expectation with probability $1-\delta$. All the work of
+$1/n$ when one sample changes, so it exceeds its expectation by at
+most $\sqrt{\log(1/\delta)/(2n)}$ with probability at least
+$1-\delta$. All the work of
 \cref{ch:generalisation} goes into bounding $\E\Phi$. Second, a training
 algorithm is \emph{uniformly stable} with constant $\beta$ if replacing
 one training sample changes the loss of its output at any point by at
@@ -331,30 +332,36 @@ fluctuations, while the actual variance may be much smaller.
 \centering
 \begin{tikzpicture}
 \begin{axis}[width=10.5cm, height=5.4cm, xmin=10, xmax=106,
-    ymin=0, ymax=0.24, xlabel={$L$}, ylabel={density},
+    ymin=0, ymax=0.32, xlabel={$L$}, ylabel={density},
     tick label style={font=\scriptsize}, label style={font=\small}]
   \addplot[const plot, fill=bookaccent!30, draw=bookaccent]
     table[x=left, y=density] {figures/differences-lis.dat} \closedcycle;
-  \draw[bookpitfall, thick, <->] (axis cs:\lismean-\lismcd,0.21) --
-    (axis cs:\lismean+\lismcd,0.21) node[pos=0.5, above,
+  \draw[bookpitfall, thick, <->] (axis cs:\lismean-\lismcd,0.27) --
+    (axis cs:\lismean+\lismcd,0.27) node[pos=0.5, above,
     font=\scriptsize] {$95\%$ bounded differences interval};
-  \draw[bookdef, thick, <->] (axis cs:\lismean-\lisesbound,0.175) --
-    (axis cs:\lismean+\lisesbound,0.175) node[pos=0.5, above,
-    font=\scriptsize] {$\pm$ Efron--Stein bound on the sd};
+  \draw[bookdef, thick, <->] (axis cs:\lismean-\lisesbound,0.225) --
+    (axis cs:\lismean+\lisesbound,0.225) node[pos=0.5, above,
+    font=\scriptsize] {$\pm$ worst-case variance bound on the sd};
+  \draw[bookexample, thick, <->] (axis cs:\lismean-\lisesavg,0.18) --
+    (axis cs:\lismean+\lisesavg,0.18) node[pos=0.5, above,
+    font=\scriptsize] {$\pm$ Efron--Stein, average influence};
 \end{axis}
 \end{tikzpicture}
 \caption{The length $L$ of the longest increasing subsequence of
 $n=1000$ independent uniform points of $[0,1]$, over $2000$
-repetitions: mean $\pgfmathprintnumber[precision=1]{\lismean}$ (close to
-$2\sqrt n\approx63$), standard deviation
+repetitions: mean $\pgfmathprintnumber[precision=1]{\lismean}$ (below
+the first-order value $2\sqrt n\approx63.2$ by a correction of order
+$n^{1/6}$), standard deviation
 $\pgfmathprintnumber[precision=2]{\lissd}$. Changing one point changes
 $L$ by at most $1$, so the bounded differences inequality gives a $95\%$
 interval of half-width $\pgfmathprintnumber[precision=1]{\lismcd}$
-(red), and Efron--Stein bounds the standard deviation by
-$\sqrt n/2\approx\pgfmathprintnumber[precision=1]{\lisesbound}$
-(green). The true fluctuations are of order $n^{1/6}$, a theorem of Baik,
-Deift and Johansson: both methods only see that each point matters
-little, not that most points do not matter at all. Data from
+(red), and \cref{differences:cor:variance} bounds the standard
+deviation by $\sqrt n/2\approx\pgfmathprintnumber[precision=1]{\lisesbound}$
+(green). Efron--Stein with the average influences does better
+(\cref{differences:exr:lis}): $\Var L\le\E L$, so the standard deviation
+is at most $\pgfmathprintnumber[precision=1]{\lisesavg}$ (orange). The
+true fluctuations are of order $n^{1/6}$, a theorem of Baik, Deift and
+Johansson. Data from
 \texttt{tools/differences\_data.py}.}
 \label{differences:fig:lis}
 \end{figure}
@@ -362,11 +369,12 @@ little, not that most points do not matter at all. Data from
 \begin{pitfall}[Worst-case influence can be misleading]
 In \cref{differences:fig:lis}, any single point \emph{can} change $L$ by
 $1$, but a point outside the current longest subsequences changes
-nothing, and most points are of that kind. The two inequalities of this
-chapter are sharp for sums, where every input matters equally; for
-functions where only a few inputs matter at a time, the sharper tools
-are the entropy method and Talagrand's inequality
-(Boucheron--Lugosi--Massart, Chapters~6 and~7), which we do not cover.
+nothing, and most points are of that kind. The bounded differences
+inequality only sees the worst-case influence. Efron--Stein sees the
+average influence ($\Var L\le\E L$, of order $n^{1/2}$), still far from
+the true $n^{1/3}$. Sharp tail bounds for such functions need the
+entropy method and Talagrand's inequality (Boucheron--Lugosi--Massart,
+Chapters~6 and~7), which we do not cover.
 \end{pitfall}
 
 \begin{sources}
@@ -430,8 +438,22 @@ that $D_n=\sup_{t\in\R}\abs{F_n(t)-F(t)}$.
 Let $X_1,\dots,X_n$ be independent and uniform on $[0,1]$, and
 $Z=\max_iX_i$. Compute $\Var(Z)$ exactly and compare it with the
 Efron--Stein bound.
-\hint{Only the coordinate achieving the maximum matters: $Z-\E^{(i)}Z=0$
-unless $X_i$ is the largest.}
+\hint{With $Y=\max_{j\ne i}X_j$, $Z=\max(Y,X_i)$ and
+$\E^{(i)}Z=\int_0^1\max(Y,u)\dd u$; compute the conditional variance of
+$Z$ given the other inputs.}
+\end{exercise}
+
+\begin{exercise}[Efron--Stein for the longest increasing subsequence]
+\label{differences:exr:lis}
+Let $L$ be the length of the longest increasing subsequence of
+$X_1,\dots,X_n$, independent and uniform on $[0,1]$, as in
+\cref{differences:fig:lis}, and $L_i$ the length for the sequence with
+$X_i$ removed. Show that
+$\E[(L-\E^{(i)}L)^2]\le\E[(L-L_i)^2]$, that $\sum_i(L-L_i)^2\le L$, and
+deduce $\Var L\le\E L$.
+\hint{$\E^{(i)}L$ is the best square-integrable function of the other
+inputs (\measure{Theorem~15.3}). $L-L_i\in\{0,1\}$, and it is $1$ only if
+the $i$-th point lies on every longest increasing subsequence.}
 \end{exercise}
 
 \begin{exercise}[Stability and generalisation]
@@ -454,7 +476,8 @@ $\hat R_S(h)=\frac1n\sum_i\ell(h,z_i)$.
 \end{enumerate}
 \hint{For (ii), $\E\hat R_S(A_S)=\E\ell(A_{S^{(i)}},z_i')$ where
 $S^{(i)}$ has $z_i$ replaced by an independent $z_i'$; compare with
-$\E R(A_S)=\E\ell(A_S,z_i')$.}
+$\E R(A_S)=\E\ell(A_S,z_i')$. This is the stability bound of Bousquet
+and Elisseeff (Mohri et al., Theorem~14.2).}
 \end{exercise}
 
 \begin{exercise}[Two ways to reveal a graph]

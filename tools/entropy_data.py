@@ -3,9 +3,10 @@
 Writes, in book/figures/:
   entropy-kl.dat   on a grid of [-6, 6]: the mixture density
                    p = (N(-2, 0.6^2) + N(2, 0.6^2)) / 2, and the Gaussian
-                   densities q minimising D(p || q) (forward) and D(q || p)
-                   (reverse) over all N(m, s^2), found by a search over a
-                   grid of (m, s) (for the reverse fit, m >= 0 by symmetry);
+                   densities q minimising D(p || q) (forward, in closed form: the
+                   mean and variance of p) and D(q || p) (reverse, over all
+                   N(m, s^2) by a search over a grid of (m, s), with
+                   m >= 0 by symmetry);
   entropy-kl.tex   the parameters of the two fits and the two divergences
                    at the optimum.
 
@@ -40,6 +41,10 @@ for m in np.linspace(-3.0, 3.0, 121):
             best_f = (df, m, s)
         if m >= 0 and dr < best_r[0]:      # by symmetry, keep m >= 0
             best_r = (dr, m, s)
+# The forward fit matches the mean and variance of p (moment matching),
+# so it is set in closed form rather than read off the grid.
+sf = np.sqrt(0.6 ** 2 + 2.0 ** 2)
+best_f = (kl(p, normal(x, 0.0, sf)), 0.0, sf)
 qf = normal(x, best_f[1], best_f[2])
 qr = normal(x, best_r[1], best_r[2])
 sel = (x >= -6) & (x <= 6)

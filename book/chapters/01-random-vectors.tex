@@ -137,8 +137,9 @@ Let $Y$ and $Z$ be random vectors in $\R^k$ and $\R^l$.
         $q(y)=\int_{\R^l}r(y,z)\dd z$.
   \item $Y$ and $Z$ are independent if and only if
         $\Prob_{(Y,Z)}=\Prob_Y\otimes\Prob_Z$.
-  \item If $Y$ and $Z$ have densities $p$ and $q$, they are independent
-        if and only if $(Y,Z)$ has the density $p(y)q(z)$.
+  \item If $Y$ and $Z$ have densities $p_Y$ and $p_Z$, they are
+        independent if and only if $(Y,Z)$ has the density
+        $p_Y(y)p_Z(z)$.
 \end{enumerate}
 \end{proposition}
 
@@ -643,6 +644,7 @@ $\{\Theta'=\pi\}$. So $(R,\Theta)$ has the law found in
       \draw[bookaccent, thick] (0,0) circle [radius={sqrt(-2*ln(\c))}];
     \foreach \c in {0.125,0.25,0.375,0.5,0.625,0.75,0.875}
       \draw[bookexample] (0,0) -- ({360*\c}:3.3);
+    \draw[bookexample] (0,0) -- (3.3,0);
   \end{scope}
   \draw[->, thick] (2.5,1) -- (3.3,1) node[midway, above,
     font=\scriptsize] {Box--Muller};
@@ -653,7 +655,9 @@ the circle of radius $\sqrt{-2\log c}$, and a horizontal line $u_2=c$
 area, which have equal uniform probabilities, go to regions of equal
 Gaussian probability: $\norm Z>\sqrt{-2\log c}$ has probability $c$, so
 each ring between two consecutive circles has probability $0.2$, and
-each sector between two consecutive rays has probability $\frac18$.}
+each of the eight sectors between consecutive rays has probability
+$\frac18$ (the ray of angle $0$ is the image of the edges $u_2=0$ and
+$u_2=1$).}
 \label{vectors:fig:box-muller}
 \end{figure}
 
@@ -691,7 +695,7 @@ point $x$ in closed form,
   \log q_\theta(x)=\log\gamma_n\bigl(g_\theta^{-1}(x)\bigr)
   -\log\abs{\det Dg_\theta\bigl(g_\theta^{-1}(x)\bigr)},
 \]
-which is maximised by gradient descent over $\theta$. The layers are
+which is maximised by gradient ascent over $\theta$. The layers are
 designed so that the inverse and the Jacobian determinant are cheap: a
 triangular Jacobian has determinant the product of its diagonal. The
 same formula, in continuous time, drives the probability flow of
@@ -920,7 +924,8 @@ does not affect $h(Y)$ as a version of the conditional expectation.
 
 \paragraph{Bayes' formula.} Exchanging the roles of $X$ and $Y$, if $X$
 has the density $p$, then $r(x,y)=p(x)r(y\cond x)$ for almost every
-$(x,y)$, and for every $y$ with $0<q(y)<\infty$,
+$(x,y)$, and for almost every $y$ (in particular $0<q(y)<\infty$), for
+almost every $x$,
 \[
   r(x\cond y)=\frac{p(x)\,r(y\cond x)}{\int p(x')\,r(y\cond x')\dd x'}.
 \]
