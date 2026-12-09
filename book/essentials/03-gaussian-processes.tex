@@ -1,0 +1,167 @@
+% Essentials of Chapter 3: Gaussian Processes
+\esschapter{ch:processes}{Gaussian Processes}{A stochastic process is known
+through its finite-dimensional laws, which Kolmogorov's theorem turns
+into a law on $\R^T$ that cannot see path regularity. A Gaussian
+process is determined by a mean function and a positive semidefinite
+kernel. Regression with a Gaussian process prior and Gaussian noise is
+Gaussian conditioning: the posterior is again a Gaussian process, whose
+mean is the kernel ridge regression estimator. The marginal likelihood
+chooses the hyperparameters, trading data fit against complexity.}
+
+\esssection{Processes and their laws}
+
+\begin{essdef}[2]{Stochastic process, finite-dimensional laws}{processes:def:process}
+A stochastic process indexed by a set $T$ is a family
+$X=(X_t)_{t\in T}$ of random variables on one probability space. Its
+finite-dimensional laws are the laws of the vectors
+$X_F=(X_t)_{t\in F}$, $F\subset T$ finite. They form a consistent
+family: the law for $F\subset G$ is the image of the law for $G$ by
+restriction.
+\end{essdef}
+
+\begin{essthm}[2]{Kolmogorov's extension theorem}{processes:thm:kolmogorov}
+Every consistent family of probability measures $\mu_F$ on $\R^F$,
+indexed by the finite subsets $F$ of a set $T$, comes from a unique
+probability measure on $\R^T$ with the product $\sigma$-algebra
+$\Borel^T$: under it, the coordinates form a process with the
+finite-dimensional laws $\mu_F$. Every event of $\Borel^T$ depends on
+countably many coordinates only (\bk{processes:lem:countable}).
+\end{essthm}
+
+\begin{essdef}[3]{Gaussian process, positive semidefinite kernel}{processes:def:gp}
+A process $(X_t)_{t\in T}$ is Gaussian if every $X_F$ is a Gaussian
+vector; its mean function is $m(t)=\E X_t$ and its covariance kernel
+$k(s,t)=\Cov(X_s,X_t)$. A function $k\colon T\times T\to\R$ is a
+positive semidefinite kernel if it is symmetric and every Gram matrix
+$(k(t_i,t_j))_{i,j\le n}$ is positive semidefinite.
+\end{essdef}
+
+\begin{essthm}[3]{Existence of Gaussian processes}{processes:thm:existence}
+The covariance kernel of a square integrable process is positive
+semidefinite. Conversely, for every function $m$ on a set $T$ and every
+positive semidefinite kernel $k$ on $T$ there is a Gaussian process with
+mean $m$ and covariance $k$, written $\mathrm{GP}(m,k)$, and its law on
+$(\R^T,\Borel^T)$ is unique.
+\end{essthm}
+
+\begin{essex}[3]{Standard kernels}{processes:ex:kernels}
+On $\R$, with length scale $\ell>0$ and signal variance $\sigma_f^2$:
+the squared exponential kernel $\sigma_f^2e^{-(s-t)^2/(2\ell^2)}$ (very
+smooth paths); the exponential kernel $\sigma_f^2e^{-\abs{s-t}/\ell}$
+(continuous rough paths, the stationary Ornstein--Uhlenbeck process);
+the periodic kernel $\sigma_f^2\exp(-\frac2{\ell^2}\sin^2\frac{\pi(s-t)}
+p)$; the linear kernel $s\tp t$ and $\phi(s)\tp\Sigma_p\phi(t)$ for a
+feature map $\phi$; the Brownian kernel $\min(s,t)$ on $[0,\infty)$.
+Sums and products of kernels are kernels.
+\end{essex}
+
+\begin{essthm}[2]{Mean-square continuity}{processes:prop:ms-continuity}
+Let $(X_t)_{t\in T}$ be a centred square integrable process with
+kernel $k$ on a metric space $T$. Then $\E(X_s-X_t)^2=k(s,s)-2k(s,t)+
+k(t,t)$, so $t\mapsto X_t$ is continuous into $L^2$ if and only if $k$
+is continuous, which holds as soon as $k$ is continuous at the diagonal
+points. This says nothing about the continuity of the paths.
+\end{essthm}
+
+\begin{essthm}[2]{Random linear combinations}{processes:prop:weight-space}
+Let $\phi\colon T\to\R^p$ and $W\sim\Normal(0,\Sigma_p)$ in $\R^p$. Then
+$X_t=\phi(t)\tp W$ is a centred Gaussian process with kernel
+$\phi(s)\tp\Sigma_p\phi(t)$: Bayesian linear models in features are
+Gaussian processes with finite-rank kernels.
+\end{essthm}
+
+\esssection{Regression}
+
+\begin{essthm}[3]{Posterior Gaussian process}{processes:thm:regression}
+Observe $Y_i=f(x_i)+\eps_i$, $i\le n$, with $f\sim\mathrm{GP}(0,k)$ and
+independent $\eps_i\sim\Normal(0,\sigma^2)$, $\sigma>0$, independent of
+$f$. Write $K=(k(x_i,x_j))_{i,j}$, $k(t)=(k(t,x_i))_i$ and
+$K_\sigma=K+\sigma^2I$. Given $Y=y$, the values of $f$ at any finite set
+of test points are jointly Gaussian with
+\[
+  \hat m(t)=k(t)\tp K_\sigma^{-1}y,\qquad
+  \hat k(s,t)=k(s,t)-k(s)\tp K_\sigma^{-1}k(t):
+\]
+the posterior is $\mathrm{GP}(\hat m,\hat k)$. The posterior variance
+does not depend on $y$, and the mean is the kernel ridge regression
+estimator with regularisation $\sigma^2$.
+\end{essthm}
+
+\begin{essproof}[3]{Gaussian conditioning on the observations}{processes:thm:regression}
+The setting is that of \bk{processes:thm:regression}. For test points
+$t_1,\dots,t_m$, the vector $(f(t_1),\dots,f(t_m),Y_1,\dots,Y_n)$ is
+Gaussian, centred, with $\Cov(Y)=K_\sigma$ (invertible) and
+$\Cov(f(t_j),Y)=k(t_j)\tp$, since the noise is independent of $f$.
+Gaussian conditioning gives the conditional mean $k(t_j)\tp K_\sigma^{-1}
+y$ and the Schur complement as conditional covariance.
+\end{essproof}
+
+\begin{essex}[2]{Bayesian linear regression}{processes:ex:blr}
+With the linear kernel $k(s,t)=s\tp\Sigma_pt$ on $\R^d$ and inputs the
+rows of $A\in\R^{n\times d}$, the posterior mean is linear, $\hat
+m(t)=t\tp\hat w$ with $\hat w=(A\tp A+\sigma^2\Sigma_p^{-1})^{-1}A\tp y$
+when $\Sigma_p$ is invertible: ridge regression. The function-space and
+weight-space formulas agree (\exr{processes:exr:blr}).
+\end{essex}
+
+\begin{essthm}[3]{Marginal likelihood and Occam's razor}{processes:prop:occam}
+In the regression model of \bk{processes:thm:regression}, with kernel
+hyperparameters $\theta$, $Y\sim\Normal(0,K_\sigma)$ and the log
+marginal likelihood is $\log p(y\cond\theta)=-\frac12y\tp K_\sigma^{-1}y
+-\frac12\log\det K_\sigma-\frac n2\log(2\pi)$: data fit plus complexity.
+With $K_\sigma=\sum_i\lambda_iu_iu_i\tp$, it is $-\frac12\sum_i((u_i\tp
+y)^2/\lambda_i+\log\lambda_i)$ up to a constant, and the $i$-th term is
+largest at $\lambda_i=(u_i\tp y)^2$: variance should be put where the
+data are. It is maximised over $\theta$ by gradient ascent
+(\exr{processes:exr:gradient}).
+\end{essthm}
+
+\begin{essmethod}[3]{do Gaussian process regression}
+Data $(x_i,y_i)_{i\le n}$ with Gaussian noise of variance $\sigma^2$.
+\begin{steps}
+  \item Choose a kernel family (\bk{processes:ex:kernels}), subtract the
+        prior mean from the data.
+  \item Fit the hyperparameters by maximising the log marginal
+        likelihood (\bk{processes:prop:occam}).
+  \item Compute a Cholesky factor of $K_\sigma$, then $\alpha=K_\sigma^{-1}
+        y$; predict $\hat m(t)=k(t)\tp\alpha$ and $\hat k(t,t)$
+        (\bk{processes:thm:regression}).
+  \item Report the mean with bands of two posterior standard deviations;
+        the cost is $O(n^3)$ once, then $O(n)$ per test point for the
+        mean.
+\end{steps}
+\end{essmethod}
+
+\begin{esspitfall}
+\begin{tight}
+  \item The product $\sigma$-algebra cannot see path regularity: for $U$
+        uniform on $[0,1]$, $X_t=0$ and $Y_t=\ind_{\{t=U\}}$ have the same
+        finite-dimensional laws, all paths of $X$ are continuous and none
+        of $Y$ is (\exr{processes:exr:modification}).
+  \item Mean-square continuity is not path continuity: white noise,
+        $k(s,t)=\ind_{s=t}$, is not even mean-square continuous
+        (\exr{processes:exr:white}); continuity of the paths needs a
+        separate argument (Kolmogorov's criterion, Chapter~\bk{ch:brownian}).
+  \item The paths of $\mathrm{GP}(0,k)$ are almost surely not in the
+        reproducing kernel Hilbert space of $k$ when it is
+        infinite-dimensional, although the posterior mean is.
+\end{tight}
+\end{esspitfall}
+
+\begin{essexercises}
+\begin{tight}
+  \item \exr{processes:exr:sum}: independent processes add their kernels;
+        posterior of one component of an additive model (\stars{2}).
+  \item \exr{processes:exr:periodic}: kernels composed with a map are
+        kernels; the periodic kernel (\stars{2}).
+  \item \exr{processes:exr:bridge}: the Brownian bridge is Brownian
+        motion conditioned on $B_1=0$ (\stars{2}).
+  \item \exr{processes:exr:interpolation}: as $\sigma\to0$ the posterior
+        mean interpolates the data and the variance vanishes at the inputs
+        (\stars{2}).
+  \item \exr{processes:exr:more-data}: more data never increases the
+        posterior variance (\stars{3}).
+  \item \exr{processes:exr:gradient}: the gradient of the log marginal
+        likelihood (\stars{2}).
+\end{tight}
+\end{essexercises}

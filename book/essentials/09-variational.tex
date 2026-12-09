@@ -1,0 +1,149 @@
+% Essentials of Chapter 9: Maximum Entropy and Variational Inference
+\esschapter{ch:variational}{Maximum Entropy and Variational
+Inference}{Exponential families are the laws of maximal entropy under
+moment constraints; their log-partition function is convex, its
+gradient is the mean of the sufficient statistic, and maximum likelihood
+matches moments. The divergence has a variational form
+(Donsker--Varadhan), and the log-evidence splits into the evidence lower
+bound and the divergence from the posterior. EM and coordinate-ascent
+variational inference maximise this bound by alternating; gradients of
+expectations are estimated by the score function or by
+reparametrisation.}
+
+\esssection{Exponential families and maximum entropy}
+
+\begin{essdef}[3]{Exponential family}{variational:def:expfam}
+Let $\nu$ be a measure on $\mathcal X$ and $T\colon\mathcal X\to\R^k$
+measurable. The log-partition function is $A(\theta)=\log\int
+e^{\theta\tp T}\dd\nu\in(-\infty,\infty]$, $\Theta=\{A<\infty\}$, and the
+exponential family is the set of laws with densities $p_\theta=
+\exp(\theta\tp T-A(\theta))$ with respect to $\nu$, $\theta\in\Theta$.
+Categorical laws (softmax), Gaussians ($T(x)=(x,x^2)$), Poisson and
+exponential laws are examples (\bk{variational:ex:families}).
+\end{essdef}
+
+\begin{essthm}[3]{The log-partition function}{variational:prop:log-partition}
+On the interior of $\Theta$, $A$ is convex and infinitely
+differentiable, with $\nabla A(\theta)=\E_\theta T$ and $\nabla^2A
+(\theta)=\Cov_\theta T$. Consequently, for data $x_1,\dots,x_n$ with
+$\bar T=\frac1n\sum_iT(x_i)$, the average log-likelihood is concave on
+the interior of $\Theta$, and an interior $\theta$ maximises it if and
+only if $\E_\theta T=\bar T$: maximum likelihood is moment matching
+(\bk{variational:cor:mle}).
+\end{essthm}
+
+\begin{essthm}[3]{Maximum entropy}{variational:thm:maxent}
+Let $\theta\in\Theta$ and $\mu=\E_{p_\theta}T$, finite. For every law
+$p$ with a density with respect to $\nu$ and $\E_pT=\mu$, the entropy
+relative to $\nu$, $H_\nu(p)=-\int p\log p\dd\nu$, satisfies
+$H_\nu(p)\le H_\nu(p_\theta)$, with equality only for $p=p_\theta$. The
+proof is Gibbs' inequality for $\KL p{p_\theta}$, in which $\log
+p_\theta$ is affine in $T$.
+\end{essthm}
+
+\esssection{Variational formulas}
+
+\begin{essthm}[3]{Donsker--Varadhan and Gibbs}{variational:thm:dv}
+Let $P,Q$ be probability measures on the same space.
+\begin{tight}
+  \item For measurable $g$ with $\E_Qe^g<\infty$ and $\E_Pg$ defined,
+        $\E_Pg-\log\E_Qe^g\le\KL PQ$, with equality for $g=\log
+        \frac{\dd P}{\dd Q}$ when $\KL PQ<\infty$.
+  \item For bounded $g$, $\log\E_Qe^g=\sup_P(\E_Pg-\KL PQ)$, attained
+        at the tilted law $Q_g=e^gQ/\E_Qe^g$.
+\end{tight}
+Part (i) estimates divergences and mutual information from samples
+alone; part (ii) is the free energy of statistical physics.
+\end{essthm}
+
+\begin{essthm}[3]{Evidence lower bound}{variational:thm:elbo}
+Fix $x$ with $0<p(x)<\infty$. For every density $q$ on the latent space
+with $\E_q\abs{\log p(x,Z)-\log q(Z)}<\infty$,
+\[
+  \log p(x)=\underbrace{\E_q\bigl[\log p(x,Z)-\log q(Z)\bigr]}
+  _{\mathrm{ELBO}(q)}+\KL q{p(\cdot\cond x)} .
+\]
+So $\mathrm{ELBO}(q)\le\log p(x)$, with equality only at the posterior.
+Maximising the ELBO over $q$ minimises the reverse divergence from the
+posterior.
+\end{essthm}
+
+\begin{essthm}[3]{EM increases the likelihood}{variational:thm:em}
+For a model $p_\theta(x,z)$, given $\theta_t$, let $q_t=p_{\theta_t}
+(\cdot\cond x)$ (E-step) and let $\theta_{t+1}$ maximise $\theta\mapsto
+\E_{q_t}\log p_\theta(x,Z)$ (M-step). Then $\log p_{\theta_{t+1}}(x)\ge
+\log p_{\theta_t}(x)$. For a Gaussian mixture, the E-step computes
+responsibilities by Bayes' formula and the M-step weighted means and
+variances (\bk{variational:ex:gmm}).
+\end{essthm}
+
+\begin{essproof}[3]{Alternate maximisation of one function}{variational:thm:em}
+The setting is that of \bk{variational:thm:em}. Let $F(q,\theta)$ be the
+ELBO, $\E_q\log p_\theta(x,Z)$ plus an entropy term free of $\theta$.
+Then $\log p_{\theta_t}(x)=F(q_t,\theta_t)\le F(q_t,\theta_{t+1})\le
+\log p_{\theta_{t+1}}(x)$: equality since $q_t$ is the posterior, then
+the M-step, then the ELBO bound.
+\end{essproof}
+
+\begin{essthm}[3]{Coordinate ascent (mean field)}{variational:thm:cavi}
+For a product family $q=\prod_jq_j$, fix all factors but $q_j$ and let
+$\tilde q_j(z_j)\propto\exp(\E_{-j}\log p(x,Z))$, the expectation being
+over $Z_i\sim q_i$, $i\ne j$ (integrals assumed finite). Then
+$\mathrm{ELBO}=-\KL{q_j}{\tilde q_j}+C$ with $C$ free of $q_j$, so the
+best $q_j$ is $\tilde q_j$.
+\end{essthm}
+
+\begin{essthm}[2]{Two gradient estimators}{variational:prop:reparam}
+Let $q_\phi$ be a family of densities and $f$ a function. Under
+conditions allowing differentiation under the integral,
+$\nabla_\phi\E_{q_\phi}f(Z)=\E_{q_\phi}[f(Z)\nabla_\phi\log q_\phi(Z)]$
+(score function). If $Z=g_\phi(\eps)$ with $\eps$ of a fixed law and the
+derivatives are dominated, $\nabla_\phi\E f(g_\phi(\eps))=\E\nabla_\phi
+f(g_\phi(\eps))$ (reparametrisation). A variational autoencoder trains
+its ELBO with the second.
+\end{essthm}
+
+\begin{essmethod}[3]{fit an approximate posterior}
+A model $p(x,z)$ and an observation $x$.
+\begin{steps}
+  \item Write $\log p(x)=\mathrm{ELBO}(q)+\KL q{p(\cdot\cond x)}$.
+  \item With parameters and a tractable posterior, alternate the E- and
+        M-steps (EM).
+  \item With an intractable posterior and a product family, update each
+        factor to $\tilde q_j\propto\exp(\E_{-j}\log p(x,Z))$.
+  \item With a parametric $q_\phi$, ascend the ELBO by stochastic
+        gradients, reparametrised when possible.
+\end{steps}
+\end{essmethod}
+
+\begin{esspitfall}
+\begin{tight}
+  \item Mean field underestimates the spread. For a Gaussian posterior
+        with unit variances and correlation $\rho$, each mean-field
+        factor has variance $1-\rho^2$, the conditional and not the
+        marginal variance; at $\rho=0.8$ the standard deviation along
+        the long axis is $0.6$ against $1.34$. The reverse divergence
+        penalises mass where the posterior has little.
+  \item The score function estimator can have a much larger variance:
+        for $q_\mu=\Normal(\mu,1)$ and $f(z)=z^2$ it grows like $\mu^4$,
+        while the reparametrised estimator has variance $4$
+        (\exr{variational:exr:reparam}).
+\end{tight}
+\end{esspitfall}
+
+\begin{essexercises}
+\begin{tight}
+  \item \exr{variational:exr:geometric}: the geometric and Poisson laws
+        as maximum entropy laws on $\N$ (\stars{2}).
+  \item \exr{variational:exr:gaussian-mle}: Gaussian maximum likelihood
+        by moment matching (\stars{3}).
+  \item \exr{variational:exr:mine}: a variational lower bound on mutual
+        information (\stars{2}).
+  \item \exr{variational:exr:em-gmm}: the EM updates for a Gaussian
+        mixture (\stars{3}).
+  \item \exr{variational:exr:vae-kl}: the closed-form divergence term of
+        a VAE (\stars{3}).
+  \item \exr{variational:exr:bottleneck}: the information bottleneck and
+        data processing (\stars{1}).
+\end{tight}
+\end{essexercises}

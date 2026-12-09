@@ -1,0 +1,241 @@
+% Essentials of Chapter 1: Random Vectors
+\esschapter{ch:vectors}{Random Vectors}{A random vector is described by its
+law, which its distribution function or its characteristic function
+determines. Means and covariance matrices transform simply under affine
+maps; covariance matrices are exactly the symmetric positive
+semidefinite matrices, and they give the best affine predictor.
+Densities change by the Jacobian under diffeomorphisms; conditional
+densities give Bayes' formula and the law of total covariance.}
+
+\esssection{Laws, densities and moments}
+
+\begin{essdef}[3]{Random vector, law}{vectors:def:vector}
+On a probability space $(\Omega,\mathcal F,\Prob)$, a random vector in
+$\R^n$ is a measurable map $X\colon\Omega\to\R^n$. Its law is the
+probability measure $\Prob_X(B)=\Prob(X\in B)$ on the Borel sets of
+$\R^n$. Two random vectors, possibly on different probability spaces,
+are equal in law, $X\eqd Y$, if $\Prob_X=\Prob_Y$. The law is determined
+by the distribution function $F_X(x)=\Prob(X\le x)$, coordinatewise
+(\bk{vectors:prop:cdf}).
+\end{essdef}
+
+\begin{essthm}[3]{Marginals and independence}{vectors:prop:marginal}
+Let $Y$ and $Z$ be random vectors in $\R^k$ and $\R^l$. If $(Y,Z)$ has a
+density $r$, then $Y$ has the density $y\mapsto\int r(y,z)\dd z$. $Y$
+and $Z$ are independent if and only if the law of $(Y,Z)$ is the product
+of their laws; when $Y$ and $Z$ have densities $p_Y$ and $p_Z$, this
+holds if and only if $(Y,Z)$ has the density $p_Y(y)p_Z(z)$.
+\end{essthm}
+
+\begin{essex}[2]{Same marginals, different laws}{vectors:ex:marginals}
+Let $Z,Z'$ be independent standard normal variables. The vectors
+$(Z,Z')$, $(Z,Z)$ and $(Z,-Z)$ all have standard normal coordinates,
+but give the quadrant $\{x_1>0,x_2>0\}$ the probabilities $\frac14$,
+$\frac12$ and $0$: the marginals do not determine the joint law.
+\end{essex}
+
+\begin{essdef}[3]{Mean and covariance}{vectors:def:covariance}
+For an integrable random vector $X$ in $\R^n$, $\E X$ is the vector of
+the $\E X_i$. For square integrable $X$ with mean $m$, the covariance
+matrix is $\Cov(X)=\E[(X-m)(X-m)\tp]$, with entries $\Cov(X_i,X_j)$;
+for square integrable $X$ in $\R^n$ and $Y$ in $\R^k$, the
+cross-covariance is the $n\times k$ matrix
+$\Cov(X,Y)=\E[(X-\E X)(Y-\E Y)\tp]$, and $X,Y$ are uncorrelated if it
+vanishes.
+\end{essdef}
+
+\begin{essthm}[3]{Rules for means and covariances}{vectors:prop:rules}
+Let $X,Y$ be square integrable random vectors in $\R^n$, with
+$m=\E X$ and $\Sigma=\Cov(X)$, and let $A\in\R^{k\times n}$,
+$b\in\R^k$, $B\in\R^{n\times n}$. Then $\E[AX+b]=Am+b$ and
+$\Cov(AX+b)=A\Sigma A\tp$, so $\Var(u\tp X)=u\tp\Sigma u$;
+$\Cov(X+Y)=\Cov(X)+\Cov(Y)+\Cov(X,Y)+\Cov(X,Y)\tp$, and the cross terms
+vanish when $X$ and $Y$ are independent; and
+$\E[X\tp BX]=\tr(B\Sigma)+m\tp Bm$.
+\end{essthm}
+
+\begin{essthm}[3]{Covariance matrices}{vectors:thm:covariance}
+Let $X$ be a square integrable random vector in $\R^n$ with mean $m$ and
+covariance $\Sigma$. Then $\Sigma$ is symmetric positive semidefinite;
+$u\tp\Sigma u=0$ if and only if $u\tp X=u\tp m$ almost surely; $X$ lies
+in $m+\operatorname{Im}\Sigma$ almost surely, so it has no density when
+$\Sigma$ is singular. Conversely, every symmetric positive semidefinite
+matrix $\Sigma=LL\tp$ is the covariance of $LZ$, $Z$ with independent
+standardised coordinates.
+\end{essthm}
+
+\begin{essthm}[2]{Correlation}{vectors:cor:correlation}
+For square integrable real $X,Y$ with positive variances,
+$\Corr(X,Y)=\Cov(X,Y)/\sqrt{\Var X\Var Y}$ lies in $[-1,1]$, with
+$\abs{\Corr(X,Y)}=1$ if and only if $Y=aX+b$ almost surely for some
+$a\ne0$ and $b$, $a$ having the sign of the correlation.
+\end{essthm}
+
+\begin{essthm}[3]{Best affine predictor}{vectors:thm:predictor}
+Let $X$ in $\R^k$ and $Y$ in $\R^l$ be square integrable, with means
+$m_X,m_Y$, covariance blocks $\Sigma_{XX}$ (invertible), $\Sigma_{YX}=
+\Cov(Y,X)$, $\Sigma_{XY}$, $\Sigma_{YY}$. Among the predictors $a+BX$,
+the mean square error $\E\norm{Y-a-BX}^2$ is smallest exactly for
+\[
+  \hat Y=m_Y+\Sigma_{YX}\Sigma_{XX}^{-1}(X-m_X).
+\]
+The error $Y-\hat Y$ has mean $0$, is uncorrelated with $X$, and has
+covariance the Schur complement $\Sigma_{YY}-\Sigma_{YX}\Sigma_{XX}^{-1}
+\Sigma_{XY}$.
+\end{essthm}
+
+\begin{essproof}[2]{Orthogonality of the error}{vectors:thm:predictor}
+The setting is that of \bk{vectors:thm:predictor}. Centre both vectors.
+For the candidate $B^*=\Sigma_{YX}\Sigma_{XX}^{-1}$, the error $E=Y-B^*X$
+satisfies $\Cov(E,X)=\Sigma_{YX}-B^*\Sigma_{XX}=0$. For any other $B$,
+$Y-BX=E+(B^*-B)X$, a sum of two uncorrelated terms, so its mean square is
+$\E\norm E^2+\E\norm{(B^*-B)X}^2$, smallest when $(B-B^*)X=0$; a constant
+offset only adds its square.
+\end{essproof}
+
+\esssection{Transformations}
+
+\begin{essthm}[3]{Densities under diffeomorphisms}{vectors:thm:diffeo}
+Let $X$ be a random vector in $\R^n$ with density $p$, let $U,V$ be open
+sets with $\Prob(X\in U)=1$, and $g\colon U\to V$ a $C^1$ diffeomorphism.
+Then $Y=g(X)$ has the density $q(y)=p(g^{-1}(y))\,\abs{\det
+Dg^{-1}(y)}$ on $V$ and $0$ elsewhere; equivalently
+$q(g(x))=p(x)/\abs{\det Dg(x)}$ for $x\in U$.
+\end{essthm}
+
+\begin{essex}[3]{Polar coordinates and Box--Muller}{vectors:ex:polar}
+Write a standard Gaussian vector $Z$ of $\R^2$ as $(R\cos\Theta,
+R\sin\Theta)$ with $R>0$, $\Theta\in(-\pi,\pi)$. Then $R$ and $\Theta$
+are independent, $\Theta$ is uniform and $R$ has the density
+$re^{-r^2/2}$ on $(0,\infty)$, so $R^2/2$ is exponential with mean $1$.
+Read backwards (\bk{vectors:prop:box-muller}): for independent uniform
+$U_1,U_2$ on $(0,1)$, $\sqrt{-2\log U_1}\,(\cos2\pi U_2,\sin2\pi U_2)$ is
+standard Gaussian in $\R^2$.
+\end{essex}
+
+\begin{essthm}[2]{Density of a sum}{vectors:prop:sum}
+Let $X$ and $Y$ be independent random vectors in $\R^n$, $X$ with
+density $p$. Then $X+Y$ has the density $z\mapsto\E[p(z-Y)]$; if $Y$ has
+the density $q$, this is the convolution $p*q$.
+\end{essthm}
+
+\esssection{Characteristic functions}
+
+\begin{essthm}[3]{Characteristic functions}{vectors:prop:cf}
+The characteristic function of a random vector $X$ in $\R^n$ is
+$\varphi_X(u)=\E e^{iu\tp X}$ (\bk{vectors:def:cf}). It satisfies
+$\varphi_X(0)=1$, $\abs{\varphi_X}\le1$, and is uniformly continuous.
+For $A\in\R^{k\times n}$ and $b\in\R^k$,
+$\varphi_{AX+b}(v)=e^{iv\tp b}\varphi_X(A\tp v)$; for independent $X,Y$
+in $\R^n$, $\varphi_{X+Y}=\varphi_X\varphi_Y$; if $X$ is square
+integrable, $\varphi_X$ is $C^2$ with $\nabla\varphi_X(0)=i\E X$ and
+$\nabla^2\varphi_X(0)=-\E[XX\tp]$.
+\end{essthm}
+
+\begin{essex}[3]{Gaussian characteristic function}{vectors:ex:gaussian-cf}
+For $Z$ standard Gaussian in $\R^n$ (independent standard normal
+coordinates), $\varphi_Z(u)=e^{-\norm u^2/2}$. For $X=m+LZ$ with
+$L\in\R^{n\times k}$ and $Z$ standard Gaussian in $\R^k$,
+$\varphi_X(u)=e^{iu\tp m-\frac12u\tp\Sigma u}$ with $\Sigma=LL\tp$: the
+law of $X$ depends on $L$ only through $\Sigma$.
+\end{essex}
+
+\begin{essthm}[3]{Uniqueness, Cramér--Wold, independence}{vectors:thm:uniqueness}
+Random vectors in $\R^n$ with the same characteristic function have the
+same law. Hence the law of $X$ is determined by the laws of the real
+variables $u\tp X$, $u\in\R^n$ (Cramér--Wold,
+\bk{vectors:cor:cramer-wold}); and random vectors $Y$, $Z$ in $\R^k$,
+$\R^l$ are independent if and only if
+$\varphi_{(Y,Z)}(v,w)=\varphi_Y(v)\varphi_Z(w)$ for all $v,w$
+(\bk{vectors:cor:independence}).
+\end{essthm}
+
+\esssection{Conditioning}
+
+\begin{essthm}[2]{Conditional densities and Bayes' formula}{vectors:prop:conditional}
+Let $(X,Y)$ have a density $r(x,y)$ on $\R^k\times\R^l$, $Y$ the density
+$q$, and set $r(x\cond y)=r(x,y)/q(y)$ when $0<q(y)<\infty$. For Borel
+$g$ with $g(X)$ integrable, $\E[g(X)\cond Y]=h(Y)$ with $h(y)=\int
+g(x)r(x\cond y)\dd x$. If $X$ has the density $p$ and $r(y\cond x)$ is
+the conditional density of $Y$ given $X$, then for almost every $y$,
+$r(x\cond y)=p(x)r(y\cond x)/\int p(x')r(y\cond x')\dd x'$ for almost
+every $x$: posterior $\propto$ prior $\times$ likelihood.
+\end{essthm}
+
+\begin{essthm}[3]{Law of total covariance}{vectors:thm:total}
+For a square integrable random vector $X$ and a sub-$\sigma$-algebra
+$\mathcal G$, $\Cov(X)=\E[\Cov(X\cond\mathcal G)]+\Cov(\E[X\cond
+\mathcal G])$: the within part plus the between part.
+\end{essthm}
+
+\begin{essex}[2]{Mixtures: within and between}{vectors:ex:mixture}
+Let $K$ take the values $1,\dots,c$ with probabilities $\pi_k>0$, and
+$X=\mu_K+L_KW$ with $W$ white (mean $0$, covariance $I$) and independent
+of $K$; let $\Sigma_k=L_kL_k\tp$ and $\bar\mu=\sum_k\pi_k\mu_k$. Then
+$\Cov(X)=\sum_k\pi_k\Sigma_k+\sum_k\pi_k(\mu_k-\bar\mu)(\mu_k-\bar\mu)
+\tp$, the within-class and between-class scatter of Fisher's
+discriminant.
+\end{essex}
+
+\begin{essex}[2]{A posterior with two modes}{vectors:ex:posterior}
+Let $X$ be standard normal and $Y=X^2+\frac12W$ with $W$ standard normal
+independent of $X$. The posterior density of $X$ given $Y=y$ is
+proportional to $\exp(-\frac{x^2}2-2(y-x^2)^2)$: even in $x$, with two
+modes near $\pm\sqrt y$ for large $y$. The posterior mean $\E[X\cond
+Y]=0$ is a value the posterior considers very unlikely.
+\end{essex}
+
+\begin{essmethod}[3]{find the law of a transformed vector}
+The vector $X$ has a known law, and $Y=g(X)$ is wanted.
+\begin{steps}
+  \item If $g$ is affine, read off the mean and covariance
+        (\bk{vectors:prop:rules}) and, for Gaussians, the characteristic
+        function (\bk{vectors:prop:cf}).
+  \item If $g$ is a diffeomorphism between open sets carrying the mass,
+        apply the Jacobian formula (\bk{vectors:thm:diffeo}); complete
+        $g$ by extra coordinates if $Y$ has fewer coordinates than $X$,
+        then integrate them out (\bk{vectors:prop:marginal}).
+  \item For a sum of independent terms, convolve densities
+        (\bk{vectors:prop:sum}) or multiply characteristic functions.
+  \item Check independence of the new coordinates by factorising the
+        joint density.
+\end{steps}
+\end{essmethod}
+
+\begin{esspitfall}
+\begin{tight}
+  \item Each coordinate may have a density while the vector has none: for
+        $Z$ standard normal, $(Z,Z)$ lives on the diagonal, a Lebesgue
+        null set.
+  \item Uncorrelated does not mean independent: $(X,Y)$ uniform on the
+        unit disc is uncorrelated, but $\Prob(X>0.8,Y>0.8)=0\ne
+        \Prob(X>0.8)\Prob(Y>0.8)$.
+  \item $\varphi_{X+Y}=\varphi_X\varphi_Y$ does not imply independence:
+        for $X$ standard Cauchy and $Y=X$,
+        $\varphi_{2X}(t)=e^{-2\abs t}=\varphi_X(t)^2$
+        (\exr{vectors:exr:cauchy-cf}).
+\end{tight}
+\end{esspitfall}
+
+\begin{essexercises}
+\begin{tight}
+  \item \exr{vectors:exr:quadratic}: $\E\norm{X-m}^2=\tr\Sigma$, and the
+        sample covariance with divisor $N-1$ is unbiased (\stars{3}).
+  \item \exr{vectors:exr:multinomial}: the multinomial covariance
+        $N(\diag(p)-pp\tp)$, singular because the counts sum to $N$
+        (\stars{2}).
+  \item \exr{vectors:exr:beta-gamma}: $X+Y$ and $X/(X+Y)$ are
+        independent for independent exponentials, by the Jacobian
+        formula (\stars{3}).
+  \item \exr{vectors:exr:cauchy}: the ratio of two independent standard
+        normal variables is Cauchy and has no mean (\stars{2}).
+  \item \exr{vectors:exr:predictor}: for $X$ uniform on $[-1,1]$, the
+        best affine predictor of $X^2$ is constant, while $\E[X^2\cond
+        X]$ is exact (\stars{2}).
+  \item \exr{vectors:exr:compound}: a Poisson sum has
+        $\Var(S)=\lambda(s^2+\mu^2)$, by total variance (\stars{2}).
+  \item \exr{vectors:exr:whitening}: the whitening matrices are the
+        $Q\Sigma^{-1/2}$, $Q$ orthogonal (PCA and ZCA whitening)
+        (\stars{2}).
+\end{tight}
+\end{essexercises}

@@ -1,0 +1,160 @@
+% Essentials of Chapter 4: Sub-Gaussian and Sub-Exponential Variables
+\esschapter{ch:subgaussian}{Sub-Gaussian and Sub-Exponential Variables}{The
+Chernoff method turns a bound on the moment generating function into a
+tail bound, and moment generating functions multiply over independent
+sums. Bounded variables are sub-Gaussian (Hoeffding); squares of Gaussians
+are only sub-exponential, with a tail that changes from Gaussian to
+exponential (Bernstein). The maximum of $N$ sub-Gaussian variables grows
+like $\sqrt{2\log N}$, without independence.}
+
+\esssection{The Chernoff method}
+
+\begin{essthm}[3]{Chernoff bound}{subgaussian:prop:chernoff}
+Let $X$ be a random variable and $\psi(\lambda)=\log\E e^{\lambda X}\in
+(-\infty,\infty]$ its log-moment generating function. For every
+$t\in\R$, $\Prob(X\ge t)\le\inf_{\lambda\ge0}e^{-\lambda t+\psi(\lambda)}$.
+For independent $X_1,\dots,X_n$, the log-moment generating function of
+the sum is the sum of theirs. For $X\sim\Normal(0,\sigma^2)$,
+$\psi(\lambda)=\lambda^2\sigma^2/2$ and $\Prob(X\ge t)\le e^{-t^2/(2
+\sigma^2)}$, $t\ge0$ (\bk{subgaussian:ex:gaussian}).
+\end{essthm}
+
+\begin{essthm}[2]{Gaussian tails}{subgaussian:prop:mills}
+Let $Z$ be standard normal with density $\gamma$. For $t>0$,
+$\frac t{1+t^2}\gamma(t)\le\Prob(Z>t)\le\gamma(t)/t$: the tail is
+$\gamma(t)/t$ up to a factor tending to $1$.
+\end{essthm}
+
+\begin{essthm}[3]{Hoeffding's lemma and inequality}{subgaussian:thm:hoeffding}
+If $X$ takes values in $[a,b]$ and $\E X=0$, then $\E e^{\lambda X}\le
+e^{\lambda^2(b-a)^2/8}$ for every $\lambda$ (\bk{subgaussian:lem:hoeffding}).
+Consequently, for independent $X_1,\dots,X_n$ with $X_i\in[a_i,b_i]$ and
+$S=\sum_iX_i$, for every $t\ge0$,
+\[
+  \Prob(S-\E S\ge t)\le\exp\Bigl(-\frac{2t^2}{\sum_i(b_i-a_i)^2}\Bigr),
+\]
+and the two-sided bound has a factor $2$. For $n$ variables in $[0,1]$,
+the mean deviates by $t$ with probability at most $2e^{-2nt^2}$.
+\end{essthm}
+
+\begin{essproof}[2]{Exponential tilting and a second-order bound}{subgaussian:lem:hoeffding}
+The setting is that of Hoeffding's lemma, \bk{subgaussian:lem:hoeffding}.
+Let $\psi(\lambda)=\log\E e^{\lambda X}$. Then $\psi(0)=\psi'(0)=0$, and
+$\psi''(\lambda)$ is the variance of $X$ under the tilted law with density
+proportional to $e^{\lambda X}$, a law on $[a,b]$, so $\psi''\le(b-a)^2/4$.
+Taylor's formula gives $\psi(\lambda)\le\lambda^2(b-a)^2/8$.
+\end{essproof}
+
+\esssection{Sub-Gaussian and sub-exponential variables}
+
+\begin{essdef}[3]{Sub-Gaussian variable}{subgaussian:def:subgaussian}
+An integrable random variable $X$ is sub-Gaussian with variance proxy
+$\sigma^2$ if $\E e^{\lambda(X-\E X)}\le e^{\lambda^2\sigma^2/2}$ for
+every $\lambda\in\R$. A variable with values in $[a,b]$ is sub-Gaussian
+with variance proxy $(b-a)^2/4$; a variance proxy bounds the variance
+(\exr{subgaussian:exr:variance}).
+\end{essdef}
+
+\begin{essthm}[3]{Sums and tails}{subgaussian:prop:sums}
+If $X$ is sub-Gaussian with variance proxy $\sigma^2$, then
+$\Prob(\abs{X-\E X}\ge t)\le2e^{-t^2/(2\sigma^2)}$ for $t\ge0$. If
+$X_1,\dots,X_n$ are independent and sub-Gaussian with variance proxies
+$\sigma_i^2$ and $a\in\R^n$, then $\sum_ia_iX_i$ is sub-Gaussian with
+variance proxy $\sum_ia_i^2\sigma_i^2$.
+\end{essthm}
+
+\begin{essthm}[2]{Equivalent descriptions; the $\psi_2$ norm}{subgaussian:thm:equivalent}
+Let $\norm X_{\psi_2}=\inf\{K>0:\E e^{X^2/K^2}\le2\}$
+(\bk{subgaussian:def:psi2}), a norm on random variables. For a centred
+variable $X$: variance proxy $\sigma^2$ implies the tail
+$2e^{-t^2/(2\sigma^2)}$ and $\norm X_{\psi_2}\le\sqrt6\sigma$; a tail
+$\Prob(\abs X\ge t)\le2e^{-t^2/c^2}$ implies $\norm X_{\psi_2}\le\sqrt3c$;
+and $\norm X_{\psi_2}\le K$ implies the variance proxy $2K^2$. The three
+descriptions agree up to absolute constants.
+\end{essthm}
+
+\begin{essdef}[3]{Sub-exponential variable}{subgaussian:def:subexp}
+An integrable random variable $X$ is sub-exponential with parameters
+$(\nu^2,b)$ if $\E e^{\lambda(X-\E X)}\le e^{\lambda^2\nu^2/2}$ for
+$\abs\lambda<1/b$. If $Z$ is standard normal, $Z^2$ is sub-exponential
+with parameters $(4,4)$ (\bk{subgaussian:ex:chi2}); an exponential
+variable is sub-exponential and not sub-Gaussian
+(\exr{subgaussian:exr:exponential}).
+\end{essdef}
+
+\begin{essthm}[3]{Sub-exponential tails}{subgaussian:prop:subexp-tail}
+If $X$ is sub-exponential with parameters $(\nu^2,b)$, then for $t\ge0$,
+$\Prob(X-\E X\ge t)\le\exp(-\frac12\min(t^2/\nu^2,t/b))$: Gaussian for
+$t\le\nu^2/b$, exponential beyond. Independent sums add the $\nu_i^2$
+and take the largest $b_i$.
+\end{essthm}
+
+\begin{essthm}[3]{Bernstein's inequality}{subgaussian:thm:bernstein}
+Let $X_1,\dots,X_n$ be independent and centred, with $\abs{X_i}\le M$
+and $\Var X_i=\sigma_i^2$, $S=\sum_iX_i$ and $v=\sum_i\sigma_i^2$. For
+$t\ge0$, $\Prob(S\ge t)\le\exp(-t^2/(2(v+Mt/3)))$: at most
+$e^{-t^2/(4v)}$ for $t\le3v/M$ and $e^{-3t/(4M)}$ beyond. Unlike
+Hoeffding's inequality, it uses the variance.
+\end{essthm}
+
+\begin{essthm}[3]{Maximum of sub-Gaussian variables}{subgaussian:thm:max}
+Let $X_1,\dots,X_N$ be centred and sub-Gaussian with variance proxy
+$\sigma^2$, not necessarily independent. Then $\E\max_iX_i\le\sigma
+\sqrt{2\log N}$, $\E\max_i\abs{X_i}\le\sigma\sqrt{2\log(2N)}$, and
+$\Prob(\max_iX_i\ge\sigma\sqrt{2\log N}+t)\le e^{-t^2/(2\sigma^2)}$ for
+$t\ge0$. For independent standard Gaussians the order $\sqrt{2\log N}$
+is sharp (\exr{subgaussian:exr:max-lower}).
+\end{essthm}
+
+\begin{essproof}[3]{Jensen on the exponential}{subgaussian:thm:max}
+The setting is that of \bk{subgaussian:thm:max}. For $\lambda>0$, by
+Jensen, $e^{\lambda\E\max_iX_i}\le\E e^{\lambda\max_iX_i}\le\sum_i\E
+e^{\lambda X_i}\le Ne^{\lambda^2\sigma^2/2}$, so $\E\max_iX_i\le\frac{\log
+N}\lambda+\frac{\lambda\sigma^2}2$; take $\lambda=\sqrt{2\log N}/\sigma$.
+\end{essproof}
+
+\begin{essmethod}[3]{bound the tail of a sum}
+$S=\sum_iX_i$ with independent terms.
+\begin{steps}
+  \item Bound each $\log\E e^{\lambda(X_i-\E X_i)}$: by
+        $\lambda^2(b_i-a_i)^2/8$ for bounded terms, by
+        $\lambda^2\nu_i^2/2$ for $\abs\lambda<1/b_i$ for sub-exponential
+        terms, using the variance when it is small (Bernstein).
+  \item Add the bounds over $i$ (independence).
+  \item Apply the Chernoff bound and optimise over $\lambda$
+        (\bk{subgaussian:prop:chernoff}).
+  \item For a maximum over $N$ such sums, add $\sigma\sqrt{2\log N}$
+        (\bk{subgaussian:thm:max}), or use a union bound.
+\end{steps}
+\end{essmethod}
+
+\begin{esspitfall}
+\begin{tight}
+  \item Bounded is not well-concentrated: a Bernoulli variable with
+        $p=0.01$ has variance $0.0099$ but variance proxy $\frac14$ in
+        Hoeffding's lemma; for sums of rare events Hoeffding's
+        inequality is off by orders of magnitude, Bernstein's is not.
+  \item A sum of dependent sub-Gaussian variables can have variance
+        proxy $(\sum_i\sigma_i)^2$, not $\sum_i\sigma_i^2$
+        (\exr{subgaussian:exr:dependent}): independence is what makes
+        variance proxies add.
+  \item The square of a Gaussian is not sub-Gaussian:
+        $\E e^{\lambda Z^2}=\infty$ for $\lambda\ge\frac12$.
+\end{tight}
+\end{esspitfall}
+
+\begin{essexercises}
+\begin{tight}
+  \item \exr{subgaussian:exr:mgf}: the Gaussian moment generating
+        functions $e^{\lambda^2/2}$ and $(1-2\lambda)^{-1/2}$ (\stars{3}).
+  \item \exr{subgaussian:exr:rademacher}: Rademacher sums are
+        sub-Gaussian with variance proxy $\norm a^2$ (\stars{3}).
+  \item \exr{subgaussian:exr:moments}: sub-Gaussian moments grow like
+        $\sqrt p$ (\stars{2}).
+  \item \exr{subgaussian:exr:chi2}: $\norm Z^2/k$ concentrates at $1$
+        with $2e^{-k\min(t^2,t)/8}$ (\stars{3}).
+  \item \exr{subgaussian:exr:bennett}: Bennett's inequality (\stars{1}).
+  \item \exr{subgaussian:exr:ucb}: upper confidence bounds for bandits
+        by Hoeffding and a union bound (\stars{2}).
+\end{tight}
+\end{essexercises}

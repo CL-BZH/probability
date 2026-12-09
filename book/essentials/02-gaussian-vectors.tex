@@ -1,0 +1,201 @@
+% Essentials of Chapter 2: Gaussian Vectors
+\esschapter{ch:gaussian}{Gaussian Vectors}{A Gaussian vector is one whose
+linear forms are all normal; its law $\Normal(m,\Sigma)$ is determined by
+its mean and covariance, and is stable under affine maps. For Gaussian
+vectors uncorrelated means independent, and conditioning is linear
+algebra: the conditional law is Gaussian, with the best affine predictor
+as mean and a Schur complement as covariance. Quadratic forms give
+chi-square laws (Cochran), and the central limit theorem makes Gaussian
+vectors the limits of normalised sums.}
+
+\esssection{Definition and stability}
+
+\begin{essdef}[3]{Gaussian vector}{gaussian:def:gaussian}
+A random vector $X$ in $\R^n$ is Gaussian if $u\tp X$ is a normal
+variable, possibly of variance $0$, for every $u\in\R^n$. Equivalently,
+with mean $m$ and covariance $\Sigma$, its characteristic function is
+$\exp(iu\tp m-\frac12u\tp\Sigma u)$ (\bk{gaussian:prop:cf}).
+\end{essdef}
+
+\begin{essthm}[3]{Existence and uniqueness of the law}{gaussian:thm:existence}
+For every $m\in\R^n$ and every symmetric positive semidefinite $\Sigma$
+there is a Gaussian vector with mean $m$ and covariance $\Sigma$, and all
+such vectors have the same law, written $\Normal(m,\Sigma)$. If $Z$ is
+standard Gaussian (independent $\Normal(0,1)$ coordinates) and
+$LL\tp=\Sigma$, then $m+LZ\sim\Normal(m,\Sigma)$. When $\Sigma$ is
+positive definite the law has the density
+$(2\pi)^{-n/2}(\det\Sigma)^{-1/2}e^{-\frac12(x-m)\tp\Sigma^{-1}(x-m)}$;
+when it is singular it has none.
+\end{essthm}
+
+\begin{essthm}[3]{Stability}{gaussian:prop:stability}
+Let $X\sim\Normal(m,\Sigma)$ in $\R^n$. For $A\in\R^{k\times n}$ and
+$b\in\R^k$, $AX+b\sim\Normal(Am+b,A\Sigma A\tp)$; in particular
+subvectors of Gaussian vectors are Gaussian. If $Y\sim\Normal(m',
+\Sigma')$ in $\R^l$ is independent of $X$, then $(X,Y)$ is Gaussian with
+block-diagonal covariance; if $l=n$, $X+Y\sim\Normal(m+m',\Sigma+
+\Sigma')$.
+\end{essthm}
+
+\begin{essthm}[3]{Uncorrelated blocks are independent}{gaussian:thm:independence}
+Let $(Y,V)$ be a Gaussian vector in $\R^k\times\R^l$. Then $Y$ and $V$
+are independent if and only if $\Cov(Y,V)=0$. In particular the
+coordinates of a Gaussian vector are independent if and only if its
+covariance matrix is diagonal; and for $Z\sim\Normal(0,I_n)$ and $Q$
+orthogonal, $QZ\sim\Normal(0,I_n)$ (rotation invariance,
+\bk{gaussian:cor:rotation}).
+\end{essthm}
+
+\begin{essproof}[2]{Factorise the characteristic function}{gaussian:thm:independence}
+The setting is that of \bk{gaussian:thm:independence}. With
+$\Cov(Y,V)=0$, the covariance of $(Y,V)$ is block diagonal, so the
+quadratic form in the Gaussian characteristic function splits:
+$\varphi_{(Y,V)}(v,w)=\varphi_Y(v)\varphi_V(w)$ for all $v,w$. By the
+independence criterion for characteristic functions, $Y$ and $V$ are
+independent. The converse holds for all square integrable vectors.
+\end{essproof}
+
+\begin{essex}[2]{Sum and difference}{gaussian:ex:sum-difference}
+If $X$ and $Y$ are independent $\Normal(0,1)$, then $X+Y$ and $X-Y$ are
+independent $\Normal(0,2)$: the pair is a linear image of $(X,Y)$, hence
+Gaussian, with covariance $2I$.
+\end{essex}
+
+\esssection{Conditioning}
+
+\begin{essthm}[2]{Freezing}{gaussian:lem:freezing}
+Let $X$ and $E$ be independent random vectors in $\R^k$ and $\R^l$, and
+$g\colon\R^k\times\R^l\to\R$ Borel and bounded. Then $\E[g(X,E)\cond
+X]=h(X)$ with $h(x)=\E[g(x,E)]$: the independent variable is integrated
+out with the other one frozen.
+\end{essthm}
+
+\begin{essthm}[3]{Gaussian conditioning}{gaussian:thm:conditioning}
+Let $(X,Y)$ be Gaussian in $\R^k\times\R^l$, with means $m_X,m_Y$,
+covariance blocks $\Sigma_{XX}$ (invertible), $\Sigma_{XY}$,
+$\Sigma_{YX}=\Sigma_{XY}\tp$, $\Sigma_{YY}$. Let
+$\hat y(x)=m_Y+\Sigma_{YX}\Sigma_{XX}^{-1}(x-m_X)$ and
+$S=\Sigma_{YY}-\Sigma_{YX}\Sigma_{XX}^{-1}\Sigma_{XY}$. Then
+$E=Y-\hat y(X)$ is independent of $X$ and $\Normal(0,S)$. Consequently
+$\E[Y\cond X]=\hat y(X)$, the best affine predictor, and given $X=x$,
+$Y\sim\Normal(\hat y(x),S)$: the conditional covariance does not depend
+on $x$.
+\end{essthm}
+
+\begin{essproof}[3]{The error is uncorrelated, hence independent}{gaussian:thm:conditioning}
+The setting is that of \bk{gaussian:thm:conditioning}. $(X,E)$ is a
+linear image of $(X,Y)$, hence Gaussian, and $\Cov(E,X)=\Sigma_{YX}-
+\Sigma_{YX}\Sigma_{XX}^{-1}\Sigma_{XX}=0$; so $E$ is independent of $X$
+(\bk{gaussian:thm:independence}), with covariance $S$. Then
+$Y=\hat y(X)+E$, and by freezing (\bk{gaussian:lem:freezing}) the
+conditional law of $Y$ given $X=x$ is that of $\hat y(x)+E$.
+\end{essproof}
+
+\begin{essex}[3]{Two correlated normal variables}{gaussian:ex:bivariate}
+Let $(X,Y)$ be Gaussian with means $m_X,m_Y$, variances
+$\sigma_X^2,\sigma_Y^2>0$ and correlation $\rho\in(-1,1)$. Given $X=x$,
+$Y\sim\Normal(m_Y+\rho\frac{\sigma_Y}{\sigma_X}(x-m_X),\,\sigma_Y^2(1-
+\rho^2))$. The regression line, of slope $\rho\sigma_Y/\sigma_X$, is not
+the major axis of the density ellipses: it passes through their points
+of vertical tangency.
+\end{essex}
+
+\begin{essthm}[2]{Conditioning with the precision matrix}{gaussian:prop:precision}
+Let $(X,Y)\sim\Normal(m,\Sigma)$ in $\R^k\times\R^l$ with $\Sigma$
+positive definite, and $\Lambda=\Sigma^{-1}$ with blocks
+$\Lambda_{XX},\Lambda_{XY},\Lambda_{YX},\Lambda_{YY}$. The conditional
+law of $Y$ given $X=x$ has covariance $\Lambda_{YY}^{-1}$ and mean
+$m_Y-\Lambda_{YY}^{-1}\Lambda_{YX}(x-m_X)$. For a vector
+$V\sim\Normal(m,\Sigma)$ in $\R^n$, $n\ge3$, two coordinates $V_i,V_j$
+are independent given the others if and only if $\Lambda_{ij}=0$: zeros
+of $\Sigma$ are independences, zeros of $\Lambda$ are conditional
+independences (Gaussian graphical models).
+\end{essthm}
+
+\esssection{Quadratic forms and limits}
+
+\begin{essthm}[3]{Chi-square laws and Cochran}{gaussian:thm:cochran}
+The law $\chi^2_k$ of $\norm Z^2$, $Z\sim\Normal(0,I_k)$, has mean $k$,
+variance $2k$ and the density $x^{k/2-1}e^{-x/2}/(2^{k/2}\Gamma(k/2))$
+on $(0,\infty)$ (\bk{gaussian:prop:chi-square}). If $P_1,\dots,P_j$
+are the orthogonal projections of $\R^n$ onto mutually orthogonal
+subspaces of dimensions $r_1,\dots,r_j$ and $Z\sim\Normal(0,I_n)$, then
+$P_1Z,\dots,P_jZ$ are independent and $\norm{P_iZ}^2\sim\chi^2_{r_i}$.
+\end{essthm}
+
+\begin{essthm}[3]{Sample mean and sample variance}{gaussian:cor:sample}
+Let $X_1,\dots,X_N$ be independent $\Normal(\mu,\sigma^2)$, $\sigma>0$,
+$N\ge2$, $\bar X=\frac1N\sum_kX_k$ and $Q=\sum_k(X_k-\bar X)^2$. Then
+$\bar X$ and $Q$ are independent, $\bar X\sim\Normal(\mu,\sigma^2/N)$
+and $Q/\sigma^2\sim\chi^2_{N-1}$.
+\end{essthm}
+
+\begin{essthm}[2]{Mahalanobis distance}{gaussian:cor:mahalanobis}
+If $X\sim\Normal(m,\Sigma)$ in $\R^n$ with $\Sigma$ positive definite,
+then $(X-m)\tp\Sigma^{-1}(X-m)\sim\chi^2_n$; so the ellipsoid
+$\{(x-m)\tp\Sigma^{-1}(x-m)\le c^2\}$ has probability $\Prob(\chi^2_n\le
+c^2)$, which is $1-e^{-c^2/2}$ in dimension $2$.
+\end{essthm}
+
+\begin{essthm}[3]{Lévy's theorem and the multivariate CLT}{gaussian:thm:clt}
+Random vectors $X_N$ in $\R^n$ converge in distribution to $X$
+($\E f(X_N)\to\E f(X)$ for bounded continuous $f$,
+\bk{gaussian:def:distribution}) if and only if their characteristic
+functions converge pointwise (Lévy, quoted, \bk{gaussian:thm:levy}).
+If $\xi_1,\xi_2,\dots$ are independent random vectors in $\R^n$ with the
+same square integrable law, of mean $m$ and covariance $\Sigma$, then
+$N^{-1/2}\sum_{k\le N}(\xi_k-m)\to\Normal(0,\Sigma)$ in distribution.
+\end{essthm}
+
+\begin{essmethod}[3]{compute with a Gaussian vector}
+$X\sim\Normal(m,\Sigma)$ is given.
+\begin{steps}
+  \item To find the law of a linear or affine function of $X$, compute
+        its mean and covariance: it is Gaussian
+        (\bk{gaussian:prop:stability}).
+  \item To prove independence of linear functions of $X$, show that
+        they are uncorrelated (\bk{gaussian:thm:independence}).
+  \item To condition on a block, compute $\hat y$ and the Schur
+        complement $S$ (\bk{gaussian:thm:conditioning}), or read them
+        from the precision matrix (\bk{gaussian:prop:precision}).
+  \item For a quadratic form, diagonalise or project orthogonally and
+        count dimensions (\bk{gaussian:thm:cochran}).
+\end{steps}
+\end{essmethod}
+
+\begin{esspitfall}
+\begin{tight}
+  \item Normal coordinates do not make a Gaussian vector: for $X$
+        standard normal and $S=\pm1$ an independent fair sign, $(X,SX)$
+        has normal coordinates and correlation $0$, yet $\abs X=\abs{SX}$,
+        so the coordinates are dependent; $X+SX$ is $0$ with probability
+        $\frac12$, so it is not normal.
+  \item The regression line of $Y$ on $X$ is not the major axis of the
+        ellipses, and not the regression line of $X$ on $Y$
+        (\exr{gaussian:exr:tangent}).
+  \item The conditional mean of a non-Gaussian vector need not be
+        affine: \bk{gaussian:thm:conditioning} uses joint Gaussianity.
+\end{tight}
+\end{esspitfall}
+
+\begin{essexercises}
+\begin{tight}
+  \item \exr{gaussian:exr:marginals}: two standard normal variables,
+        uncorrelated and dependent, that do not form a Gaussian vector
+        (\stars{2}).
+  \item \exr{gaussian:exr:kalman}: the Kalman update, Gaussian
+        conditioning of a state on a noisy linear observation
+        (\stars{3}).
+  \item \exr{gaussian:exr:ar}: the autoregressive sequence has a full
+        covariance and a tridiagonal precision (\stars{2}).
+  \item \exr{gaussian:exr:stein}: Gaussian integration by parts,
+        $\E[Zf(Z)]=\E[f'(Z)]$ and its vector form (\stars{3}).
+  \item \exr{gaussian:exr:pca}: the principal components of a Gaussian
+        vector are independent, the first maximises the variance
+        (\stars{2}).
+  \item \exr{gaussian:exr:student}: the Student statistic is free of the
+        parameters (\stars{2}).
+  \item \exr{gaussian:exr:pearson}: Pearson's chi-square statistic tends
+        to $\chi^2_{c-1}$ (\stars{2}).
+\end{tight}
+\end{essexercises}

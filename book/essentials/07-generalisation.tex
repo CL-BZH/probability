@@ -1,0 +1,169 @@
+% Essentials of Chapter 7: Uniform Bounds and Generalisation
+\esschapter{ch:generalisation}{Uniform Bounds and Generalisation}{Empirical
+risk minimisation works when the empirical risk is close to the risk
+uniformly over the class. For a finite class a union bound suffices.
+For infinite classes, symmetrisation reduces the uniform deviation to
+the Rademacher complexity, the ability of the class to correlate with
+random signs, and the bounded differences inequality gives high
+probability. For binary classifiers the Rademacher complexity is
+controlled by the VC dimension through the Sauer--Shelah lemma.}
+
+\esssection{Empirical risk minimisation}
+
+\begin{essdef}[3]{Risk, empirical risk, ERM}{generalisation:sec:erm}
+Data $z=(x,y)$ are drawn from a law $P$ on $\R^p\times\R$, and a loss
+$\ell(h,z)$ measures how badly a predictor $h$ does on $z$. The risk is
+$R(h)=\E\ell(h,z)$, the empirical risk on a sample $S=(z_1,\dots,z_n)$
+of independent draws is $\hat R_S(h)=\frac1n\sum_i\ell(h,z_i)$, and ERM
+returns a minimiser $\hat h$ of $\hat R_S$ over a class $\mathcal H$.
+With the loss class $\mathcal F=\{z\mapsto\ell(h,z):h\in\mathcal H\}$
+one writes $Pf=\E f(z)$ and $P_nf=\frac1n\sum_if(z_i)$.
+\end{essdef}
+
+\begin{essthm}[3]{Excess risk and uniform deviation}{generalisation:lem:excess}
+In the setting of ERM, for every $h^*\in\mathcal H$,
+$R(\hat h)-R(h^*)\le2\sup_{h\in\mathcal H}\abs{R(h)-\hat R_S(h)}$:
+$R(\hat h)-\hat R_S(\hat h)$, $\hat R_S(\hat h)-\hat R_S(h^*)\le0$ and
+$\hat R_S(h^*)-R(h^*)$ add up to the excess risk.
+\end{essthm}
+
+\begin{essthm}[3]{Finite classes}{generalisation:thm:finite}
+Let $\mathcal H$ be finite and $\ell\in[0,1]$. With probability at least
+$1-\delta$, $\sup_{h\in\mathcal H}\abs{R(h)-\hat R_S(h)}\le\sqrt{\log(2
+\abs{\mathcal H}/\delta)/(2n)}$: Hoeffding's inequality for each $h$ and
+a union bound. The class enters only through $\log\abs{\mathcal H}$.
+\end{essthm}
+
+\esssection{Rademacher complexity}
+
+\begin{essdef}[3]{Rademacher complexity}{generalisation:def:rademacher}
+Let $\eps_1,\dots,\eps_n$ be independent fair signs. The empirical
+Rademacher complexity of a class $\mathcal F$ on the sample $S$ is
+$\hat{\mathfrak R}_S(\mathcal F)=\E_\eps[\sup_{f\in\mathcal F}\frac1n
+\sum_i\eps_if(z_i)]$, the expectation being over the signs only, and
+the Rademacher complexity is $\mathfrak R_n(\mathcal F)=\E\hat{\mathfrak
+R}_S(\mathcal F)$. It measures how well the class can follow pure noise.
+\end{essdef}
+
+\begin{essthm}[3]{Symmetrisation}{generalisation:thm:symmetrisation}
+For a class $\mathcal F$ of functions with values in $[0,1]$,
+$\E\sup_f(Pf-P_nf)\le2\mathfrak R_n(\mathcal F)$ and
+$\E\sup_f(P_nf-Pf)\le2\mathfrak R_n(\mathcal F)$.
+\end{essthm}
+
+\begin{essproof}[3]{A ghost sample and random signs}{generalisation:thm:symmetrisation}
+The setting is that of \bk{generalisation:thm:symmetrisation}. With an
+independent copy $S'$ of the sample, $Pf=\E[P_n'f\mid S]$, so
+$\E\sup_f(Pf-P_nf)\le\E\sup_f\frac1n\sum_i(f(z_i')-f(z_i))$. Exchanging
+$z_i$ and $z_i'$ does not change the joint law, so random signs $\eps_i$
+can be inserted; split the supremum into $\sup_f\sum_i\eps_if(z_i')$ and
+$\sup_f\sum_i(-\eps_i)f(z_i)$, each of expectation $n\mathfrak R_n$.
+\end{essproof}
+
+\begin{essthm}[3]{Rademacher generalisation bound}{generalisation:thm:rademacher-bound}
+For a class $\mathcal F$ of functions with values in $[0,1]$ and
+$\delta\in(0,1)$, with probability at least $1-\delta$, for every
+$f\in\mathcal F$,
+\[
+  Pf\le P_nf+2\mathfrak R_n(\mathcal F)+\sqrt{\frac{\log(1/\delta)}{2n}},
+  \qquad
+  Pf\le P_nf+2\hat{\mathfrak R}_S(\mathcal F)
+  +3\sqrt{\frac{\log(2/\delta)}{2n}}.
+\]
+Both $\sup_f(Pf-P_nf)$ and $\hat{\mathfrak R}_S$ have bounded
+differences $\frac1n$; the second form is computable from the data.
+\end{essthm}
+
+\begin{essthm}[3]{Massart's finite class lemma}{generalisation:lem:massart}
+Let $A\subset\R^n$ be finite, with $\norm a\le r$ for every $a\in A$.
+Then $\E[\max_{a\in A}\frac1n\sum_i\eps_ia_i]\le r\sqrt{2\log\abs A}/n$:
+each $\sum_i\eps_ia_i$ is sub-Gaussian with variance proxy $\norm a^2$,
+and the maximum of sub-Gaussian variables applies.
+\end{essthm}
+
+\begin{essex}[3]{Linear predictors with bounded norm}{generalisation:ex:linear}
+Let $\mathcal F=\{x\mapsto w\tp x:\norm w\le B\}$ with $\norm{x_i}\le X$.
+By Cauchy--Schwarz and Jensen, $\hat{\mathfrak R}_S(\mathcal F)=\frac
+Bn\E_\eps\norm{\sum_i\eps_ix_i}\le\frac Bn(\sum_i\norm{x_i}^2)^{1/2}\le
+BX/\sqrt n$. The bound does not depend on the dimension: the norm of
+$w$, not the number of parameters, controls the complexity.
+\end{essex}
+
+\esssection{VC dimension}
+
+\begin{essdef}[3]{Shattering, growth function, VC dimension}{generalisation:def:vc}
+Let $\mathcal H$ be a class of functions $\R^p\to\{0,1\}$. It shatters
+$x_1,\dots,x_n$ if it realises all $2^n$ patterns $(h(x_1),\dots,
+h(x_n))$. The growth function $\Pi_{\mathcal H}(n)$ is the largest number
+of patterns on $n$ points, and the VC dimension is the largest $n$ such
+that some set of $n$ points is shattered. Thresholds on $\R$ have VC
+dimension $1$, intervals $2$, linear classifiers on $\R^p$ $p+1$, and
+$\{\ind_{\{\sin(\theta x)>0\}}:\theta\in\R\}$ has one parameter and
+infinite VC dimension (\bk{generalisation:ex:vc}).
+\end{essdef}
+
+\begin{essthm}[2]{Sauer--Shelah lemma}{generalisation:lem:sauer}
+If $\mathcal H$ has VC dimension $d<\infty$, then $\Pi_{\mathcal H}(n)
+\le\sum_{i=0}^d\binom ni$ for every $n$, and $\Pi_{\mathcal H}(n)\le
+(en/d)^d$ for $n\ge d\ge1$: the growth is polynomial, not $2^n$.
+\end{essthm}
+
+\begin{essthm}[3]{VC generalisation bound}{generalisation:thm:vc}
+Let $\mathcal H$ be a class of binary classifiers of VC dimension
+$d\ge1$, with the $0$--$1$ loss and $n\ge d$. Then $\mathfrak R_n
+(\mathcal F)\le\sqrt{2d\log(en/d)/n}$, and with probability at least
+$1-\delta$, for every $h\in\mathcal H$,
+\[
+  R(h)\le\hat R_S(h)+2\sqrt{\frac{2d\log(en/d)}n}
+  +\sqrt{\frac{\log(1/\delta)}{2n}}.
+\]
+ERM then has excess risk $O(\sqrt{d\log(n/d)/n})$, whatever the law $P$.
+\end{essthm}
+
+\begin{essmethod}[3]{bound the generalisation gap of a class}
+A class $\mathcal H$, a loss with values in $[0,1]$, $n$ samples.
+\begin{steps}
+  \item Finite class: Hoeffding and a union bound, $\sqrt{\log(2
+        \abs{\mathcal H}/\delta)/(2n)}$.
+  \item Otherwise bound the Rademacher complexity of the loss class:
+        Massart's lemma on the finitely many loss vectors (binary
+        classes, with Sauer--Shelah), or a direct computation (norm
+        constraints).
+  \item Add $\sqrt{\log(1/\delta)/(2n)}$ from the bounded differences
+        inequality.
+  \item For ERM, double the uniform deviation to bound the excess risk.
+\end{steps}
+\end{essmethod}
+
+\begin{esspitfall}
+\begin{tight}
+  \item Counting parameters is not measuring complexity: the sine class
+        has one parameter and shatters every set $\{10^{-i}:i\le m\}$
+        (\exr{generalisation:exr:sine}), while bounded-norm linear
+        predictors have a complexity free of the dimension.
+  \item Measurability: a supremum over an uncountable class need not be
+        a random variable. Classes are taken countable, or with suprema
+        equal to suprema over a countable subclass (intervals with
+        rational endpoints).
+  \item These bounds do not explain deep learning: a network that fits
+        random labels has maximal Rademacher complexity on its training
+        set, so the bound is vacuous, yet it generalises on real labels.
+        The explanation must involve the algorithm and the data.
+\end{tight}
+\end{esspitfall}
+
+\begin{essexercises}
+\begin{tight}
+  \item \exr{generalisation:exr:realisable}: in the realisable case the
+        rate improves from $1/\sqrt n$ to $1/n$ (\stars{2}).
+  \item \exr{generalisation:exr:intervals}: growth functions of thresholds
+        and intervals, against Sauer--Shelah (\stars{2}).
+  \item \exr{generalisation:exr:halfplanes}: half-planes shatter three
+        points and no four (\stars{2}).
+  \item \exr{generalisation:exr:hull}: a convex hull has the same
+        Rademacher complexity, so averaging adds no complexity
+        (\stars{2}).
+  \item \exr{generalisation:exr:margin}: the margin bound, by the
+        contraction lemma (\stars{2}).
+\end{tight}
+\end{essexercises}
