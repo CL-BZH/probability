@@ -51,7 +51,9 @@ vanishes.
 Let $X,Y$ be square integrable random vectors in $\R^n$, with
 $m=\E X$ and $\Sigma=\Cov(X)$, and let $A\in\R^{k\times n}$,
 $b\in\R^k$, $B\in\R^{n\times n}$. Then $\E[AX+b]=Am+b$ and
-$\Cov(AX+b)=A\Sigma A\tp$, so $\Var(u\tp X)=u\tp\Sigma u$;
+$\Cov(AX+b)=A\Sigma A\tp$, so $\Var(u\tp X)=u\tp\Sigma u$ for $u\in\R^n$;
+$\Cov(AX+b,CV+d)=A\Cov(X,V)C\tp$ for square integrable $V$ in $\R^l$,
+$C\in\R^{j\times l}$ and $d\in\R^j$;
 $\Cov(X+Y)=\Cov(X)+\Cov(Y)+\Cov(X,Y)+\Cov(X,Y)\tp$, and the cross terms
 vanish when $X$ and $Y$ are independent; and
 $\E[X\tp BX]=\tr(B\Sigma)+m\tp Bm$.
@@ -60,8 +62,8 @@ $\E[X\tp BX]=\tr(B\Sigma)+m\tp Bm$.
 \begin{essthm}[3]{Covariance matrices}{vectors:thm:covariance}
 Let $X$ be a square integrable random vector in $\R^n$ with mean $m$ and
 covariance $\Sigma$. Then $\Sigma$ is symmetric positive semidefinite;
-$u\tp\Sigma u=0$ if and only if $u\tp X=u\tp m$ almost surely; $X$ lies
-in $m+\operatorname{Im}\Sigma$ almost surely, so it has no density when
+for $u\in\R^n$, $u\tp\Sigma u=0$ if and only if $u\tp X=u\tp m$ almost
+surely; $X$ lies in $m+\Img\Sigma$ almost surely, so it has no density when
 $\Sigma$ is singular. Conversely, every symmetric positive semidefinite
 matrix $\Sigma=LL\tp$ is the covariance of $LZ$, $Z$ with independent
 standardised coordinates.
@@ -171,7 +173,9 @@ likelihood.
 
 \begin{essthm}[3]{Law of total covariance}{vectors:thm:total}
 For a square integrable random vector $X$ and a sub-$\sigma$-algebra
-$\mathcal G$, $\Cov(X)=\E[\Cov(X\cond\mathcal G)]+\Cov(\E[X\cond
+$\mathcal G$, with the conditional covariance $\Cov(X\cond\mathcal G)=
+\E[(X-\E[X\cond\mathcal G])(X-\E[X\cond\mathcal G])\tp\cond\mathcal G]$
+(entry by entry), $\Cov(X)=\E[\Cov(X\cond\mathcal G)]+\Cov(\E[X\cond
 \mathcal G])$: the within part plus the between part.
 \end{essthm}
 

@@ -75,7 +75,9 @@ weighted by the precisions $1/P$ and $1/R$.
 % ---------------------------------------------------------------------
 \solution{gaussian:exr:pseudo}
 Write $\Sigma=\Sigma_{XX}$ and $\Pi=\Sigma^+\Sigma$, the orthogonal
-projection onto $\Img\Sigma$ ($\Sigma$ is symmetric).
+projection onto $(\Ker\Sigma)^\perp=\Img\Sigma$ (\linalg{Theorem~11.9};
+$\Sigma$ is symmetric). The same theorem gives $\Sigma^+\Sigma\Sigma^+=
+\Sigma^+$, as $\Sigma^+w\in(\Ker\Sigma)^\perp$ for every $w$.
 
 \emph{$\Sigma_{YX}$ vanishes on $\Ker\Sigma$.} If $\Sigma v=0$, then
 $v\tp X$ is almost surely constant
@@ -83,7 +85,7 @@ $v\tp X$ is almost surely constant
 $\Sigma_{YX}v=\Cov(Y,v\tp X)=0$. Hence $\Sigma_{YX}(I-\Pi)=0$, as
 $I-\Pi$ projects onto $\Ker\Sigma=(\Img\Sigma)^\perp$.
 
-\emph{Independence.} $(X,E)$ is a linear image of $(X,Y)$, hence
+\emph{Independence.} $(X,E)$ is an affine image of $(X,Y)$, hence
 Gaussian, and
 $\Cov(E,X)=\Sigma_{YX}-\Sigma_{YX}\Sigma^+\Sigma=\Sigma_{YX}(I-\Pi)=0$.
 By Theorem~\ref*{book-gaussian:thm:independence}, $E$ and $X$ are
@@ -107,7 +109,9 @@ independent of $X_s$, so $\Cov(X_s,X_t)=a^{t-s}\Var(X_s)$.
 $x_t=ax_{t-1}+e_t$ is linear, lower triangular with ones on the
 diagonal, hence of determinant $1$; its inverse is $e_t=x_t-ax_{t-1}$.
 By Theorem~\ref*{book-vectors:thm:diffeo} and the product density of
-$(X_1,\eps)$, $X$ has the density proportional to
+$(X_1,\eps)$ (each factor $\gamma_1(x_t-ax_{t-1})$ being the conditional
+density of $X_t$ given $X_{t-1}=x_{t-1}$), $X$ has the density
+proportional to
 \[
   \exp\Bigl(-\tfrac12\Bigl[(1-a^2)x_1^2+\sum_{t=2}^n(x_t-ax_{t-1})^2
   \Bigr]\Bigr)=\exp\bigl(-\tfrac12x\tp\Lambda x\bigr).

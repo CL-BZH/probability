@@ -80,7 +80,9 @@ If $X$ is Gaussian, $u\tp X\sim\Normal(u\tp m,u\tp\Sigma u)$, so
 $\varphi_X(u)=\varphi_{u\tp X}(1)=e^{iu\tp m-\frac12u\tp\Sigma u}$.
 Conversely, if $\varphi_X$ has this form, then for $u\in\R^n$ and
 $t\in\R$, $\varphi_{u\tp X}(t)=\varphi_X(tu)=e^{it\,u\tp m-\frac12t^2
-u\tp\Sigma u}$, the characteristic function of
+u\tp\Sigma u}$. Since $\abs{\varphi_X(tu)}=e^{-\frac12t^2u\tp\Sigma u}\le1$
+for all $t$ (\cref{vectors:prop:cf}(i)), $u\tp\Sigma u\ge0$, and this is
+the characteristic function of
 $\Normal(u\tp m,u\tp\Sigma u)$; by uniqueness, $u\tp X$ has this law.
 So $X$ is Gaussian, and since $\E[u\tp X]=u\tp m$ and
 $\Var(u\tp X)=u\tp\Sigma u$ for every $u$, its mean is $m$ and its
@@ -93,7 +95,8 @@ quadratic form, by polarisation).
 For every $m\in\R^n$ and every symmetric positive semidefinite $\Sigma$
 there is a Gaussian vector with mean $m$ and covariance $\Sigma$, and
 all of them have the same law, written $\Normal(m,\Sigma)$. If $Z$ is
-standard Gaussian and $LL\tp=\Sigma$, then $m+LZ\sim\Normal(m,\Sigma)$.
+standard Gaussian in $\R^k$ and $L\in\R^{n\times k}$ has $LL\tp=\Sigma$,
+then $m+LZ\sim\Normal(m,\Sigma)$.
 \end{theorem}
 
 \begin{proof}
@@ -196,7 +199,8 @@ The theorem needs $(Y,V)$ to be \emph{jointly} Gaussian. With $X$
 standard normal and $S=\pm1$ an independent fair sign, $(X,SX)$ has two
 standard normal coordinates and correlation $0$
 (\cref{vectors:fig:uncorrelated}), and the coordinates are not
-independent. There is no contradiction: $(X,SX)$ is not Gaussian, since
+independent ($\Prob(\abs X\le1,\abs{SX}>1)=0<\Prob(\abs X\le1)
+\Prob(\abs{SX}>1)$). There is no contradiction: $(X,SX)$ is not Gaussian, since
 $X+SX$ equals $0$ with probability $\frac12$ and $2X$ otherwise, which is
 not a normal law (it has an atom without being constant). Being
 Gaussian is a property of the joint law, tested on all linear forms.
@@ -290,8 +294,8 @@ $E\sim\Normal(0,S)$. Consequently:
 \end{theorem}
 
 \begin{proof}
-\emph{Step 1: the error is independent of $X$.} The vector $(X,E)$ is a
-linear image of $(X,Y)$, hence Gaussian
+\emph{Step 1: the error is independent of $X$.} The vector $(X,E)$ is an
+affine image of $(X,Y)$, hence Gaussian
 (\cref{gaussian:prop:stability}). By \cref{vectors:thm:predictor},
 $E$ has mean $0$, covariance $S$, and $\Cov(E,X)=0$. By
 \cref{gaussian:thm:independence}, $E$ and $X$ are independent, and
@@ -324,8 +328,9 @@ $\E[Y\mid X]=X^2+s\E[W]=X^2$.
 
 \begin{example}[Two correlated normal variables]
 \label{gaussian:ex:bivariate}
-Let $(X,Y)$ be Gaussian with variances $\sigma_X^2,\sigma_Y^2>0$ and
-correlation $\rho\in(-1,1)$. Then given $X=x$,
+Let $(X,Y)$ be Gaussian with means $m_X,m_Y$, variances
+$\sigma_X^2,\sigma_Y^2>0$ and correlation $\rho\in(-1,1)$. Then given
+$X=x$,
 \[
   Y\sim\Normal\Bigl(m_Y+\rho\frac{\sigma_Y}{\sigma_X}(x-m_X),\;
   \sigma_Y^2(1-\rho^2)\Bigr).
@@ -334,8 +339,14 @@ The slope of the regression line is $\rho\sigma_Y/\sigma_X$, and the
 conditional variance is a fraction $1-\rho^2$ of the variance of $Y$.
 The regression line is not the major axis of the ellipses of constant
 density: it passes through the points where the ellipses have vertical
-tangents (\cref{gaussian:fig:conditioning} and
-\cref{gaussian:exr:tangent}). Nor is it the regression line of $X$ on
+tangents (\cref{gaussian:fig:conditioning}). Indeed, the joint density is
+the density of $X$ times the conditional density of $Y$, so, writing
+$\hat y(x)$ for the conditional mean and $S=\sigma_Y^2(1-\rho^2)$, the
+quadratic form in its exponent is $(x-m_X)^2/\sigma_X^2+(y-\hat y(x))^2
+/S$; on the ellipse where it equals $c^2$, $\abs{x-m_X}$ is largest,
+equal to $c\sigma_X$, exactly where $y=\hat y(x)$
+(\cref{gaussian:exr:tangent} expands the quadratic form directly). Nor is it
+the regression line of $X$ on
 $Y$: exchanging the roles, given $Y=y$ the mean of $X$ is
 $m_X+\rho\frac{\sigma_X}{\sigma_Y}(y-m_Y)$; with $m=0$,
 $\sigma_X=\sigma_Y=1$ and $\rho=0.7$, the two lines are $y=0.7x$ and
@@ -354,7 +365,7 @@ deviations from its mean than the observed $X$.
   % ellipses x' Sigma^{-1} x = c^2, Sigma = [[1,.7],[.7,1]]; L = chol
   \pgfplotsinvokeforeach{1,2,3}{
     \addplot[bookaccent!60, domain=0:360, samples=120]
-      ({#1*cos(x)}, {#1*(0.7*cos(x)+0.71414*sin(x))});
+      ({#1*cos(x)}, {#1*(0.7*cos(x)+sqrt(1-0.7^2)*sin(x))});
   }
   % major axis and regression line
   \addplot[black!40, dashed, domain=-3:3] {x};
@@ -362,7 +373,8 @@ deviations from its mean than the observed $X$.
   % conditional densities at x0 = -2, 0.5, 2, scaled by 1.6
   \pgfplotsinvokeforeach{-2,0.5,2}{
     \addplot[bookdef, thick, domain=-3:3, samples=80]
-      ({#1+1.6*exp(-(x-0.7*#1)^2/(2*0.51))/sqrt(2*pi*0.51)}, {x});
+      ({#1+1.6*exp(-(x-0.7*#1)^2/(2*(1-0.7^2)))/sqrt(2*pi*(1-0.7^2))},
+       {x});
     \addplot[bookdef, thin] coordinates {(#1,-3) (#1,3)};
   }
 \end{axis}
@@ -531,8 +543,10 @@ multiple of $g^{(1/2)}$, and both integrate to $1$, so $h=g^{(1/2)}$
 substituting $s=xt$, with a constant $C_{a,b}$. A convolution of
 probability densities is a probability density (Tonelli), and so is
 $g^{(a+b)}$, which is proportional to the same function: they are equal.
-By \cref{vectors:prop:sum} and independence, $Z_1^2+\dots+Z_k^2$ has the
-density $g^{(1/2)}*\dots*g^{(1/2)}=g^{(k/2)}$.
+By induction on $k$: $Z_1^2+\dots+Z_{k-1}^2$ has the density
+$g^{((k-1)/2)}$ and is independent of $Z_k^2$ (grouping,
+\measure{Proposition~13.8}), so by \cref{vectors:prop:sum} the sum
+$Z_1^2+\dots+Z_k^2$ has the density $g^{((k-1)/2)}*g^{(1/2)}=g^{(k/2)}$.
 
 \emph{Step 3: moments.} $\E[Z_1^2]=1$ and $\E[Z_1^4]=3$
 (\cref{gaussian:lem:moments}), so $\Var(Z_1^2)=3-1^2=2$;
@@ -571,7 +585,7 @@ concentration phenomena of \cref{ch:highdim}.}
 \label{gaussian:thm:cochran}
 Let $Z\sim\Normal(0,I_n)$, and let $P_1,\dots,P_j$ be the orthogonal
 projections onto mutually orthogonal subspaces $E_1,\dots,E_j$ of $\R^n$,
-of dimensions $r_1,\dots,r_j$. Then $P_1Z,\dots,P_jZ$ are independent,
+of dimensions $r_1,\dots,r_j\ge1$. Then $P_1Z,\dots,P_jZ$ are independent,
 and $\norm{P_iZ}^2\sim\chi^2_{r_i}$.
 \end{theorem}
 
@@ -671,9 +685,12 @@ same law, square integrable, with mean $m$ and covariance $\Sigma$. Then
 \begin{proof}
 Let $T_N$ be the normalised sum and $u\in\R^n$. The real variables
 $u\tp(\xi_k-m)$ are independent, with the same law, mean $0$ and
-variance $u\tp\Sigma u$. If $u\tp\Sigma u>0$, the central limit theorem
-on $\R$ (\measure{Theorem~17.8}) and Lévy's theorem on $\R$ give
-$\varphi_{u\tp T_N}(1)\to e^{-\frac12u\tp\Sigma u}$. If $u\tp\Sigma u=0$,
+variance $u\tp\Sigma u$. If $\sigma_u^2=u\tp\Sigma u>0$, the central limit
+theorem on $\R$ (\measure{Theorem~17.8}) gives the convergence in law of
+$u\tp T_N/\sigma_u$ to $\Normal(0,1)$, and Lévy's theorem on $\R$ gives
+$\varphi_{u\tp T_N/\sigma_u}(t)\to e^{-t^2/2}$ for every $t$; at
+$t=\sigma_u$, $\varphi_{u\tp T_N}(1)=\varphi_{u\tp T_N/\sigma_u}(\sigma_u)
+\to e^{-\frac12u\tp\Sigma u}$. If $u\tp\Sigma u=0$,
 then $u\tp(\xi_k-m)=0$ almost surely (\cref{vectors:thm:covariance}),
 so $u\tp T_N=0$ and $\varphi_{u\tp T_N}(1)=1=e^{-\frac12u\tp\Sigma u}$.
 In both cases $\varphi_{T_N}(u)=\varphi_{u\tp T_N}(1)\to
@@ -794,13 +811,15 @@ $R\to0$ and $R\to\infty$ when $k=l=1$ and $H=1$.
 \begin{exercise}[Conditioning on a degenerate vector]
 \label{gaussian:exr:pseudo}
 Let $(X,Y)$ be Gaussian, with $\Sigma_{XX}$ possibly singular, and let
-$\Sigma_{XX}^+$ be its Moore--Penrose inverse. Show that
+$\Sigma_{XX}^+$ be its Moore--Penrose inverse (\linalg{Definition~11.8}).
+Show that
 $E=Y-m_Y-\Sigma_{YX}\Sigma_{XX}^+(X-m_X)$ is independent of $X$, so that
 the conclusions of \cref{gaussian:thm:conditioning} hold with
 $\Sigma_{XX}^+$ in place of $\Sigma_{XX}^{-1}$.
 \hint{$X-m_X\in\Img\Sigma_{XX}$ almost surely, and
 $\Sigma_{XX}^+\Sigma_{XX}$ is the orthogonal projection onto
-$\Img\Sigma_{XX}$. Show also that $\Sigma_{YX}$ vanishes on
+$(\Ker\Sigma_{XX})^\perp=\Img\Sigma_{XX}$ (\linalg{Theorem~11.9}). Show also
+that $\Sigma_{YX}$ vanishes on
 $\Ker\Sigma_{XX}$.}
 \end{exercise}
 
@@ -813,7 +832,7 @@ independent $\Normal(0,1)$ and independent of $X_1$.
   \item Show that $X=(X_1,\dots,X_n)$ is Gaussian with
         $\Cov(X_s,X_t)=\frac{a^{\abs{s-t}}}{1-a^2}$.
   \item Show that the precision matrix is tridiagonal: compute the
-        density of $X$ as a product of conditional densities.
+        density of $X$ by the change of variables $e_t=x_t-ax_{t-1}$.
   \item Interpret: given its two neighbours, $X_t$ is independent of
         the rest of the sequence.
 \end{enumerate}

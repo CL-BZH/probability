@@ -280,6 +280,8 @@ $\Sigma=\Cov(X)$, and let $A\in\R^{k\times n}$, $b\in\R^k$, $u\in\R^n$.
         $\Cov(X+Y)=\Cov(X)+\Cov(Y)$.
   \item For $B\in\R^{n\times n}$,
         $\E[X\tp BX]=\tr(B\Sigma)+m\tp Bm$, where $m=\E X$.
+  \item For square integrable $V$ in $\R^l$, $C\in\R^{j\times l}$ and
+        $d\in\R^j$, $\Cov(AX+b,CV+d)=A\Cov(X,V)C\tp$.
 \end{enumerate}
 \end{proposition}
 
@@ -299,6 +301,9 @@ all $i,j$, since $X_i$ and $Y_j$ are independent. Then use (ii).
 
 (iv) $X\tp BX=\tr(BXX\tp)$ is linear in the matrix $XX\tp$, so
 $\E[X\tp BX]=\tr(B\E[XX\tp])=\tr(B(\Sigma+mm\tp))=\tr(B\Sigma)+m\tp Bm$.
+
+(v) The centred vectors are $A(X-m)$ and $C(V-\E V)$, and
+$\E[A(X-m)(V-\E V)\tp C\tp]=A\Cov(X,V)C\tp$ by linearity, as in (i).
 \end{proof}
 
 Which matrices are covariance matrices? (i) already shows that they are
@@ -358,7 +363,8 @@ The covariance matrix is a variance for every direction at once:
 $u\tp\Sigma u$ is the variance of the coordinate of $X$ along a unit
 vector $u$. Its eigenvectors are the directions of largest and smallest
 variance, and a zero eigenvalue is a direction in which $X$ does not move
-at all. Geometrically, $\Sigma$ is drawn as the ellipse
+at all. Geometrically, when $\Sigma$ is positive definite, it is drawn as
+the ellipse
 $\{x:(x-m)\tp\Sigma^{-1}(x-m)=c^2\}$, whose axes point along the
 eigenvectors with half-lengths $c\sqrt{\lambda_i}$
 (\cref{vectors:fig:covariance}).
@@ -410,7 +416,7 @@ vector $W$, for instance a standard Gaussian one, and return $m+LW$.
 \input{figures/vectors-cloud}
 \begin{tikzpicture}
 \begin{axis}[name=left, width=6.2cm, height=6.2cm, axis equal image,
-    xmin=-3.5, xmax=5.5, ymin=-2.5, ymax=3.5, xtick={-2,0,2,4},
+    xmin=-4.5, xmax=5.5, ymin=-2.5, ymax=4.5, xtick={-4,-2,0,2,4},
     ytick={-2,0,2}, tick label style={font=\scriptsize},
     title={\small $X=m+LZ$}]
   \addplot[only marks, mark size=0.6pt, bookaccent!70]
@@ -462,7 +468,9 @@ Data from \texttt{tools/vectors\_data.py}.}
 Independence implies $\Cov(X,Y)=0$, not the converse. Two examples, both
 in \cref{vectors:fig:uncorrelated}:
 \begin{itemize}
-  \item $(X,Y)$ uniform on the unit disc. By symmetry
+  \item $(X,Y)$ uniform on the unit disc. The reflection $(x,y)\mapsto
+        (-x,y)$ maps the disc onto itself and preserves Lebesgue measure
+        (\measure{Theorem~8.15}, with $\abs{\det}=1$), so
         $(X,Y)\eqd(-X,Y)$, so $\E[XY]=-\E[XY]=0$ and $\E X=0$: the
         coordinates are uncorrelated. They are not independent:
         $\Prob(X>0.8,Y>0.8)=0$ (the point $(0.8,0.8)$ is outside the disc),
@@ -471,7 +479,8 @@ in \cref{vectors:fig:uncorrelated}:
         independent of $X$, and $Y=SX$. Then $Y$ is standard normal (it
         is $X$ or $-X$, and both are standard normal), and
         $\E[XY]=\E[S]\E[X^2]=0$. But $\abs Y=\abs X$: the two are as
-        dependent as can be.
+        dependent as can be, and $\Prob(\abs X\le1,\abs Y>1)=0$ while
+        $\Prob(\abs X\le1)\Prob(\abs Y>1)>0$.
 \end{itemize}
 Covariance measures only the \emph{linear} part of the dependence.
 \end{pitfall}
@@ -496,8 +505,9 @@ Covariance measures only the \emph{linear} part of the dependence.
     table[x=x, y=y] {figures/vectors-sign.dat};
 \end{axis}
 \end{tikzpicture}
-\caption{Uncorrelated but dependent coordinates: $300$ samples of each
-law. The sample correlations are
+\caption{Uncorrelated but dependent coordinates:
+$\pgfmathprintnumber[precision=0]{\uncorrn}$ samples of each law. The sample
+correlations are
 $\pgfmathprintnumber[precision=3]{\disccorr}$ (left) and
 $\pgfmathprintnumber[precision=3]{\signcorr}$ (right), and the true
 correlations are $0$. On the left, the support is not a product set; on
@@ -539,7 +549,7 @@ approximation is characterised by an error orthogonal to everything
 available, here the constants and the coordinates of $X$.
 
 \emph{Step 1: the error is orthogonal.} $\E E=m_Y-a^*-B^*m_X=0$, and
-$E=(Y-m_Y)-B^*(X-m_X)$, so
+$E=(Y-m_Y)-B^*(X-m_X)$, so by \cref{vectors:prop:rules}(v)
 $\Cov(E,X)=\E[E(X-m_X)\tp]=\Sigma_{YX}-B^*\Sigma_{XX}=0$.
 
 \emph{Step 2: Pythagoras.} For any $a,B$, write
@@ -550,15 +560,18 @@ $c=m_Y-a-Bm_X$ and $D=B^*-B$. Then
 \]
 and $\E[E\tp F]=c\tp\E E+\tr\bigl(D\,\E[(X-m_X)E\tp]\bigr)=0$ by Step 1.
 Hence $\E\norm{Y-a-BX}^2\ge\E\norm E^2$, with equality if and only if
-$\E\norm F^2=\norm c^2+\tr(D\Sigma_{XX}D\tp)=0$
-(\cref{vectors:prop:rules}(iv) with $B=D\tp D$). The trace is the sum of
+$\E\norm F^2=0$. Expanding $\norm{c+D(X-m_X)}^2$, the cross term
+$2c\tp D(X-m_X)$ has mean $0$, and $\E[(X-m_X)\tp D\tp D(X-m_X)]=
+\tr(D\tp D\Sigma_{XX})$ by \cref{vectors:prop:rules}(iv), applied to
+$X-m_X$ (of mean $0$) with the matrix $D\tp D$; so $\E\norm F^2=\norm
+c^2+\tr(D\Sigma_{XX}D\tp)$. The trace is the sum of
 the $d_i\tp\Sigma_{XX}d_i\ge0$ over the rows $d_i$ of $D$, and each
 vanishes only for $d_i=0$, $\Sigma_{XX}$ being positive definite. So
 equality holds exactly when $c=0$ and $D=0$, that is $B=B^*$ and
 $a=a^*$.
 
-\emph{Step 3: the error covariance.} By \cref{vectors:prop:rules}(i)
-and (ii) applied to $E=(Y-m_Y)-B^*(X-m_X)$,
+\emph{Step 3: the error covariance.} By \cref{vectors:prop:rules}(i),
+(ii) and (v) applied to $E=(Y-m_Y)-B^*(X-m_X)$,
 \[
   \Cov(E)=\Sigma_{YY}-\Sigma_{YX}B^{*\mathsf T}-B^*\Sigma_{XY}
   +B^*\Sigma_{XX}B^{*\mathsf T}
@@ -800,8 +813,12 @@ Let $X$ be a random vector in $\R^n$.
 
 \begin{proof}
 (i) and (iii) are proved as for random variables
-(\measure{Proposition~14.19}), with $u\tp X$ in place of $tX$; for (iii),
-$e^{iu\tp X}$ and $e^{iu\tp Y}$ are independent bounded complex variables.
+(\measure{Proposition~14.19}), with $u\tp X$ in place of $tX$; for the
+uniform continuity in (i), $\abs{\varphi_X(u+h)-\varphi_X(u)}\le\E
+\abs{e^{ih\tp X}-1}$, which tends to $0$ as $h\to0$ in $\R^n$ by dominated
+convergence ($h\tp X\to0$ pointwise, and the integrand is at most $2$),
+uniformly in $u$; for (iii), $e^{iu\tp X}$ and $e^{iu\tp Y}$ are
+independent bounded complex variables.
 (ii) $e^{iv\tp(AX+b)}=e^{iv\tp b}e^{i(A\tp v)\tp X}$.
 
 (iv) The partial derivatives of $u\mapsto e^{iu\tp X}$ are
@@ -816,15 +833,16 @@ $u$ by dominated convergence. Take $u=0$.
 
 \begin{example}[Gaussian vectors]
 \label{vectors:ex:gaussian-cf}
-If $Z$ is standard Gaussian in $\R^n$, its coordinates are independent
+If $Z$ is standard Gaussian in $\R^k$, its coordinates are independent
 and standard normal, so by independence (\measure{Theorem~14.13},
 applied to the real and imaginary parts and repeated) and
 \measure{Proposition~14.21},
 \[
-  \varphi_Z(u)=\E\prod_{j=1}^ne^{iu_jZ_j}=\prod_{j=1}^ne^{-u_j^2/2}
+  \varphi_Z(u)=\E\prod_{j=1}^ke^{iu_jZ_j}=\prod_{j=1}^ke^{-u_j^2/2}
   =e^{-\norm u^2/2}.
 \]
-By (ii), $X=m+LZ$ has
+For $L\in\R^{n\times k}$ and $m\in\R^n$, by \cref{vectors:prop:cf}(ii),
+$X=m+LZ$ has
 $\varphi_X(u)=e^{iu\tp m}e^{-\norm{L\tp u}^2/2}=e^{iu\tp m-\frac12u\tp
 \Sigma u}$ with $\Sigma=LL\tp$. It depends on $L$ only through $\Sigma$;
 by the uniqueness theorem below, so does the law of $X$. This is the
@@ -976,10 +994,17 @@ $\Prob(X\in A\mid Y)=\int_Ar(x\cond Y)\dd x$ for Borel $A\subset\R^k$.
 \end{proposition}
 
 \begin{proof}
-This is \measure{Proposition~15.9}, whose proof uses only Tonelli's and
-Fubini's theorems and applies word for word with $x\in\R^k$ and
-$y\in\R^l$. The value of $h$ on the null set $\{q(Y)\in\{0,\infty\}\}$
-does not affect $h(Y)$ as a version of the conditional expectation.
+\measure{Proposition~15.9} gives $\E[g(X)\mid Y]=h_0(Y)$, where
+$h_0(y)=\int g(x)r(x,y)\dd x/q(y)$ when $0<q(y)<\infty$ and $\int\abs{g(x)}
+r(x,y)\dd x<\infty$, and $h_0(y)=0$ otherwise; its proof uses only
+Tonelli's and Fubini's theorems and applies word for word with $x\in\R^k$
+and $y\in\R^l$. The function $r(x\cond y)$ is Borel in $(x,y)$: it is
+$r/q$ on the Borel set $\{0<q<\infty\}$ (where $q$ is Borel by Tonelli)
+and $r_0(x)$ elsewhere. So $h$ is Borel, by Tonelli applied to the
+positive and negative parts of $g(x)r(x\cond y)$. On $\{0<q<\infty\}$,
+$h=h_0$, and $\Prob(Y\in\{0<q<\infty\})=1$, so $h(Y)=h_0(Y)$ almost
+surely and $h(Y)$ is a version of $\E[g(X)\mid Y]$. The last statement is
+the case $g=\ind_A$, as $\Prob(X\in A\mid Y)=\E[\ind_A(X)\mid Y]$.
 \end{proof}
 
 \paragraph{Bayes' formula.} Exchanging the roles of $X$ and $Y$, let
@@ -1059,15 +1084,16 @@ unlikely. A single number cannot summarise a multimodal posterior.
 \input{figures/vectors-posterior}
 \begin{tikzpicture}
 \begin{axis}[name=left, width=6cm, height=5.6cm, xmin=-3, xmax=3,
-    ymin=-1.5, ymax=6.5, xlabel={$x$}, ylabel={$y$},
+    ymin=-1.5, ymax=9, xlabel={$x$}, ylabel={$y$},
     tick label style={font=\scriptsize}, label style={font=\small},
     title={\small samples of $(X,Y)$}]
   \addplot[only marks, mark size=0.6pt, bookaccent!70]
     table[x=x, y=y] {figures/vectors-joint.dat};
   \addplot[bookpitfall, thick, domain=-2.55:2.55, samples=60] {x^2};
-  \draw[bookdef, dashed, thick] (axis cs:-3,-0.5) -- (axis cs:3,-0.5);
-  \draw[bookexample, dashed, thick] (axis cs:-3,1) -- (axis cs:3,1);
-  \draw[bookkey, dashed, thick] (axis cs:-3,2.5) -- (axis cs:3,2.5);
+  \draw[bookdef, dashed, thick] (axis cs:-3,\postAy) -- (axis cs:3,\postAy);
+  \draw[bookexample, dashed, thick] (axis cs:-3,\postBy) --
+    (axis cs:3,\postBy);
+  \draw[bookkey, dashed, thick] (axis cs:-3,\postCy) -- (axis cs:3,\postCy);
 \end{axis}
 \begin{axis}[at={(left.east)}, anchor=west, xshift=1.2cm, width=6cm,
     height=5.6cm, xmin=-3, xmax=3, ymin=0, ymax=1.9, xlabel={$x$},
@@ -1076,22 +1102,23 @@ unlikely. A single number cannot summarise a multimodal posterior.
     at={(0.98,0.98)}, anchor=north east, draw=none},
     title={\small posterior densities}]
   \addplot[bookdef, thick] table[x=x, y=pA] {figures/vectors-posterior.dat};
-  \addlegendentry{$y=-0.5$}
+  \addlegendentry{$y=\pgfmathprintnumber{\postAy}$}
   \addplot[bookexample, thick] table[x=x, y=pB]
     {figures/vectors-posterior.dat};
-  \addlegendentry{$y=1$}
+  \addlegendentry{$y=\pgfmathprintnumber{\postBy}$}
   \addplot[bookkey, thick] table[x=x, y=pC] {figures/vectors-posterior.dat};
-  \addlegendentry{$y=2.5$}
+  \addlegendentry{$y=\pgfmathprintnumber{\postCy}$}
 \end{axis}
 \end{tikzpicture}
-\caption{\Cref{vectors:ex:posterior}. Left: $400$ samples of $(X,Y)$,
+\caption{\Cref{vectors:ex:posterior}. Left:
+$\pgfmathprintnumber[precision=0]{\jointn}$ samples of $(X,Y)$,
 scattered around the parabola $y=x^2$, and the three observed values of
 $y$. Right: the posterior densities of $X$ given $Y=y$, normalised
 numerically on a grid. For $y=-0.5$ the posterior has one mode, at $0$;
 for $y=1$ and $y=2.5$ it has two, at
 $\pm\pgfmathprintnumber[precision=2]{\postBmode}$ and
 $\pm\pgfmathprintnumber[precision=2]{\postCmode}$ (to the grid step
-$0.02$), and for $y=2.5$ a fraction
+$\pgfmathprintnumber[precision=2]{\poststep}$), and for $y=2.5$ a fraction
 $\pgfmathprintnumber[precision=3]{\postCnear}$ of the posterior mass on
 $x>0$ lies within $\frac12$ of the positive mode. The posterior mean is
 $0$ in all three cases. Data from \texttt{tools/vectors\_data.py}.}
@@ -1148,10 +1175,13 @@ plus the variance of what $\mathcal G$ predicts.
 Let $K$ take the values $1,\dots,c$ with probabilities
 $\pi_1,\dots,\pi_c>0$, and let $X=\mu_K+L_KW$, where $\mu_k\in\R^n$, the
 $L_k$ are $n\times n$ matrices, and $W$ is a white vector independent of
-$K$. Write $\Sigma_k=L_kL_k\tp$. On $\{K=k\}$, $\E[X\mid K]=\mu_k$ and
-$\Cov(X\mid K)=\Sigma_k$, by conditioning on the partition
-$\{K=k\}$ and the independence of $W$ and $K$
-(\measure{Section~15.1}). So $\E X=\bar\mu=\sum_k\pi_k\mu_k$, and
+$K$. Write $\Sigma_k=L_kL_k\tp$. $X$ is square integrable, as $\norm X\le
+\max_k(\norm{\mu_k}+\norm{L_k}\norm W)$. On $\{K=k\}$, $\E[X\mid K]=\mu_k$
+and $\Cov(X\mid K)=\Sigma_k$, by conditioning on the partition $\{K=k\}$
+(\measure{Section~15.1}): by independence of $W$ and $K$,
+$\E[X\ind_{\{K=k\}}]=(\mu_k+L_k\E W)\pi_k=\mu_k\pi_k$ and
+$\E[(X-\mu_k)(X-\mu_k)\tp\ind_{\{K=k\}}]=L_k\E[WW\tp]L_k\tp\pi_k=
+\Sigma_k\pi_k$; divide by $\pi_k$. So $\E X=\bar\mu=\sum_k\pi_k\mu_k$, and
 \[
   \Cov(X)=\underbrace{\sum_k\pi_k\Sigma_k}_{S_W\text{ (within)}}
   +\underbrace{\sum_k\pi_k(\mu_k-\bar\mu)(\mu_k-\bar\mu)\tp}_{S_B
@@ -1270,7 +1300,7 @@ $k$-th repetition and $e_j$ the $j$-th basis vector.}
 \label{vectors:exr:rademacher}
 Let $\Sigma$ be symmetric positive semidefinite. Construct a random
 vector with covariance $\Sigma$ that takes only finitely many values.
-Can a vector taking finitely many values be Gaussian?
+Can a vector $m+LZ$, with $Z$ standard Gaussian, take finitely many values?
 \hint{In the proof of \cref{vectors:thm:covariance}(iv), take for $Z$ a
 vector of independent signs $\pm1$.}
 \end{exercise}

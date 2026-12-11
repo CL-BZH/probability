@@ -73,31 +73,33 @@ write_macros("vectors-cloud.tex", {
     "cloudwxx": S_w[0, 0], "cloudwxy": S_w[0, 1], "cloudwyy": S_w[1, 1]})
 
 # --- uncorrelated but dependent ---------------------------------------------
+NU = 300
 pts = []
-while len(pts) < 300:                       # rejection from the square
+while len(pts) < NU:                        # rejection from the square
     p = rng.uniform(-1.0, 1.0, 2)
     if p @ p <= 1.0:
         pts.append(p)
 disc = np.array(pts)
-X = rng.standard_normal(300)
-S = rng.choice([-1.0, 1.0], 300)
+X = rng.standard_normal(NU)
+S = rng.choice([-1.0, 1.0], NU)
 sign = np.column_stack([X, S * X])
 write_table("vectors-disc.dat", ["x", "y"], disc)
 write_table("vectors-sign.dat", ["x", "y"], sign)
 write_macros("vectors-uncorr.tex", {
     "disccorr": np.corrcoef(disc.T)[0, 1],
-    "signcorr": np.corrcoef(sign.T)[0, 1]})
+    "signcorr": np.corrcoef(sign.T)[0, 1], "uncorrn": NU})
 
 # --- a bimodal posterior: X ~ N(0,1), Y = X^2 + s W -------------------------
-s = 0.5
-X = rng.standard_normal(400)
-Y = X ** 2 + s * rng.standard_normal(400)
+s, NJ = 0.5, 400
+X = rng.standard_normal(NJ)
+Y = X ** 2 + s * rng.standard_normal(NJ)
 write_table("vectors-joint.dat", ["x", "y"], np.column_stack([X, Y]))
 grid = np.linspace(-3.0, 3.0, 301)
 dx = grid[1] - grid[0]
 cols = [grid]
-macros = {}
+macros = {"jointn": NJ, "poststep": dx}
 for name, y in (("A", -0.5), ("B", 1.0), ("C", 2.5)):
+    macros["post%sy" % name] = y
     dens = np.exp(-grid ** 2 / 2 - (y - grid ** 2) ** 2 / (2 * s * s))
     dens /= np.trapezoid(dens, grid)
     cols.append(dens)

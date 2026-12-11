@@ -83,8 +83,8 @@ on $x$.
 \end{essthm}
 
 \begin{essproof}[3]{The error is uncorrelated, hence independent}{gaussian:thm:conditioning}
-The setting is that of \bk{gaussian:thm:conditioning}. $(X,E)$ is a
-linear image of $(X,Y)$, hence Gaussian, and $\Cov(E,X)=\Sigma_{YX}-
+The setting is that of \bk{gaussian:thm:conditioning}. $(X,E)$ is an
+affine image of $(X,Y)$, hence Gaussian, and $\Cov(E,X)=\Sigma_{YX}-
 \Sigma_{YX}\Sigma_{XX}^{-1}\Sigma_{XX}=0$; so $E$ is independent of $X$
 (\bk{gaussian:thm:independence}), with covariance $S$. Then
 $Y=\hat y(X)+E$, and by freezing (\bk{gaussian:lem:freezing}) the
@@ -115,13 +115,14 @@ independences (Gaussian graphical models).
 \esssection{Quadratic forms and limits}
 
 \begin{essthm}[3]{Chi-square laws and Cochran}{gaussian:thm:cochran}
-For $Z$ standard normal, $\E Z^{2j}=(2j-1)(2j-3)\cdots1$
-(\bk{gaussian:lem:moments}). The law $\chi^2_k$ of $\norm Z^2$,
+For $Z$ standard normal and every integer $k\ge1$, $\E Z^{2k}=(2k-1)
+(2k-3)\cdots1$, and the odd moments vanish (\bk{gaussian:lem:moments}). The
+law $\chi^2_k$ of $\norm Z^2$,
 $Z\sim\Normal(0,I_k)$, has mean $k$, variance $2k$ and the density
 $x^{k/2-1}e^{-x/2}/(2^{k/2}\Gamma(k/2))$ on $(0,\infty)$
 (\bk{gaussian:prop:chi-square}). If $P_1,\dots,P_j$ are the orthogonal
 projections of $\R^n$ onto mutually orthogonal subspaces of dimensions
-$r_1,\dots,r_j$ and $Z\sim\Normal(0,I_n)$, then $P_1Z,\dots,P_jZ$ are
+$r_1,\dots,r_j\ge1$ and $Z\sim\Normal(0,I_n)$, then $P_1Z,\dots,P_jZ$ are
 independent and $\norm{P_iZ}^2\sim\chi^2_{r_i}$.
 \end{essthm}
 
@@ -178,7 +179,8 @@ $X\sim\Normal(m,\Sigma)$ is given.
         side of $y=x$ (\bk{gaussian:ex:bivariate}).
   \item The conditional mean of a non-Gaussian vector need not be
         affine: \bk{gaussian:thm:conditioning} uses joint Gaussianity.
-        For $X$ standard normal and $Y=X^2+sW$, $W$ independent,
+        For $X$ standard normal, $s>0$ and $Y=X^2+sW$, with $W$ standard
+        normal independent of $X$,
         $\E[Y\cond X]=X^2$ (\bk{gaussian:thm:conditioning}, intuition).
 \end{tight}
 \end{esspitfall}
