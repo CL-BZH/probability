@@ -72,7 +72,9 @@ $\pi(A)>0$ there is $n\ge1$ with $K^n(x,A)>0$. A $\pi$-irreducible $K$
 with stationary law $\pi$ is \emph{periodic} if there are $p\ge2$ and
 disjoint Borel sets $E_0,\dots,E_{p-1}$ with $\pi(E_0)>0$ and
 $K(x,E_{i+1})=1$ for every $x\in E_i$, indices modulo $p$; it is
-\emph{aperiodic} otherwise.
+\emph{aperiodic} otherwise. It is \emph{Harris recurrent} if, for every
+$x$ and every Borel $A$ with $\pi(A)>0$, the chain with kernel $K$
+started at $x$ visits $A$ infinitely often with probability $1$.
 \end{definition}
 
 On a countable state space, where $K(x,A)=\sum_{y\in A}P(x,y)$, and for
@@ -116,22 +118,28 @@ We quote the result that justifies MCMC.
 
 \begin{theorem}[Convergence of MCMC]
 \label{mcmc:thm:convergence}
-Let $K$ have stationary law $\pi$ and be $\pi$-irreducible.
+Let $K$ have stationary law $\pi$ and be $\pi$-irreducible. Then $\pi$ is
+the only stationary law of $K$. Suppose moreover that $K$ is aperiodic.
 \begin{enumerate}
-  \item For every $f$ with $\int\abs f\dd\pi<\infty$,
-        $\frac1n\sum_{k<n}f(X_k)\to\int f\dd\pi$ almost surely, for
-        $\pi$-almost every starting point $X_0=x$.
-  \item If $K$ is aperiodic, $\TV{K^n(x,\cdot)-\pi}\to0$ for
-        $\pi$-almost every $x$.
+  \item $\TV{K^n(x,\cdot)-\pi}\to0$ for $\pi$-almost every $x$, and for
+        every $x$ if $K$ is Harris recurrent.
+  \item If $K$ is Harris recurrent, then for every $f$ with
+        $\int\abs f\dd\pi<\infty$ and every law of $X_0$,
+        $\frac1n\sum_{k<n}f(X_k)\to\int f\dd\pi$ almost surely.
 \end{enumerate}
-(Tierney, \emph{Annals of Statistics} 22, 1994, Theorems~1 and~3; see
-Gamerman--Lopes, Chapter~4, and Rosenthal, \emph{A First Look at
-Stochastic Processes}, Sections~2.6 and~4.8.)
+(Tierney, \emph{Annals of Statistics} 22, 1994: Theorem~1 for the
+uniqueness and (i); Theorem~3 for (ii), stated there for chains that are
+positive Harris recurrent and aperiodic, positive recurrence being part
+of Theorem~1. See also Gamerman--Lopes, Chapter~4, and Rosenthal,
+\emph{A First Look at Stochastic Processes}, Sections~2.6 and~4.8.)
 \end{theorem}
 
 For Metropolis--Hastings with a proposal density positive everywhere,
 irreducibility and aperiodicity hold (\cref{mcmc:prop:mh-irreducible}
-below), and the real question is the speed.
+below), and so does Harris recurrence, since every $\pi$-irreducible
+Metropolis--Hastings kernel is Harris recurrent (Tierney 1994,
+Corollary~2, which we quote). Both parts of the theorem then hold from
+every starting point, and the real question is the speed.
 
 % =====================================================================
 \section{The Metropolis--Hastings algorithm}
@@ -556,7 +564,9 @@ Processes}, Sections~2.6 and~4.8.
 \begin{chaptersummary}
 \begin{itemize}
   \item A chain with stationary law $\pi$, irreducible and aperiodic,
-        converges to $\pi$ and its averages to $\pi$-expectations.
+        converges to $\pi$; if it is also Harris recurrent, as
+        Metropolis--Hastings chains are, its averages converge to
+        $\pi$-expectations from every start.
   \item Metropolis--Hastings accepts $y\sim q(x,\cdot)$ with probability
         $\min(1,\pi(y)q(y,x)/(\pi(x)q(x,y)))$; it is reversible and needs
         $\pi$ only up to a constant.

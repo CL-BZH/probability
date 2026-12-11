@@ -286,17 +286,23 @@ The innovation $e_k$ is the part of $Y_k$ that could not be predicted
 from the past; the gain $K_k$ weighs it by the ratio of the state
 uncertainty to the total uncertainty, as in \cref{gaussian:exr:kalman}.
 The covariances $P_k$ do not depend on the data and can be computed in
-advance. For time-invariant models with $(A,H)$ detectable and
-$(A,Q^{1/2})$ stabilisable, the predicted covariances $P_k^-$ converge to
-the unique positive semidefinite solution $P$ of the discrete algebraic
+advance. For time-invariant models with $R$ positive definite, $(A,H)$
+detectable and $(A,Q^{1/2})$ stabilisable, the discrete algebraic
 Riccati equation
 \[
-  P=A\bigl(P-PH\tp(HPH\tp+R)^{-1}HP\bigr)A\tp+Q,
+  P=A\bigl(P-PH\tp(HPH\tp+R)^{-1}HP\bigr)A\tp+Q
 \]
-a steady state (Simon, \emph{Optimal State Estimation}, Section~7.3,
-Theorem~23; quoted), and the $P_k$ to the corresponding updated
-covariance $P-PH\tp(HPH\tp+R)^{-1}HP$, as \cref{filtering:exr:scalar}
-shows in dimension $1$. The innovations are independent: $e_k$ is
+has a unique positive semidefinite solution $P$, and the filter run with
+the constant gain $K=PH\tp(HPH\tp+R)^{-1}$ is stable: the eigenvalues of
+$(I-KH)A$ have modulus less than $1$ (Simon, \emph{Optimal State
+Estimation}, Section~7.3, Theorem~23, quoted). The predicted covariances
+$P_k^-$ converge to this steady state from every positive semidefinite
+$P_0^-$, and the $P_k$ to the corresponding updated covariance
+$P-PH\tp(HPH\tp+R)^{-1}HP$. This is the classical convergence theorem
+for the Riccati recursion, which we neither prove nor quote with a
+number (Simon, Section~7.3, discusses it and gives references);
+\cref{filtering:exr:scalar} proves it in dimension $1$. The innovations are
+independent: $e_k$ is
 independent of $Y_{1:k-1}$ (proof above), of which $e_{1:k-1}$ is a
 function. By the product formula of \cref{filtering:thm:filtering} and
 the last assertion of \cref{filtering:thm:kalman}, the log-likelihood is
@@ -543,16 +549,22 @@ $N/2$ (dashed). Data from \texttt{tools/filtering\_data.py}.}
 \label{filtering:fig:sv}
 \end{figure}
 
-The particle filter is consistent: for bounded $\varphi$ and a fixed
+The bootstrap filter is consistent: for bounded $\varphi$ and a fixed
 number of steps, $\sum_iw_k^i\varphi(x_k^i)$ converges to
 $\E[\varphi(X_k)\cond y_{1:k}]$ as $N\to\infty$, with mean square error
 of order $1/N$; when the model forgets its initial condition fast enough,
 the constant does not grow with $k$; and the product of the recorded
 $\hat p(y_k\cond y_{1:k-1})$ is an unbiased estimator of the likelihood
 $p(y_{1:n})$. We quote these results, stated for resampling at every
-step: the first two are surveyed, with their hypotheses, by Crisan and
-Doucet (\emph{IEEE Trans. Signal Process.} 50, 2002, pp.~736--746), and
-Särkkä--Svensson, Section~16.3.5, treat the likelihood estimate and
+step. The first two are in the survey of Crisan and Doucet (\emph{IEEE
+Trans. Signal Process.} 50, 2002, pp.~736--746): Theorem~2 there gives
+the mean square error of order $1/N$ for the resampled particles when
+the likelihood $g(y_k\cond\cdot)$ is bounded, and Lemma~4 carries it to
+the weighted average before resampling; Theorem~3, quoted there from Le
+Gland and Oudjane, gives the bound uniform in $k$ under a mixing
+condition on the transition kernel, a strong assumption that typically
+needs a compact state space. Särkkä--Svensson, Section~16.3.5, treat the
+likelihood estimate and
 particle MCMC, with pointers to the convergence results in
 Section~17.2. The last
 fact makes particle filters usable inside Metropolis--Hastings for
