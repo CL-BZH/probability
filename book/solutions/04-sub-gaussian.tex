@@ -35,20 +35,8 @@ $\frac{2^2}4=1$ too: for signs the two bounds coincide.
 
 % ---------------------------------------------------------------------
 \solution{subgaussian:exr:variance}
-Let $Y=X-\E X$. Since $X$ is sub-Gaussian, $\E[e^{\lambda Y}]$ is finite
-for all $\lambda$. Fix $L>0$. For $\abs\lambda\le L$ and $k\ge0$,
-$\abs y^k\le k!\,e^{\abs y}$ gives
-$\abs{Y^ke^{\lambda Y}}\le k!\,e^{(L+1)\abs Y}\le
-k!\,(e^{(L+1)Y}+e^{-(L+1)Y})$, an integrable bound that does not depend
-on $\lambda$. So differentiation under the integral
-(\measure{Theorem~6.22}) applies on $(-L,L)$, for every $L$:
-$\lambda\mapsto\E[e^{\lambda Y}]$ is $C^\infty$ with derivatives
-$\E[Y^ke^{\lambda Y}]$, hence equal to
-$1+\lambda\E Y+\frac{\lambda^2}2\E[Y^2]+o(\lambda^2)=
-1+\frac{\lambda^2}2\E[Y^2]+o(\lambda^2)$ at $0$.
-The bound $e^{\lambda^2\sigma^2/2}=1+\frac{\lambda^2\sigma^2}2+
-o(\lambda^2)$ then forces $\E[Y^2]\le\sigma^2$ (subtract $1$, divide by
-$\lambda^2$ and let $\lambda\to0$). For a sign the variance is $1$, and
+By Lemma~\ref*{book-subgaussian:lem:variance}, a variance proxy is at
+least the variance. For a sign the variance is $1$, and
 $1$ is a variance proxy
 (Exercise~\ref*{book-subgaussian:exr:rademacher}): it is the smallest.
 For the uniform law on $[-1,1]$, the variance is $\frac13$, and
@@ -172,7 +160,11 @@ theorem ignores the dependence, which can only lower the maximum here.
 \solution{subgaussian:exr:dependent}
 Let $s=\sum_j\sigma_j$ and $p_i=s/\sigma_i$ (if some $\sigma_i=0$,
 $X_i=0$ almost surely and can be dropped), so that $\sum_i1/p_i=1$. By
-Hölder's inequality for $n$ factors,
+Hölder's inequality for $n$ factors (by induction on $n$ from
+\measure{Theorem~12.6}: with $q=\bigl(\sum_{i<n}1/p_i\bigr)^{-1}$, so that
+$1/q+1/p_n=1$, $\E[\prod_iY_i]\le(\E[\prod_{i<n}Y_i^q])^{1/q}(\E
+Y_n^{p_n})^{1/p_n}$, and the exponents $p_i/q$ of the remaining factors
+satisfy $\sum_{i<n}q/p_i=1$), applied to $Y_i=e^{\lambda X_i}\ge0$,
 \[
   \E\Bigl[\prod_ie^{\lambda X_i}\Bigr]\le\prod_i\bigl(\E[e^{\lambda p_i
   X_i}]\bigr)^{1/p_i}\le\prod_ie^{\lambda^2p_i\sigma_i^2/2}
@@ -181,7 +173,7 @@ Hölder's inequality for $n$ factors,
 The bound is attained when $X_i=\sigma_iZ$ for a single standard normal
 $Z$, as in Example~\ref*{book-subgaussian:ex:dependent}: then
 $\sum X_i=sZ$, of variance $s^2$, and a variance proxy is at least the
-variance (Exercise~\ref*{book-subgaussian:exr:variance}).
+variance (Lemma~\ref*{book-subgaussian:lem:variance}).
 Independence turns $(\sum\sigma_i)^2$ into $\sum\sigma_i^2$, a gain by a
 factor up to $n$.
 

@@ -70,18 +70,19 @@ gives $\Var(Z)\le\frac n4$, off by a factor $n^3$.
 
 % ---------------------------------------------------------------------
 \solution{differences:exr:lis}
-$L_i$ is a function of the inputs other than the $i$-th, and
-$\E^{(i)}L$ is the orthogonal projection of $L$ on the square
-integrable functions of these inputs (\measure{Theorem~15.4}), so
-$\E[(L-\E^{(i)}L)^2]\le\E[(L-L_i)^2]$. Removing a point shortens the
-longest increasing subsequences by at most one, so $L-L_i\in\{0,1\}$,
-and $L-L_i=1$ only if the $i$-th point lies on every longest increasing
-subsequence, in particular on a fixed one, which has $L$ points. Hence
-$\sum_i(L-L_i)^2=\sum_i(L-L_i)\le L$. By
-Theorem~\ref*{book-differences:thm:efron-stein},
-$\Var L\le\sum_i\E[(L-L_i)^2]\le\E L$. For $n=1000$ this bounds the
-standard deviation by $\sqrt{\E L}\approx7.6$, half the worst-case bound
-$\sqrt n/2\approx15.8$, but still far from the true value, about $2.7$.
+\emph{The tail.} If $L\ge k$, some $k$ indices $i_1<\dots<i_k$ have
+$X_{i_1}<\dots<X_{i_k}$. For fixed indices this has probability $1/k!$:
+the $k$ values are independent with a density, so they are almost surely
+distinct and their $k!$ orders are equally likely. By a union bound over
+the $\binom nk\le n^k/k!$ choices of indices, $\Prob(L\ge k)\le n^k/
+(k!)^2$.
+
+\emph{The mean.} As $k!\ge(k/e)^k$ ($e^k=\sum_jk^j/j!\ge k^k/k!$),
+$\Prob(L\ge k)\le(e^2n/k^2)^k=(e\sqrt n/k)^{2k}$. Let $k_0=\lceil(1+\eps)
+e\sqrt n\rceil$. Since $L$ takes values in $\{0,\dots,n\}$, $\E L=
+\sum_{k\ge1}\Prob(L\ge k)\le k_0+\sum_{k>k_0}(1+\eps)^{-2k}\le(1+\eps)
+e\sqrt n+1+\frac1{(1+\eps)^2-1}$, which is the claim with $C_\eps=1+
+1/((1+\eps)^2-1)$.
 
 % ---------------------------------------------------------------------
 \solution{differences:exr:stability}

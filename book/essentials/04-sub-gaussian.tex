@@ -53,7 +53,7 @@ An integrable random variable $X$ is sub-Gaussian with variance proxy
 $\sigma^2$ if $\E e^{\lambda(X-\E X)}\le e^{\lambda^2\sigma^2/2}$ for
 every $\lambda\in\R$. A variable with values in $[a,b]$ is sub-Gaussian
 with variance proxy $(b-a)^2/4$; a variance proxy bounds the variance
-(\exr{subgaussian:exr:variance}).
+(\bk{subgaussian:lem:variance}).
 \end{essdef}
 
 \begin{essthm}[3]{Sums and tails}{subgaussian:prop:sums}
@@ -145,9 +145,10 @@ $S=\sum_iX_i$ with independent terms.
         not $n$ (\bk{subgaussian:ex:dependent}). Independence is what
         makes variance proxies add.
   \item Without independence the maximum can be much smaller than
-        $\sqrt{2\log N}$: correlated Gaussians with correlation $\rho$
-        reach only $\sqrt{(1-\rho)2\log N}$
-        (\exr{subgaussian:exr:max-correlated}).
+        $\sqrt{2\log N}$: for $Z_i=\sqrt\rho\,W+\sqrt{1-\rho}\,Y_i$ with
+        $W,Y_1,Y_2,\dots$ independent standard normal (pairwise
+        correlation $\rho$), $\E\max_{i\le N}Z_i/\sqrt{2\log N}\to
+        \sqrt{1-\rho}$ (\exr{subgaussian:exr:max-correlated}).
   \item The square of a Gaussian is not sub-Gaussian:
         $\E e^{\lambda Z^2}=\infty$ for $\lambda\ge\frac12$.
 \end{tight}

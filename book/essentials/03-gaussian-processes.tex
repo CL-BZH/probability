@@ -99,8 +99,10 @@ y$ and the Schur complement as conditional covariance.
 \end{essproof}
 
 \begin{essex}[2]{Bayesian linear regression}{processes:ex:blr}
-With the linear kernel $k(s,t)=s\tp\Sigma_pt$ on $\R^d$ and inputs the
-rows of $A\in\R^{n\times d}$, the posterior mean is linear, $\hat
+In the regression model of \bk{processes:thm:regression} (noise variance
+$\sigma^2>0$, data $y$), with the linear kernel $k(s,t)=s\tp\Sigma_pt$ on
+$\R^d$, $\Sigma_p$ symmetric positive semidefinite, and inputs the rows
+of $A\in\R^{n\times d}$, the posterior mean is linear, $\hat
 m(t)=t\tp\hat w$ with $\hat w=(A\tp A+\sigma^2\Sigma_p^{-1})^{-1}A\tp y$
 when $\Sigma_p$ is invertible: ridge regression. The function-space and
 weight-space formulas agree by the identity
@@ -113,7 +115,8 @@ In the regression model of \bk{processes:thm:regression}, with kernel
 hyperparameters $\theta$, $Y\sim\Normal(0,K_\sigma)$ and the log marginal
 likelihood is $\log p(y\cond\theta)=-\frac12y\tp K_\sigma^{-1}y
 -\frac12\log\det K_\sigma-\frac n2\log(2\pi)$: data fit plus complexity.
-With $K_\sigma=\sum_i\lambda_iu_iu_i\tp$, it is $-\frac12\sum_i((u_i\tp
+With $K_\sigma=\sum_i\lambda_iu_iu_i\tp$ its spectral decomposition
+($u_i$ orthonormal, $\lambda_i\ge\sigma^2>0$), it is $-\frac12\sum_i((u_i\tp
 y)^2/\lambda_i+\log\lambda_i)$ up to a constant, and, as a function of
 $\lambda_i$ alone, the $i$-th term is largest at $\lambda_i=(u_i\tp y)^2$
 when this is positive (decreasing in $\lambda_i$ when it is $0$): variance
@@ -125,16 +128,14 @@ ascent (\exr{processes:exr:gradient}).
 Data $(x_i,y_i)_{i\le n}$ with Gaussian noise of variance $\sigma^2$.
 \begin{steps}
   \item Choose a kernel family (\bk{processes:ex:kernels}), subtract the
-        prior mean from the data.
+        prior mean $m(x_i)$ from the data.
   \item Fit the hyperparameters by maximising the log marginal
         likelihood (\bk{processes:prop:occam}).
   \item Compute a Cholesky factor of $K_\sigma$, then $\alpha=K_\sigma^{-1}
-        y$; predict $\hat m(t)=k(t)\tp\alpha$ and $\hat k(t,t)$
+        y$; predict $\hat m(t)=m(t)+k(t)\tp\alpha$ and $\hat k(t,t)$
         (\bk{processes:thm:regression}).
   \item Report the mean with bands of two posterior standard deviations;
-        the cost is $O(n^3)$ once, then $O(n)$ kernel evaluations and
-        operations per test point for the mean and $O(n^2)$ for the
-        variance (a triangular solve with the Cholesky factor).
+        the cost is of order $n^3$ operations and $n^2$ memory.
 \end{steps}
 \end{essmethod}
 
@@ -146,7 +147,8 @@ Data $(x_i,y_i)_{i\le n}$ with Gaussian noise of variance $\sigma^2$.
         of $Y$ is (\exr{processes:exr:modification}).
   \item Mean-square continuity is not path continuity: $Y_t=
         \ind_{\{t=U\}}$ above has $\E(Y_s-Y_t)^2=0$ for all $s,t$, and
-        no continuous path. Continuity of the paths needs a separate
+        no continuous path (\exr{processes:exr:modification}). Continuity of
+        the paths needs a separate
         argument (Kolmogorov's criterion, Chapter~\bk{ch:brownian}).
   \item White noise, $k(s,t)=\ind_{s=t}$, is not even mean-square
         continuous (\exr{processes:exr:white}).

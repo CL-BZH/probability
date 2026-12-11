@@ -155,9 +155,12 @@ The idea: $\psi(\lambda)=\log\E[e^{\lambda X}]$ has $\psi(0)=0$,
 $\psi'(0)=\E X=0$, and its second derivative is a variance, which a
 variable in $[a,b]$ keeps below $(b-a)^2/4$.
 
-\emph{Step 1: derivatives.} $X$ is bounded, so $\E[e^{\lambda X}]$ is
-finite and $C^\infty$ in $\lambda$, with derivatives
-$\E[X^ke^{\lambda X}]$ (\measure{Theorem~6.22}). Let $Q_\lambda$ be the
+\emph{Step 1: derivatives.} $X$ is bounded, $\abs X\le C$, so
+$\E[e^{\lambda X}]$ is finite and $C^\infty$ in $\lambda$, with
+derivatives $\E[X^ke^{\lambda X}]$: for $\abs\lambda<L$,
+$\abs{X^{k+1}e^{\lambda X}}\le C^{k+1}e^{LC}$, so \measure{Theorem~6.22}
+applies on $(-L,L)$ for every $L$, and by induction on $k$. Let $Q_\lambda$ be
+the
 probability with density $e^{\lambda X}/\E[e^{\lambda X}]$ with respect
 to $\Prob$, the \emph{tilted} law. Then
 $\psi'(\lambda)=\E[Xe^{\lambda X}]/\E[e^{\lambda X}]=\E_{Q_\lambda}[X]$
@@ -247,9 +250,28 @@ proxy $\sigma^2$} if
 Examples: $\Normal(\mu,\sigma^2)$, with equality
 (\cref{subgaussian:lem:mgf}); any variable with values in $[a,b]$, with
 $\sigma^2=(b-a)^2/4$ (Hoeffding's lemma); in particular a fair sign
-$\pm1$, with $\sigma^2=1$. The
-variance proxy bounds the variance: expanding both sides near
-$\lambda=0$ gives $\Var(X)\le\sigma^2$ (\cref{subgaussian:exr:variance}).
+$\pm1$, with $\sigma^2=1$. The variance proxy bounds the variance.
+
+\begin{lemma}[The variance proxy bounds the variance]
+\label{subgaussian:lem:variance}
+If $X$ is sub-Gaussian with variance proxy $\sigma^2$, then $X$ is square
+integrable and $\Var(X)\le\sigma^2$.
+\end{lemma}
+
+\begin{proof}
+Let $Y=X-\E X$; $\E[e^{\lambda Y}]$ is finite for all $\lambda$. Fix
+$L>0$. For $\abs\lambda\le L$ and $k\ge0$, $\abs y^k\le k!\,e^{\abs y}$
+gives $\abs{Y^ke^{\lambda Y}}\le k!\,e^{(L+1)\abs Y}\le k!\,(e^{(L+1)Y}+
+e^{-(L+1)Y})$, an integrable bound that does not depend on $\lambda$. So
+differentiation under the integral (\measure{Theorem~6.22}) applies on
+$(-L,L)$, twice: $\lambda\mapsto\E[e^{\lambda Y}]$ is $C^2$ with
+derivatives $\E[Ye^{\lambda Y}]$ and $\E[Y^2e^{\lambda Y}]$, finite; so
+$Y$ is square integrable, and by Taylor's formula at $0$, $\E[e^{\lambda
+Y}]=1+\lambda\E Y+\frac{\lambda^2}2\E[Y^2]+o(\lambda^2)=1+\frac{\lambda^2}
+2\E[Y^2]+o(\lambda^2)$. The bound $e^{\lambda^2\sigma^2/2}=1+\frac{
+\lambda^2\sigma^2}2+o(\lambda^2)$ then gives $\E[Y^2]\le\sigma^2$:
+subtract $1$, divide by $\lambda^2$ and let $\lambda\to0$.
+\end{proof}
 
 \begin{proposition}[Sums and tails]
 \label{subgaussian:prop:sums}
@@ -278,7 +300,9 @@ $\E[e^{\lambda\sum a_i(X_i-\E X_i)}]=\prod_i\E[e^{(\lambda a_i)(X_i-
 Let $Z$ be standard normal and $X_1=\dots=X_n=Z$. Each $X_i$ is
 sub-Gaussian with variance proxy $1$, but $\sum_iX_i=nZ$ has variance
 $n^2$, so no variance proxy smaller than $n^2$ is possible
-(\cref{subgaussian:exr:variance}), while (ii) would give $n$. Without
+(\cref{subgaussian:lem:variance}; directly, $\E[e^{\lambda nZ}]=
+e^{\lambda^2n^2/2}$ by \cref{subgaussian:lem:mgf}), while (ii) would give
+$n$. Without
 independence, the variance proxies $\sigma_i^2$ of sub-Gaussian
 summands still give the variance proxy $(\sum_i\sigma_i)^2$
 (\cref{subgaussian:exr:dependent}), and the example shows that this
@@ -448,8 +472,10 @@ with $p=0.01$ has variance $0.0099$ and variance proxy $\frac14$ in
 Hoeffding's lemma: for sums of rare events Hoeffding's inequality is off by
 orders of magnitude (\cref{subgaussian:fig:tails}). Even the best variance
 proxy of a Bernoulli($p$) variable is of order $1/\log(1/p)$ for small $p$
-(the Kearns--Saul inequality; its optimality is due to Buldygin and
-Moskvichova; we do not prove them), much larger than $p$: sub-Gaussian
+(the Kearns--Saul inequality, \emph{Proc. UAI} 1998, pp.~311--319; its
+optimality is due to Buldygin and Moskvichova, \emph{Theory Probab. Math.
+Statist.} 86, 2013, pp.~33--49; we do not prove them): it is
+$\frac{1-2p}{2\log((1-p)/p)}$, much larger than $p$: sub-Gaussian
 bounds cannot see a small variance. Bernstein's inequality, below, can.
 \end{pitfall}
 
@@ -465,9 +491,7 @@ is not the only obstruction to being sub-Gaussian: a Poisson variable
 $X$ of mean $\mu>0$ has $\log\E[e^{\lambda(X-\mu)}]=\mu(e^\lambda-1-
 \lambda)$, finite for every $\lambda$ but larger than any
 $\lambda^2\sigma^2/2$ for $\lambda$ large, since
-$(e^\lambda-1-\lambda)/\lambda^2\to\infty$. It is sub-exponential with
-parameters $(2\mu,1)$, since $e^\lambda-1-\lambda=\sum_{k\ge2}
-\lambda^k/k!\le\lambda^2(e-2)\le\lambda^2$ for $\abs\lambda\le1$.
+$(e^\lambda-1-\lambda)/\lambda^2\to\infty$.
 
 \begin{definition}[Sub-exponential variable]
 \label{subgaussian:def:subexp}
@@ -478,6 +502,10 @@ parameters $(\nu^2,b)$} if
   \text{for }\abs\lambda<1/b .
 \]
 \end{definition}
+
+The Poisson variable above is sub-exponential with parameters $(2\mu,1)$,
+since $e^\lambda-1-\lambda=\sum_{k\ge2}\lambda^k/k!\le\lambda^2\sum_{k\ge
+2}1/k!=\lambda^2(e-2)\le\lambda^2$ for $\abs\lambda\le1$.
 
 \begin{example}[The square of a Gaussian]
 \label{subgaussian:ex:chi2}
@@ -576,9 +604,10 @@ a small variance.
   \addlegendentry{Bernstein}
 \end{axis}
 \end{tikzpicture}
-\caption{Tails of $S=X_1+\dots+X_{100}$ for independent Bernoulli
-variables with $p=0.05$ (mean $5$, variance $4.75$), on a logarithmic
-scale. At $t=10$ the exact tail is
+\caption{Tails of $S=X_1+\dots+X_{\tailn}$ for independent Bernoulli
+variables with $p=\tailp$ (mean $\tailmean$, variance $\tailvar$), on a
+logarithmic scale; Bernstein's bound uses $\abs{X_i-p}\le M=\tailM$. At
+$t=\tailt$ the exact tail is
 $\pgfmathprintnumber[sci,precision=1]{\tailexact}$, Bernstein's bound
 $\pgfmathprintnumber[sci,precision=1]{\tailbern}$ and Hoeffding's
 $\pgfmathprintnumber[precision=3]{\tailhoeff}$: using the variance gains
@@ -687,8 +716,9 @@ cases).
 \end{axis}
 \end{tikzpicture}
 \caption{The expected maximum of $N$ independent standard normal
-variables, estimated from $1000$ repetitions, against the bound of
-\cref{subgaussian:thm:max}. At $N=2^{14}$ the ratio is
+variables, estimated from $\pgfmathprintnumber{\maxreps}$ repetitions,
+against the bound of \cref{subgaussian:thm:max}. At $N=2^{\maxk}$ the
+ratio is
 $\pgfmathprintnumber[precision=3]{\maxratio}$: the bound is
 asymptotically sharp (\cref{subgaussian:prop:max-sharp}), but the ratio
 approaches $1$ slowly. Data from \texttt{tools/subgaussian\_data.py}.}
@@ -766,9 +796,8 @@ Hoeffding's lemma.
 
 \begin{exercise}[The variance proxy bounds the variance]
 \label{subgaussian:exr:variance}
-Show that a sub-Gaussian variable with variance proxy $\sigma^2$ has
-$\Var(X)\le\sigma^2$, and find the smallest variance proxy of a variable
-uniform on $\{-1,1\}$ and of one uniform on $[-1,1]$.
+Using \cref{subgaussian:lem:variance}, find the smallest variance proxy
+of a variable uniform on $\{-1,1\}$ and of one uniform on $[-1,1]$.
 \hint{For the uniform law on $[-1,1]$, compare the power series of
 $\frac{\sinh\lambda}\lambda$ and of $e^{\lambda^2/6}$ term by term.}
 \end{exercise}

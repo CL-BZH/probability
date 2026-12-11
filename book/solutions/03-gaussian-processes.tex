@@ -12,7 +12,9 @@ Every path of $X$ is continuous and no path of $Y$ is, yet the two laws
 on $(\R^{[0,1]},\Borel^{[0,1]})$ are equal: the set of continuous paths
 is not an event of the product $\sigma$-algebra
 (Lemma~\ref*{book-processes:lem:countable}), so the law cannot see
-it.
+it. Finally, for $s,t\in[0,1]$, $Y_s=Y_t=0$ almost surely, so $\E(Y_s-Y_t)^2=
+0$: $Y$ is mean-square continuous, and mean-square continuity says
+nothing about the paths.
 
 % ---------------------------------------------------------------------
 \solution{processes:exr:sum}
@@ -148,8 +150,10 @@ same $\sigma$-algebra,
   =\E[f(t)\mid Y]+\beta d,\qquad\beta=\frac{\hat k(t,x')}
   {\hat k(x',x')+\sigma^2},
 \]
-using the independence of $(e,d)$ and $Y$ and the Gaussian conditioning
-of $e$ on $d$. The new error is $e-\beta d$, of variance
+because $e-\beta d$ is uncorrelated with $d$ (by the choice of $\beta$)
+and with $Y$, and $(e-\beta d,d,Y)$ is Gaussian, so $e-\beta d$ is
+independent of $(Y,d)$ (Theorem~\ref*{book-gaussian:thm:independence})
+and $\E[e-\beta d\mid Y,d]=0$. The new error is $e-\beta d$, of variance
 \[
   \hat k(t,t)-\frac{\hat k(t,x')^2}{\hat k(x',x')+\sigma^2}.
 \]

@@ -133,55 +133,63 @@ $c_k$ are $0$, then $M_n=M_0$ almost surely.)
 
 Let $X_1,\dots,X_n$ be independent random vectors, $X_i$ with values in a
 Borel set $S_i\subset\R^{d_i}$, and $Z=f(X_1,\dots,X_n)$ for a Borel
-function $f$ on $S=S_1\times\dots\times S_n$. Revealing the inputs one at a
-time gives the \emph{Doob martingale}
+function $f$ on $S=S_1\times\dots\times S_n$, with $Z$ integrable.
+Revealing the inputs one at a time gives the \emph{Doob martingale}
+(\measure{Example~16.3})
 \[
   M_k=\E[Z\mid\mathcal F_k],\qquad\mathcal F_k=\sigma(X_1,\dots,X_k),
 \]
-which starts at $M_0=\E Z$ and ends at $M_n=Z$. Its increments are
+which starts at $M_0=\E Z$, since $\mathcal F_0$ is trivial, and ends at
+$M_n=Z$, since $Z$ is $\mathcal F_n$-measurable. Its increments are
 computed by integrating out the inputs not yet revealed.
 
 \begin{lemma}[Integrating out]
 \label{differences:lem:integrate}
 Let $Y$ and $W$ be independent random vectors with values in Borel sets
-$T\subset\R^k$ and $U\subset\R^l$, with laws $P_Y$ and $P_W$, and let
+$T\subset\R^k$ and $U\subset\R^l$, with laws $\Prob_Y$ and $\Prob_W$, and let
 $g\colon T\times U\to\R$ be Borel with $g(Y,W)$ integrable. Let
 $B=\{y\in T:\E\abs{g(y,W)}<\infty\}$, and
 \[
   h(y)=\E[g(y,W)]\quad(y\in B),\qquad h(y)=0\quad(y\notin B).
 \]
-Then $B$ is Borel with $P_Y(B)=1$, $h$ is Borel, and
+Then $B$ is Borel with $\Prob_Y(B)=1$, $h$ is Borel, and
 $\E[g(Y,W)\mid Y]=h(Y)$ almost surely.
 \end{lemma}
 
 \begin{proof}
-The law of $(Y,W)$ is $P_Y\otimes P_W$ (\cref{vectors:prop:marginal}(ii)).
+The law of $(Y,W)$ is $\Prob_Y\otimes \Prob_W$
+(\cref{vectors:prop:marginal}(ii)).
 By Tonelli's theorem (\measure{Theorem~8.5}),
-$y\mapsto\int\abs{g(y,w)}\dd P_W(w)=\E\abs{g(y,W)}$ is Borel, so $B$ is
-Borel, and its integral against $P_Y$ is $\E\abs{g(Y,W)}<\infty$, so it
-is finite $P_Y$-almost everywhere: $P_Y(B)=1$. By Fubini's theorem
+$y\mapsto\int\abs{g(y,w)}\dd \Prob_W(w)=\E\abs{g(y,W)}$ is Borel, so $B$ is
+Borel, and its integral against $\Prob_Y$ is $\E\abs{g(Y,W)}<\infty$, so it
+is finite $\Prob_Y$-almost everywhere: $\Prob_Y(B)=1$. By Fubini's theorem
 (\measure{Theorem~8.6}) applied to the integrable function
-$g$ on $T\times U$, $h$ is Borel and $P_Y$-integrable, and for every
+$g$ on $T\times U$, $h$ is Borel and $\Prob_Y$-integrable, and for every
 Borel $C\subset T$, by the transfer formula,
 \[
   \E\bigl[g(Y,W)\ind_C(Y)\bigr]
-  =\int_T\ind_C(y)\Bigl(\int_Ug(y,w)\dd P_W(w)\Bigr)\dd P_Y(y)
+  =\int_T\ind_C(y)\Bigl(\int_Ug(y,w)\dd \Prob_W(w)\Bigr)\dd \Prob_Y(y)
   =\E\bigl[h(Y)\ind_C(Y)\bigr],
 \]
-the inner integral being $h(y)$ for $y\in B$, that is for $P_Y$-almost
+the inner integral being $h(y)$ for $y\in B$, that is for $\Prob_Y$-almost
 every $y$. This is the defining property of $\E[g(Y,W)\mid Y]$, since
 $\sigma(Y)=\{\{Y\in C\}\}$.
 \end{proof}
 
 For bounded $g$ this is \cref{gaussian:lem:freezing}. We use two
-instances. For $0\le k\le n$, write $x_{\le k}=(x_1,\dots,x_k)$,
+instances, in which $Y$ and $W$ are disjoint blocks of the independent
+$X_1,\dots,X_n$ (or of $X_1,\dots,X_n,X_1',\dots,X_n'$ below), hence
+independent by grouping (\cref{vectors:lem:grouping}). For $0\le k\le n$,
+write $x_{\le k}=(x_1,\dots,x_k)$,
 $X_{\le k}=(X_1,\dots,X_k)$ and $X_{>k}=(X_{k+1},\dots,X_n)$, and
 similarly $x_{<k}$, $X_{<k}$. With $Y=X_{\le k}$ and $W=X_{>k}$, for
 $g$ Borel on $S$ with $g(X)$ integrable,
 \[
   \E[g(X)\mid\mathcal F_k]=g_k(X_{\le k}),\qquad
-  g_k(x_{\le k})=\E\bigl[g(x_{\le k},X_{>k})\bigr].
+  g_k(x_{\le k})=\E\bigl[g(x_{\le k},X_{>k})\bigr];
 \]
+for $k=0$ this reads $\E[g(X)\mid\mathcal F_0]=\E g(X)$, and for $k=n$ it
+reads $g(X)$, which need no lemma.
 With $Y=X_{-i}=(X_j)_{j\ne i}$, the inputs other than the $i$-th, and
 $W=X_i$, the conditional expectation given $X_{-i}$ integrates out the
 $i$-th input only.
@@ -303,7 +311,10 @@ $\beta+1/n$, and concentrates (\cref{differences:exr:stability}).
 The bounded differences inequality bounds the tails of $Z$ by the
 worst-case influences. Its second-moment counterpart bounds the
 variance by the \emph{average} influences, which is often much
-smaller. Let $X'=(X_1',\dots,X_n')$ be an independent copy of $X$, and
+smaller. Let $X'=(X_1',\dots,X_n')$ be an independent copy of $X$ (on the
+product
+space $\Omega\times\Omega$ with $\Prob\otimes\Prob$ if necessary; only
+the law of $(X,X')$ enters below), and
 \[
   Z^{(i)}=f(X_1,\dots,X_{i-1},X_i',X_{i+1},\dots,X_n),
 \]
@@ -371,7 +382,8 @@ $i$.
 
 \begin{corollary}[Variance under bounded differences]
 \label{differences:cor:variance}
-If $f$ has bounded differences $c_1,\dots,c_n$, then
+In the setting of \cref{differences:thm:efron-stein}, if $f$ has bounded
+differences $c_1,\dots,c_n$, then
 $\Var(f(X))\le\frac14\sum_ic_i^2$.
 \end{corollary}
 
@@ -385,6 +397,24 @@ $v(y)\le c_i^2/4$ (Step~2 of the proof of
 $\E[(Z-\E^{(i)}Z)^2]=\E[v(X_{-i})]\le c_i^2/4$, and the theorem gives
 $\Var(Z)\le\frac14\sum_ic_i^2$.
 \end{proof}
+
+\begin{example}[Longest increasing subsequence]
+\label{differences:ex:lis}
+Let $L$ be the length of the longest increasing subsequence of
+$X_1,\dots,X_n$, independent and uniform on $[0,1]$, and $L_i$ the length
+for the sequence with $X_i$ removed. Changing one point changes $L$ by
+at most $1$, so \cref{differences:cor:variance} gives $\Var L\le n/4$.
+The average influences do better: $\Var L\le\E L$. Indeed, $L_i$ is a
+function of $X_{-i}$, and $\E^{(i)}L$ is the orthogonal projection of $L$
+on the square integrable functions of $X_{-i}$ (\measure{Theorem~15.4}),
+so $\E[(L-\E^{(i)}L)^2]\le\E[(L-L_i)^2]$. Removing a point shortens the
+longest increasing subsequences by at most one, so $L-L_i\in\{0,1\}$,
+and $L-L_i=1$ only if the $i$-th point lies on every longest increasing
+subsequence, in particular on a fixed one, which has $L$ points. Hence
+$\sum_i(L-L_i)^2=\sum_i(L-L_i)\le L$, and
+\cref{differences:thm:efron-stein} gives $\Var L\le\sum_i\E[(L-L_i)^2]
+\le\E L$.
+\end{example}
 
 For a sum $Z=\sum_if_i(X_i)$ the Efron--Stein inequality is an equality:
 $Z-\E^{(i)}Z=f_i(X_i)-\E f_i(X_i)$. In general it is an inequality, and
@@ -411,9 +441,11 @@ fluctuations, while the actual variance may be much smaller.
 \end{axis}
 \end{tikzpicture}
 \caption{The length $L$ of the longest increasing subsequence of
-$n=1000$ independent uniform points of $[0,1]$, over $2000$
-repetitions: mean $\pgfmathprintnumber[precision=1]{\lismean}$ (below
-the first-order value $2\sqrt n\approx63.2$ by a correction of order
+$n=\pgfmathprintnumber[precision=0]{\lisn}$ independent uniform points of
+$[0,1]$, over $\pgfmathprintnumber[precision=0]{\lisreps}$ repetitions:
+mean $\pgfmathprintnumber[precision=1]{\lismean}$ (below the first-order
+value $2\sqrt n\approx\pgfmathprintnumber[precision=1]{\lisfirst}$ by a
+correction of order
 $n^{1/6}$), standard deviation
 $\pgfmathprintnumber[precision=2]{\lissd}$. Changing one point changes
 $L$ by at most $1$, so the bounded differences inequality gives a $95\%$
@@ -421,7 +453,7 @@ interval of half-width $\pgfmathprintnumber[precision=1]{\lismcd}$
 (red), and \cref{differences:cor:variance} bounds the standard
 deviation by $\sqrt n/2\approx\pgfmathprintnumber[precision=1]{\lisesbound}$
 (green). Efron--Stein with the average influences does better
-(\cref{differences:exr:lis}): $\Var L\le\E L$, so the standard deviation
+(\cref{differences:ex:lis}): $\Var L\le\E L$, so the standard deviation
 is at most $\pgfmathprintnumber[precision=1]{\lisesavg}$ (orange). The
 true fluctuations are of order $n^{1/6}$, a theorem of Baik, Deift and
 Johansson (1999, \emph{J. Amer. Math. Soc.} 12); that $\E L\sim2\sqrt n$
@@ -507,17 +539,14 @@ $\E^{(i)}Z=\int_0^1\max(Y,u)\dd u$; compute the conditional variance of
 $Z$ given the other inputs.}
 \end{exercise}
 
-\begin{exercise}[Efron--Stein for the longest increasing subsequence]
+\begin{exercise}[The mean of the longest increasing subsequence]
 \label{differences:exr:lis}
-Let $L$ be the length of the longest increasing subsequence of
-$X_1,\dots,X_n$, independent and uniform on $[0,1]$, as in
-\cref{differences:fig:lis}, and $L_i$ the length for the sequence with
-$X_i$ removed. Show that
-$\E[(L-\E^{(i)}L)^2]\le\E[(L-L_i)^2]$, that $\sum_i(L-L_i)^2\le L$, and
-deduce $\Var L\le\E L$.
-\hint{$\E^{(i)}L$ is the best square-integrable function of the other
-inputs (\measure{Theorem~15.4}). $L-L_i\in\{0,1\}$, and it is $1$ only if
-the $i$-th point lies on every longest increasing subsequence.}
+In \cref{differences:ex:lis}, show that $\Prob(L\ge k)\le n^k/(k!)^2$, and
+deduce that for every $\eps>0$ there is $C_\eps$ with $\E L\le
+(1+\eps)e\sqrt n+C_\eps$ for all $n$: the first-order growth $2\sqrt n$
+is of the right order.
+\hint{$L\ge k$ needs an increasing subsequence of length $k$; count the
+expected number of them, and use $k!\ge(k/e)^k$.}
 \end{exercise}
 
 \begin{exercise}[Stability and generalisation]

@@ -146,7 +146,7 @@ $Z=f(X_1,\dots,X_n)$ with independent $X_i$.
         standard deviation, the bounded differences inequality gives
         the order $\sqrt n$; Efron--Stein gives $\Var L\le\E L$, so the
         order $n^{1/4}$; the true order is $n^{1/6}$ (Baik, Deift and
-        Johansson; \bk{differences:sec:efron-stein}).
+        Johansson; \bk{differences:ex:lis}).
   \item The choice of blocks matters: revealing a random graph edge by
         edge, rather than vertex by vertex, gives $\binom n2$ blocks and
         fluctuations of order $n$, which says nothing since
@@ -167,8 +167,9 @@ $Z=f(X_1,\dots,X_n)$ with independent $X_i$.
   \item \exr{differences:exr:max}: for the maximum $Z$ of $n$ uniforms,
         $\Var Z=\frac n{(n+1)^2(n+2)}$, compared with the Efron--Stein bound
         (\stars{1}).
-  \item \exr{differences:exr:lis}: $\Var L\le\E L$ for the longest
-        increasing subsequence (\stars{1}).
+  \item \exr{differences:exr:lis}: $\Prob(L\ge k)\le n^k/(k!)^2$ for the
+        longest increasing subsequence, so $\E L\le(1+\eps)e\sqrt n+
+        C_\eps$ (\stars{1}).
   \item \exr{differences:exr:stability}: uniformly stable algorithms
         generalise, by the bounded differences inequality (\stars{3}).
 \end{tight}

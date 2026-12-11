@@ -56,7 +56,8 @@ write_macros("differences-lis.tex", {
     "lismean": L.mean(), "lissd": L.std(ddof=1),
     "lisesbound": math.sqrt(n) / 2,
     "lisesavg": math.sqrt(L.mean()),
-    "lismcd": math.sqrt(n * math.log(2 / 0.05) / 2)})
+    "lismcd": math.sqrt(n * math.log(2 / 0.05) / 2),
+    "lisfirst": 2 * math.sqrt(n), "lisn": n, "lisreps": reps})
 print("mean %.2f sd %.3f ES bound %.2f McD half-width %.2f"
       % (L.mean(), L.std(ddof=1), math.sqrt(n) / 2,
          math.sqrt(n * math.log(40) / 2)))

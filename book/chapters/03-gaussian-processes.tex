@@ -79,7 +79,9 @@ many coordinates.
 \begin{lemma}[Countably many coordinates]
 \label{processes:lem:countable}
 For a countable $S\subset T$ let $\pi_S\colon\R^T\to\R^S$ be the
-restriction. Every $A\in\Borel^T$ is of the form $\pi_S^{-1}(B)$ for a
+restriction, and for $S'\subset S$ write $\pi_{S,S'}\colon\R^S\to
+\R^{S'}$ for the restriction. Every $A\in\Borel^T$ is of the form
+$\pi_S^{-1}(B)$ for a
 countable $S\subset T$ and a $B\in\Borel^S$.
 \end{lemma}
 
@@ -132,7 +134,9 @@ a point of $B_j'\cap B_{j'}'$ is $\pi_S(x)$ for some $x\in\R^T$, as
 $\pi_S$ is onto, and $x$ would lie in $A_j\cap A_{j'}$. So
 $\bigcup_jA_j=\pi_S^{-1}(\bigcup_jB_j')$ and
 $\mu(\bigcup_jA_j)=\mu_S(\bigcup_jB_j')=\sum_j\mu_S(B_j')=
-\sum_j\mu(A_j)$, by the countable additivity of $\mu_S$.
+\sum_j\mu(A_j)$, by the countable additivity of $\mu_S$. Finally, for
+finite $F$ and $B\in\Borel(\R^F)$, the choice $S=F$ in the definition
+gives $\mu(\pi_F^{-1}(B))=\mu_F(B)$: $\mu$ has the images $\mu_F$.
 
 \emph{Step 3: uniqueness.} Two such measures agree on the cylinders
 $\pi_F^{-1}(B)$, a $\pi$-system generating $\Borel^T$; by
@@ -158,10 +162,11 @@ as we do for Brownian motion in \cref{ch:brownian}.
 
 \begin{definition}[Gaussian process, positive semidefinite kernel]
 \label{processes:def:gp}
-A process $(X_t)_{t\in T}$ is \emph{Gaussian} if $X_F$ is a Gaussian
-vector for every finite $F\subset T$. Its \emph{mean function} is
-$m(t)=\E X_t$ and its \emph{covariance kernel}
-$k(s,t)=\Cov(X_s,X_t)$. A function $k\colon T\times T\to\R$ is a
+A process $(X_t)_{t\in T}$ is \emph{square integrable} if every $X_t$ is;
+its \emph{mean function} is then $m(t)=\E X_t$ and its \emph{covariance
+kernel} $k(s,t)=\Cov(X_s,X_t)$. It is \emph{Gaussian} if $X_F$ is a
+Gaussian vector for every finite $F\subset T$ (then it is square
+integrable). A function $k\colon T\times T\to\R$ is a
 \emph{positive semidefinite kernel} if it is symmetric and every matrix
 $(k(t_i,t_j))_{i,j\le n}$, $t_1,\dots,t_n\in T$, is positive
 semidefinite.
@@ -182,7 +187,8 @@ unique.
 \end{theorem}
 
 \begin{proof}
-For a square integrable process,
+For a square integrable process, $k$ is symmetric, as $\Cov(X_s,X_t)=
+\Cov(X_t,X_s)$, and
 $\sum_{i,j}c_ic_jk(t_i,t_j)=\Var\bigl(\sum_ic_iX_{t_i}\bigr)\ge0$ by
 \cref{vectors:prop:rules}(i). Conversely, for finite $F$ let
 $\mu_F=\Normal(m_F,K_F)$, with $m_F=(m(t))_{t\in F}$ and
@@ -209,10 +215,11 @@ On $T=\R$ (or $\R^d$ with $\abs{s-t}$ replaced by $\norm{s-t}$), with a
 \begin{itemize}
   \item the \emph{squared exponential} (or Gaussian) kernel
         $\sigma_f^2\exp\bigl(-\frac{(s-t)^2}{2\ell^2}\bigr)$, whose
-        paths are very smooth;
+        process has a version with very smooth paths;
   \item the \emph{exponential} kernel $\sigma_f^2e^{-\abs{s-t}/\ell}$,
-        the Matérn kernel of smoothness $\frac12$, whose paths are
-        continuous but rough; on $[0,\infty)$ it is the covariance of the
+        the Matérn kernel of smoothness $\frac12$, whose process has a
+        version with continuous but rough paths; on $[0,\infty)$ it is the
+        covariance of the
         stationary Ornstein--Uhlenbeck process (\cref{ch:ito});
   \item the \emph{periodic} kernel
         $\sigma_f^2\exp\bigl(-\frac2{\ell^2}\sin^2\frac{\pi(s-t)}p\bigr)$,
@@ -243,11 +250,15 @@ sum of kernels is the covariance of a sum of independent processes
 
 The first three are \emph{stationary}: $k(s,t)$ depends only on $s-t$,
 so the law of the centred Gaussian process is invariant under
-translations of $T$. By
+translations of $T$ (for $h\in T$, $(X_{t+h})_t$ is a centred Gaussian
+process with the same kernel, hence with the same law, by
+\cref{processes:thm:existence}). By
 Bochner's theorem (\funcan{Theorem~9.14}), a continuous stationary
 kernel is the Fourier transform of a finite measure, its \emph{spectral
 measure}; how fast that measure decays at high frequencies decides how
-rough the paths are.
+rough the paths of a suitable version can be (by the finite-dimensional
+laws alone, the paths are not determined: see the pitfall above, and
+\cref{ch:brownian} for the construction of a continuous version).
 
 \begin{figure}[ht]
 \centering
@@ -272,11 +283,11 @@ rough the paths are.
 \end{groupplot}
 \end{tikzpicture}
 \caption{Three sample paths of centred Gaussian processes on $[0,5]$,
-computed at $201$ points as $LZ$ with $LL\tp$ the covariance matrix of
-the grid and $Z$ standard Gaussian. Left: squared exponential kernel,
-$\ell=0.7$. Middle: exponential kernel, $\ell=0.7$; the same length
+computed at $\gpgrid$ points as $LZ$ with $LL\tp$ the covariance matrix
+of the grid and $Z$ standard Gaussian. Left: squared exponential kernel,
+$\ell=\gpell$. Middle: exponential kernel, $\ell=\gpell$; the same length
 scale, but far rougher paths. Right: periodic kernel with period
-$p=2$ and $\ell=1$. Data from \texttt{tools/processes\_data.py}.}
+$p=\gpper$ and $\ell=\gpperell$. Data from \texttt{tools/processes\_data.py}.}
 \label{processes:fig:samples}
 \end{figure}
 
@@ -305,6 +316,10 @@ of $L^2$ being continuous. And continuity of $k$ on $T\times T$ implies
 continuity on the diagonal.
 \end{proof}
 
+This says nothing about the paths: the process $Y$ of
+\cref{processes:exr:modification} is mean-square continuous, as
+$\E(Y_s-Y_t)^2=0$ for all $s,t$, and none of its paths is continuous.
+
 For the periodic kernel, $k(t+p,t+p)=k(t+p,t)=k(t,t)=\sigma_f^2$, so the
 identity gives $\E[(X_{t+p}-X_t)^2]=0$: $X_{t+p}=X_t$ almost surely, for
 every $t$. For the three stationary kernels above, $k(s,t)=\kappa(s-t)$
@@ -312,10 +327,22 @@ with $\kappa$ continuous, so the processes are mean-square continuous;
 but
 $\E[(X_s-X_t)^2]=2(\kappa(0)-\kappa(s-t))$ is of order $(s-t)^2$ for
 the squared exponential kernel and of order $\abs{s-t}$ for the
-exponential one. The first behaviour allows mean-square derivatives, the
-second does not; and the order of $\E[(X_s-X_t)^2]$ is exactly what
-Kolmogorov's continuity criterion of \cref{ch:brownian} turns into
-Hölder regularity of the paths.
+exponential one. The first behaviour allows mean-square derivatives
+(limits in $L^2$ of the difference quotients $D_h=(X_{t+h}-X_t)/h$), the
+second does not. For the exponential kernel, $\E D_h^2=2(\kappa(0)-
+\kappa(h))/h^2=2\sigma_f^2(1-e^{-\abs h/\ell})/h^2\to\infty$, so $D_h$
+does not converge in $L^2$. For a stationary kernel with $\kappa$ of class
+$C^2$, such as the squared exponential one, $\Cov(X_{t+h}-X_t,X_{t+h'}-
+X_t)=\kappa(h-h')-\kappa(h)-\kappa(h')+\kappa(0)=-\int_0^h\int_0^{h'}
+\kappa''(a-b)\dd b\dd a$ ($\kappa$ is even, and $\partial_a\partial_b
+\kappa(a-b)=-\kappa''(a-b)$), so $\E[D_hD_{h'}]\to-\kappa''(0)$ as
+$h,h'\to0$, by continuity of $\kappa''$; hence $\E(D_h-D_{h'})^2\to0$,
+and $D_h$ converges in $L^2$ (\measure{Theorem~12.10}). For a Gaussian
+process the increments are normal, so $\E\abs{X_s-X_t}^{2m}=(2m-1)(2m-3)
+\cdots1\cdot(\E(X_s-X_t)^2)^m$ (\cref{gaussian:lem:moments}): the order
+of $\E[(X_s-X_t)^2]$ is what Kolmogorov's continuity criterion of
+\cref{ch:brownian}, applied with $p=2m$, turns into Hölder regularity of
+the paths of a version.
 
 \paragraph{Weight space and function space.} A finite-dimensional
 feature map gives a Gaussian process whose paths are random linear
@@ -358,7 +385,8 @@ $x_1,\dots,x_n\in T$:
   \eps_1,\dots,\eps_n\ \text{independent }\Normal(0,\sigma^2),
 \]
 with the noise independent of the process $f$. A non-zero prior mean
-$m$ is handled by subtracting $m(x_i)$ from the data. We write
+$m$ is handled by subtracting $m(x_i)$ from the data and adding $m(t)$
+to the posterior mean. We write
 $K=(k(x_i,x_j))_{i,j}$ for the Gram matrix of the inputs,
 $k(t)=(k(t,x_1),\dots,k(t,x_n))\tp$ for a test point $t$, and
 $K_\sigma=K+\sigma^2I$, which is positive definite when $\sigma>0$.
@@ -366,8 +394,8 @@ $K_\sigma=K+\sigma^2I$, which is positive definite when $\sigma>0$.
 \begin{theorem}[Posterior Gaussian process]
 \label{processes:thm:regression}
 Let $\sigma>0$. For every finite set of test points
-$t_1,\dots,t_m\in T$, given $Y=y$ the vector
-$(f(t_1),\dots,f(t_m))$ is Gaussian with
+$t_1,\dots,t_r\in T$, given $Y=y$ the vector
+$(f(t_1),\dots,f(t_r))$ is Gaussian with
 \[
   \hat m(t_j)=k(t_j)\tp K_\sigma^{-1}y,\qquad
   \hat k(t_i,t_j)=k(t_i,t_j)-k(t_i)\tp K_\sigma^{-1}k(t_j).
@@ -380,7 +408,7 @@ variance $k(t,t)$.
 \end{theorem}
 
 \begin{proof}
-Let $F_*=(f(t_1),\dots,f(t_m))$ and $F=(f(x_1),\dots,f(x_n))$. The vector
+Let $F_*=(f(t_1),\dots,f(t_r))$ and $F=(f(x_1),\dots,f(x_n))$. The vector
 $(F_*,F)$ is Gaussian (a finite-dimensional law of $f$), and
 $\eps=(\eps_i)$ is Gaussian and independent of it, so $(F_*,F,\eps)$ is
 Gaussian (\cref{gaussian:prop:stability}(ii)), and so is its linear
@@ -410,7 +438,7 @@ since $K_\sigma^{-1}$ is positive definite.
     {figures/processes-post.dat};
   \addplot[bookaccent!15] fill between[of=hi and lo];
   \addplot[black!50, dashed, domain=0:5, samples=100]
-    {sin(deg(2*x))+0.3*x};
+    {sin(deg(\gpfa*x))+\gpfb*x};
   \addplot[bookexample!80] table[x=t, y=s1] {figures/processes-post.dat};
   \addplot[bookdef!80] table[x=t, y=s2] {figures/processes-post.dat};
   \addplot[bookaccent, thick] table[x=t, y=mean]
@@ -419,15 +447,15 @@ since $K_\sigma^{-1}$ is positive definite.
     table[x=x, y=y] {figures/processes-train.dat};
 \end{axis}
 \end{tikzpicture}
-\caption{Gaussian process regression of eight noisy observations (red) of
-$f(t)=\sin2t+0.3t$ (dashed), with the squared exponential kernel
+\caption{Gaussian process regression of $\gpnobs$ noisy observations (red)
+of $f(t)=\sin(\gpfa t)+\gpfb t$ (dashed), with the squared exponential kernel
 ($\sigma_f=1$) and noise standard deviation
 $\sigma=\pgfmathprintnumber[precision=1]{\gpnoise}$. The length scale
 $\ell=\pgfmathprintnumber[precision=2]{\gpbestell}$ maximises the marginal
 likelihood (\cref{processes:fig:ml}). Blue: the posterior mean and the band
 of two posterior standard deviations; orange and green: two posterior sample
 paths. The posterior standard deviation is
-$\pgfmathprintnumber[precision=2]{\gpsdmid}$ at $t=2.5$, between data
+$\pgfmathprintnumber[precision=2]{\gpsdmid}$ at $t=\gptmid$, between data
 points, and $\pgfmathprintnumber[precision=2]{\gpsdend}$ at $t=5$, beyond
 the last input, where the posterior is on its way back to the prior
 $\mathrm{GP}(0,k)$ (standard deviation $1$). Data from
@@ -439,8 +467,10 @@ $\mathrm{GP}(0,k)$ (standard deviation $1$). Data from
 The posterior mean $\hat m(t)=\sum_i\alpha_ik(t,x_i)$, with
 $\alpha=K_\sigma^{-1}y$, is a combination of kernel functions centred at
 the data. The posterior variance is the prior variance minus what the
-data explain; it is small near the inputs and returns to the prior far
-from them. The data only move the mean: where the function will be
+data explain; for a kernel that decays with distance, such as the
+squared exponential one, it is small near the inputs and returns to the
+prior far from them (not for the periodic kernel, which ties distant
+points together). The data only move the mean: where the function will be
 measured matters for the uncertainty, what is measured there does not.
 \end{intuition}
 
@@ -467,7 +497,7 @@ Wahrscheinlichkeitstheorie verw. Gebiete} 26; see Lukić and Beder,
 \begin{example}[Bayesian linear regression]
 \label{processes:ex:blr}
 Let $T=\R^d$, $k(s,t)=s\tp\Sigma_pt$ (\cref{processes:prop:weight-space}
-with $\phi(t)=t$), and let $A\in\R^{n\times d}$ have rows $x_i\tp$, so
+with $p=d$ and $\phi(t)=t$), and let $A\in\R^{n\times d}$ have rows $x_i\tp$, so
 that $K=A\Sigma_pA\tp$ and $k(t)=A\Sigma_pt$. The posterior mean is
 $\hat m(t)=t\tp\Sigma_pA\tp(A\Sigma_pA\tp+\sigma^2I)^{-1}y$, a linear
 function of $t$. When $\Sigma_p$ is invertible,
@@ -628,6 +658,8 @@ Topics}, Chapter~18 (Gaussian processes in machine learning).
 Let $U$ be uniform on $[0,1]$, $X_t=0$ and $Y_t=\ind_{\{t=U\}}$ for
 $t\in[0,1]$. Show that $X$ and $Y$ have the same finite-dimensional
 laws, that every path of $X$ is continuous, and that no path of $Y$ is.
+Show also that $Y$ is mean-square continuous: $\E(Y_s-Y_t)^2=0$ for all
+$s,t$.
 \end{exercise}
 
 \begin{exercise}[Sums of independent processes]
