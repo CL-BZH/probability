@@ -78,13 +78,38 @@ and $\Delta_n$ is independent of $\mathcal F_{t_{n-1}}$, so by induction
 on $n$, $\Prob(A\cap\bigcap_i\{\Delta_i\in C_i\})=\Prob(A)\prod_i
 \Prob(\Delta_i\in C_i)$. With $A=\Omega$, the increments of
 $W=(B_{s+t}-B_s)_t$ are independent with the laws of those of $B$, so
-$W$, continuous with $W_0=0$, is a Brownian motion; and the events
-$\{(\Delta_1,\dots,\Delta_n)\in C\}$, which generate $\sigma(W)$ through
-a $\pi$-system, are independent of $\mathcal F_s$
-(\measure{Proposition~13.5}).
+$W$, continuous with $W_0=0$, is a Brownian motion. For fixed times, the
+product sets $C_1\times\dots\times C_n$ form a $\pi$-system generating
+$\Borel(\R^n)$, so $(\Delta_1,\dots,\Delta_n)$ is independent of
+$\mathcal F_s$ (\measure{Proposition~13.5}). The events
+$\{(W_{u_1},\dots,W_{u_k})\in C\}$, for finitely many times and Borel
+$C$, form a $\pi$-system generating $\sigma(W)$ (two such events are
+events about the values at the union of their times); each is an event
+about the increments over a partition, hence independent of
+$\mathcal F_s$, and \measure{Proposition~13.5} gives the independence of
+$\sigma(W)$ and $\mathcal F_s$.
 
 (iii) The proof of \cref{brownian:prop:martingales} uses only that
 $B_t-B_s$ is independent of $\mathcal F_s$.
+\end{proof}
+
+\begin{lemma}[Limits keep independence]
+\label{ito:lem:limits}
+Let $\mathcal G$ be a $\sigma$-algebra and $Y_n$ random vectors in
+$\R^k$, each independent of $\mathcal G$, with $Y_n\to Y$ almost surely
+or in $L^2$. Then $Y$ is independent of $\mathcal G$.
+\end{lemma}
+
+\begin{proof}
+In the $L^2$ case pass to an almost surely convergent subsequence
+(\measure{Theorem~12.10}). Let $A\in\mathcal G$ with $\Prob(A)>0$ and
+$u\in\R^k$. By independence $\E[e^{iu\tp Y_n}\ind_A]=\E[e^{iu\tp Y_n}]
+\Prob(A)$, and dominated convergence (the integrands are bounded by $1$)
+gives $\E[e^{iu\tp Y}\ind_A]=\E[e^{iu\tp Y}]\Prob(A)$. So under
+$\Prob(\cdot\cond A)$, $Y$ has the characteristic function it has under
+$\Prob$, hence the same law (\cref{vectors:thm:uniqueness}):
+$\Prob(\{Y\in C\}\cap A)=\Prob(Y\in C)\Prob(A)$ for Borel $C$, which
+holds trivially when $\Prob(A)=0$.
 \end{proof}
 
 The strong Markov property and optional stopping, quoted in
@@ -258,7 +283,9 @@ $\E[M_t-M_s\cond\mathcal F_s]=0$.
 \emph{Step 2: isometry.} With $t$ among the $t_k$,
 $M_t^2=\sum_k\xi_k^2\Delta_k^2+2\sum_{j<k}\xi_j\Delta_j\xi_k\Delta_k$,
 the sums running over $t_k<t$. For $j<k$, $\xi_j\Delta_j\xi_k$ is
-$\mathcal F_{t_k}$-measurable and integrable, and $\Delta_k$ is
+$\mathcal F_{t_k}$-measurable and integrable ($\xi_j\Delta_j$ and $\xi_k$
+are square integrable, as $\E[\xi_j^2\Delta_j^2]=\E[\xi_j^2]\delta_j$ by
+independence), and $\Delta_k$ is
 independent of $\mathcal F_{t_k}$ with mean $0$, so the cross term has
 mean $0$. By independence, $\E[\xi_k^2\Delta_k^2]=\E[\xi_k^2]\delta_k$,
 and $\sum_k\E[\xi_k^2]\delta_k=\E\int_0^tH_s^2\dd s$.
@@ -294,6 +321,22 @@ $t>0$ by continuity; by dominated convergence $K^n\to K$. Applied to
 $K=H^h$, the three steps give a simple process within $\eps$ of $H$.
 \end{proof}
 
+\begin{lemma}[Doob's inequality in continuous time]
+\label{ito:lem:doob}
+If $N$ is a martingale on $[0,T]$ with continuous paths, then
+$\E\sup_{t\le T}N_t^2\le4\E N_T^2$.
+\end{lemma}
+
+\begin{proof}
+On the finite sets $D_j=\{kT2^{-j}:0\le k\le2^j\}$, $(N_t)_{t\in D_j}$ is
+a discrete martingale, so $\E\max_{t\in D_j}N_t^2\le4\E N_T^2$
+(\measure{Theorem~16.11}). The sets $D_j$ increase, so
+$\max_{t\in D_j}N_t^2$ increases to $\sup_{t\in D}N_t^2$, $D=\bigcup_j
+D_j$, and monotone convergence (\measure{Theorem~6.7}) gives $\E\sup_{t
+\in D}N_t^2\le4\E N_T^2$. By continuity of the paths and density of $D$
+in $[0,T]$, the supremum over $D$ equals the supremum over $[0,T]$.
+\end{proof}
+
 \begin{theorem}[The Itô integral]
 \label{ito:thm:integral}
 The map $H\mapsto\int_0^TH_s\dd B_s$ extends uniquely from simple
@@ -316,17 +359,10 @@ $H^n\to H$ with $H^n$ simple, $\int H^n\dd B$ is Cauchy in
 $L^2(\Omega)$, and its limit does not depend on the sequence. The
 isometry and the zero mean pass to the limit.
 
-\emph{Step 2: Doob's inequality in continuous time.} If $N$ is a
-continuous martingale on $[0,T]$, then
-$\E\sup_{t\le T}N_t^2\le4\E N_T^2$. Indeed, on the finite sets
-$D_j=\{kT2^{-j}\}$, $(N_t)_{t\in D_j}$ is a discrete martingale, so
-$\E\max_{t\in D_j}N_t^2\le4\E N_T^2$ (\measure{Theorem~16.11}); let
-$j\to\infty$ by monotone convergence, and use continuity to replace the
-supremum over $\bigcup_jD_j$ by the supremum over $[0,T]$.
-
-\emph{Step 3: the continuous version.} Let $H^n$ be simple with
+\emph{Step 2: the continuous version.} Let $H^n$ be simple with
 $\norm{H^n-H}_{L^2_{\mathrm{ad}}}\le2^{-n}$, and
-$M^n_t=\int_0^tH^n_s\dd B_s$, continuous martingales. By Step 2 and the
+$M^n_t=\int_0^tH^n_s\dd B_s$, continuous martingales. By \cref{ito:lem:doob}
+and the
 isometry applied to $H^{n+1}-H^n$,
 $\E\sup_{t\le T}\abs{M^{n+1}_t-M^n_t}^2\le4\cdot(3\cdot2^{-n-1})^2$, so
 $\E\sum_n\sup_t\abs{M^{n+1}_t-M^n_t}<\infty$, and almost surely $M^n$
@@ -349,10 +385,15 @@ t2\max_k\delta_k\to0$. By the isometry and \cref{ito:prop:riemann},
   \int_0^tB_s\dd B_s=\tfrac12\bigl(B_t^2-t\bigr).
 \]
 The $-\frac t2$ is what makes the right-hand side a martingale
-(\cref{brownian:prop:martingales}). The same argument shows that for
-continuous $H\in L^2_{\mathrm{ad}}(T)$ with $\E\sup_{t\le T}H_t^2<\infty$,
-left Riemann sums $\sum_kH_{t_k}\Delta_k$ converge to the integral in
-$L^2$. \Cref{ito:fig:law} checks the isometry and the law of
+(\cref{brownian:prop:martingales}). Likewise, for an adapted $H$ with
+continuous paths and $\E\sup_{t\le T}H_t^2<\infty$, the simple processes
+$H^n=\sum_kH_{t_k}\ind_{(t_k,t_{k+1}]}$ along partitions of $[0,T]$ with
+mesh tending to $0$ tend to $H$ pointwise, by continuity, with
+$\abs{H^n-H}^2\le4\sup_{t\le T}H_t^2$, so $H^n\to H$ in
+$L^2_{\mathrm{ad}}(T)$ by dominated convergence, and the left Riemann
+sums $\sum_kH_{t_k}\Delta_k=\int_0^TH^n\dd B$ converge to $\int_0^TH\dd
+B$ in $L^2$ by the isometry. \Cref{ito:fig:law} checks the isometry and the
+law of
 $\int_0^1B\dd B$ on simulated paths.
 
 \begin{figure}[ht]
@@ -392,9 +433,18 @@ has the law $\Normal(0,(t-s)I_d)$.
 \end{definition}
 
 Each coordinate $B^j$ is then a Brownian motion satisfying our standing
-assumption, and the coordinates are independent processes (their
-increments over any partition form a Gaussian vector with diagonal
-covariance, \cref{gaussian:thm:independence}). Conversely, if
+assumption, and the coordinates are independent processes. Indeed, over
+a partition $t_0<\dots<t_n$ the increment vectors $\Delta_i=B_{t_i}-
+B_{t_{i-1}}$ are independent (each is independent of
+$\mathcal F_{t_{i-1}}$, which contains the earlier ones; induct as in the
+proof of \cref{ito:lem:filtration}(ii)) and Gaussian, so together they
+form a Gaussian vector (\cref{gaussian:prop:stability}(ii)), with
+diagonal covariance; its coordinates belonging to different $B^j$ are
+uncorrelated, hence independent (\cref{gaussian:thm:independence}).
+The proof of \cref{ito:lem:filtration}(ii) applies verbatim to the
+vector increments: for $s\ge0$, $(B_{s+t}-B_s)_{t\ge0}$ is a Brownian
+motion in $\R^d$ for $(\mathcal F_{s+t})_t$, independent of
+$\mathcal F_s$. Conversely, if
 $B^1,\dots,B^d$ are independent Brownian motions and
 $\mathcal F_t=\sigma(B_u,u\le t)$, then $B$ is a Brownian motion in
 $\R^d$: for each $j$, $B^j_t-B^j_s$ is independent of
@@ -562,8 +612,8 @@ $t\ge0$,
 \begin{proof}
 Fix $t$ and a sequence of partitions of $[0,t]$ with mesh tending to
 $0$. Let $C=\sup\abs{f''}$, so $\abs{f'(x)}\le\abs{f'(0)}+C\abs x$, and
-$S=\max_{u\le t}\abs{B_u}$, with $\E S^2\le4t$ by Step 2 of
-\cref{ito:thm:integral}. Taylor's formula with the Lagrange remainder
+$S=\max_{u\le t}\abs{B_u}$, with $\E S^2\le4t$ by \cref{ito:lem:doob}.
+Taylor's formula with the Lagrange remainder
 gives
 \[
   f(B_t)-f(B_0)=\underbrace{\sum_kf'(B_{t_k})\Delta_k}_{U_n}
@@ -652,8 +702,9 @@ everywhere by the Lebesgue differentiation theorem
 
 \begin{theorem}[Itô's formula for Itô processes]
 \label{ito:thm:ito-process}
-Let $X$ be an Itô process in $\R^n$ as above, and $f\in C^{1,2}(
-[0,\infty)\times\R^n)$. Then $f(t,X_t)$ is an Itô process in the
+Let $X$ be an Itô process in $\R^n$ as above on $[0,T]$, and $f\in
+C^{1,2}([0,T]\times\R^n)$ (one-sided derivatives in $t$ at $0$ and $T$).
+Then $f(t,X_t)$, $t\le T$, is an Itô process in the
 extended sense (an Itô process when $\nabla f(t,X_t)\tp H_t$ has entries
 in $L^2_{\mathrm{ad}}(T)$) and
 \[
@@ -663,8 +714,22 @@ in $L^2_{\mathrm{ad}}(T)$) and
 with the derivatives of $f$ evaluated at $(t,X_t)$.
 \end{theorem}
 
-The proof is that of \cref{ito:thm:ito}, with a time variable and a
-second-order Taylor expansion in $\R^n$ (Le Gall, Theorem~5.10). It is
+The proof is that of \cref{ito:thm:ito}, with a second-order Taylor
+expansion in $\R^n$ (Le Gall, Theorem~5.10, states the formula for $f$
+of class $C^2$ in $(t,x)$). Only the time variable needs a word when $f$
+is merely $C^{1,2}$: split each increment along a partition as
+\[
+  f(t_{k+1},X_{t_{k+1}})-f(t_k,X_{t_k})=\bigl[f(t_{k+1},X_{t_{k+1}})-
+  f(t_k,X_{t_{k+1}})\bigr]+\bigl[f(t_k,X_{t_{k+1}})-f(t_k,X_{t_k})\bigr].
+\]
+By the mean value theorem the first bracket is $\partial_tf(s_k,
+X_{t_{k+1}})\delta_k$ for some $s_k\in[t_k,t_{k+1}]$, and its sum tends
+to $\int_0^t\partial_tf(s,X_s)\dd s$ by uniform continuity of
+$\partial_tf$ on the compact set $[0,T]\times K$, $K$ a ball containing
+the path; the second bracket is expanded to second order in $x$ exactly
+as in the proof of \cref{ito:thm:ito}, for the function $f(t_k,\cdot)$,
+whose derivatives are uniformly continuous on $[0,T]\times K$ too. No
+term in $\delta_k\Delta_k$ appears. The formula is
 summarised by the multiplication table
 \[
   \dd t\cdot\dd t=0,\qquad\dd t\cdot\dd B^i=0,\qquad
@@ -672,7 +737,7 @@ summarised by the multiplication table
 \]
 by which $\dd X^i\dd X^j=(HH\tp)_{ij}\dd t$: expand $f(t,X_t)$ to
 first order in $t$ and second order in $X$, and keep the terms of
-order $\dd t$. Two cases are used constantly: for an Itô process
+order $\dd t$. Two cases are useful: for an Itô process
 $X$ and a deterministic $C^1$ function $g$, $\dd(g(t)X_t)=g'(t)X_t\dd t
 +g(t)\dd X_t$, with no correction since $f(t,x)=g(t)x$ is linear in
 $x$; and for two real Itô processes, the product rule
@@ -711,7 +776,8 @@ $X_t=\int_0^t\theta\dd B-\frac12\int_0^t\theta^2\dd s$ is an Itô process
 with $\dd X\,\dd X=\theta^2\dd t$; Itô's formula for $e^x$ gives
 $\dd Z=Z\dd X+\frac12Z\theta^2\dd t=Z\theta\dd B$. If $\theta$ is
 deterministic, $\int_s^t\theta\dd B$ is independent of $\mathcal F_s$
-(it is an $L^2$ limit of combinations of increments after $s$) and
+(it is an $L^2$ limit of combinations of increments after $s$, each
+independent of $\mathcal F_s$, \cref{ito:lem:limits}) and
 $\Normal(0,\int_s^t\theta^2)$ by \cref{ito:prop:wiener}, so
 $\E[Z_t/Z_s\cond\mathcal F_s]=e^{\frac12\int_s^t\theta^2-\frac12
 \int_s^t\theta^2}=1$, using $\E e^{Y}=e^{v/2}$ for $Y\sim\Normal(0,v)$
@@ -785,7 +851,16 @@ $t\le T$, is a Brownian motion for $(\mathcal F_t)$.
 \end{theorem}
 
 We do not prove this (Le Gall, Theorems~5.22 and~5.23; Särkkä--Solin,
-Section~7.3). It says that adding a drift $\theta_t\dd t$ to a Brownian
+Section~7.3). Le Gall works there with a filtration that is also
+right-continuous, which costs nothing: with $\mathcal F_{t+}=\bigcap_{u>t}
+\mathcal F_u$, $B$ satisfies our standing assumption for
+$(\mathcal F_{t+})$, since for $s<t$ and $0<\eps<t-s$, $B_t-B_{s+\eps}$
+is independent of $\mathcal F_{s+}\subset\mathcal F_{s+\eps}$ and tends
+to $B_t-B_s$ as $\eps\to0$ (\cref{ito:lem:limits}); $\theta$ is
+progressive for $(\mathcal F_{t+})$ too; and a process adapted to
+$(\mathcal F_t)$ that is a Brownian motion for $(\mathcal F_{t+})$ is one
+for the smaller filtration $(\mathcal F_t)$. It says that adding a drift
+$\theta_t\dd t$ to a Brownian
 motion, even a drift that depends on the past of the path, changes its
 law by the density $Z_T$; in particular the law of a process solving
 $\dd X=\theta_t\dd t+\dd W$ (here $B$ under $\mathbb Q$) and the law of
@@ -839,8 +914,9 @@ restrictions of $\mathbb Q$ and $\Prob$ to $\mathcal F_T$,
 On $\mathcal F_T$, $\mathbb Q$ has the density $Z_T$ with respect to
 $\Prob$, so $\KL{\mathbb Q}{\Prob}=\E_{\mathbb Q}\log Z_T$ provided
 $\log Z_T$ is $\mathbb Q$-integrable. Let $L_t=\int_0^t\theta\dd B$, a
-continuous local martingale under $\Prob$ with $\langle L,L\rangle_t=
-\int_0^t\theta^2$ and $Z=\exp(L-\frac12\langle L,L\rangle)$. By
+continuous local martingale under $\Prob$ whose quadratic variation
+(Le Gall, Theorem~4.9) is $\langle L,L\rangle_t=\int_0^t\theta^2$ (Le Gall,
+Theorem~5.6, with $N=L$), and $Z=\exp(L-\frac12\langle L,L\rangle)$. By
 Girsanov's theorem in the form of Le Gall, Theorem~5.22, applied to
 $M=L$, the process $\tilde L=L-\langle L,L\rangle$ is a continuous local
 martingale under $\mathbb Q$, with the same quadratic variation
@@ -890,7 +966,9 @@ Y_t)$, and $\dd Y_t=e^{\theta t}\dd B_t$. By the rule for a
 deterministic $C^1$ factor,
 $\dd X_t=-\theta e^{-\theta t}(X_0+\sigma Y_t)\dd t+e^{-\theta t}\sigma
 e^{\theta t}\dd B_t=-\theta X_t\dd t+\sigma\dd B_t$. The integral
-$\int_0^te^{-\theta(t-s)}\dd B_s$ is independent of $\mathcal F_0$ and
+$\int_0^te^{-\theta(t-s)}\dd B_s$ is independent of $\mathcal F_0$ (an
+$L^2$ limit of combinations of increments of $B$,
+\cref{ito:lem:filtration}(ii) and \cref{ito:lem:limits}) and
 $\Normal(0,\int_0^te^{-2\theta(t-s)}\dd s)$ by \cref{ito:prop:wiener},
 which gives the conditional law. If $X_0\sim\Normal(0,v)$ with
 $v=\sigma^2/(2\theta)$, independent of $B$, the process is centred

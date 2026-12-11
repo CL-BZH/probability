@@ -19,7 +19,10 @@ integral uses the left point.
 \end{essthm}
 
 \begin{essdef}[3]{Simple and adapted integrands}{ito:def:simple}
-Fix $T>0$. A process $H$ is progressive if $(s,\omega)\mapsto
+Throughout, $B$ is a Brownian motion adapted to a filtration
+$(\mathcal F_t)$, with $B_t-B_s$ independent of $\mathcal F_s$ for $s<t$,
+and $\mathcal F_0$ contains the null sets. Fix $T>0$. A process $H$ is
+progressive if $(s,\omega)\mapsto
 H_s(\omega)$ on $[0,t]\times\Omega$ is $\Borel([0,t])\otimes\mathcal
 F_t$-measurable for every $t\le T$; adapted processes with continuous
 (or left-continuous) paths are progressive. $L^2_{\mathrm{ad}}(T)$ is
@@ -43,6 +46,13 @@ The process $t\mapsto\int_0^tH\dd B$ has a version that is a continuous
 martingale. With only $\int_0^TH^2\dd s<\infty$ almost surely, the
 integral is a continuous local martingale, not necessarily integrable
 (\bk{ito:rem:local}).
+\end{essthm}
+
+\begin{essthm}[2]{Doob's inequality in continuous time}{ito:lem:doob}
+If $N$ is a martingale on $[0,T]$ with continuous paths, then
+$\E\sup_{t\le T}N_t^2\le4\E N_T^2$: apply the discrete inequality on the
+dyadic times and pass to the limit by monotone convergence and
+continuity.
 \end{essthm}
 
 \begin{essproof}[3]{Isometry for simple processes}{ito:lem:simple}
@@ -83,8 +93,11 @@ $L^2_{\mathrm{ad}}(T)$.
 \end{essdef}
 
 \begin{essthm}[3]{Itô's formula for Itô processes}{ito:thm:ito-process}
-Let $X$ be an Itô process in $\R^n$ and $f\in C^{1,2}([0,\infty)\times
-\R^n)$. Then
+Let $X$ be an Itô process in $\R^n$ on $[0,T]$ and $f\in C^{1,2}([0,T]
+\times\R^n)$. Then $f(t,X_t)$ is an Itô process in the extended sense
+(its $\dd B$ integral, $\nabla f\tp H\dd B$, is in the extended sense of
+\bk{ito:rem:local}, a martingale when its integrand is in
+$L^2_{\mathrm{ad}}(T)$), and
 \[
   \dd f(t,X_t)=\partial_tf\dd t+\nabla f\cdot\dd X_t
   +\frac12\tr\bigl(H_tH_t\tp\nabla^2f\bigr)\dd t,
@@ -100,7 +113,8 @@ G\dd B$ driven by the same real $B$, $\dd(XY)=X\dd Y+Y\dd X+HG\dd t$
 
 \begin{essthm}[3]{The exponential martingale}{ito:prop:exponential}
 Let $\theta\in L^2_{\mathrm{ad}}(T)$ and $Z_t=\exp(\int_0^t\theta\dd B-
-\frac12\int_0^t\theta^2\dd s)$. Then $\dd Z_t=Z_t\theta_t\dd B_t$, and
+\frac12\int_0^t\theta^2\dd s)$. Then $\dd Z_t=Z_t\theta_t\dd B_t$, an
+integral in the extended sense of \bk{ito:rem:local}, and
 if $\theta$ is deterministic, $Z$ is a martingale with $\E Z_t=1$.
 \end{essthm}
 
@@ -128,9 +142,10 @@ finite-dimensional laws determine the law of the path.
 For deterministic $\theta\in L^2([0,T])$, let $\Prob_\theta$ be the law
 on $C([0,T])$ of $B+\int_0^\cdot\theta$. Then $\KL{\Prob_\theta}
 {\Prob_0}=\frac12\int_0^T\theta_t^2\dd t$: the energy of the drift.
-Under Novikov's condition and $\E_{\mathbb Q}\int_0^T\theta^2<\infty$,
-$\KL{\mathbb Q}{\Prob}=\frac12\E_{\mathbb Q}\int_0^T\theta_t^2\dd t$ on
-$\mathcal F_T$ (\bk{ito:prop:kl-girsanov}).
+For progressive $\theta$ satisfying Novikov's condition, and $\mathbb Q=
+Z_T\cdot\Prob$ as in \bk{ito:thm:cameron-martin}, if $\E_{\mathbb Q}
+\int_0^T\theta^2<\infty$, then $\KL{\mathbb Q}{\Prob}=\frac12\E_{\mathbb
+Q}\int_0^T\theta_t^2\dd t$ on $\mathcal F_T$ (\bk{ito:prop:kl-girsanov}).
 \end{essthm}
 
 \begin{essthm}[3]{Ornstein--Uhlenbeck process}{ito:prop:ou}

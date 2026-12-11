@@ -12,8 +12,10 @@ convex.}
 \esssection{Existence and linear equations}
 
 \begin{essdef}[3]{Solution of an SDE}{sde:def:solution}
-Let $b\colon\R^n\to\R^n$ and $\sigma\colon\R^n\to\R^{n\times d}$ be
-measurable and $X_0$ $\mathcal F_0$-measurable. A (strong) solution of
+Let $B$ be a Brownian motion in $\R^d$ for the filtration
+$(\mathcal F_t)$ (\bk{ito:def:bm-d}), $b\colon\R^n\to\R^n$ and
+$\sigma\colon\R^n\to\R^{n\times d}$ measurable, and $X_0$
+$\mathcal F_0$-measurable. A (strong) solution of
 $\dd X_t=b(X_t)\dd t+\sigma(X_t)\dd B_t$ on $[0,T]$ is a continuous
 adapted process with $\sigma(X)$ in $L^2_{\mathrm{ad}}(T)$,
 $\int_0^T\norm{b(X_s)}\dd s<\infty$, and $X_t=X_0+\int_0^tb(X_s)\dd s+
@@ -27,8 +29,9 @@ equation has a solution on $[0,T]$, unique up to indistinguishability,
 and $\E\sup_{t\le T}\norm{X_t}^2\le C(1+\E\norm{X_0}^2)$, with $C$
 depending only on $L$, $T$, $b(0)$ and $\sigma(0)$. The same holds for
 coefficients continuous in $(t,x)$ and Lipschitz in $x$ uniformly in $t$
-(\bk{sde:rem:time}), and, by stopping, for locally Lipschitz
-coefficients with linear growth (quoted). The solution is a Markov
+(\bk{sde:rem:time}). Existence and uniqueness also hold, by stopping,
+for locally Lipschitz coefficients with linear growth (quoted). The solution
+is a Markov
 process with transition operators $P_tf(x)=\E f(X^x_t)$, a semigroup
 (quoted).
 \end{essthm}
@@ -149,9 +152,10 @@ An SDE $\dd X=b(X)\dd t+\sigma(X)\dd B$.
         $c=1$ to $c=5$ makes crossings rarer by a factor of about
         $e^4/5\approx11$, and a short run may see only one well.
   \item At a fixed step, the unadjusted Langevin chain for $U=(x^2-1)^2$
-        has no stationary law: beyond some level, a step multiplies
-        $\abs x$ by at least $2$ with positive probability at every step
-        (\bk{sde:sec:langevin}).
+        has no stationary law: beyond some level $R$, with positive
+        probability every later step at least doubles $\abs x$, so
+        $\abs{\hat X_k}\to\infty$ with positive probability, which a
+        stationary law forbids (\bk{sde:sec:langevin}).
 \end{tight}
 \end{esspitfall}
 

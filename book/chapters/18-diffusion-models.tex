@@ -113,10 +113,11 @@ x_0)/\sigma_t)$, is bounded uniformly in $(t,x,x_0)$, and its derivative
 in $t$, by the chain rule, is bounded by $C(1+\norm{x_0})$, which is
 $p_0$-integrable. By differentiation under the integral sign
 (\measure{Theorem~6.22}), repeatedly, $p$ has the stated regularity, and
-$p_t>0$ as the integral of a positive function. By \cref{sde:prop:fp},
-whose proof holds for coefficients depending continuously on $t$
-(\cref{sde:rem:time}; here $b(t,x)=-\frac12\beta(t)x$ or $0$ and
-$a=g(t)^2I_n$), $p$ solves the Fokker--Planck equation on
+$p_t>0$ as the integral of a positive function. By the time-dependent form of
+\cref{sde:prop:fp}
+(\cref{sde:rem:time-generator}; here $b(t,x)=-\frac12\beta(t)x$ and
+$a=\beta(t)I_n$, or $b=0$ and $a=g(t)^2I_n$), $p$ solves the Fokker--Planck
+equation on
 $(t_0,T)\times\R^n$, for every $t_0$.
 \end{proof}
 
@@ -235,11 +236,13 @@ a scalar diffusion coefficient, as in both examples, and its reversal
 $Y_s=X_{T-s}$, $0\le s\le T$. \Cref{sde:thm:existence}, Dynkin's
 formula and \cref{sde:prop:fp} hold with the same proofs when $b$ and
 $\sigma$ also depend continuously on $t$ (Lipschitz in $x$ uniformly in
-$t$; \cref{sde:rem:time}).
+$t$; \cref{sde:rem:time,sde:rem:time-generator}).
 
 \begin{theorem}[Time reversal]
 \label{diffusion:thm:reversal}
-Assume $p\in C^{1,2}((0,T]\times\R^n)$ solves the Fokker--Planck
+Let $b$ be continuous and of class $C^1$ in $x$, with $\nabla_xb$
+continuous, and $g$ continuous. Assume $p\in C^{1,2}((0,T]\times\R^n)$ solves
+the Fokker--Planck
 equation of the forward process and is positive (for instance the
 processes of \cref{diffusion:lem:density}). Then $q_s=p_{T-s}$, $0\le s<T$,
 solves the Fokker--Planck equation of

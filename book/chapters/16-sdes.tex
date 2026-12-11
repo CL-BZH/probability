@@ -81,8 +81,9 @@ $\varphi(t)\le a\sum_{j<k}\frac{(ct)^j}{j!}+\sup\varphi\cdot
 
 \begin{lemma}[A maximal estimate]
 \label{sde:lem:estimate}
-Let $K$ be progressive in $\R^n$ and $H$ progressive in $\R^{n\times d}$
-with entries in $L^2_{\mathrm{ad}}(T)$, and
+Let $K$ be progressive in $\R^n$ with $\E\int_0^T\norm{K_s}^2\dd s<
+\infty$, $H$ progressive in $\R^{n\times d}$ with entries in
+$L^2_{\mathrm{ad}}(T)$, and
 $Y_t=\int_0^tK_s\dd s+\int_0^tH_s\dd B_s$. For $t\le T$,
 \[
   \E\sup_{s\le t}\norm{Y_s}^2\le2T\,\E\int_0^t\norm{K_s}^2\dd s
@@ -94,7 +95,7 @@ $Y_t=\int_0^tK_s\dd s+\int_0^tH_s\dd B_s$. For $t\le T$,
 $\norm{u+v}^2\le2\norm u^2+2\norm v^2$. By Cauchy--Schwarz,
 $\norm{\int_0^sK}^2\le s\int_0^s\norm K^2$. The $i$-th coordinate of
 $\int_0^sH\dd B$ is a continuous martingale, and Doob's inequality
-(Step~2 of the proof of \cref{ito:thm:integral}) with the isometry in
+(\cref{ito:lem:doob}) with the isometry in
 $\R^d$ (\cref{ito:lem:isometry-d}) gives
 $\E\sup_{s\le t}\norm{\int_0^sH\dd B}^2\le\sum_i4\E\int_0^t\sum_j
 (H^{ij}_s)^2\dd s$.
@@ -131,8 +132,9 @@ $D_k(t)\le C_1\int_0^tD_{k-1}(s)\dd s$, so $D_k(T)\le
 D_0(T)(C_1T)^k/k!$ by induction, with $D_0(T)<\infty$ by Step 1. Then
 $\E\sum_k\sup_{t\le T}\norm{X^{k+1}_t-X^k_t}\le\sum_k\sqrt{D_k(T)}<
 \infty$: almost surely $X^k$ converges uniformly on $[0,T]$ to a
-continuous adapted process $X$, and also in the norm
-$(\E\sup_{t\le T}\norm\cdot^2)^{1/2}$, which is complete. In particular
+continuous adapted process $X$, and by Fatou's lemma and the triangle
+inequality in $L^2$, $(\E\sup_{t\le T}\norm{X_t-X^k_t}^2)^{1/2}\le
+\sum_{j\ge k}\sqrt{D_j(T)}\to0$. In particular
 $\E\sup_{t\le T}\norm{X_t}^2<\infty$, so by the linear growth $b(X)$ and
 the entries of $\sigma(X)$ are in $L^2_{\mathrm{ad}}(T)$ (they are
 progressive, as continuous functions of a continuous adapted process).
@@ -226,8 +228,11 @@ $Y_{t_i}=\int_0^{t_i}e^{A(t_i-s)}S\dd B_s$ has coordinates
 $\sum_j\int_0^Tf_j\dd B^j$ with deterministic $f_j=\ind_{[0,t_i]}(s)
 (e^{A(t_i-s)}S)_{rj}$, so it is centred Gaussian by
 \cref{ito:prop:wiener}. It is a function of the increments of $B$, which
-are independent of $\mathcal F_0$ (\cref{ito:lem:filtration}(ii)),
-hence independent of $X_0$; so $(X_0,Y_{t_1},\dots,Y_{t_k})$ is Gaussian
+are independent of $\mathcal F_0$ (\cref{ito:lem:filtration}(ii), in
+the form for $\R^d$ stated after \cref{ito:def:bm-d}): each $Y_{t_i}$ is
+an $L^2$ limit of combinations of increments of $B$, so the vector is
+independent of $\mathcal F_0$ (\cref{ito:lem:limits}), hence of $X_0$; so
+$(X_0,Y_{t_1},\dots,Y_{t_k})$ is Gaussian
 (\cref{gaussian:prop:stability}(ii)), and $(X_{t_i})_i$, an affine image
 of it, is Gaussian: $X$ is a Gaussian process.
 
@@ -246,14 +251,24 @@ integrate).
 
 \emph{Step 4: one step of length $h$.} Writing the formula of Step 1 at
 times $t+h$ and $t$, $X_{t+h}=e^{Ah}X_t+c_h+\eps$ with
-$\eps=\int_t^{t+h}e^{A(t+h-s)}S\dd B_s$. By \cref{ito:lem:filtration}(ii),
-$W_u=B_{t+u}-B_t$ is a Brownian motion independent of $\mathcal F_t$,
-and $\eps=\int_0^he^{A(h-u)}S\dd W_u$ (equal for step integrands, hence
-in general by density), so $\eps$ is independent of $\mathcal F_t$, and
+$\eps=\int_t^{t+h}e^{A(t+h-s)}S\dd B_s$. By \cref{ito:lem:filtration}(ii)
+in the form for $\R^d$ stated after \cref{ito:def:bm-d},
+$W_u=B_{t+u}-B_t$ is a Brownian motion in $\R^d$ for
+$(\mathcal F_{t+u})_u$, independent of $\mathcal F_t$, and
+$\eps=\int_0^he^{A(h-u)}S\dd W_u$ (equal for step integrands, hence in
+general by density). As an $L^2$ limit of combinations of increments of
+$W$, $\eps$ is independent of $\mathcal F_t$ (\cref{ito:lem:limits}), and
 $\eps\sim\Normal(0,Q_h)$ by \cref{ito:prop:wiener} and $u\mapsto h-u$.
 
 \emph{Step 5: the stable case.} If the eigenvalues of $A$ have negative
-real parts, $\norm{e^{As}}\le Ce^{-\alpha s}$ for some $C,\alpha>0$, so
+real parts, $\norm{e^{As}}\le Ce^{-\alpha s}$ for some $C,\alpha>0$.
+Indeed, write $A=D+N$ over $\C$ with $D=PEP^{-1}$, $E$ diagonal with the
+eigenvalues $\lambda_j$ of $A$, $N$ nilpotent ($N^d=0$) and $DN=ND$
+(\linalg{Corollary~8.5}); as $D$ and $N$ commute, $e^{As}=e^{Ds}e^{Ns}$
+with $e^{Ns}=\sum_{k<d}s^kN^k/k!$, so $\norm{e^{As}}\le\norm P\norm{P^{-1}}
+e^{-\beta s}\sum_{k<d}s^k\norm N^k/k!$, where $-\beta=\max_j
+\operatorname{Re}\lambda_j<0$, and the right side is at most
+$Ce^{-\alpha s}$ for any $\alpha\in(0,\beta)$. So
 the integral $P_\infty$ converges and $e^{At}P_0e^{A\tp t}\to0$: by
 Step 3, $P(t)\to P_\infty$. Letting $t\to\infty$ in the identity
 $e^{At}SS\tp e^{A\tp t}=A\int_0^t(\cdots)+(\int_0^t\cdots)A\tp+SS\tp$
@@ -324,7 +339,10 @@ Let $u\in C^{1,2}([0,T]\times\R^n)$ with $\nabla_xu$ bounded, such that
 \[
   \partial_tu=Lu\quad\text{on }(0,T]\times\R^n,\qquad u(0,\cdot)=f .
 \]
-Then $u(t,x)=\E f(X^x_t)=P_tf(x)$ for $t\le T$.
+Then $u(t,x)=\E f(X^x_t)=P_tf(x)$ for $t\le T$ ($f$ is Lipschitz, as
+$\nabla_xu$ is bounded, so $f(X^x_t)$ is integrable by the moment bound
+of \cref{sde:thm:existence}, and $P_tf$ is defined by the same formula
+as for bounded $f$).
 \end{proposition}
 
 \begin{proof}
@@ -356,7 +374,8 @@ with $p\in C^{1,2}((0,T)\times\R^n)$. Then
 \begin{proof}
 Let $f\in C^2$ with compact support $K$. By Dynkin's formula,
 $\frac{\dd}{\dd t}\int fp(t,\cdot)=\E Lf(X_t)=\int Lf\,p(t,\cdot)$, and
-integrating by parts twice on a box containing $K$ (the boundary terms
+integrating by parts twice on a box containing $K$ (Fubini and the
+fundamental theorem of calculus in each variable; the boundary terms
 vanish with $f$ and $\nabla f$), $\int Lf\,p=\int fL^*p$. On the other
 hand $\frac{\dd}{\dd t}\int fp=\int f\partial_tp$, by differentiation
 under the integral sign (\measure{Theorem~6.22}), since $\partial_tp$ is
@@ -375,6 +394,22 @@ vanishes, then $p\propto\sigma^{-2}\exp\int2b/\sigma^2$
 (\cref{sde:exr:stationary}): for the Ornstein--Uhlenbeck process,
 $p\propto e^{-\theta x^2/\sigma^2}$, the law $\Normal(0,\sigma^2/(2\theta))$
 of \cref{ito:prop:ou}.
+
+\begin{remark}[Generators depending on time]
+\label{sde:rem:time-generator}
+Let $b(t,x)$, $\sigma(t,x)$ be as in \cref{sde:rem:time}, with $b(t,\cdot)
+\in C^1$ and $a(t,\cdot)=\sigma\sigma\tp(t,\cdot)\in C^2$, these derivatives
+being continuous in $(t,x)$, and let $L_tf=b(t,\cdot)\cdot\nabla f+\frac12
+\tr(a(t,\cdot)\nabla^2f)$. Then for $f\in C^2$ with compact support,
+$f(X_t)-f(X_0)-\int_0^tL_sf(X_s)\dd s$ is a martingale, by the
+application of Itô's formula of \cref{sde:prop:dynkin} with $\dd X\dd
+X\tp=a(t,X_t)\dd t$; $s\mapsto\E L_sf(X_s)$ is continuous by dominated
+convergence, as $L_sf(x)$ is bounded and continuous in $(s,x)$; and if
+$X_t$ has a density $p\in C^{1,2}((0,T)\times\R^n)$, the proof of
+\cref{sde:prop:fp}, with $L_t$ in place of $L$, gives $\partial_tp=
+L_t^*p=-\sum_i\partial_i(b_i(t,\cdot)p)+\frac12\sum_{i,j}\partial_{ij}
+(a_{ij}(t,\cdot)p)$.
+\end{remark}
 
 % =====================================================================
 \section{The Euler--Maruyama scheme}
@@ -469,7 +504,8 @@ Algorithm~8.2).
 \caption{The Euler--Maruyama scheme for geometric Brownian motion
 $\dd S=1.5S\dd t+S\dd B$ on $[0,1]$, $S_0=1$, whose exact solution
 (\cref{ito:exr:gbm}) is computed from the same Brownian increments. The
-strong error, estimated over $20000$ paths, has slope
+strong error, estimated over $\pgfmathprintnumber{\sdepaths}$ paths, has
+slope
 $\pgfmathprintnumber[precision=2]{\strongslope}$ in log-log scale; the
 weak error, computed exactly as $e^{1.5}-(1+1.5h)^{1/h}$, has slope
 $\pgfmathprintnumber[precision=2]{\weakslope}$. Dashed: slopes
@@ -514,7 +550,8 @@ minimum; the noise keeps it exploring, in the right proportions.
           \int fLg\dd\pi=-\int\nabla f\cdot\nabla g\dd\pi
           =\int gLf\dd\pi ,
         \]
-        and in particular $\int Lg\dd\pi=0$.
+        and in particular $\int Lg\dd\pi=0$ for $g\in C^2$ with compact
+        support.
 \end{enumerate}
 \end{proposition}
 
@@ -522,10 +559,12 @@ minimum; the noise keeps it exploring, in the right proportions.
 For (i), $L^*p=\nabla\cdot(p\nabla U)+\Delta p=\nabla\cdot(p\nabla
 U+\nabla p)$, and $\nabla\pi=-\pi\nabla U$. For (ii),
 $e^{-U}Lg=e^{-U}\Delta g-e^{-U}\nabla U\cdot\nabla g=\nabla\cdot
-(e^{-U}\nabla g)$, so by the divergence theorem (no boundary terms, by
-the compact support), $\int fLg\,e^{-U}=-\int\nabla f\cdot\nabla
-g\,e^{-U}$, which is symmetric in $f$ and $g$. With $f=1$ on the support
-of $g$, $\int Lg\dd\pi=0$.
+(e^{-U}\nabla g)$. With $\phi_i=e^{-U}\partial_ig$, $f\phi_i$ is $C^1$
+with compact support, so $\int\partial_i(f\phi_i)=0$ (Fubini, and the
+fundamental theorem of calculus in the variable $x_i$); hence
+$\int fLg\,e^{-U}=\sum_i\int f\partial_i\phi_i=-\sum_i\int\partial_if\,
+\phi_i=-\int\nabla f\cdot\nabla g\,e^{-U}$, which is symmetric in $f$ and
+$g$. With $f=1$ and $g$ compactly supported, $\int Lg\dd\pi=0$.
 \end{proof}
 
 Part (ii) is the continuous form of detailed balance
@@ -597,16 +636,25 @@ barrier, divided by $5$ because the curvatures at the wells and at the
 barrier are $5$ times larger), and an average over a short run may see
 only one well. Here $\nabla U$ is only locally Lipschitz, and the
 drift does not have linear growth; the solution still exists for all
-times, because the drift points inwards. Indeed, for $U=c(x^2-1)^2$ in
-dimension $1$, by the localisation of Le Gall (after Theorem~8.3) there
-is a unique solution up to $\zeta=\lim_m\tau_m$,
-$\tau_m=\inf\{t:\abs{X_t}\ge m\}$. With $V(x)=1+x^2$,
+times, because the drift points inwards. Indeed, take $U=c(x^2-1)^2$ in
+dimension $1$, $c>0$, started at $x$. For $m>\abs x$ let
+$b_m(y)=-U'(\max(-m,\min(y,m)))$, bounded and Lipschitz, and $X^m$ the
+solution of $\dd X=b_m(X)\dd t+\sqrt2\dd B$ given by
+\cref{sde:thm:existence}, with exit time $\tau_m=\inf\{t:\abs{X^m_t}\ge
+m\}$. Up to $\tau_m$, $X^m$ and $X^{m+1}$ solve the same equation, as
+$b_{m+1}=b_m$ on $[-m,m]$; the Gronwall argument of the uniqueness step
+of \cref{sde:thm:existence}, applied to $\E\sup_{s\le t\wedge\tau_m}
+\abs{X^{m+1}_s-X^m_s}^2$, gives $X^{m+1}=X^m$ on $[0,\tau_m]$, so
+$\tau_m\le\tau_{m+1}$. Setting $X=X^m$ on $[0,\tau_m]$ defines a solution
+up to $\zeta=\lim_m\tau_m$, and by the same argument every solution
+agrees with it up to its exit from $(-m,m)$, for every $m$. With $V(x)=1+x^2$,
 $LV=-U'V'+V''=2-8cx^2(x^2-1)\le2+2c$. By Itô's formula, stopped at
 $\tau_m\wedge t$ (the stochastic integral then has a bounded integrand
 and mean $0$), $\E V(X_{\tau_m\wedge t})\le V(x)+(2+2c)t$, while
 $V(X_{\tau_m})=1+m^2$ on $\{\tau_m\le t\}$. So
-$\Prob(\tau_m\le t)\le(V(x)+(2+2c)t)/(1+m^2)\to0$: there is no
-explosion.
+$\Prob(\tau_m\le t)\le(V(x)+(2+2c)t)/(1+m^2)\to0$: for every $t$,
+$\Prob(\zeta\le t)=0$, so $\zeta=\infty$ almost surely and there is no
+explosion: $X$ is defined for all times.
 
 \begin{figure}[ht]
 \centering
@@ -636,8 +684,8 @@ explosion.
 path of the Euler--Maruyama scheme with $h=0.01$; it spends most of
 its time near the minima $\pm1$ and crosses the barrier at $0$ every
 few time units.
-Right: histograms of $200$ independent chains of the unadjusted Langevin
-algorithm on $[10,110]$, against $\pi\propto e^{-U}$ (dashed). With
+Right: histograms of $\sdechains$ independent chains of the unadjusted Langevin
+algorithm on $[\sdeburn,\sdeend]$, against $\pi\propto e^{-U}$ (dashed). With
 $h=0.05$ the long-run histogram of the chain is visibly flatter than
 $\pi$, a bias of the kind computed for a Gaussian target in
 \cref{mcmc:exr:ula}. (Strictly, this
@@ -653,10 +701,16 @@ has no stationary law. There is $R\ge2$ such that
 $\abs{x-hU'(x)}\ge3\abs x$ for $\abs x\ge R$. If $\abs{\hat X_k}\ge R$
 and $\sqrt{2h}\abs{\xi_k}\le\abs{\hat X_k}$, then
 $\abs{\hat X_{k+1}}\ge2\abs{\hat X_k}$; so from $\abs{\hat X_0}\ge R$, on
-the event $\bigcap_k\{\sqrt{2h}\abs{\xi_k}\le2^kR\}$, of positive
-probability, $\abs{\hat X_k}\ge2^kR\to\infty$. From any starting point,
-$\abs{\hat X_1}\ge R$ with positive probability, as $\xi_0$ is normal.
-If $\mu$ were stationary, with $\hat X_0\sim\mu$, then
+the event $E=\bigcap_k\{\sqrt{2h}\abs{\xi_k}\le2^kR\}$,
+$\abs{\hat X_k}\ge2^kR\to\infty$. The event $E$ has positive
+probability: its events are independent, each of positive probability,
+and $\sum_k\Prob(\sqrt{2h}\abs{\xi_k}>2^kR)<\infty$ (Chebyshev), so the
+infinite product of their probabilities is positive. From any starting
+point, $\abs{\hat X_1}\ge R$ with positive probability, as $\xi_0$ is
+normal; and $\hat X_1$ is independent of $(\xi_k)_{k\ge1}$, so with
+positive probability both $\abs{\hat X_1}\ge R$ and the event $E$ for the
+shifted sequence $(\xi_{k+1})_{k\ge0}$ occur, and then $\abs{\hat X_k}\to
+\infty$. If $\mu$ were stationary, with $\hat X_0\sim\mu$, then
 $\Prob(\abs{\hat X_k}\to\infty)>0$; but for every $M$,
 $\Prob(\abs{\hat X_k}\to\infty)\le\liminf_k\Prob(\abs{\hat X_k}\ge M)
 =\mu(\{\abs x\ge M\})$, which tends to $0$ as $M\to\infty$: a
@@ -784,8 +838,9 @@ For the Ornstein--Uhlenbeck process $\dd X=-X\dd t+\sqrt2\dd B$, the
 Langevin diffusion of $\Normal(0,1)$, check that $Lf=f''-xf'$ satisfies
 $L\mathrm{He}_n=-n\mathrm{He}_n$ for $\mathrm{He}_1=x$,
 $\mathrm{He}_2=x^2-1$ and $\mathrm{He}_3=x^3-3x$. Deduce that
-$\E\mathrm{He}_n(X^x_t)=e^{-nt}\mathrm{He}_n(x)$ for these $n$. What is
-the spectral gap?
+$\E\mathrm{He}_n(X^x_t)=e^{-nt}\mathrm{He}_n(x)$ for these $n$. Which
+of these three eigenfunctions decays slowest, and how does its rate
+compare with \cref{sde:thm:contraction}?
 \hint{Apply Itô's formula to $e^{nt}\mathrm{He}_n(X_t)$.}
 \end{exercise}
 

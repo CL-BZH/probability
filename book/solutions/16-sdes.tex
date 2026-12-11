@@ -86,11 +86,14 @@ $\dd\bigl(e^{nt}\mathrm{He}_n(X_t)\bigr)=e^{nt}(n\mathrm{He}_n+L
 $\dd t$ term vanishes. The integrand is a polynomial in the Gaussian
 variable $X_t$, of bounded variance on $[0,t]$, so it is in
 $L^2_{\mathrm{ad}}(t)$, and taking expectations,
-$e^{nt}\E\mathrm{He}_n(X^x_t)=\mathrm{He}_n(x)$. The eigenvalues of $L$
-are $0,-1,-2,\dots$ (all Hermite polynomials are eigenfunctions, and
-they form an orthogonal basis of $L^2(\Normal(0,1))$), so the spectral
-gap is $1$: the convergence rate of Theorem~\ref*{book-sde:thm:contraction} with
-$m=1$.
+$e^{nt}\E\mathrm{He}_n(X^x_t)=\mathrm{He}_n(x)$. The slowest decay among
+the three is that of $\mathrm{He}_1$, at rate $1$: the convergence rate
+of Theorem~\ref*{book-sde:thm:contraction} with $m=1$. (In fact every
+Hermite polynomial is an eigenfunction, with eigenvalue $-n$, and they
+form an orthogonal basis of $L^2(\Normal(0,1))$, so the spectral gap of
+$L$ in that space is $1$; we quote this, see Pavliotis, \emph{Stochastic
+Processes and Applications}, Chapter~4, on the Ornstein--Uhlenbeck
+process.)
 
 % ---------------------------------------------------------------------
 \solution{sde:exr:feynman-kac}
@@ -98,8 +101,10 @@ Let $E_s=\exp(-\int_0^sV(X_r)\dd r)$, continuously differentiable in
 $s$ with $\dd E_s=-V(X_s)E_s\dd s$, an Itô process without $\dd B$ term,
 and $Y_s=u(t-s,X_s)$. By Itô's formula, $\dd Y_s=(-\partial_tu+Lu)
 (t-s,X_s)\dd s+\nabla_xu\tp\sigma(X_s)\dd B_s=Vu\dd s+\nabla_xu\tp
-\sigma\dd B_s$. By the product rule (Exercise~\ref*{book-ito:exr:product},
-with no correction since $E$ has no $\dd B$ term),
+\sigma\dd B_s$. By Itô's formula for Itô processes
+(Theorem~\ref*{book-ito:thm:ito-process}) applied to the pair $(E,Y)$ and
+$f(e,y)=ey$, whose second-order term vanishes since $E$ has no $\dd B$
+term,
 $\dd(E_sY_s)=E_s\dd Y_s+Y_s\dd E_s=E_s\nabla_xu\tp\sigma(X_s)\dd
 B_s$. As $0<E\le1$, $\nabla_xu$ is bounded and $\sigma$ has linear
 growth, the integrand is in $L^2_{\mathrm{ad}}(t)$, and
