@@ -168,10 +168,12 @@ $\frac1n\sum_i\log p_\theta(x_i)=\theta\tp\bar T-A(\theta)$, concave on
 $\Theta$ by \cref{variational:prop:log-partition}, with gradient $\bar
 T-\nabla A(\theta)=\bar T-\E_\theta T$ in the interior. At an interior
 maximiser the gradient vanishes. Conversely, if the gradient vanishes at
-an interior $\theta$ and $\theta'\in\Theta$, then $s\mapsto\ell(\theta+
-s(\theta'-\theta))$ is concave on $[0,1]$ with derivative $0$ at $0$, so
-it lies below its tangent at $0$ (\acml{Theorem~8.19}, in dimension
-one): $\ell(\theta')\le\ell(\theta)$. So $\theta$ maximises $\ell$ over
+an interior $\theta$ and $\theta'\in\Theta$, let $\phi(s)=\ell(\theta+
+s(\theta'-\theta))$, concave on $[0,1]$ ($\Theta$ is convex) and
+differentiable at $0$ with $\phi'(0)=0$. By concavity, $\phi(s)\ge(1-s)
+\phi(0)+s\phi(1)$, so $\frac{\phi(s)-\phi(0)}s\ge\phi(1)-\phi(0)$ for
+$0<s\le1$; letting $s\downarrow0$, $0=\phi'(0)\ge\phi(1)-\phi(0)$, that
+is $\ell(\theta')\le\ell(\theta)$. So $\theta$ maximises $\ell$ over
 all of $\Theta$.
 \end{proof}
 
@@ -194,7 +196,7 @@ log-partition function.
 Let $P,Q$ be probability measures on the same space.
 \begin{enumerate}
   \item For every measurable $g$ with values in $[-\infty,\infty)$
-        ($e^{-\infty}=0$) with $\E_Q[e^g]<\infty$ and $\E_P[g]$ defined,
+        ($e^{-\infty}=0$) with $0<\E_Q[e^g]<\infty$ and $\E_P[g]$ defined,
         $\E_P[g]-\log\E_Q[e^g]\le\KL PQ$. If $\KL PQ<\infty$ there is
         equality for $g=\log\frac{\dd P}{\dd Q}$, so that then
         \[
@@ -210,9 +212,8 @@ Let $P,Q$ be probability measures on the same space.
 
 \begin{proof}
 If $\KL PQ=\infty$ there is nothing to prove in (i). Otherwise $P$ has a
-density $L$ with respect to $Q$. If $\E_Q[e^g]=0$, then $g=-\infty$
-$Q$-almost surely, hence $P$-almost surely, and the left side is
-$-\infty$. If $P(g=-\infty)>0$, again $\E_P[g]=-\infty$. Otherwise let
+density $L$ with respect to $Q$. If $P(g=-\infty)>0$, then
+$\E_P[g]=-\infty$ and the left side is $-\infty$. Otherwise let
 $Q_g$ be the probability with density $e^g/\E_Q[e^g]$ with respect to
 $Q$; $P$ has the density $L\E_Q[e^g]e^{-g}$ with respect to $Q_g$ (on
 $\{g>-\infty\}$, which carries $P$), so
@@ -322,9 +323,17 @@ s_k^2)$ (Bayes' formula), and the M-step gives weighted versions of the
 usual estimates:
 \[
   \pi_k=\frac{n_k}n,\qquad m_k=\frac1{n_k}\sum_ir_{ik}x_i,\qquad
-  s_k^2=\frac1{n_k}\sum_ir_{ik}(x_i-m_k)^2,\qquad n_k=\sum_ir_{ik}
+  s_k^2=\frac1{n_k}\sum_ir_{ik}(x_i-m_k)^2,\qquad n_k=\sum_ir_{ik}.
 \]
-(\cref{variational:exr:em-gmm}). \Cref{variational:fig:em} shows the
+Indeed the M-step maximises $\sum_i\sum_kr_{ik}(\log\pi_k+\log\varphi(
+x_i;m_k,s_k^2))$. The first part, $\sum_kn_k\log\pi_k$ with $\sum_k\pi_k
+=1$, is largest at $\pi_k=n_k/n$ by Gibbs' inequality
+(\cref{entropy:thm:gibbs}, applied to $(n_k/n)_k$ and $(\pi_k)_k$); for
+each $k$ the second part is a Gaussian log-likelihood with weights
+$r_{ik}$, maximised by the weighted mean and variance, where its
+derivatives in $m_k$ and $s_k^2$ vanish (\cref{variational:exr:em-gmm}
+writes out the E-step and these derivatives). \Cref{variational:fig:em} shows
+the
 algorithm at work, including its typical weakness: the likelihood never
 decreases, but it can stall near a saddle point before escaping.
 \end{example}
@@ -388,8 +397,10 @@ ELBO can then be maximised one factor at a time, in closed form.
 \label{variational:thm:cavi}
 Fix all factors except $q_j$, and let
 $\tilde q_j(z_j)\propto\exp\bigl(\E_{-j}[\log p(x,Z)]\bigr)$, where
-$\E_{-j}$ integrates over $Z_i\sim q_i$, $i\ne j$, with $z_j$ fixed
-(assuming the integrals and the normalising constant are finite). Then
+$\E_{-j}$ integrates over $Z_i\sim q_i$, $i\ne j$, with $z_j$ fixed.
+Assume $\E_q\abs{\log p(x,Z)}<\infty$, $\E_{q_i}\abs{\log q_i(Z_i)}<
+\infty$ for every $i$, and $c=\int\exp(\E_{-j}[\log p(x,Z)])\dd z_j<
+\infty$. Then
 $\mathrm{ELBO}=-\KL{q_j}{\tilde q_j}+C$, with $C$ independent of $q_j$,
 so the best $q_j$ is $\tilde q_j$.
 \end{theorem}
@@ -410,9 +421,17 @@ c$, and the last sum does not involve $q_j$.
 Let the posterior be $\Normal(m,\Sigma)$ in $\R^2$, with precision
 $\Lambda=\Sigma^{-1}$. Then $\log p(z)=-\frac12(z-m)\tp\Lambda(z-m)+
 \mathrm{const}$, and \cref{variational:thm:cavi} gives
-$\tilde q_1(z_1)\propto\exp(-\frac12\Lambda_{11}z_1^2+z_1(\dots))$: a
-Gaussian with variance $1/\Lambda_{11}$, whatever $q_2$; at the fixed
-point the means are exact (\cref{variational:exr:meanfield}). With unit
+$\E_{-1}[(Z-m)\tp\Lambda(Z-m)]=\Lambda_{11}(z_1-m_1)^2+2\Lambda_{12}
+(z_1-m_1)(\mu_2-m_2)+\mathrm{const}$, with $\mu_2$ the mean of $q_2$, so
+$\tilde q_1$ is the Gaussian with variance $1/\Lambda_{11}$, whatever
+$q_2$, and mean $m_1-\Lambda_{12}(\mu_2-m_2)/\Lambda_{11}$; symmetrically
+for $\tilde q_2$. So $\mu=m$ is a fixed point of the means, and the only
+one, since the linear system $\mu_1-m_1=-\frac{\Lambda_{12}}{\Lambda_{11}}
+(\mu_2-m_2)$, $\mu_2-m_2=-\frac{\Lambda_{12}}{\Lambda_{22}}(\mu_1-m_1)$
+has determinant $1-\Lambda_{12}^2/(\Lambda_{11}\Lambda_{22})>0$
+($\Lambda$ is positive definite): at the fixed point the means are
+exact (\cref{variational:exr:meanfield} shows that the iteration
+converges). With unit
 variances and correlation $\rho$, $1/\Lambda_{11}=1-\rho^2$: the
 mean-field marginal variance is the \emph{conditional} variance of
 \cref{gaussian:ex:bivariate}, smaller than the true marginal variance
@@ -466,15 +485,19 @@ around it.
 Let $q_\phi$ be a family of densities and $f$ a function.
 \begin{enumerate}
   \item \emph{Score function.} If $\phi\mapsto q_\phi(z)$ is
-        differentiable for every $z$, and $\abs{f(z)}\,\norm{\nabla_\phi
-        q_\phi(z)}\le G(z)$ for all $\phi$ in an open set, with $G$
+        differentiable for every $z$, $fq_\phi$ is integrable for every
+        $\phi$ in an open set, and $\abs{f(z)}\,\norm{\nabla_\phi
+        q_\phi(z)}\le G(z)$ for all $\phi$ in that set, with $G$
         integrable, then on that set
         $\nabla_\phi\E_{q_\phi}[f(Z)]=\E_{q_\phi}\bigl[f(Z)\nabla_\phi\log
         q_\phi(Z)\bigr]$, where $\nabla_\phi\log q_\phi=\nabla_\phi
         q_\phi/q_\phi$ on $\{q_\phi>0\}$.
-  \item \emph{Reparametrisation.} If $Z=g_\phi(\eps)$ with $\eps$ of a
-        fixed law, $g$ and $f$ differentiable and the derivatives
-        dominated by an integrable function, then
+  \item \emph{Reparametrisation.} Let $Z=g_\phi(\eps)$ with $\eps$ of a
+        fixed law. If, for $\phi$ in an open set, $\phi\mapsto
+        f(g_\phi(e))$ is differentiable for every $e$,
+        $\E\abs{f(g_\phi(\eps))}<\infty$, and $\norm{\nabla_\phi
+        f(g_\phi(e))}\le G(e)$ with $\E G(\eps)<\infty$, then on that
+        set
         $\nabla_\phi\E[f(g_\phi(\eps))]=\E\bigl[\nabla_\phi
         f(g_\phi(\eps))\bigr]$.
 \end{enumerate}

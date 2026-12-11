@@ -13,8 +13,9 @@ which states are visited, how often, and does the law of the chain
 settle down? For a finite, irreducible chain the answers are complete:
 there is a unique stationary law, time averages converge to it, and if
 the chain is aperiodic its law converges to it geometrically fast. This
-chapter proves these theorems, on countable state spaces, with the
-strong Markov property and renewal arguments as main tools.
+chapter proves these theorems for finite chains, after setting up the
+Markov property and recurrence on countable state spaces, with the strong
+Markov property and renewal arguments as main tools.
 
 You will learn:
 \begin{itemize}
@@ -60,7 +61,7 @@ X_0=x_0,\dots,X_n=x)=P(x,y)$ whenever the conditioning event has
 positive probability: divide the formula for $n+1$ by the formula for
 $n$; conversely, multiply the conditional probabilities, by induction on
 $n$. The next step depends on the past only through the present.
-Summing the formula over $x_1,\dots,x_{n-1}$ gives $\Prob(X_n=y)=\mu
+Summing the formula over $x_0,\dots,x_{n-1}$ gives $\Prob(X_n=y)=\mu
 P^n(y)$, where $P^n$ is the matrix power ($P^{m+n}=P^mP^n$, the
 Chapman--Kolmogorov equation).
 
@@ -77,8 +78,9 @@ when $\mu=\delta_x$.
 \emph{Existence.} Enumerate $S=\{s_1,s_2,\dots\}$ and let $F(x,u)=s_k$
 for $\sum_{j<k}P(x,s_j)\le u<\sum_{j\le k}P(x,s_j)$; these intervals
 cover $[0,1)$, since the row sums to $1$. Let $X_0\sim\mu$ and
-$U_1,U_2,\dots$ be independent uniform on $[0,1)$, independent of $X_0$,
-and $X_{n+1}=F(X_n,U_{n+1})$. Then $\Prob(F(x,U)=s_k)$ is the length of
+$U_1,U_2,\dots$ be independent uniform on $[0,1)$, independent of $X_0$
+(such a sequence exists by \measure{Theorem~13.16}), and $X_{n+1}=F(X_n,
+U_{n+1})$. Then $\Prob(F(x,U)=s_k)$ is the length of
 the $k$-th interval, $P(x,s_k)$. The vector $(X_0,\dots,X_n)$ is a
 function of $(X_0,U_1,\dots,U_n)$, hence independent of $U_{n+1}$, and on
 $\{X_n=x_n\}$, $F(X_n,U_{n+1})=F(x_n,U_{n+1})$; so
@@ -268,11 +270,23 @@ $\sum_mP^m(y,y)=\infty$: $y$ is recurrent.
 \end{proof}
 
 The simple random walk on $\Z^d$ is recurrent for $d=1,2$ and transient for
-$d\ge3$ (Pólya's theorem; \cref{markov:exr:polya} proves the cases $d=1,2$,
-and Grimmett--Stirzaker, Theorem~13.11.22, the case $d=3$; for $d>3$ the
-first three coordinates perform the walk on $\Z^3$ slowed down by
-independent geometric waiting times, which visits $0$ finitely often): a
-drunk man finds his way home, a drunk bird may not (as Kakutani put it). A
+$d\ge3$ (Pólya's theorem), a drunk man finds his way home, a drunk bird may
+not (as Kakutani put it). For $d=1$: a return at time $2n$ takes $n$
+steps up and $n$ down, so $P^{2n}(0,0)=\binom{2n}n4^{-n}\ge\frac1{2n+1}$,
+as $\binom{2n}n$ is the largest of the $2n+1$ binomial coefficients
+$\binom{2n}j$, whose sum is $4^n$; the series diverges, and the walk is
+recurrent by \cref{markov:thm:recurrence}(ii). \Cref{markov:exr:polya} treats
+$d=2$, and
+Grimmett--Stirzaker, Theorem~13.11.22, prove the case $d=3$, which we
+quote. For $d>3$, let $Y$ be the first three coordinates of the walk
+$X$ started at $0$. Each step moves $Y$ with probability $3/d$,
+independently of the past, so $Y$ moves infinitely often almost surely
+(Borel--Cantelli, \measure{Theorem~13.10}); by the strong Markov property
+at its successive moving times, the positions of $Y$ after its moves form
+a simple random walk on $\Z^3$, which visits $0$ finitely often almost
+surely; between two moves $Y$ stays still for a finite time. So $Y$, and
+a fortiori $X$, is at $0$ at finitely many times almost surely, and $0$
+is transient by \cref{markov:thm:recurrence}(i). A
 finite irreducible chain is recurrent: return times are finite almost surely
 (\cref{markov:lem:finite-return} below). Much more is true: return times
 have finite mean.
@@ -343,6 +357,20 @@ $\mu_x(y)<\infty$. Finally $\sum_y\mu_x(y)$ is the expected length of
 the excursion (Tonelli).
 \end{proof}
 
+\begin{lemma}[Harmonic functions are constant]
+\label{markov:lem:harmonic}
+Let $P$ be irreducible on a finite set $S$ and $h$ a real function with
+$Ph=h$ (\emph{harmonic}). Then $h$ is constant.
+\end{lemma}
+
+\begin{proof}
+Let $x$ be a point where $h$ is maximal ($S$ is finite). Then
+$h(x)=\sum_yP(x,y)h(y)$ is an average of values $\le h(x)$, so
+$h(y)=h(x)$ whenever $P(x,y)>0$; these $y$ are maximal points too, and
+repeating the argument along paths of positive probability, which reach
+every state by irreducibility, $h$ is constant.
+\end{proof}
+
 \begin{theorem}[Stationary law of a finite chain]
 \label{markov:thm:stationary}
 An irreducible transition matrix $P$ on a finite set $S$ has a unique
@@ -356,11 +384,7 @@ $\pi(x)=1/\E_x\tau_x^+$ for every $x$.
 $\pi=\mu_x/\E_x\tau_x^+$ is a stationary law, with
 $\pi(x)=1/\E_x\tau_x^+$.
 
-\emph{Uniqueness.} Let $h$ be a real function with $Ph=h$
-(\emph{harmonic}), and let $x$ be a point where $h$ is maximal ($S$ is
-finite). Then $h(x)=\sum_yP(x,y)h(y)$ is an average of values
-$\le h(x)$, so $h(y)=h(x)$ whenever $P(x,y)>0$; by irreducibility,
-repeating the argument from these $y$, $h$ is constant. So the kernel
+\emph{Uniqueness.} By \cref{markov:lem:harmonic}, the kernel
 of $P-I$ is the line of constants, $P-I$ has rank $\abs S-1$ by
 rank--nullity (\linalg{Theorem~3.10}), and so does its transpose
 (\linalg{Theorem~3.34}): the solutions of $\nu(P-I)=0$ form a line, which
@@ -374,7 +398,8 @@ only if the chain is \emph{positive recurrent}, $\E_x\tau_x^+<\infty$;
 it is then unique and given by Kac's formula. The ``if'' part is
 \cref{markov:thm:excursion}; the ``only if'' part and uniqueness are
 Grimmett--Stirzaker, Theorem~6.4.3, which we quote. The simple random
-walk on $\Z$ is recurrent (\cref{markov:exr:polya}) but has no stationary
+walk on $\Z$ is recurrent (shown after \cref{markov:thm:recurrence}) but
+has no stationary
 law: if $\pi$ were one, its translate $\pi(\cdot+1)$ would be one too,
 since $P$ commutes with translations; by uniqueness $\pi$ would be
 constant, and a constant cannot sum to $1$ over $\Z$. So the walk is not
@@ -529,6 +554,22 @@ $P^{n+m}(x,y)\ge P^n(x,x)P^m(x,y)>0$ for $n\ge N_x$. Take $r$ larger
 than all the $N_x+m_{xy}$.
 \end{proof}
 
+\begin{lemma}[Contraction in total variation]
+\label{markov:lem:contraction}
+For a transition matrix $K$ on a countable set let $\beta(K)=
+\max_{x,x'}\TV{K(x,\cdot)-K(x',\cdot)}$ (a supremum if the set is
+infinite). Then $\TV{\mu K-\nu K}\le\beta(K)\TV{\mu-\nu}$ for all laws
+$\mu,\nu$.
+\end{lemma}
+
+\begin{proof}
+Let $t=\TV{\mu-\nu}$; if $t=0$ there is nothing to prove. Otherwise
+$\mu-\nu=t(a-b)$ with $a=(\mu-\nu)^+/t$ and $b=(\mu-\nu)^-/t$ two laws
+(the positive and negative parts have the same mass $t$). So $\mu K-\nu
+K=t(aK-bK)$ and $aK-bK=\sum_{x,x'}a(x)b(x')(K(x,\cdot)-K(x',\cdot))$,
+whose total variation is at most $\beta(K)$ by the triangle inequality.
+\end{proof}
+
 \begin{theorem}[Convergence theorem]
 \label{markov:thm:convergence}
 Let $P$ be irreducible and aperiodic on a finite set $S$, with
@@ -541,21 +582,13 @@ every initial law $\mu$ and every $n$,
 \end{theorem}
 
 \begin{proof}
-\emph{Step 1: a contraction.} For a transition matrix $K$ let
-$\beta(K)=\max_{x,x'}\TV{K(x,\cdot)-K(x',\cdot)}$. We claim that
-$\TV{\mu K-\nu K}\le\beta(K)\TV{\mu-\nu}$ for all laws $\mu,\nu$. Let
-$t=\TV{\mu-\nu}>0$; then $\mu-\nu=t(a-b)$ with $a=(\mu-\nu)^+/t$ and
-$b=(\mu-\nu)^-/t$ two laws (the positive and negative parts have the
-same mass $t$). So $\mu K-\nu K=t(aK-bK)$ and
-$aK-bK=\sum_{x,x'}a(x)b(x')(K(x,\cdot)-K(x',\cdot))$, whose total
-variation is at most $\beta(K)$ by the triangle inequality.
-
-\emph{Step 2: iteration.} For $K=P^r$,
+For $K=P^r$,
 $\TV{K(x,\cdot)-K(x',\cdot)}=1-\sum_y\min(K(x,y),K(x',y))\le1-\alpha$
 (for two laws, $\frac12\sum\abs{p-q}=1-\sum\min(p,q)$). Since $\pi
 P^n=\pi$, writing $n=kr+j$,
-$\TV{\mu P^n-\pi}=\TV{(\mu P^j)K^k-(\pi P^j)K^k}\le(1-\alpha)^k$, as a
-total variation distance is at most $1$. Finally $\alpha>0$ because
+$\TV{\mu P^n-\pi}=\TV{(\mu P^j)K^k-(\pi P^j)K^k}\le(1-\alpha)^k$, by
+$k$ applications of \cref{markov:lem:contraction}, as a total variation
+distance is at most $1$. Finally $\alpha>0$ because
 $P^r$ has positive entries.
 \end{proof}
 
@@ -676,7 +709,7 @@ uniformly at random. Starting from a corner, how long does it take on
 average to come back?
 \end{exercise}
 
-\begin{exercise}[The period is a class property]
+\begin{exercise}[Period of a random walk on a graph]
 \label{markov:exr:period}
 Show that the simple random walk on a connected graph with at least two
 vertices has period $1$ or $2$, and that it is aperiodic if and only if
@@ -686,8 +719,7 @@ the graph is not bipartite.
 \begin{exercise}[Recurrence of simple random walks]
 \label{markov:exr:polya}
 Using $\binom{2n}n4^{-n}\sim(\pi n)^{-1/2}$ (from Stirling's formula),
-show that the simple random walk on $\Z$ is recurrent, and that the
-simple random walk on $\Z^2$ is recurrent.
+show that the simple random walk on $\Z^2$ is recurrent.
 \hint{On $\Z^2$, the two coordinates of the walk rotated by $45$ degrees
 and scaled by $\sqrt2$ are independent simple walks on $\Z$, so
 $P^{2n}(0,0)=\bigl(\binom{2n}n4^{-n}\bigr)^2$.}

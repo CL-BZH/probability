@@ -55,24 +55,29 @@ the expected return time to a corner is $144/3=48$ moves.
 By Lemma~\ref*{book-markov:lem:period} all states have the same period.
 For a walk on a connected graph, $P^2(x,x)>0$ (go to a neighbour
 and back), so the period is $1$ or $2$. If the graph is bipartite, every
-closed walk has even length and the period is $2$. Otherwise there is an
-odd cycle; walking from $x$ to it, around it, and back gives a closed
-walk of odd length, and with $2$ in the set of return times the gcd is
-$1$.
+closed walk has even length and the period is $2$. Otherwise some closed
+walk from $x$ has odd length: if all closed walks from $x$ had even
+length, colouring each vertex by the parity of the length of a walk from
+$x$ to it would be well defined (two walks from $x$ to $y$ of different
+parities, followed by the reverse of one of them, would form an odd
+closed walk from $x$) and proper (an edge between two vertices of the
+same colour would give an odd closed walk), so the graph would be
+bipartite. With an odd return time and $2$ among the return times, the
+gcd is $1$.
 
 % ---------------------------------------------------------------------
 \solution{markov:exr:polya}
-On $\Z$, returning at time $2n$ means $n$ steps up and $n$ down, so
-$P^{2n}(0,0)=\binom{2n}n2^{-2n}\sim(\pi n)^{-1/2}$, and odd powers
-vanish. The series $\sum_n(\pi n)^{-1/2}$ diverges, so $0$ is recurrent
-(Theorem~\ref*{book-markov:thm:recurrence}(ii)). On $\Z^2$, write
+On $\Z^2$, write
 $U=X+Y$ and $V=X-Y$ for the coordinates $(X,Y)$ of the walk. The four
 steps $(\pm1,0)$, $(0,\pm1)$ change $(U,V)$ by $(1,1)$, $(-1,-1)$,
 $(1,-1)$, $(-1,1)$, each with probability $\frac14$: the two signs are
 independent and fair, so $U$ and $V$ are independent simple walks on
-$\Z$. The walk is at $0$ exactly when $U=V=0$, so
-$P^{2n}(0,0)=\bigl(\binom{2n}n4^{-n}\bigr)^2\sim\frac1{\pi n}$, whose
-series diverges: recurrent too. On $\Z^3$ the same order of magnitude
+$\Z$ (on $\Z$, returning at time $2n$ means $n$ steps up and $n$ down,
+with probability $\binom{2n}n4^{-n}$). The walk is at $0$ exactly when
+$U=V=0$, so $P^{2n}(0,0)=\bigl(\binom{2n}n4^{-n}\bigr)^2\sim\frac1{\pi
+n}$, and odd powers vanish; the series diverges, so $0$ is recurrent
+(Theorem~\ref*{book-markov:thm:recurrence}(ii)). On $\Z^3$ the same order of
+magnitude
 gives $n^{-3/2}$, summable, which is the idea of transience in
 dimension $3$.
 

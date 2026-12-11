@@ -1,4 +1,5 @@
 % Essentials of Chapter 11: Mixing Times
+\input{figures/mixing}%
 \esschapter{ch:mixing}{Mixing Times}{The mixing time is the first time the
 worst-case distance to stationarity drops below $\frac14$; after that it
 decays geometrically. Two copies of the chain coupled to meet quickly
@@ -19,7 +20,8 @@ $\pi$, let $d(t)=\max_x\TV{P^t(x,\cdot)-\pi}$ and $\bar d(t)=\max_{x,y}
 \end{essdef}
 
 \begin{essthm}[3]{Submultiplicativity}{mixing:prop:submult}
-$d(t)\le\bar d(t)\le2d(t)$ and $\bar d(s+t)\le\bar d(s)\bar d(t)$.
+In the setting of \bk{mixing:def:tmix}, $d(t)\le\bar d(t)\le2d(t)$ and $\bar
+d(s+t)\le\bar d(s)\bar d(t)$.
 Consequently $d(\ell t)\le\bar d(t)^\ell$ and $t_{\mathrm{mix}}(\eps)\le
 \lceil\log_2(1/\eps)\rceil t_{\mathrm{mix}}$: one mixing time halves the
 distance, and every further one halves it again.
@@ -76,14 +78,18 @@ eigenfunctions $f_1=\mathbf1,f_2,\dots$.
 \end{essthm}
 
 \begin{essdef}[3]{Spectral gap, relaxation time}{mixing:def:gap}
-Let $\lambda_*=\max(\abs{\lambda_2},\abs{\lambda_{\abs S}})<1$. The
+In the setting of \bk{mixing:lem:selfadjoint}, with eigenvalues $1=
+\lambda_1>\lambda_2\ge\dots\ge\lambda_{\abs S}>-1$, let $\lambda_*=
+\max(\abs{\lambda_2},\abs{\lambda_{\abs S}})<1$. The
 absolute spectral gap is $\gamma_*=1-\lambda_*$ and the relaxation time
 is $t_{\mathrm{rel}}=1/\gamma_*$.
 \end{essdef}
 
 \begin{essthm}[3]{Spectral bounds}{mixing:thm:spectral}
-Let $P$ be reversible, irreducible and aperiodic, and $\pi_{\min}=
-\min_x\pi(x)$. For every $x$ and $t$,
+Let $P$ be reversible, irreducible and aperiodic, with $\lambda_*$ and
+$t_{\mathrm{rel}}$ as in \bk{mixing:def:gap}, $d$ and $t_{\mathrm{mix}}$
+as in \bk{mixing:def:tmix}, and $\pi_{\min}=\min_x\pi(x)$. For every $x$
+and $t$,
 \[
   \TV{P^t(x,\cdot)-\pi}\le\frac12\lambda_*^t\sqrt{\frac{1-\pi(x)}
   {\pi(x)}},\qquad
@@ -93,7 +99,8 @@ Let $P$ be reversible, irreducible and aperiodic, and $\pi_{\min}=
 and conversely $d(t)\ge\frac12\lambda_*^t$ and $t_{\mathrm{mix}}(\eps)\ge
 (t_{\mathrm{rel}}-1)\log\frac1{2\eps}$. The ceiling is needed: for the
 two-state chain with $P(x,y)=0.45$ for $x\ne y$, $t_{\mathrm{mix}}(0.49)
-=1$, while $t_{\mathrm{rel}}\log\frac1{2\eps\sqrt{\pi_{\min}}}\approx0.41$.
+=1$, while $t_{\mathrm{rel}}\log\frac1{2\eps\sqrt{\pi_{\min}}}\approx
+\pgfmathprintnumber[precision=2]{\twostatebound}$.
 \end{essthm}
 
 \begin{essproof}[2]{Expand in eigenfunctions}{mixing:thm:spectral}
@@ -117,7 +124,7 @@ A family of chains indexed by $n$ has a cutoff if $t_{\mathrm{mix}}^{(n)}
 the distance stays near $1$, then drops to near $0$ in a window much
 shorter than the mixing time. The lazy walk on $\{0,1\}^n$ has a cutoff
 at $\frac12n\log n$ with a window of order $n$ (Levin--Peres,
-Chapter~18, quoted). The lazy walk on the cycle has none: the spectral
+Theorem~18.3, quoted). The lazy walk on the cycle has none: the spectral
 lower bound gives $t_{\mathrm{mix}}(\eps)\ge(\frac{m^2}{\pi^2}-1)\log
 \frac1{2\eps}$, while $t_{\mathrm{mix}}(1-\eps)\le m^2$, so the ratio stays
 above $1$ once $\eps<\frac12e^{-\pi^2}$.
@@ -152,7 +159,9 @@ A finite irreducible aperiodic chain.
   \item Without aperiodicity, $-1$ can be an eigenvalue, and the period
         is then even but need not be $2$: the deterministic rotation
         $0\to1\to2\to3\to0$ has period $4$ and $Pf=-f$ for
-        $f=(1,-1,1,-1)$ (\bk{mixing:lem:selfadjoint}).
+        $f=(1,-1,1,-1)$; this chain is not reversible, and a reversible
+        irreducible chain has period $1$ or $2$, as $P^2(x,x)>0$
+        (\bk{mixing:lem:selfadjoint}).
 \end{tight}
 \end{esspitfall}
 
@@ -161,10 +170,11 @@ A finite irreducible aperiodic chain.
   \item \exr{mixing:exr:dbar}: $d(t)$ and $\bar d(t)$ never increase
         (\stars{2}).
   \item \exr{mixing:exr:optimal}: $X=\ind_{\{U<p\}}$, $Y=\ind_{\{U<q\}}$ is
-        an optimal coupling of two coins; the independent one is not
+        an optimal coupling of two coins; the independent one is optimal
+        only if one coin is deterministic
         (\stars{2}).
-  \item \exr{mixing:exr:minus-one}: an irreducible chain has the
-        eigenvalue $-1$ exactly when its period is even (\stars{1}).
+  \item \exr{mixing:exr:minus-one}: an irreducible chain of even period
+        has the eigenvalue $-1$ (\stars{1}).
   \item \exr{mixing:exr:cycle-eigen}: on an odd cycle, $\lambda_*$ of the
         simple walk comes from the negative end of the spectrum
         (\stars{1}).

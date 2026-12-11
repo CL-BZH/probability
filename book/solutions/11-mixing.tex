@@ -52,15 +52,17 @@ c(y)+1$.
 \emph{The eigenfunction.} Since $d$ is even, $(-1)^{c}$ only depends on
 $c\bmod d$, so $(-1)^{c(z)}=-(-1)^{c(y)}$ whenever $P(y,z)>0$. Hence
 $Pf(y)=\sum_zP(y,z)(-1)^{c(z)}=-(-1)^{c(y)}\sum_zP(y,z)=-f(y)$, and
-$f\ne0$. Together with the lemma of the text, an irreducible chain on a
-finite set has the eigenvalue $-1$ if and only if its period is even.
+$f\ne0$. Together with the argument in the proof of
+Lemma~\ref*{book-mixing:lem:selfadjoint} (which does not use detailed
+balance), an irreducible chain on a finite set has the eigenvalue $-1$
+if and only if its period is even.
 
 % ---------------------------------------------------------------------
 \solution{mixing:exr:cycle-eigen}
 \emph{Aperiodicity.} From $0$, the walk returns in $2$ steps ($0\to1\to0$)
 and in $m$ steps (once around); $\gcd(2,m)=1$ for $m$ odd.
 
-\emph{Eigenvalues.} With $\theta=2\pi j/m$ and $f_j(x)=e^{ijx\theta}$,
+\emph{Eigenvalues.} With $\theta=2\pi j/m$ and $f_j(x)=e^{ix\theta}$,
 $Pf_j=\frac12(e^{i\theta}+e^{-i\theta})f_j=\cos\theta\,f_j$, and the $m$
 functions $f_j$ are orthogonal for the uniform law, so these are all the
 eigenvalues. The values of $2\pi j/m$ closest to $\pi$ are
@@ -101,7 +103,7 @@ $\Prob_{\pi_A}(X_t\notin A)\le t\Phi(A)$. Then
 \]
 the first inequality by convexity. At $t=t_{\mathrm{mix}}$ the left side
 is at most $\frac14$, so $t_{\mathrm{mix}}\ge1/(4\Phi(A))$. For two
-complete graphs on $k$ vertices joined by an edge $\{b,b'\}$, there are
+complete graphs on $k\ge3$ vertices joined by an edge $\{b,b'\}$, there are
 $E=k(k-1)+1$ edges; with $A$ the first clique, $\pi(A)=\frac12$ by
 symmetry and $Q(A,A^c)=\pi(b)P(b,b')=\frac k{2E}\cdot\frac1k=\frac1{2E}$,
 so $\Phi(A)=\frac1E$ and $t_{\mathrm{mix}}\ge E/4\approx k^2/4$, although
@@ -110,13 +112,16 @@ each clique on its own mixes in a bounded number of steps.
 % ---------------------------------------------------------------------
 \solution{mixing:exr:top-to-random}
 \emph{Uniformity.} Call $B$ the card originally at the bottom. We show
-by induction on time that, given the number $k$ of cards below $B$ and
-which cards they are, their order is uniform. Initially $k=0$. At each
+by induction on time that, given the history of the process up to now
+(the times at which cards went below $B$, and which cards they are), the
+order of the cards below $B$ is uniform. Initially there are none. At each
 step the top card is inserted at a uniform position; if it goes below
 $B$, it lands at each of the $k+1$ slots among the $k$ cards with the
 same probability, which turns a uniform order of $k$ cards into a
-uniform order of $k+1$. Cards above $B$ never move below it otherwise.
-When $B$ reaches the top, all $n-1$ other cards are below it in uniform
+uniform order of $k+1$, whatever the history; cards above $B$ never
+move below it otherwise, and a step that does not insert below $B$ does
+not change the order below it. When $B$ reaches the top, an event of
+this history, all $n-1$ other cards are below it in uniform
 order; inserting $B$ at a uniform position then gives a uniform
 permutation of the whole deck, whatever the value of $T$.
 
@@ -124,6 +129,7 @@ permutation of the whole deck, whatever the value of $T$.
 probability $\frac{k+1}n$ (the top card is inserted in one of the $k+1$
 lowest positions). The waiting times are independent geometric with
 means $\frac n{k+1}$, $k=0,\dots,n-2$, so
-$\E T=\sum_{j=1}^{n-1}\frac nj+1\approx n\log n$. Since the deck is
-uniform at time $T$ whatever happened before, $d(t)\le\Prob(T>t)$ (a
-\emph{strong stationary time}), and $t_{\mathrm{mix}}=O(n\log n)$.
+$\E T=\sum_{j=1}^{n-1}\frac nj+1\approx n\log n$. (A random time at which
+the deck is uniform independently of the time is a \emph{strong
+stationary time}; it gives $d(t)\le\Prob(T>t)$, hence $t_{\mathrm{mix}}=
+O(n\log n)$, Levin--Peres, Chapter~6, which we do not prove.)

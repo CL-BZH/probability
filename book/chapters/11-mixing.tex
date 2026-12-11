@@ -70,9 +70,10 @@ P^t(y,\cdot)\bigr)$, so by the triangle inequality for the total
 variation norm $\TV{P^t(x,\cdot)-\pi}\le\sum_y\pi(y)\TV{P^t(x,\cdot)-
 P^t(y,\cdot)}\le\bar d(t)$. Conversely
 $\TV{P^t(x,\cdot)-P^t(y,\cdot)}\le\TV{P^t(x,\cdot)-\pi}+\TV{\pi-
-P^t(y,\cdot)}\le2d(t)$. This proves $d\le\bar d\le2d$. By Step~1 of the proof of
-\cref{markov:thm:convergence}, the total variation between two laws is
-contracted by $K=P^t$ by a factor at most $\bar d(t)$, so
+P^t(y,\cdot)}\le2d(t)$. This proves $d\le\bar d\le2d$. By
+\cref{markov:lem:contraction}, the total
+variation between two laws is contracted by $K=P^t$ by a factor at most
+$\beta(P^t)=\bar d(t)$, so
 $\TV{P^{s+t}(x,\cdot)-P^{s+t}(y,\cdot)}=\TV{P^s(x,\cdot)K-P^s(y,\cdot)
 K}\le\bar d(t)\bar d(s)$. By induction and $d\le\bar d$,
 $d(\ell t)\le\bar d(t)^\ell$. With $t=t_{\mathrm{mix}}$, $\bar d(t)\le
@@ -218,8 +219,8 @@ $f,g$ by detailed balance. By the spectral theorem
 (\linalg{Theorem~10.8}) there is an orthonormal eigenbasis with real
 eigenvalues. They lie in $[-1,1]$, since $\abs{Pf(x)}\le\max\abs f$.
 The eigenvalue $1$ has the constants as eigenfunctions, and only them
-(harmonic functions are constant, proof of
-\cref{markov:thm:stationary}). Finally $-1$ is not an eigenvalue. Let
+(harmonic functions are constant, \cref{markov:lem:harmonic}). Finally $-1$ is
+not an eigenvalue. Let
 $Pf=-f$ with $f$ real and $x$ a point where $\abs f$ is maximal, say
 $f(x)>0$ (replace $f$ by $-f$). Then $-f(x)=\sum_yP(x,y)f(y)$ is an
 average of values $\ge-f(x)$, so $f(y)=-f(x)$ whenever $P(x,y)>0$.
@@ -232,8 +233,12 @@ period is even, which contradicts aperiodicity unless $f=0$.
 Without aperiodicity $-1$ can be an eigenvalue, and the period is then
 even but need not be $2$: on $\{0,1,2,3\}$, the chain that moves
 deterministically $0\to1\to2\to3\to0$ has period $4$, and
-$f=(1,-1,1,-1)$ satisfies $Pf=-f$. Conversely every irreducible chain of
-even period has the eigenvalue $-1$ (\cref{mixing:exr:minus-one}).
+$f=(1,-1,1,-1)$ satisfies $Pf=-f$. This chain is not reversible: a
+reversible irreducible chain has period $1$ or $2$, since $P(x,y)>0$
+forces $P(y,x)>0$ and so $P^2(x,x)>0$. The argument above that an
+eigenvalue $-1$ makes the period even does not use detailed balance.
+Conversely every irreducible chain of even period has the eigenvalue $-1$
+(\cref{mixing:exr:minus-one}).
 
 \begin{definition}[Spectral gap, relaxation time]
 \label{mixing:def:gap}
@@ -286,7 +291,9 @@ integer $t\ge t_{\mathrm{rel}}\log(1/(2\eps\sqrt{\pi_{\min}}))$, hence for
 the smallest such integer. (The ceiling cannot be dropped: for
 $P=\bigl(\begin{smallmatrix}0.55&0.45\\0.45&0.55\end{smallmatrix}\bigr)$,
 $t_{\mathrm{mix}}(0.49)=1$ while
-$t_{\mathrm{rel}}\log(1/(2\eps\sqrt{\pi_{\min}}))\approx0.41$.)
+$t_{\mathrm{rel}}\log(1/(2\eps\sqrt{\pi_{\min}}))\approx
+\pgfmathprintnumber[precision=2]{\twostatebound}$, computed in
+\texttt{tools/mixing\_data.py}.)
 
 \emph{Step 3: lower bound.} Let $f$ be an eigenfunction with eigenvalue
 $\lambda$, $\abs\lambda=\lambda_*$. It is orthogonal to the constants,
@@ -311,7 +318,7 @@ be large: the spectral upper bound is of order $n^2$ for the hypercube
 \begin{example}[The two examples, spectrally]
 \label{mixing:ex:spectra}
 For the lazy walk on $\Z/m\Z$, $\pi$ is uniform. Let $\theta=2\pi j/m$
-and $f_j(x)=e^{ijx\theta}$, $j=0,\dots,m-1$. Since $f_j(x\pm1)=e^{\pm
+and $f_j(x)=e^{ix\theta}$, $j=0,\dots,m-1$. Since $f_j(x\pm1)=e^{\pm
 i\theta}f_j(x)$, $Pf_j=(\frac12+\frac14(e^{i\theta}+e^{-i\theta}))f_j=
 (\frac12+\frac12\cos\theta)f_j$; the real and imaginary parts of $f_j$
 are real eigenfunctions with the same eigenvalue. The $m$ functions $f_j$
@@ -376,7 +383,7 @@ shorter than the mixing time. A family of chains indexed by $n$ has a
 \emph{cutoff} if $t_{\mathrm{mix}}^{(n)}(\eps)/t_{\mathrm{mix}}^{(n)}
 (1-\eps)\to1$ for every $\eps\in(0,\frac12)$. The lazy walk on the
 hypercube has a cutoff at $\frac12n\log n$, with a window of order $n$
-(Levin--Peres, Chapter~18); \cref{mixing:fig:cutoff} shows the
+(Levin--Peres, Theorem~18.3); \cref{mixing:fig:cutoff} shows the
 transition sharpening as $n$ grows. The lazy walk on the cycle has no
 cutoff (Levin--Peres, Example~18.5): by the spectral lower bound and
 \cref{mixing:ex:spectra}, $t_{\mathrm{mix}}(\eps)\ge(t_{\mathrm{rel}}-1)
@@ -523,7 +530,7 @@ For $A\subset S$ with $0<\pi(A)\le\frac12$, let
 \] Show that if the chain starts from $\pi$
 conditioned on $A$, it is still in $A$ at time $t$ with probability at
 least $1-t\Phi(A)$, and deduce $t_{\mathrm{mix}}\ge1/(4\Phi(A))$. Apply
-this to the random walk on two complete graphs of $k$ vertices joined by
+this to the random walk on two complete graphs of $k\ge3$ vertices joined by
 one edge.
 \hint{$\Prob_{\pi_A}(X_t\notin A)\le\sum_{s<t}\Prob_{\pi_A}(X_s\in A,
 X_{s+1}\notin A)$, and $\pi_A\le\pi/\pi(A)$.}

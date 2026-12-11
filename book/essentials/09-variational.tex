@@ -23,7 +23,8 @@ Poisson and exponential laws are examples (\bk{variational:ex:families}).
 \end{essdef}
 
 \begin{essthm}[3]{The log-partition function}{variational:prop:log-partition}
-On the interior of $\Theta$, $A$ is convex and infinitely
+In the setting of \bk{variational:def:expfam}, $\Theta$ is convex and $A$
+is convex on it; on the interior of $\Theta$, $A$ is infinitely
 differentiable, with $\nabla A(\theta)=\E_\theta T$ and $\nabla^2A
 (\theta)=\Cov_\theta T$. Consequently, for data $x_1,\dots,x_n$ with
 $\bar T=\frac1n\sum_iT(x_i)$, the average log-likelihood is concave on
@@ -33,7 +34,8 @@ only if $\E_\theta T=\bar T$: maximum likelihood is moment matching
 \end{essthm}
 
 \begin{essthm}[3]{Maximum entropy}{variational:thm:maxent}
-Let $\theta\in\Theta$ and $\mu=\E_{p_\theta}T$, finite. For every law
+In the setting of \bk{variational:def:expfam}, let $\theta\in\Theta$ and
+$\mu=\E_{p_\theta}T$, finite. For every law
 $p$ with a density with respect to $\nu$ and $\E_pT=\mu$, the entropy
 relative to $\nu$, $H_\nu(p)=-\int p\log p\dd\nu$, satisfies
 $H_\nu(p)\le H_\nu(p_\theta)$, with equality only for $p=p_\theta$. The
@@ -46,8 +48,8 @@ p_\theta$ is affine in $T$.
 \begin{essthm}[3]{Donsker--Varadhan and Gibbs}{variational:thm:dv}
 Let $P,Q$ be probability measures on the same space.
 \begin{tight}
-  \item For measurable $g$ with values in $[-\infty,\infty)$, $\E_Qe^g<
-        \infty$ and $\E_Pg$ defined,
+  \item For measurable $g$ with values in $[-\infty,\infty)$,
+        $0<\E_Qe^g<\infty$ and $\E_Pg$ defined,
         $\E_Pg-\log\E_Qe^g\le\KL PQ$, with equality for $g=\log
         \frac{\dd P}{\dd Q}$ when $\KL PQ<\infty$.
   \item For bounded $g$, $\log\E_Qe^g=\sup_P(\E_Pg-\KL PQ)$, attained
@@ -95,19 +97,24 @@ the M-step, then the ELBO bound.
 \begin{essthm}[3]{Coordinate ascent (mean field)}{variational:thm:cavi}
 For a product family $q=\prod_jq_j$, fix all factors but $q_j$ and let
 $\tilde q_j(z_j)\propto\exp(\E_{-j}\log p(x,Z))$, the expectation being
-over $Z_i\sim q_i$, $i\ne j$ (integrals assumed finite). Then
+over $Z_i\sim q_i$, $i\ne j$. If $\E_q\abs{\log p(x,Z)}<\infty$,
+$\E_{q_i}\abs{\log q_i(Z_i)}<\infty$ for every $i$, and the normalising
+constant of $\tilde q_j$ is finite, then
 $\mathrm{ELBO}=-\KL{q_j}{\tilde q_j}+C$ with $C$ free of $q_j$, so the
 best $q_j$ is $\tilde q_j$.
 \end{essthm}
 
 \begin{essthm}[3]{Two gradient estimators}{variational:prop:reparam}
-Let $q_\phi$ be a family of densities and $f$ a function. If $\phi
-\mapsto q_\phi(z)$ is differentiable and $\abs f\,\norm{\nabla_\phi
-q_\phi}\le G$ with $G$ integrable, for $\phi$ in an open set,
+Let $q_\phi$ be a family of densities and $f$ a function. If, for $\phi$
+in an open set, $\phi\mapsto q_\phi(z)$ is differentiable, $fq_\phi$ is
+integrable and $\abs f\,\norm{\nabla_\phi q_\phi}\le G$ with $G$
+integrable,
 $\nabla_\phi\E_{q_\phi}f(Z)=\E_{q_\phi}[f(Z)\nabla_\phi\log q_\phi(Z)]$
-(score function). If $Z=g_\phi(\eps)$ with $\eps$ of a fixed law, $g$
-and $f$ differentiable, and $\nabla_\phi f(g_\phi(\eps))$ dominated by an
-integrable function of $\eps$, $\nabla_\phi\E f(g_\phi(\eps))=\E\nabla_\phi
+(score function). If $Z=g_\phi(\eps)$ with $\eps$ of a fixed law,
+$\phi\mapsto f(g_\phi(e))$ differentiable for every $e$,
+$\E\abs{f(g_\phi(\eps))}<\infty$, and $\norm{\nabla_\phi f(g_\phi(e))}
+\le G(e)$ with $\E G(\eps)<\infty$, for $\phi$ in an open set, $\nabla_\phi\E
+f(g_\phi(\eps))=\E\nabla_\phi
 f(g_\phi(\eps))$ (reparametrisation). A variational autoencoder trains
 its ELBO with the second.
 \end{essthm}

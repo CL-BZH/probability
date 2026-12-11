@@ -16,7 +16,8 @@ Markov chain with transition matrix $P$ and initial law $\mu$ if
 $\Prob(X_0=x_0,\dots,X_n=x_n)=\mu(x_0)P(x_0,x_1)\cdots P(x_{n-1},x_n)$
 for all $n$ and $x_0,\dots,x_n$. Such a chain exists for every $\mu$
 and $P$, and the law $\Prob_\mu$ of its path on $S^\N$ is determined by
-$\mu$ and $P$ (\bk{markov:prop:existence}). Laws are row vectors:
+$\mu$ and $P$ (\bk{markov:prop:existence}); we write $\Prob_x$ when
+$\mu=\delta_x$, with expectation $\E_x$. Laws are row vectors:
 $\mu P(y)=\sum_x\mu(x)P(x,y)$, $P^n$ is the matrix power, and
 $\Prob_\mu(X_n=y)=\mu P^n(y)$. The chain is irreducible if for all $x,y$
 there is $n$ with $P^n(x,y)>0$.
@@ -157,8 +158,8 @@ A transition matrix $P$ on a finite set.
         $\pi(x)=\deg(x)/(2\abs E)$; a king returns to a corner of a
         $5\times5$ board in $\frac{2\abs E}3=48$ moves on average
         (\stars{3}).
-  \item \exr{markov:exr:polya}: the simple walks on $\Z$ and $\Z^2$ are
-        recurrent (\stars{2}).
+  \item \exr{markov:exr:polya}: the simple walk on $\Z^2$ is recurrent
+        (\stars{2}).
   \item \exr{markov:exr:ruin}: $h(x)=\frac{1-(q/p)^x}{1-(q/p)^N}$ by
         harmonic functions (\stars{2}).
   \item \exr{markov:exr:pagerank}: PageRank converges at rate $(1-a)^n$
