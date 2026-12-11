@@ -41,6 +41,19 @@ importance sampling (\cref{montecarlo:sec:importance}), linear SDEs
 \label{filtering:sec:models}
 % =====================================================================
 
+We write $x_{0:n}=(x_0,\dots,x_n)$, and $p(\cdot\cond\cdot)$ for
+conditional densities, defined from the joint density as in
+\measure{Proposition~15.9}. A random vector $V$ \emph{has the conditional
+density $q(\cdot\cond U)$ given} a random vector $U$ if $q(v\cond u)$ is
+Borel in $(u,v)$, a probability density in $v$ for each $u$, and
+$\Prob(V\in C\cond U)=\int_Cq(v\cond U)\dd v$ almost surely for every
+Borel $C$; by \cref{vectors:prop:conditional} this holds for the
+conditional density of a pair with a joint density. Densities may be with
+respect to Lebesgue measure or to counting measure (a finite state
+space): the proofs below use only Tonelli's theorem, and hold for any
+product of $\sigma$-finite reference measures. The densities $f$ and $g$
+below may also depend on $k$.
+
 \begin{definition}[State-space model]
 \label{filtering:def:ssm}
 A \emph{state-space model} (or \emph{hidden Markov model}) is a pair of
@@ -99,11 +112,7 @@ $f$, and integrating out all the $y$ shows that given $X_{0:n}$ the
 conditional density of $Y_{1:n}$ is $\prod_kg(y_k\cond x_k)$, a product.
 \end{proof}
 
-Here $x_{0:n}=(x_0,\dots,x_n)$, and $p(\cdot\cond\cdot)$ denotes
-conditional densities, defined from the joint density as in
-\measure{Proposition~15.9}; densities may be with respect to Lebesgue
-measure or counting measure (a finite state space), and $f$ and $g$ may
-depend on $k$. The \emph{filtering distribution} is the law of $X_k$
+The \emph{filtering distribution} is the law of $X_k$
 given $Y_{1:k}$, with density $p(x_k\cond y_{1:k})$; the
 \emph{predictive distribution} is that of $X_k$ given $Y_{1:k-1}$, and
 the \emph{smoothing distribution} that of $X_k$ given $Y_{1:n}$, $n>k$.
@@ -196,16 +205,24 @@ Integrating the factorisation over $x_{0:k-1}$ and $x_{k+2:n}$ gives
   p(x_k,x_{k+1},y_{1:n})=\alpha_k(x_k)f(x_{k+1}\cond x_k)
   \beta_{k+1}(x_{k+1}),
 \]
-where $\beta_{k+1}(x_{k+1})=p(y_{k+1:n}\cond x_{k+1})$ collects the factors
-from time $k+1$ on. As a function of $x_k$, the conditional density of
+where $\beta_{k+1}(x_{k+1})=g(y_{k+1}\cond x_{k+1})\int\prod_{j=k+2}^n
+f(x_j\cond x_{j-1})g(y_j\cond x_j)\dd x_{k+2:n}$ collects the factors
+from time $k+1$ on (it is the conditional density of $Y_{k+1:n}$ given
+$X_{k+1}=x_{k+1}$, by \cref{filtering:prop:ssm}, but we do not need
+this). As a function of $x_k$, the conditional density of
 $X_k$ given $X_{k+1}=x_{k+1}$ and $Y_{1:n}$ is therefore proportional to
 $\alpha_k(x_k)f(x_{k+1}\cond x_k)$: it does not involve $y_{k+1:n}$, and
 normalising,
 \[
   p(x_k\cond x_{k+1},y_{1:n})=\frac{p(x_k\cond y_{1:k})\,
-  f(x_{k+1}\cond x_k)}{p(x_{k+1}\cond y_{1:k})} .
+  f(x_{k+1}\cond x_k)}{p(x_{k+1}\cond y_{1:k})} ,
 \]
-Integrate against $p(x_{k+1}\cond y_{1:n})$.
+where $p(x_{k+1}\cond y_{1:k})=\int\alpha_k(x_k)f(x_{k+1}\cond x_k)\dd x_k
+/p(y_{1:k})$ is positive. Integrate against $p(x_{k+1}\cond y_{1:n})$.
+The integrand is read as $0$ where $p(x_{k+1}\cond y_{1:k})=0$: there
+$\int\alpha_kf\dd x_k=0$, and integrating the display above over $x_k$,
+$p(x_{k+1},y_{1:n})=\beta_{k+1}(x_{k+1})\int\alpha_kf\dd x_k=0$, so
+$p(x_{k+1}\cond y_{1:n})=0$ too.
 \end{proof}
 
 The smoother runs backwards from $p(x_n\cond y_{1:n})$, the last
@@ -242,7 +259,9 @@ independent Gaussian variables $X_0,W_{1:n},V_{1:n}$. We show by
 induction that $m_k$ is an affine function of $Y_{1:k}$ and that the
 error $X_k-m_k$ is independent of $Y_{1:k}$ with law $\Normal(0,P_k)$;
 then the conditional law of $X_k=m_k+(X_k-m_k)$ given $Y_{1:k}$ is
-$\Normal(m_k,P_k)$. For $k=0$ there is nothing to condition on.
+$\Normal(m_k,P_k)$, by the freezing lemma (\cref{gaussian:lem:freezing})
+applied to $Y_{1:k}$ and the independent error. For $k=0$ there is nothing to
+condition on.
 
 \emph{Prediction.} $X_k-m_k^-=A(X_{k-1}-m_{k-1})+W_k$. Both terms are
 independent of $Y_{1:k-1}$ and of each other ($W_k$ is independent of
@@ -251,7 +270,7 @@ $Y_{1:k-1}$, with covariance $AP_{k-1}A\tp+Q=P_k^-$.
 
 \emph{Innovation.} Let $e_k=Y_k-Hm_k^-=H(X_k-m_k^-)+V_k$. The pair
 $(X_k-m_k^-,e_k)$ is Gaussian, centred, independent of $Y_{1:k-1}$ (as
-$V_k$ is independent of everything else), with $\Var e_k=S_k$, positive
+$V_k$ is independent of everything else), with $\Cov(e_k)=S_k$, positive
 definite, and $\Cov(X_k-m_k^-,e_k)=P_k^-H\tp$. In particular
 $Y_k=Hm_k^-+e_k$ has the stated conditional law.
 
@@ -267,13 +286,20 @@ The innovation $e_k$ is the part of $Y_k$ that could not be predicted
 from the past; the gain $K_k$ weighs it by the ratio of the state
 uncertainty to the total uncertainty, as in \cref{gaussian:exr:kalman}.
 The covariances $P_k$ do not depend on the data and can be computed in
-advance; for time-invariant models with $(A,H)$ detectable and
-$(A,Q^{1/2})$ stabilisable they converge to the unique positive
-semidefinite solution of the discrete algebraic Riccati equation, a
-steady state (Simon, \emph{Optimal State Estimation}, Section~7.3,
-Theorem~23; quoted), as \cref{filtering:exr:scalar} shows in dimension
-$1$. The innovations are independent, which
-gives the log-likelihood
+advance. For time-invariant models with $(A,H)$ detectable and
+$(A,Q^{1/2})$ stabilisable, the predicted covariances $P_k^-$ converge to
+the unique positive semidefinite solution $P$ of the discrete algebraic
+Riccati equation
+\[
+  P=A\bigl(P-PH\tp(HPH\tp+R)^{-1}HP\bigr)A\tp+Q,
+\]
+a steady state (Simon, \emph{Optimal State Estimation}, Section~7.3,
+Theorem~23; quoted), and the $P_k$ to the corresponding updated
+covariance $P-PH\tp(HPH\tp+R)^{-1}HP$, as \cref{filtering:exr:scalar}
+shows in dimension $1$. The innovations are independent: $e_k$ is
+independent of $Y_{1:k-1}$ (proof above), of which $e_{1:k-1}$ is a
+function. By the product formula of \cref{filtering:thm:filtering} and
+the last assertion of \cref{filtering:thm:kalman}, the log-likelihood is
 \[
   \log p(y_{1:n})=-\frac12\sum_{k=1}^n\Bigl(\log\det(2\pi S_k)
   +e_k\tp S_k^{-1}e_k\Bigr),
@@ -305,9 +331,14 @@ function of $(X_k,W_{k+1},Y_{1:k})$, so it is also uncorrelated with
 $W_{k+2:n}$ and $V_{k+1:n}$. All these variables are jointly Gaussian,
 so $D$ is independent of $(Y_{1:k},X_{k+1},W_{k+2:n},V_{k+1:n})$, and
 hence of $(Y_{1:n},X_{k+1})$, a function of it. Now
-$X_k=m_k+G_k(X_{k+1}-m_{k+1}^-)+D$: given $Y_{1:n}$, $m_k$ is fixed,
-$X_{k+1}\sim\Normal(m_{k+1}^s,P_{k+1}^s)$ by induction, and $D$ is an
-independent $\Normal(0,P_k-G_kP_{k+1}^-G_k\tp)$. Adding,
+$X_k=m_k+G_k(X_{k+1}-m_{k+1}^-)+D$. For $u$ fixed, the freezing lemma
+(\cref{gaussian:lem:freezing}) applied to $(Y_{1:n},X_{k+1})$ and the
+independent $D\sim\Normal(0,P_k-G_kP_{k+1}^-G_k\tp)$ gives
+$\E[e^{iu\tp X_k}\cond Y_{1:n},X_{k+1}]=e^{iu\tp(m_k+G_k(X_{k+1}-
+m_{k+1}^-))}\varphi_D(u)$; conditioning this on $Y_{1:n}$ (tower
+property), with $X_{k+1}\sim\Normal(m_{k+1}^s,P_{k+1}^s)$ given $Y_{1:n}$
+by induction, multiplies characteristic functions of Gaussian laws.
+Adding,
 $X_k\sim\Normal(m_k+G_k(m_{k+1}^s-m_{k+1}^-),\,G_kP_{k+1}^sG_k\tp+P_k
 -G_kP_{k+1}^-G_k\tp)$.
 \end{proof}
@@ -349,8 +380,11 @@ $X_k\sim\Normal(m_k+G_k(m_{k+1}^s-m_{k+1}^-),\,G_kP_{k+1}^sG_k\tp+P_k
     {figures/filtering-kalman.dat};
 \end{groupplot}
 \end{tikzpicture}
-\caption{Tracking with the constant-velocity model: the position is
-observed every $0.1$ time units with noise of standard deviation $0.5$.
+\caption{Tracking with the constant-velocity model, the velocity being
+$\sqrt q$ times a Brownian motion with $q=\kfq$: the position is observed
+every $\kfstep$ time units
+with noise of standard deviation $\kfnoise$, and the filter starts from
+the prior $\Normal(0,I_2)$.
 Top: the observations, the true position, and the means of the Kalman
 filter and of the Rauch--Tung--Striebel smoother. Bottom: their errors
 (blue: filter, red: smoother) and the bands of two predicted standard
@@ -394,7 +428,8 @@ can still propagate a mean and a covariance.
         $W_{\pm i}=1/(2(n+\lambda))$. For a map $a$ it estimates the mean
         of $a(X)$, $X\sim\Normal(m,P)$, by $\hat\mu=\sum W_ja(\chi_j)$, its
         covariance by $\sum W_j(a(\chi_j)-\hat\mu)(a(\chi_j)-\hat\mu)\tp$
-        (plus $Q$ in the prediction), and in the update the
+        (plus $Q$ in the prediction, and plus $R$ for the covariance of the
+        innovation in the update), and in the update the
         cross-covariance of $X$ and $h(X)$ by $\sum W_j(\chi_j-m)(h(\chi_j)-
         \hat\mu_h)\tp$ (Särkkä--Svensson, Algorithm~8.17, with the weights
         of their equation~(8.75) in the basic case). It needs no
@@ -465,8 +500,13 @@ weights of \cref{montecarlo:fig:ess} in high dimension. Resampling discards
 particles of small weight and duplicates those of large weight, so that the
 computation follows the regions of high posterior probability. It is
 unbiased, $\E[\frac1N\sum_j\varphi(x^{J_j})\cond\text{particles}]=
-\sum_iw^i\varphi(x^i)$, but adds variance, which is why it is done only when
-the weights are uneven (\cref{filtering:exr:resampling}).
+\sum_iw^i\varphi(x^i)$ (\cref{filtering:exr:resampling}), but adds
+variance: by the law of total variance, the variance of the resampled
+average is that of $\sum_iw^i\varphi(x^i)$ plus the mean of its
+conditional variance given the particles,
+$\frac1N\bigl(\sum_iw^i\varphi(x^i)^2-(\sum_iw^i\varphi(x^i))^2\bigr)$
+for multinomial resampling. This is why it is done only when the
+weights are uneven.
 
 \begin{figure}[ht]
 \centering
@@ -490,9 +530,10 @@ the weights are uneven (\cref{filtering:exr:resampling}).
   \addplot[black!50, dashed, domain=0:200] {500};
 \end{groupplot}
 \end{tikzpicture}
-\caption{A bootstrap particle filter with $N=1000$ particles for the
-stochastic volatility model of \cref{filtering:ex:sv}, with $\phi=0.95$
-and $s=0.3$. Top: the true log-volatility (black), the filter mean
+\caption{A bootstrap particle filter with $N=\pgfmathprintnumber{\svN}$
+particles for the stochastic volatility model of \cref{filtering:ex:sv},
+with $\phi=\svphi$ and $s=\svs$. Top: the true log-volatility (black), the
+filter mean
 (blue) and the band between the weighted $5\%$ and $95\%$ quantiles,
 which contains the true state at a fraction
 $\pgfmathprintnumber[precision=2]{\svcover}$ of the steps. Bottom: the
@@ -508,9 +549,12 @@ $\E[\varphi(X_k)\cond y_{1:k}]$ as $N\to\infty$, with mean square error
 of order $1/N$; when the model forgets its initial condition fast enough,
 the constant does not grow with $k$; and the product of the recorded
 $\hat p(y_k\cond y_{1:k-1})$ is an unbiased estimator of the likelihood
-$p(y_{1:n})$ (theorems of Del Moral; Särkkä--Svensson, Section~16.3.5,
-for the likelihood estimate and particle MCMC, and Section~17.2 for
-pointers to the convergence results). The last
+$p(y_{1:n})$. We quote these results, stated for resampling at every
+step: the first two are surveyed, with their hypotheses, by Crisan and
+Doucet (\emph{IEEE Trans. Signal Process.} 50, 2002, pp.~736--746), and
+Särkkä--Svensson, Section~16.3.5, treat the likelihood estimate and
+particle MCMC, with pointers to the convergence results in
+Section~17.2. The last
 fact makes particle filters usable inside Metropolis--Hastings for
 parameter inference (\emph{particle MCMC}): an unbiased positive
 estimate of the likelihood can replace the likelihood in the acceptance

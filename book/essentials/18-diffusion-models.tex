@@ -22,8 +22,10 @@ $C^\infty$ in $x$, solving the Fokker--Planck equation
 (\bk{diffusion:lem:density}), and
 $\KL{p_t}{\Normal(0,I_n)}\le\frac12(n(\sigma_t^2-1-\log\sigma_t^2)+
 \alpha_t^2\E\norm{X_0}^2)\to0$ as $\alpha_t\to0$
-(\bk{diffusion:prop:forgetting}). The variance-exploding process
-$\dd X=g(t)\dd B$ gives $X_t=X_0+\sigma_tZ$, $\sigma_t^2=\int_0^tg^2$.
+(\bk{diffusion:prop:forgetting}). For $g$ continuous and positive, the
+variance-exploding process $\dd X=g(t)\dd B$ gives $X_t=X_0+\sigma_tZ$,
+$\sigma_t^2=\int_0^tg^2$, with $Z\sim\Normal(0,I_n)$ independent of
+$X_0$, and its density $p_t$ has the same properties.
 \end{essthm}
 
 \begin{essthm}[3]{Tweedie's formula}{diffusion:prop:tweedie}
@@ -39,7 +41,8 @@ softmax-weighted average of the training points
 \end{essthm}
 
 \begin{essthm}[3]{Time reversal}{diffusion:thm:reversal}
-For a forward equation $\dd X_t=b(t,X_t)\dd t+g(t)\dd B_t$ whose
+For a forward equation $\dd X_t=b(t,X_t)\dd t+g(t)\dd B_t$, with $b$
+continuous and $C^1$ in $x$ and $g$ continuous, whose
 marginal densities $p\in C^{1,2}((0,T]\times\R^n)$ solve its
 Fokker--Planck equation and are positive, $q_s=p_{T-s}$, $s<T$, solves
 the Fokker--Planck equation of
@@ -47,10 +50,12 @@ the Fokker--Planck equation of
   \dd Y_s=\bigl(-b(T-s,Y_s)+g(T-s)^2\nabla\log p_{T-s}(Y_s)\bigr)\dd s
   +g(T-s)\dd\bar B_s ,
 \]
-on $[0,T-\delta]$ for every $\delta\in(0,T)$. Started from $p_T$, the
-reversed equation has the marginals $p_{T-s}$ when its Fokker--Planck
-equation has a unique solution; that the whole path reverses is a theorem of
-Anderson, Haussmann and Pardoux (quoted).
+on $[0,T-\delta]$ for every $\delta\in(0,T)$. That the reversed process
+$Y_s=X_{T-s}$ itself, as a path, solves the reversed equation is a
+theorem of Anderson, and of Haussmann and Pardoux (Theorem~2.1, for
+coefficients Lipschitz in $x$ with linear growth and $p\in
+L^2((t_0,T),H^1_{\mathrm{loc}})$, $t_0>0$; quoted); its marginals are
+then the $p_{T-s}$.
 \end{essthm}
 
 \begin{essproof}[2]{Compare two Fokker--Planck equations}{diffusion:thm:reversal}
@@ -64,11 +69,13 @@ g^2\nabla\cdot(q\nabla\log q)+\frac12g^2\Delta q$, and $q\nabla\log q=
 \begin{essthm}[3]{Probability flow ODE}{diffusion:prop:flow}
 Under the assumptions of \bk{diffusion:thm:reversal}, $p$ solves the
 continuity equation $\partial_tp+\nabla\cdot(vp)=0$ for $v=b-\frac12g^2
-\nabla\log p_t$. When that equation determines the law, integrating
-$\dot x=v(t,x)$ backwards from a sample of $p_T$ gives a sample of
-$p_0$ with no noise (a continuous normalising flow), and $\log p_0(x_0)=
-\log p_T(x_T)+\int_0^T\nabla\cdot v(t,x_t)\dd t$ gives exact
-likelihoods.
+\nabla\log p_t$. If moreover, for some $\delta>0$, $v$ is Lipschitz in
+$x$ uniformly on $[\delta,T]\times\R^n$, and the continuity equation
+determines the law, integrating $\dot x=v(t,x)$ backwards from a sample
+of $p_T$ gives a sample of $p_\delta$ with no noise (a continuous
+normalising flow), and $\log p_\delta(x_\delta)=\log p_T(x_T)+
+\int_\delta^T\nabla\cdot v(t,x_t)\dd t$ gives exact likelihoods (the
+time-dependent transport theorem is quoted).
 \end{essthm}
 
 \esssection{Learning the score}
@@ -82,13 +89,16 @@ score can be fitted without knowing it, at the cost of a divergence.
 \end{essthm}
 
 \begin{essthm}[3]{Denoising score matching}{diffusion:thm:dsm}
-Let $X_t=\alpha_tX_0+\sigma_tZ$ with $t>0$, and $s$ measurable with
-$\E\norm{s(X_t)}^2<\infty$. Then
+In the setting of \bk{diffusion:prop:tweedie} ($Z\sim\Normal(0,I_n)$
+independent of $X_0$, $t>0$, $\sigma_t>0$, $p_t$ the density of $X_t$),
+let $s$ be measurable with $\E\norm{s(X_t)}^2<\infty$. Then
 \[
   \E\Bigl\|s(X_t)+\frac Z{\sigma_t}\Bigr\|^2
   =\E\bigl\|s(X_t)-\nabla\log p_t(X_t)\bigr\|^2+C_t,
 \]
-with $C_t$ free of $s$; the minimisers are the versions of $\nabla\log
+with $C_t=\E\norm{\nabla\log p_t(X_t)+Z/\sigma_t}^2=n/\sigma_t^2-
+\E\norm{\nabla\log p_t(X_t)}^2$ free of $s$; the minimisers are the versions
+of $\nabla\log
 p_t$. With $s_\theta=-\eps_\theta/\sigma_t$, the network predicts the
 noise, trained on $\E\lambda(t)\norm{\eps_\theta(t,\alpha_tX_0+\sigma_tZ)
 -Z}^2$.
@@ -113,21 +123,29 @@ a path, the law of the reversed equation from $p_T$, then
 \]
 (Song, Durkan, Murray and Ermon, 2021, Theorem~1; sketched in the
 book.) Chain rule for the divergence, Girsanov for the drift difference,
-then data processing to the endpoint. With weight $\frac12g^2$,
-denoising training minimises this bound.
+then data processing to the endpoint. Since $C_t$ behaves like $n/
+\sigma_t^2$ near $t=0$, $\int_0^Tg^2C_t\dd t$ can be infinite; on
+$[\delta,T]$, $\delta>0$, the bound holds for $p_\delta$ and the score
+term differs from the denoising loss with weight $\frac12g^2$ by a
+finite constant, so denoising training with this weight minimises the
+bound.
 \end{essthm}
 
 \begin{essdef}[2]{DDPM}{diffusion:sec:ddpm}
-In discrete time, $X_k=\sqrt{1-\beta_k}X_{k-1}+\sqrt{\beta_k}Z_k$ gives
-$X_k=\sqrt{\bar\alpha_k}X_0+\sqrt{1-\bar\alpha_k}\,\eps$,
-$\bar\alpha_k=\prod_{j\le k}(1-\beta_j)$. Given $X_0$ and $X_k$, $X_{k-1}$
+In discrete time, with $0<\beta_k<1$ and $Z_1,\dots,Z_K\sim\Normal(0,I_n)$
+independent of each other and of $X_0$, $X_k=\sqrt{1-\beta_k}X_{k-1}+
+\sqrt{\beta_k}Z_k$ gives $X_k=\sqrt{\bar\alpha_k}X_0+\sqrt{1-\bar
+\alpha_k}\,\eps$, $\eps\sim\Normal(0,I_n)$ independent of $X_0$,
+$\bar\alpha_k=\prod_{j\le k}(1-\beta_j)$. For $2\le k\le K$, given $X_0$
+and $X_k$, $X_{k-1}$
 is $\Normal(\frac{\sqrt{\bar\alpha_{k-1}}\beta_k}{1-\bar\alpha_k}X_0+
 \frac{\sqrt{1-\beta_k}(1-\bar\alpha_{k-1})}{1-\bar\alpha_k}X_k,
 \tilde\beta_kI_n)$, $\tilde\beta_k=\frac{1-\bar\alpha_{k-1}}
 {1-\bar\alpha_k}\beta_k$ (\bk{diffusion:lem:ddpm}); replacing $X_0$ by
 its Tweedie estimate from a noise predictor gives the ancestral
-sampler, to first order an Euler--Maruyama step of the reversed SDE
-(\exr{diffusion:exr:ancestral}).
+sampler, $x_{k-1}=\frac1{\sqrt{1-\beta_k}}(x_k-\frac{\beta_k}{\sqrt{1-
+\bar\alpha_k}}\eps_\theta(k,x_k))+\sqrt{\tilde\beta_k}\,\xi_k$, to first
+order in $\beta_k$ an Euler--Maruyama step of the reversed SDE.
 \end{essdef}
 
 \begin{essmethod}[3]{build a score-based generative model}
@@ -142,8 +160,8 @@ Data from $p_0$ in $\R^n$.
   \item Sample by integrating the reversed SDE (or the probability flow
         ODE) from $\Normal(0,I)$ with $s_\theta=-\eps_\theta/\sigma_t$.
   \item Errors come from the initial law, the score and the
-        discretisation; likelihood weighting makes the loss a bound on
-        the divergence.
+        discretisation; on $[\delta,T]$, likelihood weighting makes the
+        loss a bound on the divergence, up to a constant.
 \end{steps}
 \end{essmethod}
 
@@ -171,13 +189,15 @@ Data from $p_0$ in $\R^n$.
   \item \exr{diffusion:exr:sliced}: $\E[v\tp Av]=\tr A$ when $\E
         vv\tp=I$, so random projections replace the divergence of $s$
         (\stars{1}).
-  \item \exr{diffusion:exr:ancestral}: the ancestral sampler is the
-        posterior mean with the Tweedie estimate of $X_0$ (\stars{2}).
+  \item \exr{diffusion:exr:ancestral}: with the exact noise predictor,
+        the mean of an ancestral step is $\E[X_{k-1}\cond X_k]$
+        (\stars{2}).
   \item \exr{diffusion:exr:memorisation}: for an empirical $p_0$, the
         denoiser is a softmax-weighted average of the training points,
         which the exact sampler reproduces (\stars{3}).
-  \item \exr{diffusion:exr:guidance}: classifier-free guidance samples
-        $p_t(x)p_t(c\cond x)^\gamma$, typical of the label but less
-        diverse (\stars{2}).
+  \item \exr{diffusion:exr:guidance}: the classifier-free guided field is
+        the score of $p_t(x)p_t(c\cond x)^\gamma$ (normalised), which
+        favours points typical of the label at the cost of diversity
+        (\stars{2}).
 \end{tight}
 \end{essexercises}

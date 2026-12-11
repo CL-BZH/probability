@@ -15,11 +15,13 @@ A state-space (hidden Markov) model is a pair of processes $(X_k)_{k\ge0}$
 in $\R^n$ and $(Y_k)_{k\ge1}$ in $\R^l$ with joint density
 $p(x_{0:n},y_{1:n})=p_0(x_0)\prod_{k=1}^nf(x_k\cond x_{k-1})g(y_k\cond
 x_k)$ for every $n$, with $f$ and $g$ jointly Borel and probability
-densities in their first argument. Equivalently
-(\bk{filtering:prop:ssm}), $X$ is a Markov chain with transition density
-$f$, and given $X$ the $Y_k$ are independent with densities
-$g(\cdot\cond X_k)$. Examples:
-the linear-Gaussian model $X_k=AX_{k-1}+W_k$, $Y_k=HX_k+V_k$ (a linear
+densities in their first argument. By \bk{filtering:prop:ssm}, $X$ is then
+a Markov chain with initial density $p_0$ and transition density $f$, and
+given $X_{0:n}$ the $Y_1,\dots,Y_n$ are independent with densities
+$g(\cdot\cond X_k)$. Examples: the linear-Gaussian model $X_k=AX_{k-1}+
+W_k$, $Y_k=HX_k+V_k$, with $X_0\sim\Normal(m_0,P_0)$, $W_k\sim
+\Normal(0,Q)$, $V_k\sim\Normal(0,R)$ independent and $P_0,Q,R$ positive
+definite (a linear
 SDE observed at discrete times has this form), and stochastic
 volatility, $Y_k=e^{X_k/2}V_k$ (\bk{filtering:ex:sv}).
 \end{essdef}
@@ -78,12 +80,14 @@ G_k(P_{k+1}^s-P_{k+1}^-)G_k\tp$.
 \begin{essdef}[3]{EKF and UKF}{filtering:sec:gaussian}
 For $X_k=a(X_{k-1})+W_k$, $Y_k=h(X_k)+V_k$ with Gaussian noise, the
 extended Kalman filter linearises $a$ at $m_{k-1}$ and $h$ at $m_k^-$
-and applies the Kalman recursions with the Jacobians. The unscented
-filter pushes $2n+1$ sigma points $m$, $m\pm\sqrt{n+\lambda}\,c_i$
-($c_i$ the columns of $C$ with $CC\tp=P$) through $a$ or $h$ and fits
-moments with the weights $\lambda/(n+\lambda)$ and $1/(2(n+\lambda))$,
-with no derivatives; the weighted sigma points have mean $m$ and
-covariance $P$, so the fitted mean is exact for quadratic maps. Both
+and applies the Kalman recursions with the Jacobians. To approximate
+the moments of $a(X)$ for $X\sim\Normal(m,P)$ in $\R^n$, the unscented
+filter uses, with a parameter $\lambda>-n$, the $2n+1$ sigma points $m$,
+$m\pm\sqrt{n+\lambda}\,c_i$ ($c_i$ the columns of $C$ with $CC\tp=P$),
+pushed through $a$ (or $h$), and fits moments with the weights
+$\lambda/(n+\lambda)$ and $1/(2(n+\lambda))$, with no derivatives; the
+weighted sigma points have mean $m$ and covariance $P$, so the fitted
+mean of $a(X)$ is exact for quadratic $a$. Both
 condition a Gaussian approximation of $(X_k,Y_k)$ given the past.
 \end{essdef}
 

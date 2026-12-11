@@ -52,6 +52,7 @@ and
   \dd X_t=-\tfrac12\beta(t)X_t\dd t+\sqrt{\beta(t)}\dd B_t .
 \]
 With $\alpha_t=\exp(-\frac12\int_0^t\beta)$ and $\sigma_t^2=1-\alpha_t^2$,
+for $0<t\le T$,
 \[
   X_t=\alpha_tX_0+\sigma_tZ_t,\qquad Z_t\sim\Normal(0,I_n)\text{
   independent of }X_0 .
@@ -83,10 +84,11 @@ $X_0$ as a function of the increments of $B$ (\cref{ito:lem:filtration}).
 In both cases $X_t=\alpha_tX_0+\sigma_tZ$, and
 the marginal law $p_t$ of $X_t$ has the density
 \[
-  p_t(x)=\int\varphi_{\sigma_t}(x-\alpha_tx_0)\,p_0(\dd x_0),\qquad
-  \varphi_\sigma(u)=(2\pi\sigma^2)^{-n/2}e^{-\norm u^2/(2\sigma^2)},
+  p_t(x)=\int\gamma_{n,\sigma_t}(x-\alpha_tx_0)\,p_0(\dd x_0),\qquad
+  \gamma_{n,\sigma}(u)=(2\pi\sigma^2)^{-n/2}e^{-\norm u^2/(2\sigma^2)},
 \]
-for $t>0$: a Gaussian smoothing of a scaled copy of $p_0$. It is
+for $t>0$ (so $\gamma_{n,1}=\gamma_n$, the standard Gaussian density of
+\cref{ch:vectors}): a Gaussian smoothing of a scaled copy of $p_0$. It is
 positive and infinitely differentiable even if $p_0$ is concentrated on
 a low-dimensional set or on finitely many training points
 (\cref{diffusion:fig:density}). Throughout, $p_0$ is a probability
@@ -107,8 +109,8 @@ $\alpha_t$ and $\sigma_t^2$ are $C^1$ (integrals of continuous
 functions, composed with $\exp$), and $\sigma_t>0$ for $t>0$. Fix
 $0<t_0<T$. For $t\in[t_0,T]$, $\sigma_t$ lies in a compact interval
 of $(0,\infty)$, so each derivative in $x$ of
-$\varphi_{\sigma_t}(x-\alpha_tx_0)$, a polynomial in
-$(x-\alpha_tx_0)/\sigma_t$ times $\sigma_t^{-n-k}\varphi_1((x-\alpha_t
+$\gamma_{n,\sigma_t}(x-\alpha_tx_0)$, a polynomial in
+$(x-\alpha_tx_0)/\sigma_t$ times $\sigma_t^{-n-k}\gamma_n((x-\alpha_t
 x_0)/\sigma_t)$, is bounded uniformly in $(t,x,x_0)$, and its derivative
 in $t$, by the chain rule, is bounded by $C(1+\norm{x_0})$, which is
 $p_0$-integrable. By differentiation under the integral sign
@@ -132,9 +134,9 @@ which tends to $0$ as $\alpha_t\to0$.
 \end{proposition}
 
 \begin{proof}
-Let $q=\varphi_1$, the density of $\Normal(0,I_n)$, and
+Let $q=\gamma_n$, the density of $\Normal(0,I_n)$, and
 $P_{x_0}=\Normal(\alpha_tx_0,\sigma_t^2I_n)$, with density
-$\rho_{x_0}=\varphi_{\sigma_t}(\cdot-\alpha_tx_0)$, so that
+$\rho_{x_0}=\gamma_{n,\sigma_t}(\cdot-\alpha_tx_0)$, so that
 $p_t=\int\rho_{x_0}\,p_0(\dd x_0)$. With $\phi(u)=u\log u$, convex and
 bounded below by $-e^{-1}$, $\KL{p_t}q=\int q\,\phi(p_t/q)$
 (\cref{entropy:lem:densities}). By Jensen's inequality for each $x$,
@@ -178,8 +180,7 @@ $\int_0^T\beta$.
 \end{axis}
 \end{tikzpicture}
 \caption{The marginals $p_t$ of the variance-preserving process with
-$\beta(t)=0.1+19.9t$ on $[0,1]$, for data $p_0=0.3\,\Normal(-2,0.3^2)+
-0.5\,\Normal(0.5,0.5^2)+0.2\,\Normal(2.5,0.25^2)$. The modes merge and
+$\beta(t)=\diffbeta$ on $[0,1]$, for data $p_0=\diffmix$. The modes merge and
 move to $0$; at $t=1$, $\alpha_1\approx
 \pgfmathprintnumber[precision=4]{\alphaone}$ and $p_1$ is
 indistinguishable from $\Normal(0,1)$. Data from
@@ -207,12 +208,12 @@ With $X_t=\alpha_tX_0+\sigma_tZ$ as above and $t>0$, for every $x$,
 
 \begin{proof}
 Differentiating under the integral sign (\measure{Theorem~6.22}; the
-derivative of $\varphi_\sigma$ is bounded),
-$\nabla p_t(x)=\int-\frac{x-\alpha_tx_0}{\sigma_t^2}\varphi_{\sigma_t}
+derivative of $\gamma_{n,\sigma}$ is bounded),
+$\nabla p_t(x)=\int-\frac{x-\alpha_tx_0}{\sigma_t^2}\gamma_{n,\sigma_t}
 (x-\alpha_tx_0)\,p_0(\dd x_0)$. Given $X_t=x$, $X_0$ has the law
-$\varphi_{\sigma_t}(x-\alpha_tx_0)p_0(\dd x_0)/p_t(x)$: for bounded
+$\gamma_{n,\sigma_t}(x-\alpha_tx_0)p_0(\dd x_0)/p_t(x)$: for bounded
 Borel $h$ and $\psi$, by Tonelli,
-$\E[h(X_0)\psi(X_t)]=\int\psi(x)\bigl[\int h(x_0)\varphi_{\sigma_t}
+$\E[h(X_0)\psi(X_t)]=\int\psi(x)\bigl[\int h(x_0)\gamma_{n,\sigma_t}
 (x-\alpha_tx_0)\,p_0(\dd x_0)/p_t(x)\bigr]p_t(x)\dd x$, which is the
 defining property of $\E[h(X_0)\cond X_t]$ (the argument of
 \measure{Proposition~15.9}, with $p_0(\dd x_0)$ in place of a density;
@@ -265,13 +266,17 @@ $-\nabla\cdot(\tilde bq)+\frac12g^2\Delta q=\nabla\cdot(bq)-g^2\nabla
 so it equals $\nabla\cdot(bq)-\frac12g^2\Delta q=\partial_sq$.
 \end{proof}
 
-So the reversed equation, started from $p_T$, has the marginals
-$p_{T-s}$, provided its Fokker--Planck equation has a unique solution,
-which holds under regularity conditions that we do not discuss. More is
-true: the reversed process $Y$ itself, as a path, solves the reversed
-equation for a Brownian motion $\bar B$ built from $X$ (Anderson,
-\emph{Stoch. Proc. Appl.} 12, 1982; Haussmann and Pardoux, \emph{Ann.
-Probab.} 14, 1986, under weaker assumptions; quoted). The added drift
+This computation suggests that the reversed equation, started from $p_T$,
+has the marginals $p_{T-s}$; turning it into a proof would need a
+solution of the reversed equation with a regular density and uniqueness
+for its Fokker--Planck equation, which we do not discuss. We quote
+instead a statement about the path: the reversed process $Y$ itself
+solves the reversed equation for a Brownian motion $\bar B$ built from
+$X$ (Anderson, \emph{Stoch. Proc. Appl.} 12, 1982; Haussmann and Pardoux,
+\emph{Ann. Probab.} 14, 1986, Theorem~2.1, for drift and diffusion
+coefficients Lipschitz in $x$ with linear growth, and $p$ in
+$L^2((t_0,T),H^1_{\mathrm{loc}})$ for every $t_0>0$). Since $Y_s=
+X_{T-s}$, its marginals are the $p_{T-s}$. The added drift
 $g^2\nabla\log p$ is what turns the spreading of noise around: running
 the diffusion backwards, the noise still spreads, and the score drift
 concentrates more than the noise spreads.
@@ -290,15 +295,22 @@ $-\nabla\cdot(vp)=-\nabla\cdot(bp)+\frac12g^2\nabla\cdot(p\nabla\log p)
 =-\nabla\cdot(bp)+\frac12g^2\Delta p=\partial_tp$.
 \end{proof}
 
-By \acml{Theorem~26.18 and Remark~26.15}, the flow of the ODE $\dot
-x=v(t,x)$ transports a law by the continuity equation; when that equation
-determines the law, moving the points of $p_s$ along the flow from time $s$
-to time $t$ gives $p_t$. Integrating the ODE backwards from a sample of
-$p_T$ gives a sample of $p_0$, with no noise: a deterministic map from noise
-to data, a \emph{continuous normalising flow}. The same theorem gives the
-log-density along a trajectory, $\log p_0(x_0)=\log p_T(x_T)+\int_0^T
-\nabla\cdot v(t,x_t)\dd t$, so the likelihood of a data point can be
-computed exactly, which the SDE sampler cannot do.
+The field $v$ is defined only for $t\in(0,T]$, and its derivative in $x$
+involves $\nabla^2\log p_t$, which can blow up as $t\to0$. Fix $\delta>0$
+and assume that $v$ is Lipschitz in $x$ uniformly on $[\delta,T]\times
+\R^n$ (for instance when $p_0$ has bounded support). For an autonomous
+globally Lipschitz field, \acml{Theorem~26.18} shows that the flow
+transports a law by the continuity equation and gives the evolution of
+the log-density along a trajectory; we quote the time-dependent form,
+\acml{Remark~26.15}, which that book does not prove. When the continuity
+equation determines the law, moving the points of $p_s$ along the flow
+from time $s$ to time $t$, $\delta\le s,t\le T$, gives $p_t$. Integrating
+the ODE backwards from a sample of $p_T$ gives a sample of $p_\delta$,
+with no noise: a deterministic map from noise to data, a
+\emph{continuous normalising flow}. Along a trajectory, $\log
+p_\delta(x_\delta)=\log p_T(x_T)+\int_\delta^T\nabla\cdot v(t,x_t)\dd t$,
+so the likelihood of a slightly noised data point can be computed
+exactly, which the SDE sampler cannot do.
 \Cref{diffusion:fig:paths} shows both samplers with the exact score.
 
 \begin{figure}[ht]
@@ -318,12 +330,14 @@ computed exactly, which the SDE sampler cannot do.
       {figures/diffusion-paths.dat};}
 \end{groupplot}
 \end{tikzpicture}
-\caption{Twenty samples from $\Normal(0,1)$ at $t=1$ carried to $t=0.001$ by
-the reversed SDE (left, Euler--Maruyama) and by the probability flow
-ODE (right, Heun's method), both with $500$ steps and the exact score
+\caption{Twenty samples from $\Normal(0,1)$ at $t=1$ carried to
+$t=\diffend$ by the reversed SDE (left, Euler--Maruyama) and by the
+probability flow ODE (right, Heun's method), both with $\diffsteps$
+steps and the exact score
 of the mixture of \cref{diffusion:fig:density}. The ODE paths do not
 cross: the flow is a bijection. Both end in the three modes, in the
-proportions of $p_0$: over $20000$ samples, the Kolmogorov--Smirnov
+proportions of $p_0$: over $\pgfmathprintnumber{\diffsamples}$ samples, the
+Kolmogorov--Smirnov
 distance to $p_0$ is $\pgfmathprintnumber[precision=4]{\kssde}$ for the
 SDE and $\pgfmathprintnumber[precision=4]{\ksode}$ for the ODE, at the
 level of sampling noise. Data from \texttt{tools/diffusion\_data.py}.}
@@ -421,9 +435,11 @@ variance of the target, $C_t$, only adds a constant.
 
 \begin{pitfall}[A perfect score memorises]
 If $p_0$ is replaced by the empirical measure of $N$ training points,
-its noisy marginals have an explicit score, and a sampler driven by it
-reproduces the training points exactly
-(\cref{diffusion:exr:memorisation}). Trained networks generalise because
+its noisy marginals have an explicit score
+(\cref{diffusion:exr:memorisation}), and the exact reversed process,
+$Y_s=X_{T-s}$, ends at $Y_T=X_0$, one of the training points, each with
+probability $\frac1N$: a sampler that follows this score exactly only
+reproduces its training set. Trained networks generalise because
 they do not minimise the empirical loss perfectly: limited capacity,
 architecture and early stopping make $s_\theta$ smoother than the
 empirical score, especially at small noise levels. The theory of this
@@ -457,9 +473,13 @@ reversed equation started from $p_T$. Then
 
 This is a theorem of Song, Durkan, Murray and Ermon (\emph{NeurIPS} 2021,
 Theorem~1); we sketch its proof, which uses Girsanov's theorem in
-$\R^n$ for time-dependent drifts (quoted) and the chain rule for the
+$\R^n$ for time-dependent drifts (quoted: Le Gall, Theorem~5.22, for
+continuous local martingales, with the characterisation of Brownian
+motion in $\R^n$ of his Theorem~5.12) and the chain rule for the
 divergence of joint laws (Cover--Thomas, Theorem~2.5.3, for discrete
-laws; we do not prove its general form).
+laws; Polyanskiy--Wu, \emph{Information Theory: From Coding to
+Learning}, Theorem~2.15, on standard Borel spaces such as $C([0,T],
+\R^n)$; we do not prove its general form).
 
 \begin{proof}[Sketch]
 Let $\mathbb P$ and $\mathbb Q$ be the laws on $C([0,T],\R^n)$ of the
@@ -469,8 +489,9 @@ differing by $g^2(\nabla\log p-s_\theta)$. The chain rule for the
 divergence splits $\KL{\mathbb P}{\mathbb Q}$ into the divergence of the
 initial laws, $\KL{p_T}{\pi_T}$, plus the average over the
 initial point of the divergence between the conditional path laws. By
-Girsanov's theorem, as in \cref{ito:cor:kl} and the remark after it,
-the latter is $\frac12\E_{\mathbb P}\int_0^T\norm{g(\nabla\log
+Girsanov's theorem, as in \cref{ito:prop:kl-girsanov} (in $\R^n$, with
+$\theta=g(\nabla\log p-s_\theta)$ along the path), the latter is
+$\frac12\E_{\mathbb P}\int_0^T\norm{g(\nabla\log
 p-s_\theta)}^2\dd s$, the drift difference being measured in units of
 the noise $g$. Under $\mathbb P$, $Y_s$ has the law $p_{T-s}$, which
 gives the integral. Finally $p_0$ and $q_\theta$ are the laws of the
@@ -483,12 +504,26 @@ $\KL{p_0}{q_\theta}\le\KL{\mathbb P}{\mathbb Q}$.
 
 The first term is small when the noising runs long enough
 (\cref{diffusion:prop:forgetting}); the second is the explicit score matching
-loss with weight $\frac12g(t)^2$, which by \cref{diffusion:thm:dsm} differs
-from the denoising loss by a constant. So training by denoising with this
-\emph{likelihood weighting} minimises an upper bound on
-$\KL{p_0}{q_\theta}$, that is (up to the entropy of $p_0$) maximises a lower
-bound on the expected log-likelihood, as the evidence lower bound of
-\cref{ch:variational} does. In practice the uniform weighting $\lambda=1$
+loss with weight $\frac12g(t)^2$. By \cref{diffusion:thm:dsm}, at each
+$t$ it differs from the denoising loss by $C_t$, and the theorem with
+$s=0$ gives $\E\norm{Z/\sigma_t}^2=\E\norm{\nabla\log p_t(X_t)}^2+C_t$,
+that is $C_t=n/\sigma_t^2-\E\norm{\nabla\log p_t(X_t)}^2$. This constant
+does not involve $\theta$, but its integral against $\frac12g^2$ need not
+be finite: $\sigma_t^2\to0$ as $t\to0$, and for the variance-preserving
+process $g^2/\sigma_t^2=\beta(t)/(1-e^{-\int_0^t\beta})$ behaves like $1/t$,
+so when $\E\norm{\nabla\log p_t(X_t)}^2$ stays bounded (for a regular
+$p_0$), $\int_0^Tg^2C_t\dd t=\infty$. The comparison is therefore made on
+$[\delta,T]$ for a small $\delta>0$, which is also where training and
+sampling stop: the theorem applied to the reversal up to time $T-\delta$
+bounds $\KL{p_\delta}{q_\theta}$ by the same expression with the integral
+over $[\delta,T]$, and there the score term and the denoising loss with
+weight $\frac12g^2$ differ by the finite constant $\frac12\int_\delta^T
+g^2C_t\dd t$. So training by denoising with this \emph{likelihood
+weighting} on $[\delta,T]$ minimises an upper bound on
+$\KL{p_\delta}{q_\theta}$, that is (up to the entropy of $p_\delta$)
+maximises a lower bound on the expected log-likelihood of the slightly
+noised data, as the evidence lower bound of \cref{ch:variational} does. In
+practice the uniform weighting $\lambda=1$
 for $\eps_\theta$ often gives better samples, but it is no longer a bound on
 the divergence: the likelihood weight $g^2/(2\sigma_t^2)$ for $\eps_\theta$
 is unbounded near $t=0$. The discretisation of the sampler adds a third
@@ -554,7 +589,22 @@ $E$.
 The generative model replaces the unknown $X_0$ by its estimate from
 $X_k$, by Tweedie's formula with the learned noise predictor:
 $\hat x_0=(x_k-\sqrt{1-\bar\alpha_k}\,\eps_\theta(k,x_k))/
-\sqrt{\bar\alpha_k}$. Substituting gives the \emph{ancestral sampler}
+\sqrt{\bar\alpha_k}$. Substituting it for $X_0$ and $x_k$ for $X_k$ in
+the mean of \cref{diffusion:lem:ddpm}: since $\bar\alpha_k=\bar
+\alpha_{k-1}(1-\beta_k)$, the coefficient of $X_0$ divided by
+$\sqrt{\bar\alpha_k}$ is $\frac{\beta_k}{(1-\bar\alpha_k)\sqrt{1-\beta_k}}$,
+so the coefficient of $x_k$ becomes
+\[
+  \frac{\beta_k}{(1-\bar\alpha_k)\sqrt{1-\beta_k}}+\frac{\sqrt{1-\beta_k}
+  (1-\bar\alpha_{k-1})}{1-\bar\alpha_k}=\frac{\beta_k+(1-\beta_k)(1-
+  \bar\alpha_{k-1})}{(1-\bar\alpha_k)\sqrt{1-\beta_k}}=\frac1{\sqrt{1-
+  \beta_k}},
+\]
+using $\beta_k+(1-\beta_k)(1-\bar\alpha_{k-1})=1-\bar\alpha_k$, and that of
+$\eps_\theta$ is $-\frac{\beta_k}{(1-\bar\alpha_k)\sqrt{1-\beta_k}}
+\sqrt{1-\bar\alpha_k}=-\frac{\beta_k}{\sqrt{1-\bar\alpha_k}\sqrt{1-
+\beta_k}}$. Adding noise of the variance $\tilde\beta_k$ of the lemma
+gives the \emph{ancestral sampler}
 \[
   x_{k-1}=\frac1{\sqrt{1-\beta_k}}\Bigl(x_k-\frac{\beta_k}
   {\sqrt{1-\bar\alpha_k}}\eps_\theta(k,x_k)\Bigr)+\sqrt{\tilde\beta_k}\,
@@ -565,8 +615,16 @@ $s_\theta=-\eps_\theta/\sqrt{1-\bar\alpha_k}$ this is, to first order in
 $\beta_k$, the Euler--Maruyama step of the reversed SDE (for the noise
 term, as long as $1-\bar\alpha_k$ is large compared with $\beta_k$, that
 is away from the first steps):
-$x_{k-1}\approx x_k+\beta_k(\frac12x_k+s_\theta)+\sqrt{\beta_k}\,\xi_k$
-(the substitution is \cref{diffusion:exr:ancestral}). The evidence lower
+$x_{k-1}\approx x_k+\beta_k(\frac12x_k+s_\theta)+\sqrt{\beta_k}\,\xi_k$.
+Indeed the mean is $\frac{x_k+\beta_ks_\theta}{\sqrt{1-\beta_k}}$, and
+$(1-\beta_k)^{-1/2}=1+\frac12\beta_k+O(\beta_k^2)$, so for fixed $x_k$
+and $s_\theta$ it is $x_k+\beta_k(\frac12x_k+s_\theta)+O(\beta_k^2)$, the
+drift part of an Euler--Maruyama step of length $\beta_k$ of the reversed
+variance-preserving equation, whose drift is $\frac12\beta x+\beta s$; and
+$\tilde\beta_k=\beta_k(1-\bar\alpha_{k-1})/(1-\bar\alpha_k)$ is close to
+$\beta_k$ when $1-\bar\alpha_k$ is large compared with $\beta_k$. With
+the exact noise predictor the ancestral mean is the conditional mean of
+$X_{k-1}$ given $X_k$ (\cref{diffusion:exr:ancestral}). The evidence lower
 bound of the chain is a sum over $k$ of divergences between Gaussians,
 each a weighted squared error of noise predictions (Murphy,
 \emph{Advanced Topics}, Section~25.2; Ho, Jain and Abbeel, 2020);
@@ -661,13 +719,14 @@ Compare the variances of the two choices of $v$ for a diagonal $A$.
 
 \begin{exercise}[The ancestral sampler]
 \label{diffusion:exr:ancestral}
-In the mean of \cref{diffusion:lem:ddpm}, replace $X_0$ by
-$\hat x_0=(x_k-\sqrt{1-\bar\alpha_k}\,\eps)/\sqrt{\bar\alpha_k}$ and
-$X_k$ by $x_k$. Show that the result is
-$\frac1{\sqrt{1-\beta_k}}\bigl(x_k-\frac{\beta_k}{\sqrt{1-\bar\alpha_k}}
-\eps\bigr)$, and that, with $s=-\eps/\sqrt{1-\bar\alpha_k}$, it equals
-$x_k+\beta_k(\frac12x_k+s)+O(\beta_k^2)$ for $x_k$, $s$ fixed and
-$\beta_k\to0$.
+In the setting of \cref{diffusion:lem:ddpm}, write $X_k=\sqrt{\bar
+\alpha_k}X_0+\sqrt{1-\bar\alpha_k}\,\eps$, assume $\E\norm{X_0}<\infty$,
+and let $e(x)$ be a version of
+$\E[\eps\cond X_k=x]$. Show that $\E[X_{k-1}\cond X_k]=\frac1{\sqrt{1-
+\beta_k}}\bigl(X_k-\frac{\beta_k}{\sqrt{1-\bar\alpha_k}}e(X_k)\bigr)$:
+with the exact noise predictor $\eps_\theta(k,\cdot)=e$, the mean of a
+step of the ancestral sampler is the conditional mean of $X_{k-1}$ given
+$X_k$.
 \end{exercise}
 
 \begin{exercise}[Memorisation]

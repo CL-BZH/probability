@@ -51,37 +51,35 @@ normal $v_i$, its variance is $\sum_iA_{ii}^2\Var(v_i^2)=2\sum_iA_{ii}^2$.
 % ---------------------------------------------------------------------
 \solution{diffusion:exr:ancestral}
 Write $A=\frac{\sqrt{\bar\alpha_{k-1}}\beta_k}{1-\bar\alpha_k}$ and
-$C=\frac{\sqrt{1-\beta_k}(1-\bar\alpha_{k-1})}{1-\bar\alpha_k}$. Since
-$\bar\alpha_k=\bar\alpha_{k-1}(1-\beta_k)$,
-$A/\sqrt{\bar\alpha_k}=\frac{\beta_k}{(1-\bar\alpha_k)\sqrt{1-\beta_k}}$,
-so $A\hat x_0+Cx_k=\bigl(\frac{\beta_k}{(1-\bar\alpha_k)\sqrt{1-\beta_k}}
-+C\bigr)x_k-\frac{\beta_k}{\sqrt{1-\bar\alpha_k}\sqrt{1-\beta_k}}\eps$.
-The coefficient of $x_k$ is
-$\frac{\beta_k+(1-\beta_k)(1-\bar\alpha_{k-1})}{(1-\bar\alpha_k)
-\sqrt{1-\beta_k}}=\frac{1-\bar\alpha_k}{(1-\bar\alpha_k)\sqrt{1-\beta_k}}
-=\frac1{\sqrt{1-\beta_k}}$, which gives the formula. With
-$\eps=-\sqrt{1-\bar\alpha_k}\,s$ it is $\frac{x_k+\beta_ks}
-{\sqrt{1-\beta_k}}$, and $\frac1{\sqrt{1-\beta_k}}=1+\frac12\beta_k+
-O(\beta_k^2)$, so it equals $x_k+\beta_k(\frac12x_k+s)+O(\beta_k^2)$:
-the drift part of an Euler--Maruyama step of the reversed
-variance-preserving SDE, whose drift is $\frac12\beta x+\beta s$.
+$C=\frac{\sqrt{1-\beta_k}(1-\bar\alpha_{k-1})}{1-\bar\alpha_k}$. By
+Lemma~\ref*{book-diffusion:lem:ddpm}, $\E[X_{k-1}\cond X_0,X_k]=AX_0+
+CX_k$ (all the variables are integrable, as $X_{k-1}$ and $X_k$ are sums
+of multiples of $X_0$ and of Gaussian vectors). By the tower property,
+$\E[X_{k-1}\cond X_k]=A\,\E[X_0\cond X_k]+CX_k$. Taking the conditional
+expectation of $X_0=(X_k-\sqrt{1-\bar\alpha_k}\,\eps)/\sqrt{\bar
+\alpha_k}$ given $X_k$, $\E[X_0\cond X_k]=(X_k-\sqrt{1-\bar\alpha_k}\,
+e(X_k))/\sqrt{\bar\alpha_k}$. Substituting, the computation after
+Lemma~\ref*{book-diffusion:lem:ddpm} in the text (with $e$ in place of
+$\eps_\theta$) gives $\E[X_{k-1}\cond X_k]=\frac1{\sqrt{1-\beta_k}}
+\bigl(X_k-\frac{\beta_k}{\sqrt{1-\bar\alpha_k}}e(X_k)\bigr)$.
 
 % ---------------------------------------------------------------------
 \solution{diffusion:exr:memorisation}
-$p_t(x)=\frac1N\sum_i\varphi_{\sigma_t}(x-\alpha_tx^i)$ and
-$\nabla\varphi_\sigma(u)=-\frac u{\sigma^2}\varphi_\sigma(u)$, so
-$\nabla\log p_t(x)=\sum_i\frac{\varphi_{\sigma_t}(x-\alpha_tx^i)}
-{\sum_j\varphi_{\sigma_t}(x-\alpha_tx^j)}\cdot\frac{\alpha_tx^i-x}
-{\sigma_t^2}$, and the normalising constants of $\varphi_{\sigma_t}$
+$p_t(x)=\frac1N\sum_i\gamma_{n,\sigma_t}(x-\alpha_tx^i)$ and
+$\nabla\gamma_{n,\sigma}(u)=-\frac u{\sigma^2}\gamma_{n,\sigma}(u)$, so
+$\nabla\log p_t(x)=\sum_i\frac{\gamma_{n,\sigma_t}(x-\alpha_tx^i)}
+{\sum_j\gamma_{n,\sigma_t}(x-\alpha_tx^j)}\cdot\frac{\alpha_tx^i-x}
+{\sigma_t^2}$, and the normalising constants of $\gamma_{n,\sigma_t}$
 cancel in the weights. By Tweedie's formula,
 $\E[X_0\cond X_t=x]=\frac1{\alpha_t}\bigl(x+\sum_iw_i(\alpha_tx^i-x)
 \bigr)=\sum_iw_ix^i$. As $t\to0$, $\alpha_t\to1$ and $\sigma_t\to0$;
 the ratio $w_i/w_j=\exp(-(\norm{x-\alpha_tx^i}^2-\norm{x-\alpha_tx^j}^2)
 /(2\sigma_t^2))$ tends to $0$ or $\infty$, so the weights tend to $1$ on
 the nearest scaled training point and $0$ elsewhere: the denoiser
-returns that training point. The reversed process has the marginals
-$p_{T-s}$, which tend to $p_0$, the empirical measure, as $s\to T$: its
-output is one of the $x^i$, with probability $\frac1N$ each. A model
+returns that training point. The exact reversed process $Y_s=X_{T-s}$,
+which solves the reversed equation with this score (Anderson and
+Haussmann--Pardoux, quoted in the book), ends at $Y_T=X_0$, one of the
+$x^i$, with probability $\frac1N$ each. A model
 that learned this score perfectly would only reproduce its training
 set.
 
