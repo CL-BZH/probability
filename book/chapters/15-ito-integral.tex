@@ -792,9 +792,13 @@ $\dd X=\theta_t\dd t+\dd W$ (here $B$ under $\mathbb Q$) and the law of
 Brownian motion on $[0,T]$ are mutually absolutely continuous. Changing
 the \emph{diffusion coefficient} cannot be done this way: along dyadic
 partitions the quadratic variation of $\sigma B$ on $[0,t]$ converges
-almost surely to $\sigma^2t$ (\cref{brownian:exr:qv-as}), read off a
-single path, so the laws of $B$ and $\sigma B$ are mutually singular for
-$\sigma^2\ne1$.
+almost surely to $\sigma^2t$ (\cref{brownian:cor:qv-as}), read off a
+single path. The set $A$ of $w\in C([0,T])$ whose sums $\sum_k(w((k+1)t
+2^{-n})-w(kt2^{-n}))^2$ tend to $t$ is in $\mathcal C$ (a limit of
+measurable functions of finitely many evaluations,
+\cref{brownian:lem:path-space}); it has probability $1$ for the law of
+$B$ and $0$ for that of $\sigma B$, $\sigma^2\ne1$: the two laws are
+mutually singular.
 
 \begin{corollary}[Divergence between path laws]
 \label{ito:cor:kl}

@@ -74,9 +74,14 @@ allocation is optimal, with variance $\frac1N(\sum_kp_k\sigma_k)^2\le
 \solution{montecarlo:exr:log}
 $\E\bar W=\mu$ and $\log$ is concave, so $\E\log\bar W\le\log\mu$ by
 Jensen's inequality. Writing $\bar W=\mu(1+D)$ with $D=(\bar W-\mu)/\mu$,
-$\log\bar W=\log\mu+D-\frac{D^2}2+R$ with $R$ of order $D^3$. Now
-$\E D=0$, $\E D^2=\frac v{\mu^2M}$, and the moments of order $3$ and more
-of a centred average of $M$ independent variables are $O(M^{-2})$; so
+$\log\bar W=\log\mu+D-\frac{D^2}2+\frac{D^3}3+R$, with $R$ of order
+$D^4$ for small $D$. Now $\E D=0$, $\E D^2=\frac v{\mu^2M}$,
+$\E D^3=\frac{\E(W_1-\mu)^3}{\mu^3M^2}$ (only the diagonal terms of the
+cube of a centred sum survive), and $\E D^4=\frac{3v^2}{\mu^4M^2}+
+\frac{\E(W_1-\mu)^4-3v^2}{\mu^4M^3}$ (the diagonal terms and the pairs);
+both are $O(M^{-2})$. The part assumed in the exercise is that $\E R$ is
+also $O(M^{-2})$: this needs a control of $R$ where $D$ is not small, in
+particular near $D=-1$, where the logarithm is singular. Then
 $\E\log\bar W=\log\mu-\frac v{2\mu^2M}+O(M^{-2})$. In
 Figure~\ref*{book-montecarlo:fig:nested}, given $X=x$, $W=e^Y$ with
 $Y\sim\Normal(x,1)$, so $\mu=e^{x+1/2}$ and $\E W^2=e^{2x+2}$ by

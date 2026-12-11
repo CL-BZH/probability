@@ -13,11 +13,15 @@ path of $K$: if $Q$ is irreducible, so is $K$.
 % ---------------------------------------------------------------------
 \solution{mcmc:exr:barker}
 Write $a=\pi(x)q(x,y)$ and $b=\pi(y)q(y,x)$. Then
-$\pi(x)q(x,y)\beta(x,y)=\frac{ab}{a+b}$ is symmetric in $(x,y)$, and the
+$\pi(x)q(x,y)\beta(x,y)=\frac{ab}{a+b}$ (with $\beta=0$, and both sides
+$0$, when $a+b=0$, which forces $a=0$) is symmetric in $(x,y)$, and the
 proof of Theorem~\ref*{book-mcmc:thm:mh} applies unchanged. With
 $r=b/a$, $\beta=\frac r{1+r}\le\min(1,r)=\alpha$ (as $\frac r{1+r}<1$
 and $\frac r{1+r}\le r$). By Peskun's theorem (Peskun, \emph{Biometrika}
-60, 1973), which we do not prove,
+60, 1973, Theorem~2.1.1, for finite state spaces; Tierney,
+\emph{Annals of Applied Probability} 8, 1998, the theorem of Section~3,
+in general),
+which we do not prove,
 fewer rejections give smaller asymptotic variances, so Metropolis's rule
 is the better one.
 
@@ -25,8 +29,11 @@ is the better one.
 \solution{mcmc:exr:independence}
 The moving part has density $g(y)\alpha(x,y)=\min\bigl(g(y),\pi(y)\frac
 {g(x)}{\pi(x)}\bigr)$, and $g\ge\pi/M$ everywhere, in particular
-$g(x)/\pi(x)\ge\frac1M$. So $g(y)\alpha(x,y)\ge\frac{\pi(y)}M$ and
-$K(x,A)\ge\frac1M\pi(A)$. Hence $R=(K-\frac1M\pi)/(1-\frac1M)$ is again a
+$g(x)/\pi(x)\ge\frac1M$ where $\pi(x)>0$; where $\pi(x)=0$, $\alpha=1$ by
+convention and the moving part is $g(y)\ge\pi(y)/M$. So
+$g(y)\alpha(x,y)\ge\frac{\pi(y)}M$ and $K(x,A)\ge\frac1M\pi(A)$. If $M=1$,
+then $g=\pi$ (two densities with $g\ge\pi$), every proposal is accepted
+and $K(x,\cdot)=\pi$. If $M>1$, $R=(K-\frac1M\pi)/(1-\frac1M)$ is again a
 Markov kernel, and $K(x,\cdot)-K(x',\cdot)=(1-\frac1M)(R(x,\cdot)-
 R(x',\cdot))$ has total variation at most $1-\frac1M$. The contraction
 argument of Step~1 of the proof of
@@ -37,11 +44,16 @@ proposal (small $M$) gives fast, uniform convergence.
 
 % ---------------------------------------------------------------------
 \solution{mcmc:exr:gibbs-gauss}
-Let $s=\sqrt{1-\rho^2}$. A sweep draws $x_2'=\rho x_1+s\xi_1$, then
-$x_1'=\rho x_2'+s\xi_2$ with independent standard normal $\xi_1,\xi_2$,
-independent of $x_1$. So $x_1'=\rho^2x_1+\eta$ with
-$\eta=\rho s\xi_1+s\xi_2$ normal of variance
-$(1-\rho^2)(\rho^2+1)=1-\rho^4$. In equilibrium the first coordinate is
+Let $s=\sqrt{1-\rho^2}$. As in the example, a sweep from $(x_1,x_2)$ draws
+$x_1'=\rho x_2+s\xi$, then $x_2'=\rho x_1'+s\eta$, and the next sweep draws
+$x_1''=\rho x_2'+s\xi'$, with $\xi,\eta,\xi'$ independent standard normal,
+independent of the starting state. Then $x_1''=\rho^2x_1'+\zeta$ with
+$\zeta=\rho s\eta+s\xi'$, which is normal of variance
+$\rho^2s^2+s^2=(1-\rho^2)(1+\rho^2)=1-\rho^4$
+(Proposition~\ref*{book-gaussian:prop:stability} for the pair $(\eta,\xi')$),
+and
+independent of $x_1'$, a function of $(x_1,x_2,\xi)$. In equilibrium the first
+coordinate is
 an autoregressive sequence with coefficient $a=\rho^2$, so
 $\rho_j=\rho^{2j}$ and, by Exercise~\ref*{book-mcmc:exr:ar1},
 $\tau_{\mathrm{int}}=\frac{1+\rho^2}{1-\rho^2}$: $1.67$ for $\rho=0.5$,

@@ -27,12 +27,14 @@ with a random constant.
 \end{essthm}
 
 \begin{essthm}[3]{Existence of Brownian motion}{brownian:thm:existence}
-Brownian motion exists, and its paths are $\gamma$-Hölder on every
-bounded interval for every $\gamma<\frac12$. The Gaussian process with
+There is a Brownian motion whose paths are $\gamma$-Hölder on every
+bounded interval for every $\gamma<\frac12$, and the paths of every
+Brownian motion have this property almost surely. The Gaussian process with
 kernel $\min(s,t)$ has $\E\abs{X_t-X_s}^{2m}=(2m-1)(2m-3)\cdots1\cdot
 \abs{t-s}^m$, so Kolmogorov applies with $p=2m$, $\beta=m-1$, for every
-$m$. A simple random walk rescaled as $S_{\lfloor nt\rfloor}/\sqrt n$
-converges in law to Brownian motion (Donsker, quoted).
+$m$. A simple random walk rescaled as $S_{\lfloor nt\rfloor}/\sqrt n$,
+interpolated linearly, converges in law to Brownian motion as random
+continuous functions (Donsker, quoted).
 \end{essthm}
 
 \esssection{Invariances and martingales}
@@ -44,7 +46,9 @@ $(B_{s+t}-B_s)_t$ is a Brownian motion independent of $\mathcal F_s=
 \sigma(B_u,u\le s)$. At a stopping time $\tau$ with
 $\Prob(\tau<\infty)>0$: under $\Prob(\cdot\cond\tau<\infty)$,
 $(B_{\tau+t}-B_\tau)_t$ is a Brownian motion independent of
-$\mathcal F_\tau$ (strong Markov property, quoted). Hitting times of
+$\mathcal F_\tau=\{A:A\cap\{\tau\le t\}\in\mathcal F_t\text{ for all }t\}$,
+the events determined before $\tau$ (strong Markov property, quoted). Hitting
+times of
 closed sets are stopping times (\bk{brownian:lem:hitting}).
 \end{essthm}
 
@@ -97,7 +101,8 @@ $Q_n\to t$ in $L^2$: $\E Q_n=t$ and $\Var Q_n=2\sum_k\delta_k^2\le
 2t\abs{\Pi_n}$, the increments being independent with
 $\Var\Delta_k^2=2\delta_k^2$. Along
 dyadic partitions the convergence is almost sure
-(\exr{brownian:exr:qv-as}).
+(\bk{brownian:cor:qv-as}), and so along any partitions with
+$\sum_n\abs{\Pi_n}<\infty$ (\exr{brownian:exr:qv-as}).
 \end{essthm}
 
 \begin{essthm}[3]{Infinite length}{brownian:cor:length}
@@ -127,10 +132,11 @@ A stopping time $\tau$ (exit from an interval, first passage).
         limit $t\to\infty$ needs domination: $\E B_{\tau_a\wedge t}=0$
         for every $t$, yet $B_{\tau_a}=a$. Brownian motion reaches every
         level, but $\E\tau_a=\infty$.
-  \item Brownian paths are not functions of bounded variation, so
-        $\int f\dd B$ cannot be a Stieltjes integral, and in a Taylor
-        expansion the second-order term $\frac12f''(B_t)(\dd B_t)^2=
-        \frac12f''(B_t)\dd t$ does not vanish.
+  \item Squared increments do not vanish in the limit: along partitions
+        of $[0,t]$ whose mesh tends to $0$, $\sum_k\Delta_k^2\to t$ in
+        $L^2$, while almost surely the absolute increments sum to infinity:
+        a Brownian path has infinite total variation on every $[0,t]$
+        (\bk{brownian:cor:length}).
   \item In Kolmogorov's criterion the exponent must exceed $1$: for
         $X_t=\ind_{\{t\ge U\}}$ with $U$ uniform on $[0,1]$,
         $\E\abs{X_t-X_s}^p=\abs{t-s}$ for every $p$, yet no modification

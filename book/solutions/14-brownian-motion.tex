@@ -77,10 +77,10 @@ $1-a\sqrt{2s}$, is another sign that $\E\tau_a=\infty$.
 
 % ---------------------------------------------------------------------
 \solution{brownian:exr:qv-as}
-For the dyadic partition of mesh $t2^{-n}$, the proof of
-Theorem~\ref*{book-brownian:thm:qv} gives $\E(Q_n-t)^2\le2t^22^{-n}$. By
-Chebyshev's inequality, $\Prob(\abs{Q_n-t}>\eps)\le2t^22^{-n}/\eps^2$,
-which is summable in $n$. By Borel--Cantelli, almost surely
+The proof of Theorem~\ref*{book-brownian:thm:qv} gives $\E(Q_n-t)^2\le
+2t\abs{\Pi_n}$. By Chebyshev's inequality, $\Prob(\abs{Q_n-t}>\eps)\le
+2t\abs{\Pi_n}/\eps^2$, which is summable in $n$. By Borel--Cantelli, almost
+surely
 $\abs{Q_n-t}\le\eps$ for all large $n$; intersecting over
 $\eps=1/k$, $Q_n\to t$ almost surely.
 

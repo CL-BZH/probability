@@ -71,8 +71,9 @@ $\Cov(B_{t_i}-B_{t_{i-1}},B_{t_j}-B_{t_{j-1}})=t_i-t_i-t_{i-1}+t_{i-1}
 (\cref{gaussian:thm:independence}).
 \end{proof}
 
-So \cref{processes:thm:existence} gives a process with properties (i)
-and (ii). What it cannot give is (iii): continuity of paths is not a
+So \cref{processes:thm:existence} gives a process with property (ii) and
+$B_0=0$ almost surely ($\Var B_0=0$). What it cannot give is (iii): continuity
+of paths is not a
 property of the finite-dimensional laws (\cref{processes:exr:modification}).
 We must construct a good version.
 
@@ -163,8 +164,9 @@ order $\abs{t-s}$ cannot detect.
 
 \begin{theorem}[Existence of Brownian motion]
 \label{brownian:thm:existence}
-Brownian motion exists. Its paths are $\gamma$-Hölder on every bounded
-interval, for every $\gamma<\frac12$.
+There is a Brownian motion whose paths are $\gamma$-Hölder on every
+bounded interval, for every $\gamma<\frac12$. The paths of every Brownian
+motion have this property almost surely.
 \end{theorem}
 
 \begin{proof}
@@ -182,7 +184,8 @@ $[0,n]$, for a fixed $\gamma_m<\frac{m-1}{2m}$ with $\gamma_m\to\frac12$.
 Two modifications with continuous paths of the same process on $[0,n]$
 agree almost surely at all rational times (countably many events of
 probability $1$), hence at all times. So outside a null set $N$ (a
-countable union of such exceptional sets, and of $\{X_0\ne0\}$, null as
+countable union of such exceptional sets, of the null sets
+$\{X^{m,n}_0\ne X_0\}$, and of $\{X_0\ne0\}$, null as
 $X_0\sim\Normal(0,0)$), all the $X^{m,n}$ agree on their common domains,
 and $X^{m,n}_0=X_0=0$. On $\Omega\setminus N$ let $B_t$ be this common
 value, and $B_t=0$ on $N$. Then $B$ has continuous paths with $B_0=0$,
@@ -190,6 +193,17 @@ is $\gamma_m$-Hölder on $[0,n]$ for all $m$ and $n$, hence
 $\gamma$-Hölder on every bounded interval for every $\gamma<\frac12$,
 and $B_t=X_t$ almost surely for each $t$. It has the finite-dimensional
 laws of $X$, so it is a Brownian motion by \cref{brownian:prop:gaussian}.
+
+Finally let $B'$ be any Brownian motion, $n\ge1$ and $\gamma<\frac12$. The
+set $H$ of $w\in C([0,\infty))$ with $\sup\abs{w(t)-w(s)}/\abs{t-s}^\gamma<
+\infty$, the supremum over rational $s\ne t$ in $[0,n]$, is in $\mathcal C$
+(a countable supremum of functions of two evaluations), and by continuity
+it is the set of paths that are $\gamma$-Hölder on $[0,n]$. $B$ and $B'$
+have the same finite-dimensional laws, hence the same law on $\mathcal C$
+(\cref{brownian:lem:path-space}(i)), so $\Prob(B'\in H)=\Prob(B\in H)=1$.
+Intersecting over $n$ and over $\gamma=\frac12-\frac1j$, $j\ge3$ (a path
+$\gamma$-Hölder on $[0,n]$ is $\gamma'$-Hölder there for $\gamma'<
+\gamma$), the paths of $B'$ have the property almost surely.
 \end{proof}
 
 The law of a process with continuous paths lives on a space of
@@ -232,11 +246,13 @@ hence measurable, and $w(s_n)\to w(s)$ by continuity of $w$.
 $\mathcal C$ is contained in the Borel $\sigma$-algebra. Conversely,
 the closed ball of centre $w_0$ and radius $r$ is
 $\bigcap_{t\in([0,T]\cap\Q)\cup\{T\}}\{w:\abs{w(t)-w_0(t)}\le r\}$ by
-continuity, an element of $\mathcal C$. The piecewise linear functions
-with rational nodes and rational values form a countable set $\mathcal
-D$, dense for the uniform norm (by uniform continuity, interpolating
-$w$ at the points $kT/j$ and rounding the values approximates $w$
-uniformly as $j\to\infty$). So every open set $O$ is the union of the
+continuity, an element of $\mathcal C$.
+The piecewise linear functions
+with nodes $kT/j$, $0\le k\le j$, for some $j\ge1$, and rational values at
+the nodes form a countable set $\mathcal D$, dense for the uniform norm (by
+uniform continuity, interpolating $w$ at the points $kT/j$ and rounding
+the values approximates $w$ uniformly as $j\to\infty$). So every open set $O$
+is the union of the
 countably many closed balls with centre in $\mathcal D$ and rational
 radius that it contains: for $w\in O$, take $r$ rational with the ball
 of radius $3r$ around $w$ in $O$ and $w_0\in\mathcal D$ with
@@ -345,10 +361,15 @@ $\E[B_t^2\cond\mathcal F_s]=B_s^2+2B_s\cdot0+(t-s)$, and
 $\E[e^{\lambda B_t}\cond\mathcal F_s]=e^{\lambda B_s}e^{\lambda^2(t-s)/2}$.
 \end{proof}
 
-The Markov property extends to stopping times: for a stopping time
-$\tau$ with $\Prob(\tau<\infty)>0$, given $\tau<\infty$ the process
-$(B_{\tau+t}-B_\tau)_{t\ge0}$ is a Brownian motion independent of the
-events determined before $\tau$ (the \emph{strong Markov property}; Le
+For a stopping time $\tau$, the \emph{events determined before $\tau$}
+form the $\sigma$-algebra $\mathcal F_\tau=\{A\in\mathcal F:A\cap\{\tau
+\le t\}\in\mathcal F_t\text{ for all }t\ge0\}$; $\tau$ is
+$\mathcal F_\tau$-measurable, since $\{\tau\le s\}\cap\{\tau\le t\}=
+\{\tau\le s\wedge t\}\in\mathcal F_t$. The Markov property extends to
+stopping times: for a stopping time $\tau$ with $\Prob(\tau<\infty)>0$,
+given $\tau<\infty$ the process $(B_{\tau+t}-B_\tau)_{t\ge0}$ is a
+Brownian motion independent of $\mathcal F_\tau$ (the \emph{strong Markov
+property}; Le
 Gall, Theorem~2.20). We quote it, and also the optional stopping theorem
 for continuous martingales (Le Gall, Corollary~3.24): if $M$ is a continuous
 martingale and $\tau$ a stopping time, then $(M_{\tau\wedge t})$ is a
@@ -398,8 +419,8 @@ $\Prob(\tau_a<\infty)\ge\Prob(B_1\ge a)>0$.
 \tau_a<\infty)$. By the strong Markov property, under $\mathbb Q$ the
 process $W=(B_{\tau_a+u}-a)_{u\ge0}$ is a Brownian motion independent of
 $\mathcal F_{\tau_a}$, hence of $\tau_a$, which is
-$\mathcal F_{\tau_a}$-measurable (Le Gall, Section~2.4, after
-Definition~2.19). By \cref{brownian:lem:path-space}(i), $W$ and $-W$
+$\mathcal F_{\tau_a}$-measurable. By \cref{brownian:lem:path-space}(i), $W$
+and $-W$
 (a Brownian motion by \cref{brownian:prop:scaling}) are random elements
 of $C([0,\infty))$ with the same law, so under $\mathbb Q$ the pairs
 $(\tau_a,W)$ and $(\tau_a,-W)$ have the same law: the product of the
@@ -408,7 +429,8 @@ law of $\tau_a$ and the Wiener measure.
 \emph{Step 3: reflection.} On $\{\tau_a\le t\}$,
 $B_t=a+W_{t-\tau_a}$. The set $H=\{(s,w):s\le t,\ w(t-s)\le b-a\}$ is
 measurable in $[0,\infty)\times C([0,\infty))$ by
-\cref{brownian:lem:path-space}(ii), so
+\cref{brownian:lem:path-space}(ii) composed with the measurable map
+$(s,w)\mapsto((t-s)^+,w)$, so
 \begin{align*}
   \mathbb Q(\tau_a\le t,B_t\le b)&=\mathbb Q\bigl((\tau_a,W)\in H\bigr)
   =\mathbb Q\bigl((\tau_a,-W)\in H\bigr)\\
@@ -454,9 +476,10 @@ almost surely, $\Prob(B_\tau=b)=\frac a{a+b}$, and $\E\tau=ab$.
 \end{proposition}
 
 \begin{proof}
-$\tau$ is a stopping time and $B_\tau\in\{-a,b\}$ on $\{\tau<\infty\}$,
-by \cref{brownian:lem:hitting} with the closed set
-$F=\R\setminus(-a,b)$.
+$\tau$ is a stopping time and $B_\tau\in\R\setminus(-a,b)$ on
+$\{\tau<\infty\}$, by \cref{brownian:lem:hitting} with the closed set
+$F=\R\setminus(-a,b)$; as $B_s\in(-a,b)$ for $s<\tau$ and $B_0=0$,
+$B_\tau\in[-a,b]$ by continuity, so $B_\tau\in\{-a,b\}$.
 
 \emph{Finiteness.} $\tau>n$ implies $\abs{B_k-B_{k-1}}<a+b$ for
 $k=1,\dots,n$; these increments are independent standard normal, so
@@ -524,6 +547,21 @@ and
   \E(Q_n-t)^2=\Var Q_n=2\sum_k\delta_k^2\le2\abs{\Pi_n}\sum_k\delta_k=
   2t\abs{\Pi_n}\to0.\qedhere
 \]
+\end{proof}
+
+\begin{corollary}[Almost sure quadratic variation]
+\label{brownian:cor:qv-as}
+Along the dyadic partitions of $[0,t]$, of mesh $t2^{-n}$, $Q_n\to t$
+almost surely.
+\end{corollary}
+
+\begin{proof}
+By the proof of \cref{brownian:thm:qv}, $\E(Q_n-t)^2\le2t\cdot t2^{-n}$.
+For $\eps>0$, Chebyshev's inequality gives $\Prob(\abs{Q_n-t}>\eps)\le
+2t^22^{-n}/\eps^2$, which is summable in $n$. By Borel--Cantelli
+(\measure{Theorem~13.10}), almost surely $\abs{Q_n-t}\le\eps$ for all
+large $n$; intersecting over $\eps=1/j$, $j\ge1$, $Q_n\to t$ almost
+surely.
 \end{proof}
 
 \begin{corollary}[Infinite length]
@@ -607,8 +645,9 @@ Chapter~3 (Brownian motion and white noise, informally).
         $\Normal(0,t-s)$, continuous paths; equivalently a centred
         Gaussian process with kernel $\min(s,t)$ and continuous paths.
   \item Kolmogorov: $\E\abs{X_t-X_s}^p\le C\abs{t-s}^{1+\beta}$ gives a
-        $\gamma$-Hölder modification for $\gamma<\beta/p$; Brownian paths
-        are $\gamma$-Hölder for every $\gamma<\frac12$.
+        $\gamma$-Hölder modification for $\gamma<\beta/p$; almost surely,
+        Brownian paths are $\gamma$-Hölder on bounded intervals for every
+        $\gamma<\frac12$.
   \item Scaling: $c^{-1/2}B_{ct}$ is a Brownian motion. Markov property:
         $B_{s+\cdot}-B_s$ is a Brownian motion independent of
         $\mathcal F_s$. $B_t$, $B_t^2-t$ and $e^{\lambda B_t-\lambda^2t/2}$
@@ -667,10 +706,11 @@ $\E e^{-s\tau_a}=e^{-a\sqrt{2s}}$.
 
 \begin{exercise}[Almost sure quadratic variation]
 \label{brownian:exr:qv-as}
-Show that along the dyadic partitions of $[0,t]$, $Q_n\to t$ almost
-surely, not only in $L^2$.
-\hint{$\sum_n\E(Q_n-t)^2<\infty$ for mesh $t2^{-n}$; use Chebyshev and
-Borel--Cantelli.}
+Show that $Q_n\to t$ almost surely along any partitions $\Pi_n$ of
+$[0,t]$ with $\sum_n\abs{\Pi_n}<\infty$, not only along the dyadic ones of
+\cref{brownian:cor:qv-as}.
+\hint{Follow the proof of \cref{brownian:cor:qv-as} with the bound
+$2t\abs{\Pi_n}$.}
 \end{exercise}
 
 \begin{exercise}[Brownian motion with drift]

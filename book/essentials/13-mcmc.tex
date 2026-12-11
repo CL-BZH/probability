@@ -36,9 +36,17 @@ Metropolis), $\alpha=\min(1,\tilde\pi(y)/\tilde\pi(x))$.
 \end{essdef}
 
 \begin{essthm}[3]{Metropolis--Hastings is reversible}{mcmc:thm:mh}
-The Metropolis--Hastings kernel is reversible with respect to $\pi$:
-$\pi(\dd x)K(x,\dd y)=\pi(\dd y)K(y,\dd x)$. In particular $\pi$ is
-stationary.
+The setting is that of \bk{mcmc:def:mh}. Let $K(x,A)$ be the probability
+that one step from $x$ lands in the Borel set $A$, that is
+$K(x,A)=\int_Aq(x,y)\alpha(x,y)\dd y+r(x)\ind_A(x)$, with $r(x)$ the
+probability of rejection. Then $K$ is reversible with respect to $\pi$:
+$\int_AK(x,B)\pi(\dd x)=\int_BK(x,A)\pi(\dd x)$ for all Borel $A,B$.
+Taking $B=\R^d$, $\pi$ is stationary: $\int K(x,A)\pi(\dd x)=\pi(A)$.
+\end{essthm}
+
+\begin{essthm}[2]{Irreducibility of Metropolis--Hastings}{mcmc:prop:mh-irreducible}
+In the setting of \bk{mcmc:thm:mh}, if $q(x,y)>0$ for all $x,y$, then $K$
+is $\pi$-irreducible and aperiodic: \bk{mcmc:thm:convergence} applies.
 \end{essthm}
 
 \begin{essproof}[3]{The flow is a minimum}{mcmc:thm:mh}
@@ -86,7 +94,10 @@ $\rho_j=a^j$, $\tau_{\mathrm{int}}=\frac{1+a}{1-a}$
 The Euler step of the Langevin diffusion $\dd X_t=\nabla\log\pi(X_t)
 \dd t+\sqrt2\dd B_t$ proposes $y=x+h\nabla\log\pi(x)+\sqrt{2h}\,\xi$,
 $\xi\sim\Normal(0,I)$. Used as is, it is the unadjusted Langevin
-algorithm, biased by order $h$; with the Metropolis--Hastings
+algorithm, no longer reversible with respect to $\pi$: for the target
+$\Normal(0,1)$ its stationary law is $\Normal(0,1/(1-h/2))$, a bias of
+order $h$ (\exr{mcmc:exr:ula}), and for other targets it may have no
+stationary law at all; with the Metropolis--Hastings
 correction it is MALA, exactly reversible. In high dimension MALA can
 use $h$ of order $d^{-1/3}$, that is moves of size $d^{-1/6}$, against
 moves of size $d^{-1/2}$ for random walk Metropolis (Roberts--Rosenthal

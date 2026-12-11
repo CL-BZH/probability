@@ -37,10 +37,12 @@ of trials is geometric with mean $M$.
 \end{essthm}
 
 \begin{essthm}[3]{Importance sampling}{montecarlo:prop:is}
-Let $q$ be a density with $q>0$ wherever $fp\ne0$, and $w=p/q$. With
+Let $p$ be a density on $\R^d$, $f$ a Borel function with $\E_p\abs f<
+\infty$, $q$ a density with $q>0$ wherever $fp\ne0$, and $w=p/q$. With
 independent $Y_i\sim q$, $\hat I_N^{\mathrm{IS}}=\frac1N\sum_if(Y_i)
 w(Y_i)$ is unbiased for $I=\E_pf$, with variance $\frac1N(\E_p[f^2w]-
-I^2)$. The variance is smallest for $q^*\propto\abs fp$, and $0$ if
+I^2)$. If $0<\E_p\abs f<\infty$, the variance is smallest for $q^*=\abs
+fp/\E_p\abs f$, where it is $\frac1N((\E_p\abs f)^2-I^2)$: $0$ if
 $f\ge0$.
 \end{essthm}
 
@@ -52,7 +54,8 @@ $\tilde w_i=\tilde w(Y_i)$. The self-normalised estimator $\tilde I_N=
 \sum_i\tilde w_if(Y_i)/\sum_i\tilde w_i$ does not need $Z$; it is
 consistent and biased, with a bias that tends to $0$ (of order $1/N$ by
 a first-order expansion, not proved). The effective sample size
-$\mathrm{ESS}=(\sum_i\tilde w_i)^2/\sum_i\tilde w_i^2\in[1,N]$ is $N$ for
+$\mathrm{ESS}=(\sum_i\tilde w_i)^2/\sum_i\tilde w_i^2\in[1,N]$ (weights
+not all zero) is $N$ for
 equal weights and $1$ when one weight carries everything.
 \end{essdef}
 
@@ -69,9 +72,11 @@ tilting.
 \esssection{Variance reduction}
 
 \begin{essthm}[2]{Control variates and antithetic variables}{montecarlo:prop:control}
-For a variable $g(X)$ of known mean, $\Var(f(X)-cg(X))$ is minimal at
+Let $X$ be a random vector and $f(X)$, $g(X)$ square integrable, with
+$\Var g(X)>0$ and $\E g(X)$ known. Then $\Var(f(X)-cg(X))$ is minimal at
 $c^*=\Cov(f,g)/\Var(g)$, where it equals $(1-\rho^2)\Var f(X)$ with
-$\rho$ the correlation of $f(X)$ and $g(X)$. If $f\colon(0,1)\to\R$ is
+$\rho$ the correlation of $f(X)$ and $g(X)$. Let $U,U_1,U_2,\dots$ be
+independent and uniform on $(0,1)$. If $f\colon(0,1)\to\R$ is
 monotone and $f(U)$ square integrable, $\Cov(f(U),f(1-U))\le0$, so the
 antithetic pairs $(U_i,1-U_i)$ do no worse than $2N$ independent samples
 (\bk{montecarlo:prop:antithetic}).
@@ -129,7 +134,7 @@ $I=\E_pf$.
         $0$, with estimated standard deviation $0$ and the interval
         $\{0\}$. A small reported error means nothing when the samples
         have not explored the region that matters.
-  \item A proposal with lighter tails than $fp$ can give infinite
+  \item A proposal with lighter tails than $p$ can give infinite
         variance: estimating the mean of an exponential law from an
         exponential proposal of rate $\lambda$ needs $\lambda<2$
         (\exr{montecarlo:exr:heavy}).
