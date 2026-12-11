@@ -574,9 +574,14 @@ form}, whose ratio to the variance controls the speed of convergence as
 the spectral gap did in \cref{ch:mixing}. That $\pi$ is stationary,
 $X_0\sim\pi\Rightarrow X_t\sim\pi$, follows from (ii) and the backward
 equation when $P_tg$ is regular enough: then $\frac{\dd}{\dd t}\int
-P_tg\dd\pi=\int LP_tg\dd\pi=0$. We admit this (Pavliotis,
-\emph{Stochastic Processes and Applications}, Chapter~4), and prove
-convergence directly when $U$ is strongly convex. The distance in which
+P_tg\dd\pi=\int LP_tg\dd\pi=0$. We admit this. Pavliotis
+(\emph{Stochastic Processes and Applications}, Proposition~4.2, with
+$\beta=1$) states it, with uniqueness of the stationary law, for smooth
+confining $U$: $U(x)\to\infty$ as $\norm x\to\infty$ and $e^{-\beta U}$
+integrable for every $\beta>0$, which holds when $U$ is smooth and
+strongly convex; his proof of stationarity is the computation $L^*\pi=0$
+of (i). We prove convergence directly when $U$ is strongly convex. The
+distance in which
 it holds is the following.
 
 \begin{definition}[Wasserstein distance $W_1$]
