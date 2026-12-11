@@ -23,7 +23,8 @@ one writes $Pf=\E f(z)$ and $P_nf=\frac1n\sum_if(z_i)$.
 \end{essdef}
 
 \begin{essthm}[3]{Excess risk and uniform deviation}{generalisation:lem:excess}
-In the setting of ERM, for every $h^*\in\mathcal H$,
+In the setting of ERM (\bk{generalisation:sec:erm}), with $\hat h$ a
+minimiser of $\hat R_S$ over $\mathcal H$, for every $h^*\in\mathcal H$,
 $R(\hat h)-R(h^*)\le2\sup_{h\in\mathcal H}\abs{R(h)-\hat R_S(h)}$:
 $R(\hat h)-\hat R_S(\hat h)$, $\hat R_S(\hat h)-\hat R_S(h^*)\le0$ and
 $\hat R_S(h^*)-R(h^*)$ add up to the excess risk.
@@ -43,7 +44,8 @@ a union bound. The class enters only through $\log\abs{\mathcal H}$.
 \begin{essdef}[3]{Rademacher complexity}{generalisation:def:rademacher}
 Let $\eps_1,\dots,\eps_n$ be independent fair signs, independent of the
 sample $S=(z_1,\dots,z_n)$. The empirical Rademacher complexity of a
-class $\mathcal F$ (with an integrable envelope) on $S$ is
+nonempty class $\mathcal F$ with an integrable envelope ($\abs{f(z)}\le
+G(z)$ for all $f\in\mathcal F$, with $\E G(z)<\infty$) on $S$ is
 $\hat{\mathfrak R}_S(\mathcal F)=\E_\eps[\sup_{f\in\mathcal F}\frac1n
 \sum_i\eps_if(z_i)]$, the expectation being over the signs only, and
 the Rademacher complexity is $\mathfrak R_n(\mathcal F)=\E\hat{\mathfrak
@@ -90,7 +92,8 @@ and the maximum of sub-Gaussian variables applies.
 \end{essthm}
 
 \begin{essex}[3]{Linear predictors with bounded norm}{generalisation:ex:linear}
-Let $\mathcal F=\{x\mapsto w\tp x:\norm w\le B\}$ with $\norm{x_i}\le X$.
+Let $\mathcal F=\{x\mapsto w\tp x:\norm w\le B\}$, and let the inputs
+$x_1,\dots,x_n$ of the sample satisfy $\norm{x_i}\le X$.
 By Cauchy--Schwarz and Jensen, $\hat{\mathfrak R}_S(\mathcal F)=\frac
 Bn\E_\eps\norm{\sum_i\eps_ix_i}\le\frac Bn(\sum_i\norm{x_i}^2)^{1/2}\le
 BX/\sqrt n$. The bound does not depend on the dimension: the norm of
@@ -122,8 +125,9 @@ If $\mathcal H$ has VC dimension $d<\infty$, then $\Pi_{\mathcal H}(n)
 In the setting of ERM (\bk{generalisation:sec:erm}), let $\mathcal H$ be
 a class of binary classifiers of VC dimension $d\ge1$, labels in
 $\{0,1\}$, the $0$--$1$ loss, $\mathcal F$ its loss class, and $n\ge d$.
-Then $\mathfrak R_n(\mathcal F)\le\sqrt{2d\log(en/d)/n}$, and with
-probability at least $1-\delta$, for every $h\in\mathcal H$,
+Then $\mathfrak R_n(\mathcal F)\le\sqrt{2d\log(en/d)/n}$, and for
+$\delta\in(0,1)$, with probability at least $1-\delta$, for every
+$h\in\mathcal H$,
 \[
   R(h)\le\hat R_S(h)+2\sqrt{\frac{2d\log(en/d)}n}
   +\sqrt{\frac{\log(1/\delta)}{2n}}.

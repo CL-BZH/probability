@@ -1,4 +1,5 @@
 % Essentials of Chapter 6: Concentration in High Dimension
+\input{figures/highdim}%
 \esschapter{ch:highdim}{Concentration in High Dimension}{A standard
 Gaussian vector of $\R^n$ lies within $O(1)$ of the sphere of radius
 $\sqrt n$, and two independent ones are nearly orthogonal. Random
@@ -78,7 +79,10 @@ $9^n$ and $9^m$ points.
 
 \begin{essthm}[2]{Norm of a Gaussian matrix}{highdim:thm:gaussian-matrix}
 Let $G$ be an $m\times n$ matrix with independent $\Normal(0,1)$
-entries and $c=\sqrt{2\log9}\approx2.10$. For every $t\ge0$,
+entries and
+$c=\sqrt{2\log9}\approx\pgfmathprintnumber[fixed,precision=2,zerofill]
+{\netc}$.
+For every $t\ge0$,
 $\Prob(\norm G\ge2c(\sqrt m+\sqrt n)+2\sqrt2t)\le e^{-t^2}$. Each $y\tp
 Gx$ with unit $x,y$ is standard normal; the union bound over $9^{m+n}$
 pairs costs the term $2c(\sqrt m+\sqrt n)$. The order $\sqrt m+\sqrt n$
@@ -92,7 +96,8 @@ and $\hat\Sigma=\frac1N\sum_iX_iX_i\tp$. For $t\ge0$ let $\delta=\sqrt
 $\norm{\hat\Sigma-\Sigma}\le2\norm\Sigma\max(\delta,\delta^2)$. So $N$
 of order $n/\eps^2$ samples give a relative error $\eps$ in operator
 norm. With $\Sigma=I$, the singular values of a tall $m\times n$ Gaussian
-matrix are within $O(\sqrt n)$ of $\sqrt m$ (\exr{highdim:exr:singular}).
+matrix are within $O(\sqrt n)$ of $\sqrt m$, for fixed $t$
+(\exr{highdim:exr:singular}).
 \end{essthm}
 
 \begin{essthm}[1]{Matrix Bernstein inequality}{highdim:thm:matrix-bernstein}
@@ -100,12 +105,12 @@ Let $Y_1,\dots,Y_N$ be independent, centred, symmetric $n\times n$
 random matrices with $\norm{Y_i}\le K$ almost surely, and $\sigma^2=
 \norm{\sum_i\E Y_i^2}$. For $t\ge0$,
 $\Prob(\norm{\sum_iY_i}\ge t)\le2n\exp(-\frac{t^2/2}{\sigma^2+Kt/3})$:
-the scalar Bernstein inequality with a dimensional factor $2n$. It is
+the two-sided scalar Bernstein inequality with a dimensional factor $n$. It is
 quoted, not proved.
 \end{essthm}
 
 \begin{essmethod}[3]{bound the norm of a random matrix}
-$A$ random, $m\times n$.
+A random $m\times n$ matrix $A$.
 \begin{steps}
   \item For fixed unit $x,y$, show that $y\tp Ax$ (or $x\tp Ax$) is
         sub-Gaussian or sub-exponential, with a tail bound.
@@ -125,8 +130,9 @@ $A$ random, $m\times n$.
         inflated and the bottom ones deflated even when all true
         variances are equal. A leading sample eigenvector means
         something only if its true eigenvalue exceeds the noise level by
-        more than about $\sqrt{n/N}\,\norm\Sigma$ (for $\Sigma=I+\theta
-        uu\tp$ and $n/N\to\gamma$, the threshold is $\theta=\sqrt\gamma$,
+        more than about $\sqrt{n/N}\,\norm\Sigma$ (for a unit vector $u$,
+        $\Sigma=I+\theta uu\tp$ and $n/N\to\gamma$, the threshold is
+        $\theta=\sqrt\gamma$,
         a theorem of Baik, Ben~Arous and Péché). With $N<n$,
         $\hat\Sigma$ has rank at most $N$ and estimates the variance as
         $0$ on a whole subspace.

@@ -85,7 +85,7 @@ Let $Z,W\sim\Normal(0,I_n)$ be independent. For every $t\ge0$,
 $\Prob\bigl(\abs{Z\tp W}\ge t\norm Z\bigr)=2\Prob(G\ge t)\le2e^{-t^2/2}$,
 with $G$ standard normal. In particular, for $0\le s<\sqrt n$, the
 cosine $C=Z\tp W/(\norm Z\norm W)$ of the angle between $Z$ and $W$
-satisfies
+(defined almost surely, as $Z\ne0$ and $W\ne0$ almost surely) satisfies
 $\Prob\bigl(\abs C\ge t/(\sqrt n-s)\bigr)\le2e^{-t^2/2}+2e^{-s^2/8}$:
 it is of order $1/\sqrt n$.
 \end{corollary}
@@ -137,7 +137,8 @@ $2e^{-s^2/8}$ by \cref{highdim:thm:norm}.
     {figures/highdim-cos.dat};
 \end{groupplot}
 \end{tikzpicture}
-\caption{Histograms of $4000$ samples, for $n=2,20,200$. Left: the
+\caption{Histograms of $\pgfmathprintnumber{\normsamples}$ samples, for
+$n=\normdims$. Left: the
 normalised norm $\norm Z/\sqrt n$ of a standard Gaussian vector, which
 concentrates at $1$ with fluctuations of order $1/\sqrt n$ in this
 scale (of order $1$ for $\norm Z$ itself). Right: the cosine between
@@ -212,11 +213,15 @@ $\frac{N^2}2\cdot2N^{-3}=\frac1N$.
 \end{proof}
 
 The target dimension depends on the number of points and the accuracy,
-not on $n$: $10^4$ points of $\R^{10^6}$ fit in about $6000$
-dimensions with distances preserved to $10\%$ (squared distances to
-$19\%$). The constant $24$ is not
-optimal, and the map need not be Gaussian: independent signs $\pm1$, or
-sparse matrices, work too, which makes the projection fast.
+not on $n$: $10^4$ points of $\R^{10^6}$ fit in
+$k=\pgfmathprintnumber{\jlexk}$ dimensions with distances preserved to
+$10\%$ (squared distances to $\pgfmathprintnumber[precision=0]{\jlexeps}
+\%$, as $1-0.9^2=0.19$). The constant $24$ is not
+optimal, and the map need not be Gaussian: independent signs $\pm1$, and
+more generally independent subgaussian entries, work too (Vershynin,
+Section~5.3, whose exercises prove the subgaussian version), and sparse
+matrices as well (Achlioptas, \emph{J. Comput. Syst. Sci.} 66, 2003),
+which makes the projection fast.
 
 \begin{figure}[ht]
 \centering
@@ -228,14 +233,16 @@ sparse matrices, work too, which makes the projection fast.
     table[x=left, y=d0] {figures/highdim-jl.dat} \closedcycle;
 \end{axis}
 \end{tikzpicture}
-\caption{A random Gaussian projection of $N=100$ points of $\R^{5000}$
-to $\R^{300}$: the distortion of the $4950$ squared distances. They all
+\caption{A random Gaussian projection of $N=\jlN$ points of $\R^{\jln}$
+to $\R^{\jlk}$: the distortion of the $\pgfmathprintnumber{\jlpairs}$
+squared distances. They all
 lie in $[\pgfmathprintnumber[precision=3]{\jlmin},
 \pgfmathprintnumber[precision=3]{\jlmax}]$; the theorem guarantees the
 interval $1\pm\eps$ with $\eps=\sqrt{24\log N/k}\approx
 \pgfmathprintnumber[precision=2]{\jleps}$, outside the range shown,
-with probability $0.99$: the theorem is pessimistic by a constant
-factor. The spread of each ratio is $\sqrt{2/k}\approx0.08$, the
+with probability $\pgfmathprintnumber[precision=2]{\jlprob}$: the theorem
+is pessimistic by a constant factor. The spread of each ratio is
+$\sqrt{2/k}\approx\pgfmathprintnumber[precision=2]{\jlspread}$, the
 standard deviation of $\chi^2_k/k$. Data from
 \texttt{tools/highdim\_data.py}.}
 \label{highdim:fig:jl}
@@ -336,7 +343,9 @@ $\abs{x\tp Ax}\ge\abs{x_*\tp Ax_*}-2\eps\norm A=(1-2\eps)\norm A$.
 \begin{theorem}[Norm of a Gaussian matrix]
 \label{highdim:thm:gaussian-matrix}
 Let $G$ be an $m\times n$ matrix with independent $\Normal(0,1)$
-entries, and $c=\sqrt{2\log9}\approx2.10$. For every $t\ge0$,
+entries, and
+$c=\sqrt{2\log9}\approx\pgfmathprintnumber[fixed,precision=2,zerofill]
+{\netc}$. For every $t\ge0$,
 \[
   \Prob\bigl(\norm G\ge2c(\sqrt m+\sqrt n)+2\sqrt2\,t\bigr)\le e^{-t^2}.
 \]
@@ -349,7 +358,8 @@ $\mathcal M$ of $S^{m-1}$ with at most $9^n$ and $9^m$ points
 $\norm G\le2\max_{x\in\mathcal N,y\in\mathcal M}y\tp Gx$.
 
 \emph{Step 2: a fixed pair.} For unit $x,y$,
-$y\tp Gx=\sum_{i,j}y_ix_jG_{ij}$ is normal with variance
+$y\tp Gx=\sum_{i,j}y_ix_jG_{ij}$, a linear form of independent standard
+normal variables, is normal (\cref{gaussian:prop:stability}) with variance
 $\sum_{i,j}y_i^2x_j^2=1$, so $\Prob(y\tp Gx\ge u)\le e^{-u^2/2}$
 (\cref{subgaussian:ex:gaussian}).
 
@@ -362,7 +372,7 @@ this event $\norm G\le2u$.
 
 The constant is far from optimal: $\E\norm G\le\sqrt m+\sqrt n$, a
 theorem of Gordon based on Gaussian comparison inequalities (Vershynin,
-Section~7.3), and this is sharp as $m,n\to\infty$. But the order
+Theorem~7.3.1), and this is sharp as $m,n\to\infty$. But the order
 $\sqrt m+\sqrt n$ is right, and the net argument works for any
 matrix with independent centred sub-Gaussian entries (Vershynin,
 Theorem~4.4.5).
@@ -386,10 +396,14 @@ $1-2e^{-t^2}$,
 
 \begin{proof}
 \emph{Step 1: whitening.} We may take $X_i=\Sigma^{1/2}Z_i$ with
-$Z_i\sim\Normal(0,I_n)$ independent, since only the joint law matters.
-Then $\hat\Sigma-\Sigma=\Sigma^{1/2}(S-I)\Sigma^{1/2}$ with
-$S=\frac1N\sum_iZ_iZ_i\tp$, and $\norm{\hat\Sigma-\Sigma}\le
-\norm\Sigma\norm{S-I}$.
+$Z_i\sim\Normal(0,I_n)$ independent, since only the joint law matters
+($\Sigma^{1/2}Z_i\sim\Normal(0,\Sigma)$ by \cref{gaussian:prop:stability},
+$\Sigma^{1/2}$ being the symmetric square root given by the spectral
+theorem, \linalg{Theorem~10.8}). Then $\hat\Sigma-\Sigma=\Sigma^{1/2}
+(S-I)\Sigma^{1/2}$ with $S=\frac1N\sum_iZ_iZ_i\tp$, and
+$\norm{\hat\Sigma-\Sigma}\le\norm{\Sigma^{1/2}}^2\norm{S-I}=\norm\Sigma
+\norm{S-I}$ (the eigenvalues of $\Sigma^{1/2}$ are the square roots of
+those of $\Sigma$).
 
 \emph{Step 2: a fixed direction.} For a unit $x$,
 $x\tp(S-I)x=\frac1N\sum_i\bigl((x\tp Z_i)^2-1\bigr)$, where the
@@ -412,7 +426,8 @@ operator norm, and fewer than about $n$ samples give nothing: with
 $N<n$, $\hat\Sigma$ has rank at most $N$, and its kernel is a whole
 subspace on which it estimates the variance as $0$. With $\Sigma=I$,
 the theorem also says that a Gaussian $m\times n$ matrix with $m\ge n$
-has all its singular values within $O(\sqrt n)$ of $\sqrt m$
+has all its singular values within $O(\sqrt n)$ of $\sqrt m$, with
+probability at least $1-2e^{-t^2}$ and a constant depending on $t$
 (\cref{highdim:exr:singular}): a tall random matrix is nearly a multiple
 of an isometry.
 
@@ -429,8 +444,8 @@ of an isometry.
   \draw[black!60, dashed] (axis cs:1,0) -- (axis cs:1,1.2);
 \end{axis}
 \end{tikzpicture}
-\caption{The eigenvalues of the sample covariance of $N=800$ standard
-Gaussian vectors of $\R^{200}$. The true covariance is $I$ (all eigenvalues
+\caption{The eigenvalues of the sample covariance of $N=\mpN$ standard
+Gaussian vectors of $\R^{\mpn}$. The true covariance is $I$ (all eigenvalues
 equal to $1$, dashed), but the sample eigenvalues spread from
 $\pgfmathprintnumber[precision=3]{\mpmin}$ to
 $\pgfmathprintnumber[precision=3]{\mpmax}$, so that
@@ -454,7 +469,8 @@ and the bottom ones deflated even when all true variances are equal
 (\cref{highdim:fig:mp}): an apparent ``structure'' made of noise. The
 leading sample eigenvector is informative only if the corresponding true
 eigenvalue stands out from the noise level by more than about
-$\sqrt{n/N}$ times $\norm\Sigma$: for $\Sigma=I+\theta uu\tp$ and
+$\sqrt{n/N}$ times $\norm\Sigma$: for a unit vector $u$, $\Sigma=I+\theta
+uu\tp$ and
 $n/N\to\gamma$, the top sample eigenvalue separates from the
 Marchenko--Pastur bulk exactly when $\theta>\sqrt\gamma$, a phase
 transition found by Baik, Ben~Arous and Péché (2005, \emph{Ann.

@@ -1,5 +1,6 @@
 % Solutions to the exercises of Chapter 6: Concentration in High Dimension
 \solchapter{ch:highdim}{Concentration in High Dimension}
+\input{figures/highdim}%
 
 % ---------------------------------------------------------------------
 \solution{highdim:exr:cube}
@@ -21,12 +22,13 @@ The ball of radius $r$ has volume $r^nv_n$, where $v_n$ is the volume of
 the unit ball (\measure{Theorem~8.15} with the map $x\mapsto rx$). The
 shell has volume $v_n(1-(1-\eps)^n)$, a fraction $1-(1-\eps)^n$ of the
 ball. It is $\frac12$ for $\eps=1-2^{-1/n}\approx\frac{\log2}n$: half
-the volume of the unit ball of $\R^{100}$ is within $0.007$ of its
-surface.
+the volume of the unit ball of $\R^{100}$ is within $1-2^{-1/100}\approx
+\pgfmathprintnumber[precision=3]{\shellhalf}$ of its surface (computed in
+\texttt{tools/highdim\_data.py}).
 
 % ---------------------------------------------------------------------
 \solution{highdim:exr:orthogonal}
-Fix $\eps\in(0,1]$ and let $t=\eps\sqrt n/2$. For $i\ne j$ consider the
+Fix $\eps\in(0,1]$ and let $t=\eps\sqrt n/2$. For $i<j$ consider the
 events $E_{ij}=\{\abs{Z_i\tp Z_j}\ge t\norm{Z_i}\}$ and
 $F_j=\{\norm{Z_j}\le\sqrt n/2\}$. By
 Corollary~\ref*{book-highdim:cor:orthogonal},
@@ -73,9 +75,13 @@ of Theorem~\ref*{book-highdim:thm:covariance} with $\Sigma=I$ and $N=m$,
 and its eigenvalues are the $s^2/m$, for the singular values $s$ of $G$.
 For a symmetric matrix each eigenvalue $\mu$ satisfies
 $\abs{\mu-1}\le\norm{S-I}$, and the theorem bounds $\norm{S-I}$ by
-$2\max(\delta,\delta^2)$ with probability at least $1-2e^{-t^2}$. For
-$m\gg n$ this gives $s=\sqrt m(1+O(\sqrt{n/m}))$, that is
-$s=\sqrt m+O(\sqrt n)$ for all singular values at once.
+$2\max(\delta,\delta^2)$ with probability at least $1-2e^{-t^2}$, so
+$\abs{s^2-m}\le2m\max(\delta,\delta^2)$ for all singular values at once.
+Then $\abs{s-\sqrt m}=\abs{s^2-m}/(s+\sqrt m)\le2\sqrt m\max(\delta,
+\delta^2)$. With $m\delta^2=8(n\log9+t^2)$: if $\delta\le1$, $2\sqrt m
+\delta=2\sqrt{8(n\log9+t^2)}$; if $\delta>1$, $2\sqrt m\delta^2=16(n\log9+
+t^2)/\sqrt m\le16(n\log9+t^2)/\sqrt n$, as $m\ge n$. In both cases
+$\abs{s-\sqrt m}=O(\sqrt n)$ for fixed $t$.
 
 % ---------------------------------------------------------------------
 \solution{highdim:exr:knn}

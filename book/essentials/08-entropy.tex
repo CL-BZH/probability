@@ -1,4 +1,5 @@
 % Essentials of Chapter 8: Entropy and Divergence
+\input{figures/entropy-kl}%
 \esschapter{ch:entropy}{Entropy and Divergence}{Entropy measures the
 uncertainty of a discrete law, the Kullback--Leibler divergence the cost
 of mistaking one law for another, and mutual information the divergence
@@ -76,9 +77,11 @@ P}{\dd Q}\cond T]$, the density of $P_T$ (\bk{entropy:prop:dpi-map}).
 The total variation distance is $\TV{P-Q}=\sup_A\abs{P(A)-Q(A)}$; for
 mass functions it is $\frac12\sum_x\abs{p(x)-q(x)}=1-\sum_x\min(p,q)$,
 attained at $A=\{p>q\}$, and every test has total error at least
-$1-\TV{p-q}$ (\bk{entropy:lem:tv}). Pinsker: $\TV{P-Q}\le\sqrt{\KL
-PQ/2}$, for arbitrary laws. The indicator of $\{p>q\}$ is a channel to
-two points, which
+$1-\TV{p-q}$ (\bk{entropy:lem:tv}); if $P$ has a density $L$ with respect
+to $Q$, $\TV{P-Q}=\frac12\E_Q\abs{L-1}$, attained at $\{L>1\}$
+(\bk{entropy:lem:tv-density}). Pinsker: $\TV{P-Q}\le\sqrt{\KL PQ/2}$, for
+mass functions and for arbitrary laws (\bk{entropy:cor:pinsker}). The
+indicator of $\{p>q\}$ (or $\{L>1\}$) is a channel to two points, which
 reduces the inequality to Bernoulli laws. It cannot be reversed: the
 total variation can be small while the divergence is infinite
 (\exr{entropy:exr:reverse}).
@@ -133,7 +136,8 @@ Laws $P,Q$, or a pair $(X,Y)$.
   \item Write the quantity as an expectation of a log-ratio and expand
         the logarithm (chain rules, $I=H(Y)-H(Y\cond X)$).
   \item For Gaussians, take expectations of quadratic forms with
-        $\E[V\tp AV]=\tr(A\Sigma)+m\tp Am$.
+        $\E[V\tp AV]=\tr(A\Sigma)+m\tp Am$ for a random vector $V$ with
+        mean $m$ and covariance $\Sigma$.
   \item For independent samples, divergences add:
         $\KL{P^{\otimes n}}{Q^{\otimes n}}=n\KL PQ$.
   \item To bound, push through a channel (data processing), compare
@@ -145,7 +149,9 @@ Laws $P,Q$, or a pair $(X,Y)$.
 \begin{esspitfall}
 \begin{tight}
   \item The divergence is not a distance: for $P=\Normal(0,1)$,
-        $Q=\Normal(0,2)$, $\KL QP\approx0.153$ and $\KL PQ\approx0.097$; for
+        $Q=\Normal(0,2)$, $\KL QP=\frac12(1-\log2)\approx
+\pgfmathprintnumber[precision=3]{\pitqp}$ and $\KL PQ=\frac12(\log2-
+\frac12)\approx\pgfmathprintnumber[precision=3]{\pitpq}$; for
         $P_k=\Normal(k,1)$, $\KL{P_0}{P_2}=2>\frac12+\frac12=
         \KL{P_0}{P_1}+\KL{P_1}{P_2}$ (\bk{entropy:ex:gaussians}). Minimising
         $\KL pq$ over $q$ (maximum likelihood) covers all the mass of $p$;

@@ -64,8 +64,8 @@ predictors, where rational $w$ suffice by continuity in $w$); the
 general theory handles the issue with outer expectations. The danger is
 real: with a set $N\subset[0,1]$ that is not Borel (a Vitali set,
 \measure{Theorem~3.25}), one uniform point $z_1$, and the class
-$\{\ind_{\{a\}}:a\in N\}$, the supremum $\sup_fP_1f=\ind_N(z_1)$ is not a
-random variable.
+$\{\ind_{\{a\}}:a\in N\}$, the supremum $\sup_{a\in N}\ind_{\{a\}}(z_1)=
+\ind_N(z_1)$ is not a random variable.
 \end{pitfall}
 
 \begin{lemma}[Excess risk and uniform deviation]
@@ -93,8 +93,8 @@ the sample.
 
 \begin{theorem}[Finite classes]
 \label{generalisation:thm:finite}
-Let $\mathcal H$ be finite and $\ell\in[0,1]$. With probability at least
-$1-\delta$,
+Let $\mathcal H$ be finite, $\ell\in[0,1]$ and $\delta\in(0,1)$. With
+probability at least $1-\delta$,
 \[
   \sup_{h\in\mathcal H}\bigl|R(h)-\hat R_S(h)\bigr|\le
   \sqrt{\frac{\log(2\abs{\mathcal H}/\delta)}{2n}}.
@@ -124,6 +124,24 @@ $Pf=\E f(z)$ and $P_nf=\frac1n\sum_if(z_i)$ for $f\in\mathcal F$, so
 that $R(h)=Pf$ and $\hat R_S(h)=P_nf$. Let $\eps_1,\dots,\eps_n$ be
 independent fair signs, independent of the sample.
 
+\begin{lemma}[The Rademacher complexity is defined]
+\label{generalisation:lem:rademacher-defined}
+Let $\mathcal F$ be a nonempty class, under the measurability convention
+of the pitfall above, with an integrable envelope: $\abs{f(z)}\le G(z)$
+for all $f\in\mathcal F$, with $\E G(z)<\infty$. For each
+$\eps\in\{-1,1\}^n$, $S\mapsto\sup_{f\in\mathcal F}\frac1n\sum_i\eps_i
+f(z_i)$ is measurable and its absolute value is at most $\frac1n\sum_i
+G(z_i)$, which is integrable.
+\end{lemma}
+
+\begin{proof}
+The supremum equals a supremum over a countable subclass, so it is a
+countable supremum of measurable functions, hence measurable. Each
+$\frac1n\sum_i\eps_if(z_i)$ lies in $[-\frac1n\sum_iG(z_i),\frac1n
+\sum_iG(z_i)]$, and so does the supremum, $\mathcal F$ being nonempty;
+$\E\frac1n\sum_iG(z_i)=\E G(z)<\infty$.
+\end{proof}
+
 \begin{definition}[Rademacher complexity]
 \label{generalisation:def:rademacher}
 The \emph{empirical Rademacher complexity} of $\mathcal F$ on the sample
@@ -134,14 +152,12 @@ $S$ is
 \]
 the expectation being over the signs only, and its \emph{Rademacher
 complexity} is $\mathfrak R_n(\mathcal F)=\E\hat{\mathfrak R}_S
-(\mathcal F)$, for classes with an integrable envelope: $\abs{f(z)}\le
-G(z)$ for all $f\in\mathcal F$, with $\E G(z)<\infty$.
+(\mathcal F)$, for nonempty classes with an integrable envelope; both
+expectations exist by \cref{generalisation:lem:rademacher-defined}
+($\hat{\mathfrak R}_S$ is an average of $2^n$ such suprema).
 \end{definition}
 
-Under the measurability convention above, the supremum is a countable
-one, hence measurable, and it is bounded by $\frac1n\sum_iG(z_i)$, which
-is integrable: both expectations exist. Classes with values in $[0,1]$
-have the envelope $1$.
+Classes with values in $[0,1]$ have the envelope $1$.
 
 The Rademacher complexity measures how well the class can correlate
 with pure noise: if for every pattern of signs some $f$ follows it,
@@ -159,8 +175,12 @@ For a class $\mathcal F$ of functions with values in $[0,1]$,
 \begin{proof}
 \emph{Step 1: a ghost sample.} Let $S'=(z_1',\dots,z_n')$ be an
 independent copy of $S$, with empirical means $P_n'$. Then
-$Pf=\E[P_n'f\mid S]$, and since a supremum of conditional expectations
-is at most the conditional expectation of the supremum,
+$Pf=\E[P_n'f\mid S]$, as $S'$ is independent of $S$ (\measure{Theorem~15.5}).
+For each $f$, $\E[P_n'f-P_nf\mid S]\le\E[\sup_g(P_n'g-P_ng)\mid S]$
+almost surely, by monotonicity of conditional expectation; as the
+supremum may be taken over a countable subclass, the exceptional null
+sets combine into one, and a supremum of conditional expectations is at
+most the conditional expectation of the supremum:
 \[
   \E\sup_f(Pf-P_nf)=\E\sup_f\E\bigl[P_n'f-P_nf\bigm|S\bigr]
   \le\E\sup_f(P_n'f-P_nf)
@@ -256,8 +276,8 @@ vector machines (\cref{generalisation:exr:margin}).
 % =====================================================================
 
 For binary classifiers, $h\colon\R^p\to\{0,1\}$, the Rademacher
-complexity depends only on how many different labellings the class can
-produce on the sample. Counting them leads to a purely combinatorial
+complexity is controlled by the number of different labellings the class
+can produce on the sample. Counting them leads to a purely combinatorial
 measure of size.
 
 \begin{definition}[Shattering, growth function, VC dimension]
@@ -275,9 +295,15 @@ largest).
 
 \begin{example}[VC dimensions]
 \label{generalisation:ex:vc}
-Thresholds $x\mapsto\ind_{\{x\ge a\}}$ on $\R$ have VC dimension $1$;
-intervals $\ind_{[a,b]}$ have VC dimension $2$
-(\cref{generalisation:exr:intervals}). Half-planes in $\R^2$ have VC
+Thresholds $x\mapsto\ind_{\{x\ge a\}}$ on $\R$ have VC dimension $1$:
+one point is shattered ($a$ below or above it), and for two points
+$x_1<x_2$ the labelling $(1,0)$ is impossible, as $x_1\ge a$ forces
+$x_2\ge a$. Intervals $\ind_{[a,b]}$ have VC dimension $2$: two points
+are shattered (an interval containing none, one or both of them), and
+for $x_1<x_2<x_3$ the labelling $(1,0,1)$ is impossible, as an interval
+containing $x_1$ and $x_3$ contains $x_2$
+(\cref{generalisation:exr:intervals} computes their growth functions).
+Half-planes in $\R^2$ have VC
 dimension $3$ (\cref{generalisation:fig:shatter} and
 \cref{generalisation:exr:halfplanes}); more generally the linear
 classifiers $\ind_{\{w\tp x+b\ge0\}}$ on $\R^p$ have VC dimension $p+1$
@@ -377,8 +403,9 @@ $\sum_{i\le d}\binom ni\le\bigl(\frac nd\bigr)^d\sum_{i=0}^n\binom ni
 \label{generalisation:thm:vc}
 Let $\mathcal H$ be a class of binary classifiers of VC dimension
 $d\ge1$, labels $y\in\{0,1\}$, and $\ell$ the $0$--$1$ loss. For $n\ge d$,
-$\mathfrak R_n(\mathcal F)\le\sqrt{2d\log(en/d)/n}$, and with
-probability at least $1-\delta$, for every $h\in\mathcal H$,
+$\mathfrak R_n(\mathcal F)\le\sqrt{2d\log(en/d)/n}$, and for
+$\delta\in(0,1)$, with probability at least $1-\delta$, for every
+$h\in\mathcal H$,
 \[
   R(h)\le\hat R_S(h)+2\sqrt{\frac{2d\log(en/d)}n}+\sqrt{\frac{\log
   (1/\delta)}{2n}}.
@@ -428,7 +455,7 @@ for the converse, which we do not prove).
 \end{axis}
 \end{tikzpicture}
 \caption{The uniform deviation over all intervals $I\subset[0,1]$, for
-$n$ independent uniform points, estimated from $400$ repetitions,
+$n$ independent uniform points, estimated from $\genreps$ repetitions,
 against the bound $4\sqrt{2d\log(en/d)/n}$ for this two-sided deviation:
 twice the bound $2\sqrt{2d\log(en/d)/n}$ that symmetrisation, Massart's
 lemma and Sauer--Shelah give for each one-sided deviation for the class

@@ -52,16 +52,21 @@ The \emph{entropy} of $X$ is
 $H(X)=-\sum_xp(x)\log p(x)=\E[-\log p(X)]\in[0,\infty]$.
 For a pair $(X,Y)$ of discrete variables with joint mass function
 $p(x,y)$, the \emph{joint entropy} is $H(X,Y)=\E[-\log p(X,Y)]$ and the
-\emph{conditional entropy} is
-$H(Y\cond X)=\E[-\log p(Y\cond X)]=\sum_xp(x)H(Y\cond X=x)$, where
-$p(y\cond x)=p(x,y)/p(x)$ and $H(Y\cond X=x)$ is the entropy of the law
-$p(\cdot\cond x)$.
+\emph{conditional entropy} is $H(Y\cond X)=\E[-\log p(Y\cond X)]$, where
+$p(y\cond x)=p(x,y)/p(x)$ for $p(x)>0$ (almost surely $p(X)>0$).
 \end{definition}
+
+Summing first over $y$ (Tonelli, the terms being nonnegative),
+$H(Y\cond X)=\sum_{x:p(x)>0}p(x)H(Y\cond X=x)$, where $H(Y\cond X=x)$ is
+the entropy of the law $p(\cdot\cond x)$.
 
 The quantity $-\log p(x)$ is the \emph{surprise} of the outcome $x$, and
 the entropy is the average surprise: $0$ for a constant, $\log2$ for a
 fair coin, $\log m$ for a uniform choice among $m$ values. Shannon's
-source coding theorem, which we do not prove, says that $H(X)$ in bits
+source coding theorem (Cover--Thomas, Theorem~5.4.2, for codes of blocks of
+symbols,
+and Section~3.2 for long blocks), which we do not prove, says that $H(X)$ in
+bits
 is the smallest average number of bits per symbol needed to encode a long
 sequence of independent copies of $X$.
 
@@ -141,9 +146,12 @@ $\KL PQ=\int\log L\dd P=\int_{\{p>0,q>0\}}p\log\frac pq\dd\nu$
 (\measure{Proposition~11.1}), which is the stated integral since the
 set $\{p>0,q=0\}$ has $\nu$-measure $0$ ($\int_{\{q=0\}}p\dd\nu=P(q=0)=0$)
 and the terms with $p=0$ vanish. If $P(q=0)>0$, then $Q(q=0)=0<P(q=0)$,
-so $P$ has no density with respect to $Q$ and $\KL PQ=\infty$; the
-integrand is $\infty$ on $\{p>0,q=0\}$, of positive $\nu$-measure, so the
-integral is $\infty$ too.
+so $P$ has no density with respect to $Q$ and $\KL PQ=\infty$. The
+integral is defined: its negative part is at most $q/e$ on $\{q>0\}$
+(as $t\log t\ge-1/e$, $p\log\frac pq=q\cdot\frac pq\log\frac pq\ge-q/e$)
+and vanishes elsewhere, and $q$ is integrable. The integrand is $\infty$
+on $\{p>0,q=0\}$, of positive $\nu$-measure, so the integral is $\infty$
+too.
 \end{proof}
 
 \begin{corollary}[Consequences for entropy]
@@ -170,21 +178,26 @@ detects all dependence, where covariance only sees the linear part.
 
 \begin{proposition}[Mutual information of discrete variables]
 \label{entropy:prop:mi}
-Let $X,Y$ be discrete. If $H(Y)<\infty$, then $I(X;Y)=H(Y)-H(Y\cond X)$;
-in particular $H(Y\cond X)\le H(Y)$: conditioning reduces entropy on
-average. If $H(X)$ and $H(Y)$ are finite, then also
-$I(X;Y)=H(X)-H(X\cond Y)=H(X)+H(Y)-H(X,Y)$.
+Let $X,Y$ be discrete. Then $I(X;Y)=I(Y;X)$. If $H(Y)<\infty$, then
+$I(X;Y)=H(Y)-H(Y\cond X)$; in particular $H(Y\cond X)\le H(Y)$:
+conditioning reduces entropy on average. If $H(X)<\infty$, then
+$I(X;Y)=H(X)-H(X\cond Y)$, and if $H(X)$ and $H(Y)$ are both finite,
+$I(X;Y)=H(X)+H(Y)-H(X,Y)$.
 \end{proposition}
 
 \begin{proof}
 By \cref{entropy:lem:densities} with counting measure,
-$I(X;Y)=\E\bigl[\log\frac{p(X,Y)}{p(X)p(Y)}\bigr]=\E[\log p(Y\cond X)
+$I(X;Y)=\E\bigl[\log\frac{p(X,Y)}{p(X)p(Y)}\bigr]$, an expression
+symmetric in $X$ and $Y$, so $I(X;Y)=I(Y;X)$; and $I(X;Y)=\E[\log p(Y\cond X)
 -\log p(Y)]$, the logarithm being finite almost surely. Here $-\log
 p(Y)$ is integrable, with mean $H(Y)$, and $\log p(Y\cond X)\le0$ has
 mean $-H(Y\cond X)\in[-\infty,0]$, so the expectation splits:
 $I(X;Y)=H(Y)-H(Y\cond X)$. As $I(X;Y)\ge0$, $H(Y\cond X)\le H(Y)$. The
-second form follows by exchanging $X$ and $Y$, and the third from the
-chain rule $H(X,Y)=H(X)+H(Y\cond X)$, all terms being finite.
+second form is the first for $I(Y;X)$, with the roles of $X$ and $Y$
+exchanged, under $H(X)<\infty$ alone. For the third, $-\log p(X,Y)=
+-\log p(X)-\log p(Y\cond X)$ is a sum of two nonnegative terms, so
+$H(X,Y)=H(X)+H(Y\cond X)$, and with all terms finite the first form
+gives $I(X;Y)=H(Y)-H(X,Y)+H(X)$.
 \end{proof}
 
 \begin{example}[Two Gaussians]
@@ -214,8 +227,10 @@ large both when $s\to0$ and when $s\to\infty$, but not symmetrically.
 
 \begin{pitfall}[The divergence is not a distance]
 $\KL PQ\ne\KL QP$ in general: for $P=\Normal(0,1)$ and $Q=\Normal(0,2)$,
-the example gives $\KL QP=\frac12(1-\log2)\approx0.153$ and
-$\KL PQ=\frac12(\log2-\frac12)\approx0.097$. Neither direction satisfies
+the example gives $\KL QP=\frac12(1-\log2)\approx
+\pgfmathprintnumber[precision=3]{\pitqp}$ and $\KL PQ=\frac12(\log2-
+\frac12)\approx\pgfmathprintnumber[precision=3]{\pitpq}$. Neither direction
+satisfies
 the triangle inequality: for $P_k=\Normal(k,1)$, $\KL{P_0}{P_2}=2$ while
 $\KL{P_0}{P_1}+\KL{P_1}{P_2}=\frac12+\frac12=1$, and the same numbers in
 the other order. The asymmetry matters in practice. Minimising $\KL pq$ over
@@ -246,7 +261,8 @@ a single mode (\cref{entropy:fig:kl}).
 \end{axis}
 \end{tikzpicture}
 \caption{Fitting a Gaussian $q=\Normal(m,s^2)$ to the mixture
-$p=\frac12\Normal(-2,0.6^2)+\frac12\Normal(2,0.6^2)$. The forward
+$p=\frac12\Normal(-\mixmu,\mixsd^2)+\frac12\Normal(\mixmu,\mixsd^2)$. The
+forward
 divergence $\KL pq=-h(p)-\E_p\log q$ is minimised by matching the mean
 and variance of $p$ (the argument of \cref{variational:cor:mle}, with
 $p$ in place of the data): $m=\pgfmathprintnumber[precision=1]{\fwdm}$,
@@ -290,18 +306,23 @@ $\sum_i\frac{b_i}b\phi\bigl(\frac{a_i}{b_i}\bigr)\ge\phi\bigl(\frac ab
 Let $p,q$ be mass functions on a countable set $\mathcal X$ and
 $K(y\cond x)$ a \emph{channel}: for each $x$, a mass function on a
 countable set $\mathcal Y$. Let $pK(y)=\sum_xp(x)K(y\cond x)$ and
-likewise $qK$. Then $\KL{pK}{qK}\le\KL pq$. In particular, if $X\to Y\to
-Z$ is a Markov chain (given $Y$, $Z$ is independent of $X$), then
+likewise $qK$. Then $\KL{pK}{qK}\le\KL pq$. In particular, if $X,Y,Z$ are
+discrete and $X\to Y\to Z$ is a Markov chain (given $Y$, $Z$ is independent of
+$X$), then
 $I(X;Z)\le I(X;Y)$.
 \end{theorem}
 
 \begin{proof}
-For each $y$, apply the log-sum inequality to $a_x=p(x)K(y\cond x)$ and
-$b_x=q(x)K(y\cond x)$ (a countable version, obtained from the finite one
-by letting the number of terms tend to infinity: since
-$a\log(a/b)\ge a-b$, the negative parts of the terms are summable, so
-the partial sums converge in $(-\infty,\infty]$; the same remark allows
-exchanging the sums over $x$ and $y$ below):
+If $\KL pq=\infty$ there is nothing to prove; otherwise $q(x)>0$
+wherever $p(x)>0$. For each $y$, apply the log-sum inequality to
+$a_x=p(x)K(y\cond x)$ and $b_x=q(x)K(y\cond x)$ (a countable version,
+obtained from the finite one by letting the number of terms tend to
+infinity: since $a\log(a/b)\ge a-b$, the negative parts of the terms are
+summable, so the partial sums of the left side converge in
+$(-\infty,\infty]$; on the right, the partial sums $a_N,b_N$ tend to
+$a,b$, and $a_N\log(a_N/b_N)\to a\log(a/b)$ by continuity of
+$(s,t)\mapsto s\log(s/t)$ where $t>0$, while $b=0$ forces $a=0$; the
+same remark allows exchanging the sums over $x$ and $y$ below):
 $\sum_xp(x)K(y\cond x)\log\frac{p(x)}{q(x)}\ge pK(y)\log\frac{pK(y)}
 {qK(y)}$. Summing over $y$ and using $\sum_yK(y\cond x)=1$ gives the
 inequality. For the Markov chain, the joint law of $(X,Z)$ is obtained
@@ -311,8 +332,9 @@ $(X,Z)$ from the product of those of $(X,Y)$ by the same channel; apply
 the first part.
 \end{proof}
 
-A function of the data is a deterministic channel: $I(X;f(Y))\le
-I(X;Y)$. No feature extraction can increase the information that the
+A function of the data is a deterministic channel: for discrete $X,Y$,
+$I(X;f(Y))\le I(X;Y)$. No feature extraction can increase the information that
+the
 data carry about the label. For deterministic channels, the inequality
 holds for arbitrary laws.
 
@@ -331,10 +353,30 @@ respect to $Q$, $\KL PQ=\infty$ and there is nothing to prove. Otherwise
 let $L=\frac{\dd P}{\dd Q}$; we may assume $\E_Q\phi(L)<\infty$, so that
 $\phi(L)$ is $Q$-integrable (its negative part is, as $\phi$ lies above
 an affine function). By \measure{Lemma~15.8} there is a measurable
-$\ell$ on $E$ with $\E_Q[L\cond T]=\ell(T)$. For measurable $B\subset E$,
+$\ell$ on $E$ with $\E_Q[L\cond T]=\ell(T)$ (the lemma is stated for $T$
+with values in $\R^n$, but its proof uses only $\sigma(T)=\{T^{-1}(B)\}$
+and holds for any measurable space $E$); $\ell\ge0$ $Q_T$-almost
+everywhere, as $L\ge0$. For measurable $B\subset E$,
 $P_T(B)=\E_Q[L\ind_B(T)]=\E_Q[\ell(T)\ind_B(T)]=\int_B\ell\dd Q_T$, so
-$\ell$ is a density of $P_T$ with respect to $Q_T$. By the conditional
-Jensen inequality (\measure{Theorem~15.7}),
+$\ell$ is a density of $P_T$ with respect to $Q_T$.
+
+We show that $\phi(\ell(T))\le\E_Q[\phi(L)\cond T]$ almost surely, the
+conditional Jensen inequality of \measure{Theorem~15.7}, which is stated
+for convex functions on $\R$, while $\phi$ lives on $[0,\infty)$ with
+$\phi(0)=\lim_{t\to0}\phi(t)\in(-\infty,\infty]$. On $A=\{\ell(T)=0\}$, an
+event of $\sigma(T)$, $\E_Q[L\ind_A]=\E_Q[\ell(T)\ind_A]=0$, so $L=0$
+almost surely on $A$ and $\phi(L)=\phi(0)$ there; if $\phi(0)=\infty$, the
+integrability of $\phi(L)$ forces $Q(A)=0$, and otherwise
+$\E_Q[\phi(L)\cond T]\ind_A=\E_Q[\phi(0)\ind_A\cond T]=\phi(0)\ind_A$.
+On $\{\ell(T)>0\}$, use the tangent lines $l_r(t)=\phi(r)+\phi_+'(r)
+(t-r)$ at the positive rationals $r$, $\phi_+'$ being the right
+derivative: by convexity $l_r\le\phi$ on $(0,\infty)$, and also at $0$,
+as $l_r(0)=\lim_{t\to0}l_r(t)\le\phi(0)$; and for $t>0$,
+$\sup_rl_r(t)=\phi(t)$, since $l_r(t)\to\phi(t)$ as rationals $r\to t$
+($\phi$ is continuous at $t$ and $\phi_+'$ is bounded near $t$). For
+each $r$, $l_r(\ell(T))=\E_Q[l_r(L)\cond T]\le\E_Q[\phi(L)\cond T]$
+almost surely, and the supremum over the countably many $r$ gives the
+claim. Taking expectations,
 \[
   \int\phi(\ell)\dd Q_T=\E_Q\bigl[\phi(\E_Q[L\cond T])\bigr]\le
   \E_Q\bigl[\E_Q[\phi(L)\cond T]\bigr]=\E_Q\phi(L),
@@ -401,24 +443,50 @@ $\KL pq\ge d(a,b)$, where
 $d(a,b)=a\log\frac ab+(1-a)\log\frac{1-a}{1-b}$ is the divergence between
 Bernoulli laws.
 
-\emph{Step 2: two points.} Fix $a$ and let $g(b)=d(a,b)-2(a-b)^2$ for
-$b\in(0,1)$, $b\le a$ ($b=1$ would force $a=1$, impossible for
-$A=\{p>q\}$). Then $g(a)=0$ and
+\emph{Step 2: two points.} If $a=0$, $A$ is empty, $p\le q$ everywhere,
+so $p=q$ and there is nothing to prove; if $b=0<a$, $d(a,b)=\infty$. Let
+$0<b\le a$, so $b<1$ (as $b<a\le1$ unless $A$ is empty). Fix $a$ and let
+$g(b)=d(a,b)-2(a-b)^2$ for $b\in(0,1)$, $b\le a$, with $0\log0=0$ (for
+$a=1$, $d(1,b)=-\log b$); $g$ extends continuously to $b=a$ with
+$g(a)=0$, and
 \[
   g'(b)=-\frac ab+\frac{1-a}{1-b}+4(a-b)=(a-b)\Bigl(4-\frac1{b(1-b)}
   \Bigr)\le0,
 \]
 since $b(1-b)\le\frac14$. So $g$ is non-increasing and $g(b)\ge g(a)=0$
-for $b\le a$: $d(a,b)\ge2(a-b)^2$. (If $b=0<a$, $d=\infty$.)
+for $b\le a$: $d(a,b)\ge2(a-b)^2$.
 \end{proof}
 
-The inequality holds for arbitrary probability measures $P,Q$. If
-$\KL PQ=\infty$ there is nothing to prove; otherwise $L=\frac{\dd P}
-{\dd Q}$ exists, and the argument of \cref{entropy:lem:tv} with $L-1$ in
-place of $p-q$ (and $\int(L-1)\dd Q=0$) shows that $A=\{L>1\}$ attains the
-supremum in $\TV{P-Q}$. Step~1 then applies with
-\cref{entropy:prop:dpi-map} for the map $\ind_A$, and Step~2 is
-unchanged. The bound is useful
+\begin{lemma}[Total variation with a density]
+\label{entropy:lem:tv-density}
+If $P$ has a density $L$ with respect to $Q$ and $A=\{L>1\}$, then
+$\TV{P-Q}=P(A)-Q(A)=\frac12\E_Q\abs{L-1}$.
+\end{lemma}
+
+\begin{proof}
+For measurable $B$, $P(B)-Q(B)=\int_B(L-1)\dd Q\le\int_{B\cap A}(L-1)\dd
+Q\le\int_A(L-1)\dd Q=P(A)-Q(A)$, and likewise $Q(B)-P(B)\le\int_{A^c}
+(1-L)\dd Q=Q(A^c)-P(A^c)$, which equals $P(A)-Q(A)$ since $\int(L-1)\dd
+Q=0$. So the supremum is $P(A)-Q(A)$, attained at $A$, and $\E_Q\abs{L-
+1}=\int_A(L-1)\dd Q+\int_{A^c}(1-L)\dd Q=2(P(A)-Q(A))$.
+\end{proof}
+
+\begin{corollary}[Pinsker for arbitrary laws]
+\label{entropy:cor:pinsker}
+For probability measures $P,Q$ on the same space,
+$\TV{P-Q}\le\sqrt{\KL PQ/2}$.
+\end{corollary}
+
+\begin{proof}
+If $\KL PQ=\infty$ there is nothing to prove; otherwise $P$ has a density
+$L$ with respect to $Q$. With $A=\{L>1\}$, $a=P(A)$ and $b=Q(A)$,
+$\TV{P-Q}=a-b$ (\cref{entropy:lem:tv-density}); the image laws of $P$
+and $Q$ by $\ind_A$ are the Bernoulli laws of parameters $a$ and $b$, so
+$\KL PQ\ge d(a,b)$ (\cref{entropy:prop:dpi-map}), and Step~2 of the
+proof of \cref{entropy:thm:pinsker} gives $d(a,b)\ge2(a-b)^2$.
+\end{proof}
+
+The bound is useful
 when the divergence is small; when it is large,
 $\TV{p-q}\le1$ is better. Divergences between products add up
 (\cref{entropy:exr:products}), while total variations do not, which is
@@ -445,20 +513,19 @@ $H(X\cond Y)+H(E\cond X,Y)=H(E\cond Y)+H(X\cond E,Y)$. Here
 $H(E\cond X,Y)=0$, since $E$ is a function of $(X,Y)$, and
 $H(E\cond Y)\le H(E)\le\log2$ (\cref{entropy:prop:mi,entropy:cor:entropy}).
 
-\emph{Step 2: the error term.} By definition,
+\emph{Step 2: the error term.} By the identity after
+\cref{entropy:def:entropy}, for the pair $(E,Y)$,
 $H(X\cond E,Y)=\sum_{e,y}\Prob(E=e,Y=y)H_{e,y}$, where $H_{e,y}$ is the
 entropy of the law of $X$ given $E=e,Y=y$. If $e=0$, $X=g(y)$ on that
 event, so $H_{0,y}=0$. If $e=1$, $X$ takes at most $M$ values, so
 $H_{1,y}\le\log M$ (\cref{entropy:cor:entropy}). Hence
-$H(X\cond E,Y)\le p_e\log M$.
+$H(X\cond E,Y)\le p_e\log M$ (the events with $\Prob(E=e,Y=y)=0$ do not
+enter the sum).
 
 \emph{Step 3: conclusion.} $H(X\cond Y)\le\log2+p_e\log M$, and since
 $H(X)=\log M$ is finite, \cref{entropy:prop:mi} gives
 $H(X\cond Y)=H(X)-I(X;Y)=\log M-I(X;Y)$. Rearrange.
 \end{proof}
-
-The bound extends to any random vector $Y$, with $H(X\cond Y)$ defined
-through the conditional law of $X$ given $Y$; we only use discrete $Y$.
 
 Fano's inequality is the standard tool for lower bounds: if the data
 carry little information about which of $M$ hypotheses is true, no
@@ -475,26 +542,44 @@ The Kullback--Leibler divergence is $\E_Q[\phi(\frac{\dd P}{\dd Q})]$
 with $\phi(t)=t\log t$; other convex functions give other divergences
 with the same basic properties.
 
+\begin{lemma}[Convex functions on the half-line]
+\label{entropy:lem:f}
+Let $f\colon(0,\infty)\to\R$ be convex with $f(1)=0$. Then
+$f(0)=\lim_{t\to0}f(t)$ exists in $(-\infty,\infty]$, and there is $c\in
+\R$ with $f(t)\ge c(t-1)$ for all $t\ge0$. Consequently, if $P$ has a
+density $L$ with respect to $Q$, $\E_Q[f(L)]$ is defined, in
+$(-\infty,\infty]$, and is $\ge0$.
+\end{lemma}
+
+\begin{proof}
+By convexity the slope $s(t)=(f(t)-f(1))/(t-1)$ is non-decreasing in
+$t\ne1$. As $t\downarrow0$, $s(t)$ decreases to a limit $s_0\in
+[-\infty,\infty)$, and $f(t)=(1-t)(-s(t))$ tends to $-s_0\in(-\infty,
+\infty]$. Let $c$ be the left derivative of $f$ at $1$, finite as $1$ is
+interior. For $t>1$, $s(t)\ge c$, and for $0<t<1$, $s(t)\le c$; in both
+cases $f(t)=(t-1)s(t)\ge c(t-1)$, and letting $t\to0$, $f(0)\ge-c$. So the
+negative part of $f(L)$ is at most $\abs c\abs{L-1}$, which is
+$Q$-integrable, and $\E_Q[f(L)]\ge c\,\E_Q[L-1]=0$.
+\end{proof}
+
 \begin{definition}[$f$-divergence]
 \label{entropy:def:f}
 Let $f\colon(0,\infty)\to\R$ be convex with $f(1)=0$, extended by
-$f(0)=\lim_{t\to0}f(t)\in(-\infty,\infty]$. For $P$ with a
-density $L$ with respect to $Q$, the \emph{$f$-divergence} is
-$D_f(P\,\Vert\,Q)=\E_Q[f(L)]\in(-\infty,\infty]$.
+$f(0)=\lim_{t\to0}f(t)$ (\cref{entropy:lem:f}). For $P$ with a density
+$L$ with respect to $Q$, the \emph{$f$-divergence} is
+$D_f(P\,\Vert\,Q)=\E_Q[f(L)]\in[0,\infty]$, which is defined by
+\cref{entropy:lem:f}.
 \end{definition}
 
-The expectation exists: a convex function lies above its tangent line
-at $1$, $f(t)\ge c(t-1)$ for a subgradient $c$, so the negative part of
-$f(L)$ is at most $\abs c\abs{L-1}$, which is integrable. Examples:
+Examples:
 $f(t)=t\log t$ gives $\KL PQ$ (\measure{Proposition~11.1});
 $f(t)=\frac12\abs{t-1}$ gives $\frac12\E_Q\abs{L-1}$, the total
-variation (by \cref{entropy:lem:tv} for mass functions, and by the
-remark after Pinsker's inequality in general); $f(t)=(t-1)^2$ gives the
+variation (\cref{entropy:lem:tv-density}); $f(t)=(t-1)^2$ gives the
 $\chi^2$ divergence $\E_Q[L^2]-1$; $f(t)=(\sqrt t-1)^2$ gives
 $\E_Q[(\sqrt L-1)^2]$, twice the squared Hellinger distance
 $H^2(P,Q)=\frac12\E_Q[(\sqrt L-1)^2]$; $f(t)=-\log t$ gives $\KL QP$ when
-$Q$ has a density with respect to $P$. By Jensen,
-$D_f(P\,\Vert\,Q)\ge f(\E_QL)=f(1)=0$, and the data processing
+$Q$ has a density with respect to $P$. Every $D_f$ is nonnegative
+(\cref{entropy:lem:f}), and the data processing
 inequality holds for every $f$ and every measurable map
 (\cref{entropy:prop:dpi-map}).
 
