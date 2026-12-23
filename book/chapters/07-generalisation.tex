@@ -80,16 +80,42 @@ $h^*\in\mathcal H$ be any predictor. Then
 \begin{proof}
 $R(\hat h)-R(h^*)=\bigl(R(\hat h)-\hat R_S(\hat h)\bigr)
 +\bigl(\hat R_S(\hat h)-\hat R_S(h^*)\bigr)
-+\bigl(\hat R_S(h^*)-R(h^*)\bigr)$, and the middle term is $\le0$ by
-definition of $\hat h$; the two others are bounded by the supremum.
++\bigl(\hat R_S(h^*)-R(h^*)\bigr)$. The middle term is $\le0$, because
+$\hat h$ minimises $\hat R_S$ over $\mathcal H$ and $h^*\in\mathcal H$.
+Let $D=\sup_{h\in\mathcal H}\abs{R(h)-\hat R_S(h)}$. The first term is
+$R(h)-\hat R_S(h)$ at $h=\hat h$, and the third is $\hat R_S(h)-R(h)$ at
+$h=h^*$; each is at most $D$, because $\hat h$ and $h^*$ belong to
+$\mathcal H$. Hence $R(\hat h)-R(h^*)\le D+0+D$.
 \end{proof}
 
 Taking $h^*$ nearly optimal in $\mathcal H$, the risk of ERM is within
 twice the uniform deviation of the best risk achievable in the class.
 For one fixed $h$, $\hat R_S(h)$ is an average of $n$ independent
-variables of mean $R(h)$, and Hoeffding's inequality controls it. The
-point is to control all $h$ simultaneously, since $\hat h$ depends on
-the sample.
+variables of mean $R(h)$, and Hoeffding's inequality controls
+$\hat R_S(h)-R(h)$. This is not enough for $\hat h$: the predictor
+$\hat h$ depends on the sample, so the losses $\ell(\hat h,z_i)$ are
+not independent, and their mean is not $R(\hat h)$. The point is to
+control all $h$ simultaneously.
+
+\begin{pitfall}[A class that memorises]
+\label{generalisation:pit:memorise}
+Let $x$ be uniform on $[0,1]$ and let the label $y\in\{0,1\}$ be a fair
+coin independent of $x$: the input says nothing about the label, and
+every predictor $h$ with values in $\{0,1\}$ has risk
+$R(h)=\Prob(h(x)\ne y)=\frac12$ for the $0$--$1$ loss. Let $\mathcal H$
+be the class of the indicators $\ind_F$ of the finite sets
+$F\subset[0,1]$. Almost surely the $x_i$ are distinct, and the
+predictor $\hat h=\ind_F$ with $F=\{x_i:y_i=1\}$ makes no error on the
+sample: $\hat R_S(\hat h)=0$, so $\hat h$ is an empirical risk
+minimiser. Yet $R(\hat h)=\frac12$. For each fixed $h$,
+$\hat R_S(h)\to R(h)$ as $n\to\infty$; but
+$\sup_{h\in\mathcal H}\abs{R(h)-\hat R_S(h)}=\frac12$ for every $n$,
+and the training error of $\hat h$ says nothing. A bound on the uniform
+deviation must therefore depend on the class, and fail for this one.
+(This class is uncountable, and is used here only as an illustration;
+the measurability convention above is not needed to compute
+$\hat R_S(\hat h)$ and $R(\hat h)$.)
+\end{pitfall}
 
 \begin{theorem}[Finite classes]
 \label{generalisation:thm:finite}
@@ -102,16 +128,34 @@ probability at least $1-\delta$,
 \end{theorem}
 
 \begin{proof}
-For each $h$, by \cref{subgaussian:thm:hoeffding} applied to the $n$
-independent losses $\ell(h,z_i)\in[0,1]$,
-$\Prob(\abs{R(h)-\hat R_S(h)}\ge\eps)\le2e^{-2n\eps^2}$. A union bound
-over $\mathcal H$ gives $2\abs{\mathcal H}e^{-2n\eps^2}$, which equals
-$\delta$ for the stated $\eps$.
+Let $\eps>0$. For each $h$, the sum $n\hat R_S(h)=\sum_i\ell(h,z_i)$ of
+$n$ independent variables with values in $[0,1]$ has mean $nR(h)$, so by
+\cref{subgaussian:thm:hoeffding} with the deviation $n\eps$,
+\[
+  \Prob\bigl(\abs{R(h)-\hat R_S(h)}\ge\eps\bigr)\le
+  2\exp\Bigl(-\frac{2(n\eps)^2}n\Bigr)=2e^{-2n\eps^2}.
+\]
+The event $\sup_h\abs{R(h)-\hat R_S(h)}\ge\eps$ is the union over
+$h\in\mathcal H$ of these events, so its probability is at most
+$2\abs{\mathcal H}e^{-2n\eps^2}$. This equals $\delta$ when
+$2n\eps^2=\log(2\abs{\mathcal H}/\delta)$, that is for
+$\eps=\sqrt{\log(2\abs{\mathcal H}/\delta)/(2n)}$.
 \end{proof}
 
 The size of the class enters only through $\log\abs{\mathcal H}$, the
-number of bits needed to name a predictor. For infinite classes this is
-infinite, and we need a finer measure.
+number of bits needed to name a predictor. For example, a class of
+$\abs{\mathcal H}=10^6$ predictors, $n=10^4$ samples and $\delta=0.01$
+give $\log(2\cdot10^6/0.01)=\log(2\cdot10^8)\approx19.1$ and a uniform
+deviation at most $\sqrt{19.1/(2\cdot10^4)}\approx0.031$; by
+\cref{generalisation:lem:excess}, ERM is then within $0.062$ of the best
+risk in the class, with probability at least $0.99$. Read the other way,
+the theorem gives a sample size: the uniform deviation is at most
+$\eps$ with probability at least $1-\delta$ as soon as
+\[
+  n\ge\frac{\log(2\abs{\mathcal H}/\delta)}{2\eps^2}.
+\]
+For infinite classes $\log\abs{\mathcal H}$ is infinite, and we need a
+finer measure.
 
 % =====================================================================
 \section{Rademacher complexity}
@@ -161,7 +205,28 @@ Classes with values in $[0,1]$ have the envelope $1$.
 
 The Rademacher complexity measures how well the class can correlate
 with pure noise: if for every pattern of signs some $f$ follows it,
-$\hat{\mathfrak R}_S$ is large, and the class can fit anything.
+$\hat{\mathfrak R}_S$ is large, and the class can fit anything. Two
+extreme cases, for classes with values in $[0,1]$, show the range.
+\begin{itemize}
+  \item \emph{One function.} If $\mathcal F=\{f\}$, there is no
+        supremum, and $\hat{\mathfrak R}_S(\mathcal F)=
+        \frac1n\sum_if(z_i)\E\eps_i=0$: one fixed function cannot follow
+        the signs. For any nonempty class,
+        $\sup_f\sum_i\eps_if(z_i)\ge\sum_i\eps_if_0(z_i)$ for a fixed
+        $f_0\in\mathcal F$, so $\hat{\mathfrak R}_S(\mathcal F)\ge0$.
+  \item \emph{All functions.} If $\mathcal F$ contains all the functions
+        with values in $[0,1]$ and the $z_i$ are distinct, the supremum
+        is reached by $f(z_i)=1$ where $\eps_i=1$ and $f(z_i)=0$ where
+        $\eps_i=-1$, so $\sup_f\frac1n\sum_i\eps_if(z_i)=\frac1n
+        \sum_i\ind_{\{\eps_i=1\}}$ and $\hat{\mathfrak R}_S(\mathcal F)=
+        \frac12$. No class with values in $[0,1]$ does better, since
+        $\eps_if(z_i)\le\ind_{\{\eps_i=1\}}$.
+\end{itemize}
+So $0\le\hat{\mathfrak R}_S(\mathcal F)\le\frac12$ for these classes, and
+a class is ``small'' on the sample when $\hat{\mathfrak R}_S(\mathcal F)$
+tends to $0$ as $n$ grows. The next theorem is the reason for the
+definition: the expected uniform deviation is at most twice the
+Rademacher complexity.
 
 \begin{theorem}[Symmetrisation]
 \label{generalisation:thm:symmetrisation}
@@ -173,32 +238,75 @@ For a class $\mathcal F$ of functions with values in $[0,1]$,
 \end{theorem}
 
 \begin{proof}
-\emph{Step 1: a ghost sample.} Let $S'=(z_1',\dots,z_n')$ be an
-independent copy of $S$, with empirical means $P_n'$. Then
-$Pf=\E[P_n'f\mid S]$, as $S'$ is independent of $S$ (\measure{Theorem~15.5}).
-For each $f$, $\E[P_n'f-P_nf\mid S]\le\E[\sup_g(P_n'g-P_ng)\mid S]$
-almost surely, by monotonicity of conditional expectation; as the
-supremum may be taken over a countable subclass, the exceptional null
-sets combine into one, and a supremum of conditional expectations is at
-most the conditional expectation of the supremum:
-\[
-  \E\sup_f(Pf-P_nf)=\E\sup_f\E\bigl[P_n'f-P_nf\bigm|S\bigr]
-  \le\E\sup_f(P_n'f-P_nf)
-  =\E\sup_f\frac1n\sum_i\bigl(f(z_i')-f(z_i)\bigr).
-\]
+The idea: the unknown mean $Pf$ is replaced by the empirical mean on a
+second, independent sample; the difference of two empirical means is a
+sum of symmetric terms $f(z_i')-f(z_i)$, whose signs can be randomised
+for free.
 
-\emph{Step 2: random signs.} For a fixed $\eps\in\{-1,1\}^n$, exchanging
-$z_i$ and $z_i'$ for the $i$ with $\eps_i=-1$ does not change the joint
-law of $(S,S')$, the pairs $(z_i,z_i')$ being independent with
-exchangeable coordinates. So the last expectation equals
-$\E\sup_f\frac1n\sum_i\eps_i(f(z_i')-f(z_i))$ for every fixed $\eps$,
-hence also when averaged over random signs (Fubini). Then
-$\sup_f\sum_i\eps_i(f(z_i')-f(z_i))\le\sup_f\sum_i\eps_if(z_i')+
-\sup_f\sum_i(-\eps_i)f(z_i)$, and $-\eps\eqd\eps$, so both terms have
-expectation $n\mathfrak R_n(\mathcal F)$. For the second inequality,
-Step~1 with the roles of $S$ and $S'$ exchanged gives
-$\E\sup_f(P_nf-Pf)\le\E\sup_f(P_nf-P_n'f)$, which equals the quantity
-bounded in Step~2, since $(S,S')\eqd(S',S)$.
+\emph{Step 1: a ghost sample.} Let $S'=(z_1',\dots,z_n')$ be an
+independent copy of $S$, with empirical means
+$P_n'f=\frac1n\sum_if(z_i')$. For each $f$, $\E[P_n'f\mid S]=\E[P_n'f]
+=Pf$, as $S'$ is independent of $S$ (\measure{Theorem~15.5}), and
+$\E[P_nf\mid S]=P_nf$, as $P_nf$ is a function of $S$; so
+\[
+  Pf-P_nf=\E\bigl[P_n'f-P_nf\bigm|S\bigr]\qquad\text{almost surely.}
+\]
+Let $M=\sup_{g\in\mathcal F}(P_n'g-P_ng)$, a variable with values in
+$[-1,1]$. For each $f$, $P_n'f-P_nf\le M$, so by monotonicity of
+conditional expectation
+\[
+  Pf-P_nf=\E\bigl[P_n'f-P_nf\bigm|S\bigr]\le\E[M\mid S]
+  \qquad\text{almost surely.}
+\]
+The exceptional null set depends on $f$; as the supremum over
+$\mathcal F$ may be taken over a countable subclass, the countably many
+null sets combine into one, and
+$\sup_f(Pf-P_nf)\le\E[M\mid S]$ almost surely. Taking expectations, and
+using $\E\bigl[\E[M\mid S]\bigr]=\E M$,
+\begin{equation}
+\label{generalisation:eq:ghost}
+  \E\sup_f(Pf-P_nf)\le\E M
+  =\E\sup_f\frac1n\sum_i\bigl(f(z_i')-f(z_i)\bigr).
+\end{equation}
+
+\emph{Step 2: random signs.} Fix $\eps\in\{-1,1\}^n$, and let
+$(\tilde S,\tilde S')$ be obtained from $(S,S')$ by exchanging $z_i$ and
+$z_i'$ for the indices $i$ with $\eps_i=-1$. The $2n$ variables
+$z_1,\dots,z_n,z_1',\dots,z_n'$ are independent with the same law $P$,
+and the exchange only permutes them; therefore
+$(\tilde S,\tilde S')\eqd(S,S')$. For an index with $\eps_i=1$,
+$f(\tilde z_i')-f(\tilde z_i)=f(z_i')-f(z_i)$; for an index with
+$\eps_i=-1$, $f(\tilde z_i')-f(\tilde z_i)=f(z_i)-f(z_i')$. In both
+cases $f(\tilde z_i')-f(\tilde z_i)=\eps_i\bigl(f(z_i')-f(z_i)\bigr)$,
+so
+\[
+  \E\sup_f\frac1n\sum_i\bigl(f(z_i')-f(z_i)\bigr)
+  =\E\sup_f\frac1n\sum_i\bigl(f(\tilde z_i')-f(\tilde z_i)\bigr)
+  =\E\sup_f\frac1n\sum_i\eps_i\bigl(f(z_i')-f(z_i)\bigr).
+\]
+This holds for every fixed $\eps$, hence also on average over
+independent fair signs $\eps_1,\dots,\eps_n$ independent of $(S,S')$
+(Fubini).
+
+\emph{Step 3: splitting.} A supremum of a sum is at most the sum of the
+suprema:
+\[
+  \sup_f\sum_i\eps_i\bigl(f(z_i')-f(z_i)\bigr)\le
+  \sup_f\sum_i\eps_if(z_i')+\sup_f\sum_i(-\eps_i)f(z_i).
+\]
+The first term has expectation $n\mathfrak R_n(\mathcal F)$, because
+$S'$ has the same law as $S$; so has the second, because
+$(-\eps_1,\dots,-\eps_n)\eqd(\eps_1,\dots,\eps_n)$. With
+\eqref{generalisation:eq:ghost} and Step~2,
+$\E\sup_f(Pf-P_nf)\le\frac1n\cdot2n\mathfrak R_n(\mathcal F)
+=2\mathfrak R_n(\mathcal F)$.
+
+\emph{Step 4: the other side.} Step~1 with $P_nf-P_n'f$ in place of
+$P_n'f-P_nf$ gives
+$\E\sup_f(P_nf-Pf)\le\E\sup_f\frac1n\sum_i(f(z_i)-f(z_i'))$, and the
+right-hand side is the right-hand side of
+\eqref{generalisation:eq:ghost}, since $(S,S')\eqd(S',S)$; Steps~2
+and~3 bound it by $2\mathfrak R_n(\mathcal F)$.
 \end{proof}
 
 \begin{theorem}[Rademacher generalisation bound]
@@ -215,20 +323,49 @@ $f\in\mathcal F$,
 \end{theorem}
 
 \begin{proof}
-For two families of reals, $\abs{\sup_fa_f-\sup_fb_f}\le\sup_f
-\abs{a_f-b_f}$. Changing one $z_i$ to $z_i'$ changes $Pf-P_nf$ by
-$\frac1n\abs{f(z_i)-f(z_i')}\le\frac1n$ for every $f$, so
-$\Phi(S)=\sup_f(Pf-P_nf)$, a Borel function of $S$ (a countable
-supremum), changes by at most $\frac1n$; by
-\cref{differences:thm:mcdiarmid},
-$\Phi\le\E\Phi+\sqrt{\log(1/\delta)/(2n)}$ with probability at least
-$1-\delta$, and $\E\Phi\le2\mathfrak R_n(\mathcal F)$ by symmetrisation.
-For the second bound, for each fixed $\eps$ the same inequality shows
-that $\sup_f\frac1n\sum_i\eps_if(z_i)$ changes by at most $\frac1n$, and
-so does its average over $\eps$: $\hat{\mathfrak R}_S(\mathcal F)$ has
-bounded differences $\frac1n$, and $\mathfrak R_n\le\hat{\mathfrak R}_S+
-\sqrt{\log(2/\delta)/(2n)}$ with probability $1-\delta/2$; combine with
-the first bound at level $\delta/2$ by a union bound.
+Symmetrisation bounds the \emph{expectation} of $\sup_f(Pf-P_nf)$; the
+bounded differences inequality shows that this supremum is close to its
+expectation.
+
+\emph{Step 1: bounded differences.} For two bounded families of reals
+$(a_f)$ and $(b_f)$, $\abs{\sup_fa_f-\sup_fb_f}\le\sup_f\abs{a_f-b_f}$:
+indeed $a_f\le b_f+\sup_g\abs{a_g-b_g}$ for every $f$, so
+$\sup_fa_f\le\sup_fb_f+\sup_g\abs{a_g-b_g}$, and the same holds with $a$
+and $b$ exchanged. Let $\Psi(S)=\sup_f(Pf-P_nf)$, a Borel function of
+$S$ (a countable supremum). Changing one $z_i$ to $z_i'$ changes
+$Pf-P_nf$ by $\frac1n\abs{f(z_i)-f(z_i')}\le\frac1n$ for every $f$,
+because $f$ has values in $[0,1]$; therefore $\Psi$ changes by at most
+$\frac1n$: $\Psi$ has bounded differences $c_i=\frac1n$, with
+$\sum_ic_i^2=\frac1n$.
+
+\emph{Step 2: the first bound.} By \cref{differences:thm:mcdiarmid},
+$\Prob(\Psi-\E\Psi\ge t)\le e^{-2nt^2}$, which equals $\delta$ for
+$t=\sqrt{\log(1/\delta)/(2n)}$. So, with probability at least
+$1-\delta$,
+\[
+  \Psi<\E\Psi+\sqrt{\frac{\log(1/\delta)}{2n}}\le2\mathfrak R_n
+  (\mathcal F)+\sqrt{\frac{\log(1/\delta)}{2n}},
+\]
+the second inequality by \cref{generalisation:thm:symmetrisation}; and
+$Pf-P_nf\le\Psi$ for every $f$.
+
+\emph{Step 3: the second bound.} For each fixed $\eps$, the inequality
+of Step~1 shows that $\sup_f\frac1n\sum_i\eps_if(z_i)$ changes by at
+most $\frac1n$ when one $z_i$ changes, and so does the average
+$\hat{\mathfrak R}_S(\mathcal F)$ of these $2^n$ suprema. By
+\cref{differences:thm:mcdiarmid} applied to $-\hat{\mathfrak R}_S
+(\mathcal F)$, whose mean is $-\mathfrak R_n(\mathcal F)$,
+$\Prob\bigl(\mathfrak R_n(\mathcal F)-\hat{\mathfrak R}_S(\mathcal F)\ge
+t\bigr)\le e^{-2nt^2}$, which equals $\frac\delta2$ for
+$t=\sqrt{\log(2/\delta)/(2n)}$. Apply Step~2 with $\frac\delta2$ in
+place of $\delta$. By the union bound, with probability at least
+$1-\delta$ both events hold, and then for every $f$
+\[
+  Pf\le P_nf+2\mathfrak R_n(\mathcal F)+\sqrt{\frac{\log(2/\delta)}{2n}}
+  \le P_nf+2\Bigl(\hat{\mathfrak R}_S(\mathcal F)+\sqrt{\frac{\log
+  (2/\delta)}{2n}}\Bigr)+\sqrt{\frac{\log(2/\delta)}{2n}},
+\]
+which is the second bound, with its factor $3=2+1$.
 \end{proof}
 
 The second form can be computed from the data alone, by sampling signs;
@@ -250,20 +387,45 @@ with variance proxy $1$ (\cref{subgaussian:lem:hoeffding}). By
 \cref{subgaussian:prop:sums}, each $\sum_i\eps_ia_i$ is centred and
 sub-Gaussian with variance proxy $\norm a^2\le r^2$. By
 \cref{subgaussian:thm:max}, the expected maximum of these $\abs A$
-variables is at most $r\sqrt{2\log\abs A}$.
+variables is at most $r\sqrt{2\log\abs A}$; divide by $n$.
 \end{proof}
+
+This lemma is used as follows. The empirical Rademacher complexity
+depends on $\mathcal F$ only through the set of vectors
+$A=\{(f(z_1),\dots,f(z_n)):f\in\mathcal F\}\subset\R^n$, the
+\emph{traces} of the class on the sample: two functions with the same
+trace give the same sum $\sum_i\eps_if(z_i)$. If $\mathcal F$ has values
+in $[0,1]$, every trace has norm at most $\sqrt n$; so, if the class has
+only $N$ distinct traces on the sample, \cref{generalisation:lem:massart}
+with $r=\sqrt n$ gives
+\begin{equation}
+\label{generalisation:eq:massart}
+  \hat{\mathfrak R}_S(\mathcal F)\le\sqrt{\frac{2\log N}n}.
+\end{equation}
+The class may be infinite: only the number of its traces on the sample
+counts. This is the same rate $\sqrt{\log N/n}$ as in
+\cref{generalisation:thm:finite}, with the number of traces in place of
+the number of predictors.
 
 \begin{example}[Linear predictors with bounded norm]
 \label{generalisation:ex:linear}
-Let $\mathcal F=\{x\mapsto w\tp x:\norm w\le B\}$ and suppose
-$\norm{x_i}\le X$. By Cauchy--Schwarz and Jensen,
+Let $\mathcal F=\{x\mapsto w\tp x:\norm w\le B\}$ with $B>0$, and
+suppose $\norm{x_i}\le X$. For fixed signs let $v=\sum_i\eps_ix_i$, so
+that $\sum_i\eps_iw\tp x_i=w\tp v$. By Cauchy--Schwarz,
+$w\tp v\le\norm w\norm v\le B\norm v$, with equality for
+$w=Bv/\norm v$ (any $w$ if $v=0$); so
+$\sup_{\norm w\le B}w\tp v=B\norm v$. Then, by Jensen's inequality
+$\E\norm v\le(\E\norm v^2)^{1/2}$,
 \[
   \hat{\mathfrak R}_S(\mathcal F)=\frac Bn\E_\eps\Bigl\|\sum_i\eps_ix_i
   \Bigr\|\le\frac Bn\Bigl(\E_\eps\Bigl\|\sum_i\eps_ix_i\Bigr\|^2
   \Bigr)^{1/2}=\frac Bn\Bigl(\sum_i\norm{x_i}^2\Bigr)^{1/2}
-  \le\frac{BX}{\sqrt n},
+  \le\frac Bn\sqrt{nX^2}=\frac{BX}{\sqrt n}.
 \]
-since $\E[\eps_i\eps_j]=0$ for $i\ne j$. The bound does not depend on
+The middle equality expands the square:
+$\E_\eps\norm{\sum_i\eps_ix_i}^2=\sum_{i,j}\E[\eps_i\eps_j]\,x_i\tp x_j
+=\sum_i\norm{x_i}^2$, since $\E[\eps_i\eps_j]=0$ for $i\ne j$ and
+$\eps_i^2=1$. The bound does not depend on
 the dimension $p$: it is the norm of $w$, not the number of parameters,
 that controls the complexity. Combined with a Lipschitz loss through
 Talagrand's contraction lemma, this gives the margin bounds of support
@@ -296,13 +458,21 @@ largest).
 \begin{example}[VC dimensions]
 \label{generalisation:ex:vc}
 Thresholds $x\mapsto\ind_{\{x\ge a\}}$ on $\R$ have VC dimension $1$:
-one point is shattered ($a$ below or above it), and for two points
+one point $x_1$ is shattered ($a\le x_1$ gives the label $1$, $a>x_1$
+the label $0$), and for two points
 $x_1<x_2$ the labelling $(1,0)$ is impossible, as $x_1\ge a$ forces
-$x_2\ge a$. Intervals $\ind_{[a,b]}$ have VC dimension $2$: two points
-are shattered (an interval containing none, one or both of them), and
+$x_2\ge a$ (\cref{generalisation:fig:line}, left); two equal points
+always get equal labels. So no set of two points is shattered. Intervals
+$\ind_{[a,b]}$ have VC dimension $2$: two points $x_1<x_2$
+are shattered (an interval containing none of them, $x_1$ only, $x_2$
+only, or both), and
 for $x_1<x_2<x_3$ the labelling $(1,0,1)$ is impossible, as an interval
 containing $x_1$ and $x_3$ contains $x_2$
-(\cref{generalisation:exr:intervals} computes their growth functions).
+(\cref{generalisation:fig:line}, right;
+\cref{generalisation:exr:intervals} computes their growth functions).
+Note the two quantifiers in \cref{generalisation:def:vc}: the VC
+dimension is at least $n$ when \emph{some} set of $n$ points is
+shattered, and less than $n$ when \emph{no} set of $n$ points is.
 Half-planes in $\R^2$ have VC
 dimension $3$ (\cref{generalisation:fig:shatter} and
 \cref{generalisation:exr:halfplanes}); more generally the linear
@@ -317,43 +487,125 @@ counting parameters is not measuring complexity.
 \begin{figure}[ht]
 \centering
 \begin{tikzpicture}[scale=0.9]
+  % thresholds
   \begin{scope}
-    \foreach \p in {(0,0),(2,0),(1,1.6)} \fill[bookaccent] \p circle (2.5pt);
-    \draw[bookpitfall, thick] (1.0,-0.4) -- (2.6,1.0);
-    \node[font=\scriptsize] at (1,-0.7) {one of the $8$ labellings};
-    \fill[bookexample] (2,0) circle (2.5pt);
+    \draw[black!60] (-0.3,0) -- (4.3,0);
+    \fill[bookaccent] (1.2,0) circle (2.5pt);
+    \fill[bookaccent] (2.8,0) circle (2.5pt);
+    \node[font=\scriptsize, below] at (1.2,-0.08) {$x_1$};
+    \node[font=\scriptsize, below] at (2.8,-0.08) {$x_2$};
+    \foreach \a/\lab/\h in {0.5/{$(1,1)$}/0.45, 2.0/{$(0,1)$}/0.9,
+        3.6/{$(0,0)$}/1.35}{
+      \draw[bookdef, thick, {Bracket[width=5pt]}-{Stealth[length=4pt]}]
+        (\a,\h) -- (4.3,\h);
+      \node[font=\scriptsize, bookdef, anchor=east] at (\a-0.08,\h)
+        {\lab};}
+    \node[font=\scriptsize, bookpitfall] at (2.0,1.85)
+      {$(1,0)$ impossible};
   \end{scope}
-  \begin{scope}[xshift=4.5cm]
-    \foreach \p in {(0,0),(2,0),(0,1.6),(2,1.6)} \draw[thick] \p circle (3pt);
+  % intervals
+  \begin{scope}[xshift=7.2cm]
+    \draw[black!60] (-0.3,0) -- (5.1,0);
+    \fill[bookaccent] (0.9,0) circle (2.5pt);
+    \fill[bookexample] (2.4,0) circle (2.5pt);
+    \fill[bookaccent] (3.9,0) circle (2.5pt);
+    \node[font=\scriptsize, below] at (0.9,-0.08) {$x_1$};
+    \node[font=\scriptsize, below] at (2.4,-0.08) {$x_2$};
+    \node[font=\scriptsize, below] at (3.9,-0.08) {$x_3$};
+    \draw[bookdef, thick, {Bracket[width=5pt]}-{Bracket[width=5pt]}]
+      (0.5,0.45) -- (4.3,0.45);
+    \node[font=\scriptsize, bookdef, anchor=west] at (4.4,0.45) {$[a,b]$};
+    \draw[black!50, densely dashed] (2.4,0) -- (2.4,0.45);
+    \node[font=\scriptsize, bookpitfall] at (2.4,1.0)
+      {$(1,0,1)$ impossible};
+  \end{scope}
+\end{tikzpicture}
+\caption{Left: thresholds $\ind_{\{x\ge a\}}$ on two points $x_1<x_2$.
+The three green half-lines $[a,\infty)$ give the patterns $(1,1)$,
+$(0,1)$ and $(0,0)$; no half-line $[a,\infty)$ contains $x_1$ without
+$x_2$, so $(1,0)$ is missing and the two points are not shattered.
+Right: intervals on three points. An interval $[a,b]$ (green) that
+contains $x_1$ and $x_3$ (blue) also contains $x_2$ (orange), so the
+pattern $(1,0,1)$ is missing.}
+\label{generalisation:fig:line}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.7]
+  % the eight labellings of three points: 1 = orange, 0 = blue
+  \foreach \k/\r/\ca/\cb/\cc/\xa/\ya/\xb/\yb in {
+      0/0/bookaccent/bookaccent/bookaccent/-1/2.05/3/2.05,
+      1/0/bookexample/bookaccent/bookaccent/-1.3/1.75/1.9/-1.25,
+      2/0/bookaccent/bookexample/bookaccent/3.3/1.75/0.1/-1.25,
+      3/0/bookaccent/bookaccent/bookexample/-1/0.8/3/0.8,
+      0/1/bookexample/bookexample/bookexample/-1/2.05/3/2.05,
+      1/1/bookaccent/bookexample/bookexample/-1.3/1.75/1.9/-1.25,
+      2/1/bookexample/bookaccent/bookexample/3.3/1.75/0.1/-1.25,
+      3/1/bookexample/bookexample/bookaccent/-1/0.8/3/0.8}{
+    \begin{scope}[shift={(\k*3.9,-\r*3.5)}]
+      \draw[black!25, rounded corners=2pt] (-0.7,-0.7) rectangle (2.7,2.4);
+      \begin{scope}
+        \clip (-0.7,-0.7) rectangle (2.7,2.4);
+        \draw[bookpitfall, thick] (\xa,\ya) -- (\xb,\yb);
+      \end{scope}
+      \draw[black!30, densely dotted] (0,0) -- (2,0) -- (1,1.6) -- cycle;
+      \fill[\ca] (0,0) circle (3.2pt);
+      \fill[\cb] (2,0) circle (3.2pt);
+      \fill[\cc] (1,1.6) circle (3.2pt);
+    \end{scope}}
+\end{tikzpicture}
+
+\medskip
+\noindent
+\begin{tikzpicture}[scale=0.9]
     \fill[bookaccent] (0,0) circle (3pt); \fill[bookaccent] (2,1.6)
       circle (3pt);
     \fill[bookexample] (2,0) circle (3pt); \fill[bookexample] (0,1.6)
       circle (3pt);
-    \draw[black!40, dashed] (0,0) -- (2,1.6);
-    \draw[black!40, dashed] (2,0) -- (0,1.6);
-    \node[font=\scriptsize] at (1,-0.7) {XOR: no line separates};
-  \end{scope}
-  \begin{scope}[xshift=9cm]
+    \draw[bookaccent!60, dashed] (0,0) -- (2,1.6);
+    \draw[bookexample!70, dashed] (2,0) -- (0,1.6);
+    \fill[black] (1,0.8) circle (1.6pt);
+    \node[font=\scriptsize, anchor=west] at (1.12,0.8) {$c$};
+    \node[font=\scriptsize] at (1,-0.6) {convex position (XOR)};
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[scale=0.9]
     \foreach \p in {(0,0),(2.2,0),(1.1,1.8)} \fill[bookaccent] \p circle (3pt);
     \fill[bookexample] (1.1,0.6) circle (3pt);
     \draw[black!40, dashed] (0,0) -- (2.2,0) -- (1.1,1.8) -- cycle;
-    \node[font=\scriptsize] at (1.1,-0.7) {a point inside the triangle};
-  \end{scope}
+    \node[font=\scriptsize] at (1.1,-0.6) {a point inside the triangle};
 \end{tikzpicture}
-\caption{Half-planes in $\R^2$. Left: three points in general position
-are shattered; each of the $2^3$ labellings (blue and orange) is cut out
-by a line, as for the one shown. Middle and right: four points are never
-shattered. If they are in convex position, the labelling that puts
-opposite corners together (XOR) is not separable; if one is inside the
+\caption{Half-planes in $\R^2$; a point is orange when it is labelled
+$1$ and blue when it is labelled $0$. The eight frames: three points
+that are not collinear (the vertices of the dotted triangle) are
+shattered. Each of the $2^3=8$ labellings is cut out by a red line,
+with the orange points on one side and the blue points on the other
+(in the first frame of each row, all three points are on the same
+side). Bottom: four points are never shattered. Left: if they are in
+convex position, the labelling that puts opposite corners together (XOR)
+is not separable, because the two dashed diagonals meet at a point $c$,
+which would have to be on both sides. Right: if one point is inside the
 triangle of the others, labelling it differently from the three is not
 separable, since a half-plane containing three points contains their
 triangle.}
 \label{generalisation:fig:shatter}
 \end{figure}
 
-The surprise is that a finite VC dimension forces the growth function to
-be polynomial: beyond $d$ points, the class can produce only a vanishing
-fraction of the $2^n$ labellings.
+By definition, $\Pi_{\mathcal H}(n)=2^n$ for $n\le d$ when the VC
+dimension is $d$ (a subset of a shattered set is shattered), and
+$\Pi_{\mathcal H}(n)<2^n$ for $n>d$. The surprise is that a finite VC
+dimension forces much more: the growth function is polynomial, and
+beyond $d$ points the class can produce only a vanishing fraction of
+the $2^n$ labellings. For the intervals of $\R$, where $d=2$, the growth
+function is $\Pi(n)=1+n+\binom n2$ (\cref{generalisation:exr:intervals}):
+\nopagebreak
+\begin{center}
+\begin{tabular}{r|rrrrrrr}
+$n$ & $1$ & $2$ & $3$ & $4$ & $5$ & $10$ & $20$\\\hline
+$\Pi(n)=1+n+\binom n2$ & $2$ & $4$ & $7$ & $11$ & $16$ & $56$ & $211$\\
+$2^n$ & $2$ & $4$ & $8$ & $16$ & $32$ & $1024$ & $1048576$
+\end{tabular}
+\end{center}
 
 \begin{lemma}[Sauer--Shelah]
 \label{generalisation:lem:sauer}
@@ -366,8 +618,9 @@ If $\mathcal H$ has VC dimension $d<\infty$, then for every $n$,
 
 \begin{proof}
 \emph{Step 1: a statement about sets of patterns.} Write
-$\Phi_d(n)=\sum_{i\le d}\binom ni$ (with $\Phi_d(n)=2^n$ if $d\ge n$,
-and $\Phi_{-1}=0$). We prove, for every $n\ge1$ and every $d\ge-1$: if
+$\Phi_d(n)=\sum_{i=0}^d\binom ni$, with the convention $\binom ni=0$ for
+$i>n$ (so that $\Phi_d(n)=\sum_{i=0}^n\binom ni=2^n$ if $d\ge n$), and
+$\Phi_{-1}(n)=0$, an empty sum. We prove, for every $n\ge1$ and every $d\ge-1$: if
 a set $T\subset\{0,1\}^n$ shatters no set of $d+1$ coordinates, then
 $\abs T\le\Phi_d(n)$. Here $T$ \emph{shatters} a set $I$ of coordinates
 if its restriction to $I$ is all of $\{0,1\}^I$; in particular a
@@ -381,23 +634,57 @@ $d=-1$, $T=\emptyset$; if $d=0$, $T$ does not shatter the single
 coordinate, so it does not contain both $0$ and $1$, and $\abs T\le1=
 \Phi_0(1)$; if $d\ge1$, $\abs T\le2=\Phi_d(1)$. For $d=-1$ and any $n$,
 $T=\emptyset$ and the claim holds. Let
-$n\ge2$, and let $T'\subset\{0,1\}^{n-1}$ be the set of restrictions of
+$n\ge2$ and $d\ge0$, and suppose the claim holds for $n-1$ and all
+$d\ge-1$. Let $T'\subset\{0,1\}^{n-1}$ be the set of restrictions of
 the patterns of $T$ to the first $n-1$ coordinates, and $T''\subset T'$
 the set of those restrictions $u$ such that both $(u,0)$ and $(u,1)$ are
-in $T$. Then $\abs T=\abs{T'}+\abs{T''}$, since each $u\in T'$ has one or
-two extensions in $T$, two exactly when $u\in T''$. $T'$ shatters no $d+1$
-coordinates, so $\abs{T'}\le\Phi_d(n-1)$. If $T''$ shattered a set $I$
-of $d$ coordinates, then $T$ would shatter $I\cup\{n\}$, of size $d+1$;
-so $\abs{T''}\le\Phi_{d-1}(n-1)$. By Pascal's rule
-$\binom{n-1}i+\binom{n-1}{i-1}=\binom ni$,
-$\Phi_d(n-1)+\Phi_{d-1}(n-1)=\Phi_d(n)$.
+in $T$. For instance, with $n=3$ and
+$T=\{000,\,001,\,010,\,100,\,101\}$: $T'=\{00,\,01,\,10\}$ and
+$T''=\{00,\,10\}$, the two restrictions that occur with both last
+digits.
 
-\emph{Step 3: the polynomial bound.} For $n\ge d$ and $d\ge1$, since
-$(d/n)^{i-d}\ge1$ for $i\le d$,
-$\sum_{i\le d}\binom ni\le\bigl(\frac nd\bigr)^d\sum_{i=0}^n\binom ni
-\bigl(\frac dn\bigr)^i=\bigl(\frac nd\bigr)^d\bigl(1+\frac dn\bigr)^n
-\le\bigl(\frac nd\bigr)^de^d$.
+\emph{Counting.} Each $u\in T'$ has one or two extensions in $T$, two
+exactly when $u\in T''$; therefore $\abs T=\abs{T'}+\abs{T''}$ (in the
+instance, $5=3+2$).
+
+\emph{$T'$.} If $T'$ shattered a set $I\subset\{1,\dots,n-1\}$ of $d+1$
+coordinates, then $T$ would shatter $I$ too, the restrictions of $T$ and
+of $T'$ to $I$ being the same. So $T'$ shatters no set of $d+1$
+coordinates, and $\abs{T'}\le\Phi_d(n-1)$ by the induction hypothesis.
+
+\emph{$T''$.} Suppose that $T''$ shatters a set $I\subset\{1,\dots,n-1\}$
+of $d$ coordinates. Let $v\in\{0,1\}^I$ and $c\in\{0,1\}$. Some
+$u\in T''$ restricts to $v$ on $I$, and $(u,c)\in T$ by definition of
+$T''$; the pattern $(u,c)$ restricts to $(v,c)$ on $I\cup\{n\}$. So $T$
+would shatter $I\cup\{n\}$, a set of $d+1$ coordinates, which is
+excluded. Hence $T''$ shatters no set of $d=(d-1)+1$ coordinates, and
+$\abs{T''}\le\Phi_{d-1}(n-1)$ by the induction hypothesis (applied with
+$d-1\ge-1$).
+
+\emph{Conclusion.} By Pascal's rule
+$\binom{n-1}i+\binom{n-1}{i-1}=\binom ni$ for $i\ge1$, and
+$\binom{n-1}0=\binom n0$,
+\[
+  \abs T\le\Phi_d(n-1)+\Phi_{d-1}(n-1)
+  =\binom{n-1}0+\sum_{i=1}^d\Bigl(\binom{n-1}i+\binom{n-1}{i-1}\Bigr)
+  =\sum_{i=0}^d\binom ni=\Phi_d(n).
+\]
+
+\emph{Step 3: the polynomial bound.} Let $n\ge d\ge1$. For $i\le d$,
+$(d/n)^{i-d}\ge1$, because $d/n\le1$ and $i-d\le0$; so
+$\binom ni\le\binom ni(d/n)^{i-d}=(n/d)^d\binom ni(d/n)^i$. Summing over
+$i\le d$, then adding the non-negative terms with $d<i\le n$ and using
+the binomial formula,
+\[
+  \sum_{i=0}^d\binom ni\le\Bigl(\frac nd\Bigr)^d\sum_{i=0}^n\binom ni
+  \Bigl(\frac dn\Bigr)^i=\Bigl(\frac nd\Bigr)^d\Bigl(1+\frac dn\Bigr)^n
+  \le\Bigl(\frac nd\Bigr)^de^d,
+\]
+the last step because $1+x\le e^x$ with $x=d/n$.
 \end{proof}
+
+The first bound is sharp: thresholds ($d=1$, $\Pi(n)=n+1$) and
+intervals ($d=2$, $\Pi(n)=1+n+\binom n2$) attain it for every $n$.
 
 \begin{theorem}[VC generalisation bound]
 \label{generalisation:thm:vc}
@@ -413,14 +700,33 @@ $h\in\mathcal H$,
 \end{theorem}
 
 \begin{proof}
-The loss of $h$ at $z_i=(x_i,y_i)$ is $\abs{h(x_i)-y_i}$, so the loss
-vectors $(\ell(h,z_i))_i$ are obtained from the patterns of $\mathcal H$
-on $x_1,\dots,x_n$ by flipping the coordinates where $y_i=1$: there are
-at most $\Pi_{\mathcal H}(n)\le(en/d)^d$ of them, with norm at most
-$\sqrt n$. By \cref{generalisation:lem:massart},
-$\hat{\mathfrak R}_S(\mathcal F)\le\sqrt n\sqrt{2d\log(en/d)}/n$, for
-every sample. Conclude with \cref{generalisation:thm:rademacher-bound}.
+Fix a sample. The loss of $h$ at $z_i=(x_i,y_i)$ is
+$\ind_{\{h(x_i)\ne y_i\}}=\abs{h(x_i)-y_i}$, which is $h(x_i)$ if
+$y_i=0$ and $1-h(x_i)$ if $y_i=1$. So the loss vector
+$(\ell(h,z_i))_{i\le n}$ is obtained from the pattern
+$(h(x_i))_{i\le n}$ by flipping the coordinates where $y_i=1$, and two
+predictors with the same pattern have the same loss vector: the loss
+class $\mathcal F$ has at most
+$\abs{\mathcal H(x_1,\dots,x_n)}\le\Pi_{\mathcal H}(n)\le(en/d)^d$
+traces on the sample, by \cref{generalisation:lem:sauer}. By
+\eqref{generalisation:eq:massart} with $N\le(en/d)^d$,
+\[
+  \hat{\mathfrak R}_S(\mathcal F)\le\sqrt{\frac{2\log\bigl((en/d)^d
+  \bigr)}n}=\sqrt{\frac{2d\log(en/d)}n}
+\]
+for every sample; taking the expectation over the sample,
+$\mathfrak R_n(\mathcal F)$ satisfies the same bound. The inequality for
+$R(h)$ is then the first bound of
+\cref{generalisation:thm:rademacher-bound}, with $Pf=R(h)$ and
+$P_nf=\hat R_S(h)$.
 \end{proof}
+
+For example, a class of VC dimension $d=10$ and $n=10^5$ samples give
+$\log(en/d)=1+\log(10^4)\approx10.2$, so
+$2\sqrt{2d\log(en/d)/n}\approx2\sqrt{204.2/10^5}\approx0.090$; with
+$\delta=0.01$, $\sqrt{\log(100)/(2\cdot10^5)}\approx0.005$. With
+probability at least $0.99$, every classifier of the class has a risk at
+most $0.096$ above its training error.
 
 The same argument applied to $\sup_f(P_nf-Pf)$, with the second
 inequality of \cref{generalisation:thm:symmetrisation}, and a union bound
@@ -437,7 +743,11 @@ the best classifier in the class, whatever the law $P$. This is the
 upper half of the \emph{fundamental theorem of statistical learning}: a
 binary class is learnable in this distribution-free sense if and only if
 its VC dimension is finite (Shalev-Shwartz--Ben-David, Theorem~6.7,
-for the converse, which we do not prove).
+for the converse, which we do not prove). The class of the pitfall on
+memorising (p.~\pageref{generalisation:pit:memorise}) shows what goes
+wrong without the hypothesis: the indicators of finite sets shatter
+every finite set of distinct points, their VC dimension is infinite,
+$\Pi(n)=2^n$, and their uniform deviation does not tend to $0$.
 
 \begin{figure}[ht]
 \centering

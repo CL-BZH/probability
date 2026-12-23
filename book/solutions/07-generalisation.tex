@@ -5,7 +5,9 @@
 \solution{generalisation:exr:realisable}
 Let $\eps=\log(\abs{\mathcal H}/\delta)/n$. For a fixed $h$ with
 $R(h)>\eps$, the $n$ losses are independent indicators of probability
-$R(h)$, so $\Prob(\hat R_S(h)=0)=(1-R(h))^n\le e^{-n\eps}$. By a union
+$R(h)$, and $\hat R_S(h)=0$ means that all of them are $0$; so
+$\Prob(\hat R_S(h)=0)=(1-R(h))^n<(1-\eps)^n\le e^{-n\eps}$, using
+$1-x\le e^{-x}$. By a union
 bound over the at most $\abs{\mathcal H}$ such $h$, the probability that
 one of them has $\hat R_S(h)=0$ is at most
 $\abs{\mathcal H}e^{-n\eps}=\delta$. The rate is $1/n$, against
