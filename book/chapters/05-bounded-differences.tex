@@ -68,10 +68,12 @@ expectations in $A\le D\le A+c$ (\measure{Theorem~15.5}(ii)), with
 $\E[A\mid\mathcal G]=A$, gives $A\le0\le A+c$ almost surely; so
 $-c\le A\le D\le A+c\le c$ almost surely.
 
-\emph{Step 1: convexity.} For $a<b$ and $x\in[a,b]$, the convexity of
-$x\mapsto e^{\lambda x}$ gives
+\emph{Step 1: convexity.} For $a<b$ and $x\in[a,b]$, the point $x$ is
+the convex combination $x=\frac{b-x}{b-a}\,a+\frac{x-a}{b-a}\,b$, so the
+convexity of $x\mapsto e^{\lambda x}$ gives
 $e^{\lambda x}\le\frac{b-x}{b-a}e^{\lambda a}+\frac{x-a}{b-a}e^{\lambda
-b}$. With $a=A$, $b=A+c$ (assume $c>0$; for $c=0$, $D=A=0$ almost surely
+b}$: on $[a,b]$ the exponential lies below its chord
+(\cref{differences:fig:chord}). With $a=A$, $b=A+c$ (assume $c>0$; for $c=0$, $D=A=0$ almost surely
 by Step~0), $x=D$, and conditional expectation given $\mathcal G$, which
 treats the bounded $\mathcal G$-measurable $A$ as a constant
 (\measure{Theorem~15.5}, (i) and (v)), and $\E[D\mid\mathcal G]=0$:
@@ -81,15 +83,55 @@ treats the bounded $\mathcal G$-measurable $A$ as a constant
 \]
 
 \emph{Step 2: a function of one variable.} Fix $\omega$ with
-$a\le0\le b$, and let $p=-a/c\in[0,1]$ and $h=\lambda c$. The right side
-is $(1-p)e^{-ph}+pe^{(1-p)h}=e^{L(h)}$ with
-$L(h)=-ph+\log(1-p+pe^h)$. Then $L(0)=0$, $L'(0)=-p+p=0$, and
+$a\le0\le b$, and let $p=-a/c\in[0,1]$ and $h=\lambda c$. Then
+$\frac b{b-a}=\frac{a+c}c=1-p$, $\frac{-a}{b-a}=p$, $\lambda a=-ph$ and
+$\lambda b=\lambda(a+c)=(1-p)h$, so the right side is
 \[
-  L''(h)=\frac{p e^h(1-p)}{(1-p+pe^h)^2}=q(1-q)\le\frac14,\qquad
-  q=\frac{pe^h}{1-p+pe^h}\in[0,1].
+  (1-p)e^{-ph}+pe^{(1-p)h}=e^{-ph}\bigl(1-p+pe^h\bigr)=e^{L(h)},
+  \qquad L(h)=-ph+\log(1-p+pe^h).
 \]
-By Taylor's formula $L(h)\le h^2/8=\lambda^2c^2/8$.
+We have $L(0)=\log1=0$. With $q(h)=\frac{pe^h}{1-p+pe^h}\in[0,1]$,
+\[
+  L'(h)=-p+q(h),\qquad
+  L''(h)=q'(h)=\frac{pe^h(1-p+pe^h)-(pe^h)^2}{(1-p+pe^h)^2}
+  =q(h)\bigl(1-q(h)\bigr)\le\frac14,
+\]
+since $u(1-u)\le\frac14$ for $u\in[0,1]$; and $L'(0)=-p+p=0$. By
+Taylor's formula, $L(h)=L(0)+hL'(0)+\frac{h^2}2L''(\theta)$ for some
+$\theta$ between $0$ and $h$; therefore
+$L(h)\le\frac{h^2}8=\frac{\lambda^2c^2}8$.
 \end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[xscale=1.9, yscale=0.85]
+  \draw[->, black!50] (-1.5,0) -- (2.1,0) node[right, font=\small, black]
+    {$x$};
+  \draw[->, black!50] (0,-0.2) -- (0,4.9);
+  \draw[bookaccent, very thick, domain=-1.4:1.55, samples=60]
+    plot (\x,{exp(\x)});
+  \node[bookaccent, font=\small, anchor=west] at (1.57,4.75)
+    {$e^{\lambda x}$};
+  % chord between a = -1 and b = 1.4
+  \draw[bookpitfall, very thick] (-1,0.368) -- (1.4,4.055);
+  \fill[bookpitfall] (-1,0.368) circle [x radius=0.8pt, y radius=1.8pt];
+  \fill[bookpitfall] (1.4,4.055) circle [x radius=0.8pt, y radius=1.8pt];
+  \draw[black!40, densely dotted] (-1,0) -- (-1,0.368);
+  \draw[black!40, densely dotted] (1.4,0) -- (1.4,4.055);
+  \node[below, font=\small] at (-1,0) {$a$};
+  \node[below, font=\small] at (1.4,0) {$b=a+c$};
+  \node[below, font=\small] at (0,-0.15) {$0$};
+  \node[bookpitfall, font=\small, anchor=south east] at (-0.12,1.9)
+    {chord};
+\end{tikzpicture}
+\caption{Step~1 of the proof of \cref{differences:lem:hoeffding}, drawn
+for $\lambda=1$. On the interval $[a,b]$, which contains $0$, the convex
+function $x\mapsto e^{\lambda x}$ (blue) lies below the chord through
+its two end points (red). The chord is an affine function of $x$, so its
+conditional expectation at $x=D$ only involves
+$\E[D\mid\mathcal G]=0$: it is the value of the chord at $x=0$.}
+\label{differences:fig:chord}
+\end{figure}
 
 \begin{theorem}[Azuma--Hoeffding]
 \label{differences:thm:azuma}
@@ -116,9 +158,36 @@ Taking out what is known and
   \mathcal F_{k-1}\bigr]\Bigr]\le e^{\lambda^2c_k^2/8}\,
   \E\bigl[e^{\lambda(M_{k-1}-M_0)}\bigr].
 \]
-By induction, $M_n-M_0$ is sub-Gaussian with variance proxy
-$\sum_kc_k^2/4$, and \cref{subgaussian:prop:sums}(i) gives the bounds.
+By induction on $k$, starting from $\E[e^{\lambda(M_0-M_0)}]=1$,
+\[
+  \E\bigl[e^{\lambda(M_n-M_0)}\bigr]\le
+  \exp\Bigl(\frac{\lambda^2}8\sum_{k=1}^nc_k^2\Bigr)
+  =\exp\Bigl(\frac{\lambda^2}2\cdot\frac{\sum_kc_k^2}4\Bigr)
+  \qquad(\lambda\in\R).
+\]
+Since $\E[M_n-M_0]=0$, this says that $M_n-M_0$ is sub-Gaussian with
+variance proxy $\sigma^2=\sum_kc_k^2/4$
+(\cref{subgaussian:def:subgaussian}); therefore, by
+\cref{subgaussian:prop:sums}(i), $\Prob(M_n-M_0\ge t)\le
+e^{-t^2/(2\sigma^2)}=e^{-2t^2/\sum_kc_k^2}$, and the two-sided bound
+holds with the factor $2$.
 \end{proof}
+
+\paragraph{The form used most often.}\label{differences:par:azuma-abs}
+If the increments satisfy $\abs{D_k}\le d_k$ almost surely for constants
+$d_k$, not all $0$, the theorem applies with $A_k=-d_k$ and $c_k=2d_k$,
+and reads
+\[
+  \Prob(M_n-M_0\ge t)\le\exp\Bigl(-\frac{t^2}{2\sum_kd_k^2}\Bigr),\qquad
+  \Prob(\abs{M_n-M_0}\ge t)\le2\exp\Bigl(-\frac{t^2}{2\sum_kd_k^2}\Bigr).
+\]
+The general statement is stronger when the increment is known to lie in
+an interval of length $c_k$ whose \emph{position} $A_k$ depends on the
+past: from $A_k\le D_k\le A_k+c_k$ alone one only gets $\abs{D_k}\le c_k$
+(\cref{differences:lem:hoeffding}), and the display with $d_k=c_k$ gives
+the exponent $-t^2/(2\sum_kc_k^2)$, four times smaller than the
+$-2t^2/\sum_kc_k^2$ of the theorem. The bounded differences inequality
+below needs the strong form.
 
 For independent centred $X_k\in[a_k,b_k]$, the partial sums form a
 martingale with $A_k=a_k$ and $c_k=b_k-a_k$, and Azuma--Hoeffding is
@@ -194,6 +263,58 @@ With $Y=X_{-i}=(X_j)_{j\ne i}$, the inputs other than the $i$-th, and
 $W=X_i$, the conditional expectation given $X_{-i}$ integrates out the
 $i$-th input only.
 
+\paragraph{A small example.}\label{differences:par:doob-example}
+Let $X_1,X_2$ be independent, equal to $0$ or $1$ with probability
+$\frac12$ each, and $Z=\max(X_1,X_2)$, which is $0$ only when both inputs
+are $0$. Before any input is revealed, $M_0=\E Z=\Prob(Z=1)=\frac34$.
+Once $X_1$ is known, average over $X_2$ (this is the formula for $g_1$ above): if $X_1=1$ then $Z=1$ whatever
+$X_2$, so $M_1=1$; if $X_1=0$ then $Z=X_2$, so $M_1=\E X_2=\frac12$.
+Finally $M_2=Z$. The martingale moves from $\frac34$ to $\frac12$ or $1$,
+then to the value of $Z$ (\cref{differences:fig:doob}): each revealed
+input moves the current prediction of $Z$, up or down, by an amount whose
+conditional mean is $0$. The increments are $D_1=\pm\frac14$, and
+$D_2=\pm\frac12$ if $X_1=0$, $D_2=0$ if $X_1=1$; one checks that
+$\E[D_1^2]+\E[D_2^2]=\frac1{16}+\frac12\cdot\frac14=\frac3{16}=
+\frac34\cdot\frac14=\Var(Z)$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[xscale=3.2, yscale=3.0]
+  \draw[->, black!50] (-0.15,-0.12) -- (2.35,-0.12) node[right,
+    font=\small, black] {$k$};
+  \draw[->, black!50] (-0.15,-0.12) -- (-0.15,1.2) node[above,
+    font=\small, black] {$M_k$};
+  \foreach \k in {0,1,2}
+    \draw (\k,-0.10) -- (\k,-0.14) node[below, font=\scriptsize] {$\k$};
+  \foreach \v/\l in {0/0,0.5/{\frac12},0.75/{\frac34},1/1}
+    \draw (-0.13,\v) -- (-0.17,\v) node[left, font=\scriptsize] {$\l$};
+  \coordinate (r) at (0,0.75);
+  \coordinate (u) at (1,1);
+  \coordinate (d) at (1,0.5);
+  \coordinate (uu) at (2,1);
+  \coordinate (dd) at (2,0);
+  \draw[bookaccent, thick] (r) -- (u) node[midway, above, sloped,
+    font=\scriptsize] {$X_1=1$};
+  \draw[bookaccent, thick] (r) -- (d) node[midway, below, sloped,
+    font=\scriptsize] {$X_1=0$};
+  \draw[bookexample, thick] (u) -- (uu) node[midway, above,
+    font=\scriptsize] {$X_2=0$ or $1$};
+  \draw[bookexample, thick] (d) -- (uu) node[midway, above, sloped,
+    font=\scriptsize] {$X_2=1$};
+  \draw[bookexample, thick] (d) -- (dd) node[midway, below, sloped,
+    font=\scriptsize] {$X_2=0$};
+  \foreach \p in {r,u,d,uu,dd} \fill (\p) circle [radius=0.6pt];
+  \node[right, font=\scriptsize] at (2.03,1) {$Z=1$};
+  \node[right, font=\scriptsize] at (2.03,0) {$Z=0$};
+\end{tikzpicture}
+\caption{The Doob martingale of $Z=\max(X_1,X_2)$ for two independent
+fair bits. The first input (blue edges) moves the prediction from
+$M_0=\frac34$ to $M_1=1$ or $\frac12$; the second (orange edges) moves it
+to $M_2=Z$. Each edge with a named value of the input has conditional
+probability $\frac12$; after $X_1=1$ both values of $X_2$ lead to $Z=1$.}
+\label{differences:fig:doob}
+\end{figure}
+
 \begin{definition}[Bounded differences]
 \label{differences:def:bounded}
 Let $S_1,\dots,S_n$ be sets. A function $f\colon S_1\times\dots\times
@@ -242,15 +363,50 @@ centred and takes values in an interval of length at most $c_k$, so
 Hoeffding's lemma (\cref{subgaussian:lem:hoeffding}) gives
 $h\le e^{\lambda^2c_k^2/8}$.
 
-\emph{Step 3: conclusion.} As in the proof of
-\cref{differences:thm:azuma}, $\E[e^{\lambda(Z-\E Z)}]\le
-e^{\lambda^2\sum_kc_k^2/8}$, and Chernoff's bound gives the result.
+\emph{Step 3: conclusion.} The variable $e^{\lambda(M_{k-1}-M_0)}$ is
+bounded ($f$ is bounded) and $\mathcal F_{k-1}$-measurable. Taking out
+what is known, then Step~2,
+\[
+  \E\bigl[e^{\lambda(M_k-M_0)}\bigr]
+  =\E\Bigl[e^{\lambda(M_{k-1}-M_0)}\E\bigl[e^{\lambda D_k}\bigm|
+  \mathcal F_{k-1}\bigr]\Bigr]\le e^{\lambda^2c_k^2/8}\,
+  \E\bigl[e^{\lambda(M_{k-1}-M_0)}\bigr].
+\]
+By induction on $k$, and since $M_n-M_0=Z-\E Z$,
+$\E[e^{\lambda(Z-\E Z)}]\le e^{\lambda^2\sum_kc_k^2/8}$ for every
+$\lambda\in\R$: the variable $Z$ is sub-Gaussian with variance proxy
+$\sum_kc_k^2/4$. Therefore, by \cref{subgaussian:prop:sums}(i), the two
+bounds hold.
 \end{proof}
+
+\paragraph{The confidence form.}\label{differences:par:mcdiarmid-confidence}
+Solving $e^{-2t^2/\sum_ic_i^2}=\delta$ for $t$: for every
+$\delta\in(0,1)$, with probability at least $1-\delta$,
+\[
+  Z<\E Z+\sqrt{\frac{\log(1/\delta)}2\sum_ic_i^2}\,;\qquad
+  \text{when every }c_i=\frac cn,\quad
+  Z<\E Z+c\sqrt{\frac{\log(1/\delta)}{2n}} .
+\]
+The second case is that of an average-like function of $n$ inputs, each
+of influence $c/n$: the fluctuations of $Z$ around its mean are of order
+$1/\sqrt n$, as for the mean of $n$ bounded variables. The inequality
+says nothing about the value of $\E Z$, which has to be found by other
+means.
 
 For a sum $f(x)=\sum_ix_i$ of real inputs $x_i\in[a_i,b_i]$, the
 bounded differences are $c_i=b_i-a_i$, and the theorem is Hoeffding's
 inequality (\cref{subgaussian:thm:hoeffding}). (If all the $c_i$ are
 $0$, $f$ is constant.)
+
+\begin{pitfall}[The inputs must be independent]
+Bounded differences are a property of the function $f$ alone; the
+theorem also needs the independence of the inputs. Let $\eps$ be a fair
+sign, $X_1=\dots=X_n=\eps$ and $f(x)=\sum_ix_i$ on $\{-1,1\}^n$, with
+bounded differences $c_i=2$. Then $Z=n\eps$ has mean $0$ and
+$\Prob(\abs Z\ge n)=1$, while the bound of the theorem at $t=n$ would be
+$2e^{-2n^2/(4n)}=2e^{-n/2}$, less than $1$ as soon as $n\ge2$. When the
+inputs move together, the influences add up instead of averaging out.
+\end{pitfall}
 
 \begin{keyidea}[Concentration without linearity]
 Nothing in the bounded differences inequality refers to sums: any
@@ -371,9 +527,10 @@ with $W=X_i$, gives almost surely
   \E\bigl[(Z-Z^{(i)})^2\bigm|X_{-i}\bigr]=H(X_{-i}),\qquad
   \E\bigl[(Z-\E^{(i)}Z)^2\bigm|X_{-i}\bigr]=v(X_{-i}),
 \]
-where, for $y\in B$, $H(y)=\E[(\phi(y,X_i)-\phi(y,X_i'))^2]=2v(y)$,
-since $\E[(U-U')^2]=2\Var U$ for independent square integrable $U,U'$
-with the same law; for the second identity,
+where, for $y\in B$, $H(y)=\E[(\phi(y,X_i)-\phi(y,X_i'))^2]=2v(y)$:
+for independent square integrable $U,U'$ with the same law,
+$\E[(U-U')^2]=\E[U^2]-2\E[U]\E[U']+\E[U'^2]=2\E[U^2]-2(\E U)^2=2\Var U$.
+For the second identity,
 $\E^{(i)}Z=\mu(X_{-i})$, and the lemma is applied to
 $g(y,u)=(\phi(y,u)-\mu(y))^2$. Taking expectations,
 $\frac12\E[(Z-Z^{(i)})^2]=\E[(Z-\E^{(i)}Z)^2]=\E[v(X_{-i})]$; add over
@@ -398,49 +555,57 @@ $\E[(Z-\E^{(i)}Z)^2]=\E[v(X_{-i})]\le c_i^2/4$, and the theorem gives
 $\Var(Z)\le\frac14\sum_ic_i^2$.
 \end{proof}
 
-\begin{example}[Longest increasing subsequence]
-\label{differences:ex:lis}
-Let $L$ be the length of the longest increasing subsequence of
-$X_1,\dots,X_n$, independent and uniform on $[0,1]$, and $L_i$ the length
-for the sequence with $X_i$ removed. Changing one point changes $L$ by
-at most $1$, so \cref{differences:cor:variance} gives $\Var L\le n/4$.
-The average influences do better: $\Var L\le\E L$. Indeed, $L_i$ is a
-function of $X_{-i}$, and $\E^{(i)}L$ is the orthogonal projection of $L$
-on the square integrable functions of $X_{-i}$ (\measure{Theorem~15.4}),
-so $\E[(L-\E^{(i)}L)^2]\le\E[(L-L_i)^2]$. Removing a point shortens the
-longest increasing subsequences by at most one, so $L-L_i\in\{0,1\}$,
-and $L-L_i=1$ only if the $i$-th point lies on every longest increasing
-subsequence, in particular on a fixed one, which has $L$ points. Hence
-$\sum_i(L-L_i)^2=\sum_i(L-L_i)\le L$, and
-\cref{differences:thm:efron-stein} gives $\Var L\le\sum_i\E[(L-L_i)^2]
-\le\E L$.
-\end{example}
+The corollary also follows from the proof of
+\cref{differences:thm:mcdiarmid}, which shows that $Z$ is sub-Gaussian
+with variance proxy $\frac14\sum_ic_i^2$
+(\cref{subgaussian:lem:variance}). What Efron--Stein adds is the theorem
+itself, with the \emph{average} squared influences. For
+$Z=\max(X_1,X_2)$ (p.~\pageref{differences:par:doob-example}): given
+$X_1=1$ the second input has no influence, and given $X_1=0$ the variable
+$Z=X_2$ has variance $\frac14$, so $\E[(Z-\E^{(2)}Z)^2]=\frac12\cdot
+\frac14=\frac18$, and the same for the first input. The Efron--Stein
+bound is $\frac14$, between $\Var(Z)=\frac3{16}$ and the worst-case
+bound $\frac14(1^2+1^2)=\frac12$.
 
-For a sum $Z=\sum_if_i(X_i)$ the Efron--Stein inequality is an equality:
-$Z-\E^{(i)}Z=f_i(X_i)-\E f_i(X_i)$. In general it is an inequality, and
-the gap can be large: it bounds the variance by the sum of the local
-fluctuations, while the actual variance may be much smaller.
-
-\begin{figure}[ht]
-\centering
+\begin{figure}[!t]
+\noindent
+\begin{tikzpicture}[xscale=0.47, yscale=3.0]
+  \draw[->, black!50] (0.3,0) -- (10.9,0) node[right, font=\small, black]
+    {$i$};
+  \draw[->, black!50] (0.3,0) -- (0.3,1.08) node[above, font=\small,
+    black] {$X_i$};
+  \foreach \i in {2,4,...,10}
+    \draw (\i,0.012) -- (\i,-0.012) node[below, font=\scriptsize] {$\i$};
+  \draw (0.4,1) -- (0.2,1) node[left, font=\scriptsize] {$1$};
+  \draw (0.4,0) -- (0.2,0) node[left, font=\scriptsize] {$0$};
+  \draw[bookpitfall, thick] (2,0.15) -- (4,0.25) -- (5,0.45) -- (7,0.5)
+    -- (8,0.7) -- (10,0.8);
+  \foreach \i/\v in {2/0.15,4/0.25,5/0.45,7/0.5,8/0.7,10/0.8}
+    \fill[bookpitfall] (\i,\v) circle [x radius=4.3pt, y radius=0.67pt];
+  \foreach \i/\v in {1/0.35,3/0.6,6/0.9,9/0.2}
+    \fill[bookaccent] (\i,\v) circle [x radius=4.3pt, y radius=0.67pt];
+\end{tikzpicture}\hfill
 \begin{tikzpicture}
-\begin{axis}[width=10.5cm, height=5.4cm, xmin=10, xmax=106,
-    ymin=0, ymax=0.32, xlabel={$L$}, ylabel={density},
+\begin{axis}[width=8.6cm, height=4.6cm, xmin=10, xmax=106,
+    ymin=0, ymax=0.34, xlabel={$L$}, ylabel={density},
     tick label style={font=\scriptsize}, label style={font=\small}]
   \addplot[const plot, fill=bookaccent!30, draw=bookaccent]
     table[x=left, y=density] {figures/differences-lis.dat} \closedcycle;
-  \draw[bookpitfall, thick, <->] (axis cs:\lismean-\lismcd,0.27) --
-    (axis cs:\lismean+\lismcd,0.27) node[pos=0.5, above,
+  \draw[bookpitfall, thick, <->] (axis cs:\lismean-\lismcd,0.29) --
+    (axis cs:\lismean+\lismcd,0.29) node[pos=0.5, above,
     font=\scriptsize] {$95\%$ bounded differences interval};
   \draw[bookdef, thick, <->] (axis cs:\lismean-\lisesbound,0.225) --
     (axis cs:\lismean+\lisesbound,0.225) node[pos=0.5, above,
     font=\scriptsize] {$\pm$ worst-case variance bound on the sd};
-  \draw[bookexample, thick, <->] (axis cs:\lismean-\lisesavg,0.18) --
-    (axis cs:\lismean+\lisesavg,0.18) node[pos=0.5, above,
+  \draw[bookexample, thick, <->] (axis cs:\lismean-\lisesavg,0.16) --
+    (axis cs:\lismean+\lisesavg,0.16) node[pos=0.5, above,
     font=\scriptsize] {$\pm$ Efron--Stein, average influence};
 \end{axis}
 \end{tikzpicture}
-\caption{The length $L$ of the longest increasing subsequence of
+\caption{Left: $n=10$ points and their longest increasing subsequence
+(red, joined by segments), of length $L=6$. Removing a red point shortens it ($L-L_i=1$), removing one of the four
+blue points does not ($L-L_i=0$): $\sum_i(L-L_i)=6=L$. Right: the length
+$L$ of the longest increasing subsequence of
 $n=\pgfmathprintnumber[precision=0]{\lisn}$ independent uniform points of
 $[0,1]$, over $\pgfmathprintnumber[precision=0]{\lisreps}$ repetitions:
 mean $\pgfmathprintnumber[precision=1]{\lismean}$ (below the first-order
@@ -462,8 +627,31 @@ is due to Vershik and Kerov and to Logan and Shepp (1977). Data from
 \label{differences:fig:lis}
 \end{figure}
 
+\begin{example}[Longest increasing subsequence]
+\label{differences:ex:lis}
+Let $L$ be the length of the longest increasing subsequence of
+$X_1,\dots,X_n$, independent and uniform on $[0,1]$, and $L_i$ the length
+for the sequence with $X_i$ removed. Changing one point changes $L$ by
+at most $1$, so \cref{differences:cor:variance} gives $\Var L\le n/4$.
+The average influences do better: $\Var L\le\E L$. Indeed, $L_i$ is a
+function of $X_{-i}$, and $\E^{(i)}L$ is the orthogonal projection of $L$
+on the square integrable functions of $X_{-i}$ (\measure{Theorem~15.4}),
+so $\E[(L-\E^{(i)}L)^2]\le\E[(L-L_i)^2]$. Removing a point shortens the
+longest increasing subsequences by at most one, so $L-L_i\in\{0,1\}$,
+and $L-L_i=1$ only if the $i$-th point lies on every longest increasing
+subsequence, in particular on a fixed one, which has $L$ points. Hence
+$\sum_i(L-L_i)^2=\sum_i(L-L_i)\le L$, and
+\cref{differences:thm:efron-stein} gives $\Var L\le\sum_i\E[(L-L_i)^2]
+\le\E L$ (\cref{differences:fig:lis}, left).
+\end{example}
+
+For a sum $Z=\sum_if_i(X_i)$ the Efron--Stein inequality is an equality:
+$Z-\E^{(i)}Z=f_i(X_i)-\E f_i(X_i)$. In general it is an inequality, and
+the gap can be large: it bounds the variance by the sum of the local
+fluctuations, while the actual variance may be much smaller.
+
 \begin{pitfall}[Worst-case influence can be misleading]
-In \cref{differences:fig:lis}, any single point \emph{can} change $L$ by
+In \cref{differences:fig:lis} (right), any single point \emph{can} change $L$ by
 $1$, but a point outside the current longest subsequences changes
 nothing, and most points are of that kind. The bounded differences
 inequality only sees the worst-case influence. Efron--Stein sees the

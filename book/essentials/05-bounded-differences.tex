@@ -27,7 +27,8 @@ For $t\ge0$,
   \Prob(\abs{M_n-M_0}\ge t)\le2\exp\Bigl(-\frac{2t^2}{\sum_kc_k^2}\Bigr),
 \]
 and the one-sided bound holds without the factor $2$. It applies with
-$A_k=-c_k/2$ when $\abs{D_k}\le c_k/2$.
+$A_k=-c_k/2$ when $\abs{D_k}\le c_k/2$: if $\abs{D_k}\le d_k$, the bound
+is $2\exp(-t^2/(2\sum_kd_k^2))$.
 \end{essthm}
 
 \begin{essproof}[2]{Peel off one increment at a time}{differences:thm:azuma}
@@ -70,8 +71,10 @@ $Z=f(X)$ satisfies, for $t\ge0$,
 \[
   \Prob(\abs{Z-\E Z}\ge t)\le2\exp\Bigl(-\frac{2t^2}{\sum_ic_i^2}\Bigr),
 \]
-and the one-sided bound holds without the factor $2$. For $f$ a sum of
-bounded terms this is Hoeffding's inequality.
+and the one-sided bound holds without the factor $2$: with probability
+at least $1-\delta$, $Z<\E Z+\sqrt{\frac12\log(1/\delta)\sum_ic_i^2}$.
+For $f$ a sum of bounded terms this is Hoeffding's inequality; the
+independence of the inputs cannot be dropped.
 \end{essthm}
 
 \begin{essproof}[3]{The Doob martingale}{differences:thm:mcdiarmid}
