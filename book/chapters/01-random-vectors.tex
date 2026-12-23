@@ -537,6 +537,7 @@ cheaper to compute. Read backwards, the factorisation is how one
 vector $W$, for instance a standard Gaussian one, and return $m+LW$.
 
 \begin{pitfall}[Uncorrelated does not mean independent]
+\label{vectors:pit:uncorrelated}
 Independence implies $\Cov(X,Y)=0$, not the converse. Two examples, both
 in \cref{vectors:fig:uncorrelated}:
 \begin{itemize}
@@ -1643,5 +1644,6 @@ $X=(Y,V)$ into blocks of sizes $k$ and $n-k$, with the corresponding
 blocks $\Sigma_{YY}$, $\Sigma_{YV}$, $\Sigma_{VV}$ of $\Sigma=LL\tp$. Show
 with \cref{vectors:cor:independence} and \cref{vectors:ex:gaussian-cf}
 that $Y$ and $V$ are independent if and only if $\Sigma_{YV}=0$.
-Compare with the pitfall on uncorrelated variables.
+Compare with the pitfall ``Uncorrelated does not mean independent''
+(p.~\pageref{vectors:pit:uncorrelated}).
 \end{exercise}
