@@ -60,22 +60,55 @@ $\Cov(B_s,B_t)=\min(s,t)$.
 \end{proposition}
 
 \begin{proof}
-If (ii) holds, $(B_{t_1},\dots,B_{t_n})$ is a linear image of the
-vector of independent normal increments, hence Gaussian, and for
-$s\le t$, $\Cov(B_s,B_t)=\Cov(B_s,B_s+(B_t-B_s))=\Var B_s=s$.
-Conversely, if $B$ is Gaussian with this covariance, the increments are
-jointly Gaussian with $\Var(B_t-B_s)=t-2s+s=t-s$ and, for
-$t_{i-1}<t_i\le t_{j-1}<t_j$,
-$\Cov(B_{t_i}-B_{t_{i-1}},B_{t_j}-B_{t_{j-1}})=t_i-t_i-t_{i-1}+t_{i-1}
-=0$; uncorrelated jointly Gaussian increments are independent
-(\cref{gaussian:thm:independence}).
+\emph{A Brownian motion is Gaussian with covariance $\min(s,t)$.} Let
+$0<t_1<\dots<t_n$ and $t_0=0$. By (ii), the increments
+$D_k=B_{t_k}-B_{t_{k-1}}$, $1\le k\le n$, are independent normal
+variables, so $(D_1,\dots,D_n)$ is a Gaussian vector. Since $B_0=0$,
+\[
+  B_{t_k}=D_1+D_2+\dots+D_k\qquad(1\le k\le n),
+\]
+so $(B_{t_1},\dots,B_{t_n})$ is a linear image of a Gaussian vector;
+hence it is Gaussian. (A family containing the time $0$ is Gaussian as
+well, since $B_0=0$ is constant.) Each $B_t=B_t-B_0$ is centred with
+variance $t$, and for $s\le t$, as $B_s=B_s-B_0$ and $B_t-B_s$ are
+independent and centred,
+\[
+  \Cov(B_s,B_t)=\Cov\bigl(B_s,B_s+(B_t-B_s)\bigr)=\Var B_s+
+  \Cov(B_s,B_t-B_s)=s+0=\min(s,t).
+\]
+
+\emph{A centred Gaussian process with covariance $\min(s,t)$ and
+continuous paths, null at $0$, is a Brownian motion.} Properties (i) and
+(iii) are assumed; we prove (ii). Let $0\le t_0<t_1<\dots<t_n$. The
+vector of increments $(B_{t_1}-B_{t_0},\dots,B_{t_n}-B_{t_{n-1}})$ is a
+linear image of the Gaussian vector $(B_{t_0},\dots,B_{t_n})$, hence
+Gaussian and centred. For $s<t$,
+\[
+  \Var(B_t-B_s)=\Var B_t-2\Cov(B_s,B_t)+\Var B_s=t-2s+s=t-s,
+\]
+so $B_t-B_s\sim\Normal(0,t-s)$. For two different increments, say over
+$[t_{i-1},t_i]$ and $[t_{j-1},t_j]$ with $i<j$, the four times satisfy
+$t_{i-1}<t_i\le t_{j-1}<t_j$, so every minimum below is the time of
+the first increment:
+\begin{align*}
+  \Cov(B_{t_i}-B_{t_{i-1}},B_{t_j}-B_{t_{j-1}})
+  &=\min(t_i,t_j)-\min(t_i,t_{j-1})-\min(t_{i-1},t_j)+
+    \min(t_{i-1},t_{j-1})\\
+  &=t_i-t_i-t_{i-1}+t_{i-1}=0 .
+\end{align*}
+The covariance matrix of the Gaussian vector of increments is
+therefore diagonal; thus, by \cref{gaussian:thm:independence}, the
+increments are independent.
 \end{proof}
 
-So \cref{processes:thm:existence} gives a process with property (ii) and
-$B_0=0$ almost surely ($\Var B_0=0$). What it cannot give is (iii): continuity
-of paths is not a
-property of the finite-dimensional laws (\cref{processes:exr:modification}).
-We must construct a good version.
+The kernel $\min(s,t)$ is positive semidefinite
+(\cref{processes:ex:kernels}), so \cref{processes:thm:existence}
+gives a centred Gaussian process $X$ with this covariance. The second
+half of the proof above did not use the continuity of paths, so $X$ has
+property (ii), and $X_0=0$ almost surely, because $\Var X_0=\min(0,0)=0$.
+What \cref{processes:thm:existence} cannot give is (iii): continuity of
+paths is not a property of the finite-dimensional laws
+(\cref{processes:exr:modification}). We must construct a good version.
 
 % =====================================================================
 \section{Construction}
@@ -101,47 +134,159 @@ $s,t$, with $K(\omega)<\infty$.
 Let $D_n=\{k2^{-n}:0\le k\le2^n\}$ and $D=\bigcup_nD_n$, the dyadic
 points of $[0,1]$.
 
-\emph{Step 1: increments between neighbours.} By Markov's inequality,
-for each $n$ and $k$,
+Two points of $D_n$ are \emph{neighbours} if they differ by
+$2^{-n}$. The idea is to control $X$ on neighbours first, where the
+hypothesis and a union bound suffice (Step~1), then on all dyadic points
+by joining two of them through a chain of neighbours of finer and finer
+levels (Step~2), and finally to extend from $D$ to $[0,1]$ by continuity
+(Step~3).
+
+\emph{Step 1: increments between neighbours.} Fix $n$ and
+$0\le k<2^n$, and write $\Delta_{n,k}=X_{(k+1)2^{-n}}-X_{k2^{-n}}$. By
+Markov's inequality applied to $\abs{\Delta_{n,k}}^p$, then the
+hypothesis with $\abs{t-s}=2^{-n}$,
 \[
-  \Prob\bigl(\abs{X_{(k+1)2^{-n}}-X_{k2^{-n}}}\ge2^{-\gamma n}\bigr)\le
-  C2^{-n(1+\beta)}2^{\gamma np}.
+  \Prob\bigl(\abs{\Delta_{n,k}}\ge2^{-\gamma n}\bigr)
+  =\Prob\bigl(\abs{\Delta_{n,k}}^p\ge2^{-\gamma np}\bigr)
+  \le\frac{\E\abs{\Delta_{n,k}}^p}{2^{-\gamma np}}
+  \le C\,2^{-n(1+\beta)}\,2^{\gamma np}.
 \]
-A union bound over the $2^n$ values of
-$k$ gives the bound $C2^{-n(\beta-\gamma p)}$, summable in $n$ since
-$\gamma p<\beta$. By the Borel--Cantelli lemma (\measure{Theorem~13.10}),
-almost surely there is $N(\omega)$ such that for every $n\ge N$, all the
-increments between neighbours of $D_n$ are smaller than $2^{-\gamma n}$.
+Let $A_n=\bigcup_{k<2^n}\{\abs{\Delta_{n,k}}\ge2^{-\gamma n}\}$, the
+event that some increment of level $n$ is large. A union bound over the
+$2^n$ values of $k$ gives
+\[
+  \Prob(A_n)\le2^n\cdot C\,2^{-n(1+\beta)}\,2^{\gamma np}
+  =C\,2^{-n(\beta-\gamma p)},
+\]
+a geometric sequence of ratio $2^{-(\beta-\gamma p)}<1$ since
+$\gamma p<\beta$; so $\sum_n\Prob(A_n)<\infty$. By the Borel--Cantelli
+lemma (\measure{Theorem~13.10}), almost surely only finitely many of the
+events $A_n$ occur: there is $N(\omega)$ such that for every $n\ge N$,
+all the increments between neighbours of $D_n$ are smaller than
+$2^{-\gamma n}$.
 
 \emph{Step 2: chaining.} Fix such an $\omega$, $n\ge N$, and $s<t$ in $D$
 with $t-s\le2^{-n}$; take $q\ge n$ with $s,t\in D_q$. For $n\le j\le q$
 let $s_j$ be the smallest point of $D_j$ that is $\ge s$ and $t_j$ the
-largest that is $\le t$. Then $s_q=s$, $t_q=t$, and $s_j-s_{j+1}$ and
-$t_{j+1}-t_j$ are $0$ or $2^{-(j+1)}$: consecutive points of the chains
-are neighbours in $D_{j+1}$ or equal. The interval $[s,t]$ has length at
-most $2^{-n}$, so $s_n$ and $t_n$ are equal or neighbours in $D_n$.
-Hence
+largest point of $D_j$ that is $\le t$ (\cref{brownian:fig:chaining}).
+Three facts make the chains useful.
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[x=13cm, y=1.05cm, font=\scriptsize]
+  \fill[black!7] (0.40625,-0.3) rectangle (0.59375,3.3);
+  \foreach \y/\name in {3/{D_n},2/{D_{n+1}},1/{D_{n+2}},0/{D_q}} {
+    \draw[black!35] (0.19,\y) -- (0.81,\y);
+    \node[left] at (0.19,\y) {$\name$};
+  }
+  \foreach \k in {1,2,3} \fill[black!45] (\k/4,3) circle (1.3pt);
+  \foreach \k in {2,...,6} \fill[black!45] (\k/8,2) circle (1.3pt);
+  \foreach \k in {4,...,12} \fill[black!45] (\k/16,1) circle (1.3pt);
+  \foreach \k in {7,...,25} \fill[black!45] (\k/32,0) circle (1.3pt);
+  \node[below] at (0.40625,-0.3) {$s$};
+  \node[below] at (0.59375,-0.3) {$t\vphantom{s}$};
+  \draw[bookaccent, thick] (0.40625,0) -- (0.4375,1) -- (0.5,2) -- (0.5,3);
+  \draw[bookpitfall, thick] (0.59375,0) -- (0.5625,1) -- (0.5,2);
+  \draw[bookpitfall, thick, dash pattern=on 3pt off 3pt] (0.5,2) -- (0.5,3);
+  \foreach \x/\y in {0.40625/0,0.4375/1,0.5/2,0.5/3}
+    \fill[bookaccent] (\x,\y) circle (2pt);
+  \foreach \x/\y in {0.59375/0,0.5625/1}
+    \fill[bookpitfall] (\x,\y) circle (2pt);
+  \node[bookaccent, anchor=south east] at (0.402,0.06) {$s_q=s$};
+  \node[bookaccent, anchor=south east] at (0.432,1.06) {$s_{n+2}$};
+  \node[bookaccent, anchor=south east] at (0.495,2.06) {$s_{n+1}$};
+  \node[anchor=south] at (0.5,3.08)
+    {\textcolor{bookaccent}{$s_n$}${}={}$\textcolor{bookpitfall}{$t_n$}};
+  \node[bookpitfall, anchor=south west] at (0.598,0.06) {$t_q=t$};
+  \node[bookpitfall, anchor=south west] at (0.568,1.06) {$t_{n+2}$};
+  \node[bookpitfall, anchor=south west] at (0.505,2.06) {$t_{n+1}$};
+\end{tikzpicture}
+\caption{The chains of Step~2, for $q=n+3$. Each row shows points of one
+dyadic level; the shaded band is the interval $[s,t]$. The point $s_j$
+(blue) is the first point of $D_j$ at or to the right of $s$, and $t_j$
+(red) the last point of $D_j$ at or to the left of $t$. From one row to
+the next a chain stays in place or moves by half the spacing of the
+upper row, so each of its steps joins two neighbours of the lower row.
+Here the two chains meet at level $n+1$, and $s_n=t_n$.}
+\label{brownian:fig:chaining}
+\end{figure}
+
+\begin{itemize}
+  \item \emph{The chains end at $s$ and $t$}: $s_q=s$ and $t_q=t$,
+        because $s,t\in D_q$.
+  \item \emph{Consecutive points of a chain are equal or neighbours in
+        $D_{j+1}$.} Since $D_j\subset D_{j+1}$, $s\le s_{j+1}\le s_j$.
+        The point $s_j-2^{-j}$ of $D_j$ is $<s$ by the minimality of
+        $s_j$, so $s_j-2^{-j}<s_{j+1}\le s_j$; the only points of
+        $D_{j+1}$ in that range are $s_j-2^{-(j+1)}$ and $s_j$. Thus
+        $s_j-s_{j+1}\in\{0,2^{-(j+1)}\}$, and in the same way
+        $t_{j+1}-t_j\in\{0,2^{-(j+1)}\}$.
+  \item \emph{The chains start at equal or neighbouring points of
+        $D_n$.} If some point of $D_n$ lies in $[s,t]$, then $s_n$
+        and $t_n$ both lie in $[s,t]$ with $s_n\le t_n$, so
+        $0\le t_n-s_n\le t-s\le2^{-n}$, and two points of $D_n$ at
+        distance at most $2^{-n}$ are equal or neighbours. If no point
+        of $D_n$ lies in $[s,t]$, then $t_n$ is the last point of $D_n$
+        before $s$ and $s_n$ the first one after $t$, with no point of
+        $D_n$ between them: $s_n=t_n+2^{-n}$, and they are neighbours.
+\end{itemize}
+Going from $s=s_q$ up to $s_n$, across to $t_n$, and down to $t_q=t$,
+the triangle inequality and Step~1 (at level $j+1\ge N$ for the chains,
+at level $n$ for the crossing) give
+\begin{align*}
+  \abs{X_t-X_s}&\le\sum_{j=n}^{q-1}\abs{X_{s_j}-X_{s_{j+1}}}+
+  \abs{X_{t_n}-X_{s_n}}+\sum_{j=n}^{q-1}\abs{X_{t_{j+1}}-X_{t_j}}\\
+  &\le2^{-\gamma n}+2\sum_{j=n}^{q-1}2^{-\gamma(j+1)}
+  \le2^{-\gamma n}+2\sum_{i=n+1}^\infty2^{-\gamma i}
+  =2^{-\gamma n}+\frac{2\cdot2^{-\gamma(n+1)}}{1-2^{-\gamma}}
+  =c\,2^{-\gamma n},
+\end{align*}
+with $c=1+2/(2^\gamma-1)$, because
+$2^{-\gamma}/(1-2^{-\gamma})=1/(2^\gamma-1)$.
+
+Now let $s<t$ in $D$ with $t-s\le2^{-N}$. There is exactly one $n\ge N$
+with $2^{-(n+1)}<t-s\le2^{-n}$, and for this $n$
 \[
-  \abs{X_t-X_s}\le\sum_{j=n}^{q-1}\abs{X_{t_{j+1}}-X_{t_j}}+
-  \abs{X_{t_n}-X_{s_n}}+\sum_{j=n}^{q-1}\abs{X_{s_j}-X_{s_{j+1}}}
-  \le2^{-\gamma n}+2\sum_{j>n}2^{-\gamma j}=c\,2^{-\gamma n},
+  \abs{X_t-X_s}\le c\,2^{-\gamma n}=c\,2^\gamma\,2^{-\gamma(n+1)}
+  \le c\,2^\gamma(t-s)^\gamma .
 \]
-with $c=1+2/(2^\gamma-1)$. Now let $s,t\in D$ with
-$\abs{t-s}\le2^{-N}$, and $n\ge N$ with
-$2^{-(n+1)}<\abs{t-s}\le2^{-n}$: then
-$\abs{X_t-X_s}\le c2^{-\gamma n}\le c2^\gamma\abs{t-s}^\gamma$. If
-$\abs{t-s}>2^{-N}$, split $[s,t]$ into at most $2^N$ pieces of length
-$\le2^{-N}$ to get a bound $K(\omega)\abs{t-s}^\gamma$ as well.
+If $t-s>2^{-N}$, let $s=u_0<u_1<\dots<u_m=t$ be $s$, the points of
+$D_N$ strictly between $s$ and $t$, and $t$: these are points of $D$,
+consecutive ones are at most $2^{-N}$ apart, and $m\le2^N+1$. By the
+previous case, and since $u_{i+1}-u_i\le t-s$,
+\[
+  \abs{X_t-X_s}\le\sum_{i=0}^{m-1}\abs{X_{u_{i+1}}-X_{u_i}}
+  \le\sum_{i=0}^{m-1}c\,2^\gamma(u_{i+1}-u_i)^\gamma
+  \le(2^N+1)\,c\,2^\gamma(t-s)^\gamma .
+\]
+So $\abs{X_t-X_s}\le K(\omega)\abs{t-s}^\gamma$ for all $s,t\in D$,
+with $K(\omega)=(2^{N(\omega)}+1)c\,2^\gamma$.
 
 \emph{Step 3: extension.} Let $E$ be the event of Step~1,
 $\bigcup_N\bigcap_{n\ge N}\bigcap_k\{\abs{X_{(k+1)2^{-n}}-X_{k2^{-n}}}<
-2^{-\gamma n}\}$, which is measurable. On $E$, $X$ is uniformly continuous
-on the dense set $D$, so it extends uniquely to a $\gamma$-Hölder function
-$\tilde X$ on $[0,1]$; on the null complement set $\tilde X=0$. Each $\tilde
-X_t$ is a random variable: for $t_k\in D$ with $t_k\to t$, $\tilde
-X_t=\lim_kX_{t_k}\ind_E$. For $t\in[0,1]$ and $t_k\in D$ with $t_k\to t$,
-$\E\abs{X_{t_k}-X_t}^p\to0$, so a subsequence converges almost surely; along
-it $X_{t_k}=\tilde X_{t_k}\to\tilde X_t$, so $X_t=\tilde X_t$ almost surely.
+2^{-\gamma n}\}$, which is measurable and has probability $1$. Fix
+$\omega\in E$. By Step~2 the function $t\mapsto X_t(\omega)$ on $D$
+satisfies $\abs{X_t-X_s}\le K\abs{t-s}^\gamma$, so it is uniformly
+continuous on the dense subset $D$ of $[0,1]$. For $t\in[0,1]$ and
+$t_k\in D$ with $t_k\to t$, the sequence $(X_{t_k}(\omega))_k$ is
+therefore a Cauchy sequence, and its limit does not depend on the
+choice of $(t_k)$ (two such sequences can be interlaced into a third);
+call the limit $\tilde X_t(\omega)$. For $t\in D$ the constant sequence
+gives $\tilde X_t(\omega)=X_t(\omega)$, and passing to the limit in the
+inequality of Step~2 along sequences of $D$ gives
+$\abs{\tilde X_t-\tilde X_s}\le K\abs{t-s}^\gamma$ for all
+$s,t\in[0,1]$. On the null set $\Omega\setminus E$, put $\tilde X_t=0$
+for all $t$. Each $\tilde X_t$ is a random variable, as the pointwise
+limit of the random variables $X_{t_k}\ind_E$.
+
+It remains to show that $\tilde X$ is a modification of $X$. Let
+$t\in[0,1]$ and $t_k\in D$ with $t_k\to t$. By the hypothesis,
+$\E\abs{X_{t_k}-X_t}^p\le C\abs{t_k-t}^{1+\beta}\to0$, so
+$X_{t_k}\to X_t$ in probability (Markov's inequality), and a
+subsequence $X_{t_{k_i}}\to X_t$ almost surely. On $E$,
+$X_{t_{k_i}}=\tilde X_{t_{k_i}}\to\tilde X_t$ as well. Two almost sure
+limits of the same sequence are almost surely equal; therefore
+$\Prob(X_t=\tilde X_t)=1$.
 \end{proof}
 
 \begin{example}[The exponent must exceed one]
@@ -170,41 +315,111 @@ motion have this property almost surely.
 \end{theorem}
 
 \begin{proof}
-Let $X$ be a centred Gaussian process with kernel $\min(s,t)$ on
-$[0,\infty)$ (\cref{processes:thm:existence}). For $s<t$,
-$X_t-X_s\sim\Normal(0,t-s)$, so
-$\E\abs{X_t-X_s}^{2m}=c_m\abs{t-s}^m$ with $c_m=(2m-1)(2m-3)\cdots1$
-(\cref{gaussian:lem:moments}, as $X_t-X_s$ has the law of
-$\sqrt{t-s}\,Z$). This is Kolmogorov's condition with $p=2m$
-and $\beta=m-1$. For integers $m\ge2$ and $n\ge1$, apply the criterion
-to $Y_u=X_{nu}$, $u\in[0,1]$, for which
-$\E\abs{Y_u-Y_v}^{2m}=c_mn^m\abs{u-v}^m$: it gives a modification
-$X^{m,n}$ of $(X_t)_{t\le n}$ whose paths are $\gamma_m$-Hölder on
-$[0,n]$, for a fixed $\gamma_m<\frac{m-1}{2m}$ with $\gamma_m\to\frac12$.
-Two modifications with continuous paths of the same process on $[0,n]$
-agree almost surely at all rational times (countably many events of
-probability $1$), hence at all times. So outside a null set $N$ (a
-countable union of such exceptional sets, of the null sets
-$\{X^{m,n}_0\ne X_0\}$, and of $\{X_0\ne0\}$, null as
-$X_0\sim\Normal(0,0)$), all the $X^{m,n}$ agree on their common domains,
-and $X^{m,n}_0=X_0=0$. On $\Omega\setminus N$ let $B_t$ be this common
-value, and $B_t=0$ on $N$. Then $B$ has continuous paths with $B_0=0$,
-is $\gamma_m$-Hölder on $[0,n]$ for all $m$ and $n$, hence
-$\gamma$-Hölder on every bounded interval for every $\gamma<\frac12$,
-and $B_t=X_t$ almost surely for each $t$. It has the finite-dimensional
-laws of $X$, so it is a Brownian motion by \cref{brownian:prop:gaussian}.
+\emph{Step 1: the moment bound.} Let $X$ be a centred Gaussian process
+with kernel $\min(s,t)$ on $[0,\infty)$
+(\cref{processes:thm:existence}). For $s<t$, $X_t-X_s\sim\Normal(0,t-s)$
+has the law of $\sqrt{t-s}\,Z$ with $Z$ standard normal, so for every
+integer $m\ge1$, by \cref{gaussian:lem:moments},
+\[
+  \E\abs{X_t-X_s}^{2m}=(t-s)^m\,\E Z^{2m}=c_m\abs{t-s}^m,\qquad
+  c_m=(2m-1)(2m-3)\cdots3\cdot1 .
+\]
+This is Kolmogorov's condition with $p=2m$ and $1+\beta=m$, that is
+$\beta=m-1$, which is positive as soon as $m\ge2$. The second moment
+($m=1$, $\beta=0$) is not enough: the criterion needs a higher moment,
+and the Hölder exponents it allows, $\gamma<\beta/p=\frac{m-1}{2m}=
+\frac12-\frac1{2m}$, improve with $m$ and approach $\frac12$.
 
-Finally let $B'$ be any Brownian motion, $n\ge1$ and $\gamma<\frac12$. The
-set $H$ of $w\in C([0,\infty))$ with $\sup\abs{w(t)-w(s)}/\abs{t-s}^\gamma<
-\infty$, the supremum over rational $s\ne t$ in $[0,n]$, is in $\mathcal C$
-(a countable supremum of functions of two evaluations), and by continuity
-it is the set of paths that are $\gamma$-Hölder on $[0,n]$. $B$ and $B'$
-have the same finite-dimensional laws, hence the same law on $\mathcal C$
-(\cref{brownian:lem:path-space}(i)), so $\Prob(B'\in H)=\Prob(B\in H)=1$.
-Intersecting over $n$ and over $\gamma=\frac12-\frac1j$, $j\ge3$ (a path
-$\gamma$-Hölder on $[0,n]$ is $\gamma'$-Hölder there for $\gamma'<
-\gamma$), the paths of $B'$ have the property almost surely.
+\emph{Step 2: a Hölder modification on each $[0,n]$.} Fix integers
+$m\ge3$ and $n\ge1$, and let $\gamma_m=\frac12-\frac1m$, so that
+$0<\gamma_m<\frac{m-1}{2m}$ and $\gamma_m\to\frac12$. The criterion is
+stated on $[0,1]$, so apply it to $Y_u=X_{nu}$, $u\in[0,1]$, for which
+\[
+  \E\abs{Y_u-Y_v}^{2m}=c_m\abs{nu-nv}^m=c_mn^m\abs{u-v}^m .
+\]
+\Cref{brownian:thm:kolmogorov} gives a modification $\tilde Y$ of $Y$
+with $\gamma_m$-Hölder paths; then $X^{m,n}_t=\tilde Y_{t/n}$,
+$t\in[0,n]$, is a modification of $(X_t)_{t\le n}$ whose paths are
+$\gamma_m$-Hölder on $[0,n]$ (with the constant $K n^{-\gamma_m}$).
+
+\emph{Step 3: the modifications agree.} Let $X'$ and $X''$ be two
+modifications of $(X_t)_{t\le n}$ with continuous paths. For each
+rational $r\in[0,n]$, $\Prob(X'_r=X_r=X''_r)=1$; the rationals are
+countable, so almost surely $X'_r=X''_r$ for all rational $r\in[0,n]$,
+and then $X'_t=X''_t$ for all $t\in[0,n]$, because two continuous
+functions that agree on a dense set are equal. Apply this to every
+pair $X^{m,n}$, $X^{m',n'}$ on $[0,\min(n,n')]$: there are countably
+many pairs, so there is a null set $N$ outside which all the $X^{m,n}$
+agree on their common domains. Enlarge $N$ by the null sets
+$\{X^{m,n}_0\ne X_0\}$ and $\{X_0\ne0\}$ (null because
+$X_0\sim\Normal(0,0)$); $N$ is still null, and outside $N$,
+$X^{m,n}_0=X_0=0$.
+
+\emph{Step 4: the Brownian motion.} For $\omega\notin N$ and $t\ge0$
+let $B_t(\omega)$ be the common value of the $X^{m,n}_t(\omega)$ with
+$n\ge t$; for $\omega\in N$ let $B_t(\omega)=0$ for all $t$. Then:
+\begin{itemize}
+  \item $B_0=0$, and on each $[0,n]$ the path of $B$ is the path of
+        $X^{m,n}$ for every $m\ge3$, so it is $\gamma_m$-Hölder on
+        $[0,n]$ for every $m\ge3$. A function that is $\gamma$-Hölder
+        on $[0,n]$ is $\gamma'$-Hölder there for every $\gamma'<\gamma$
+        (for $\abs{t-s}\le n$,
+        $\abs{t-s}^\gamma=\abs{t-s}^{\gamma'}\abs{t-s}^{\gamma-\gamma'}
+        \le n^{\gamma-\gamma'}\abs{t-s}^{\gamma'}$), and
+        $\gamma_m\to\frac12$; hence the paths of $B$ are
+        $\gamma$-Hölder on every bounded interval for every
+        $\gamma<\frac12$, and in particular continuous.
+  \item For each $t$, $B_t=X^{m,n}_t=X_t$ almost surely. So for
+        $t_1,\dots,t_k$, almost surely
+        $(B_{t_1},\dots,B_{t_k})=(X_{t_1},\dots,X_{t_k})$: $B$ has the
+        finite-dimensional laws of $X$, and is a centred Gaussian
+        process with covariance $\min(s,t)$.
+\end{itemize}
+Therefore, by \cref{brownian:prop:gaussian}, $B$ is a Brownian motion.
+
+\emph{Step 5: every Brownian motion.} This step uses the path space
+$(C([0,\infty)),\mathcal C)$ of \cref{brownian:lem:path-space} below,
+whose proof does not depend on the present theorem. Let $B'$ be any
+Brownian motion, $n\ge1$ and $\gamma<\frac12$. Let $H$ be the set of
+$w\in C([0,\infty))$ with
+\[
+  \sup\Bigl\{\frac{\abs{w(t)-w(s)}}{\abs{t-s}^\gamma}:
+  s,t\in[0,n]\cap\Q,\ s\ne t\Bigr\}<\infty .
+\]
+The set $H$ belongs to $\mathcal C$, since the supremum is a countable
+supremum of functions of two evaluations $w(s)$, $w(t)$. Moreover $H$ is
+exactly the set of continuous $w$ that are $\gamma$-Hölder on $[0,n]$:
+if the ratios are bounded by $K$ at rational times, the inequality
+$\abs{w(t)-w(s)}\le K\abs{t-s}^\gamma$ passes to all $s,t\in[0,n]$ by
+continuity of $w$. By \cref{brownian:prop:gaussian}, $B$ and $B'$ have
+the same finite-dimensional laws; hence, by
+\cref{brownian:lem:path-space}(i), they have the same law on
+$\mathcal C$, and $\Prob(B'\in H)=\Prob(B\in H)=1$. Intersecting over
+$n\ge1$ and over $\gamma=\frac12-\frac1j$, $j\ge3$, a countable family
+of events of probability $1$, the paths of $B'$ are almost surely
+$\gamma$-Hölder on every bounded interval for every $\gamma<\frac12$.
 \end{proof}
+
+\begin{pitfall}[Not Hölder of exponent $\frac12$, and only almost
+surely]
+The exponent $\frac12$ itself is not reached. If a path were
+$\frac12$-Hölder on $[0,1]$ with constant $K$, all the increments
+$\abs{B_{(k+1)/n}-B_{k/n}}\sqrt n$, $0\le k<n$, would be at most $K$.
+But these are the absolute values of $n$ independent standard normal
+variables $Z_1,\dots,Z_n$, and
+$\Prob(\max_{k\le n}\abs{Z_k}\le K)=\Prob(\abs Z\le K)^n\to0$ as
+$n\to\infty$. So for every $K$ the event ``$\frac12$-Hölder on $[0,1]$
+with constant $K$'' has probability at most $\Prob(\abs Z\le K)^n$ for
+every $n$, hence probability $0$; taking the union over
+$K=1,2,\dots$, almost surely the path is not $\frac12$-Hölder on
+$[0,1]$.
+
+Also, the definition of a Brownian motion asks for continuous paths,
+not Hölder ones, and the second sentence of the theorem holds
+\emph{almost surely} only: changing a Brownian motion on a null event
+into a path that is continuous but not Hölder gives another Brownian
+motion.
+\end{pitfall}
 
 The law of a process with continuous paths lives on a space of
 continuous functions, and it is determined there by the
@@ -227,13 +442,26 @@ generated by the evaluations $w\mapsto w(t)$, $t\in I$.
 \end{lemma}
 
 \begin{proof}
-(i) The sets $A\subset C(I)$ with $X^{-1}(A)\in\mathcal F$ form a
-$\sigma$-algebra containing the generators $\{w:w(t)\in B\}$, whose
-preimages are $\{X_t\in B\}$; so it contains $\mathcal C$. The sets
-$\{w:(w(t_1),\dots,w(t_n))\in A\}$, $A$ Borel, form a $\pi$-system that
-generates $\mathcal C$ and contains $C(I)$, and the law of $X$ on them
-is given by the finite-dimensional laws; conclude with
-\measure{Theorem~4.18}.
+(i) Here $X$ denotes the map $\omega\mapsto(t\mapsto X_t(\omega))$,
+which takes its values in $C(I)$ because the paths are continuous. The
+sets $A\subset C(I)$ with $X^{-1}(A)\in\mathcal F$ form a
+$\sigma$-algebra. This $\sigma$-algebra contains the generators
+$\{w:w(t)\in G\}$, $G$ Borel, of $\mathcal C$, whose preimages are the
+events $\{X_t\in G\}\in\mathcal F$; therefore it contains $\mathcal C$,
+which says that $X$ is measurable. The \emph{law} of $X$ is the
+probability measure $A\mapsto\Prob(X\in A)$ on $\mathcal C$. The sets
+\[
+  \{w:(w(t_1),\dots,w(t_n))\in A\},\qquad n\ge1,\ t_1,\dots,t_n\in I,\
+  A\in\Borel(\R^n),
+\]
+form a $\pi$-system (the intersection of two of them is of the same
+form, with the union of the two families of times) that generates
+$\mathcal C$ and contains $C(I)$. The law of $X$ gives such a set the
+mass $\Prob((X_{t_1},\dots,X_{t_n})\in A)$, a quantity read on the
+finite-dimensional laws. Two probability measures that agree on a
+$\pi$-system agree on the $\sigma$-algebra it generates
+(\measure{Theorem~4.18}); so two processes with continuous paths and
+the same finite-dimensional laws have the same law on $\mathcal C$.
 
 (ii) For $n\ge1$ let $s_n=\lceil2^ns\rceil2^{-n}$, the smallest dyadic
 point of order $n$ above $s$ (with $s_n$ replaced by $T$ if it exceeds
@@ -260,7 +488,25 @@ $\norm{w-w_0}_\infty<r$. Hence $O\in\mathcal C$.
 \end{proof}
 
 All Brownian motions therefore have the same law on
-$(C([0,\infty)),\mathcal C)$, called the \emph{Wiener measure}.
+$(C([0,\infty)),\mathcal C)$, called the \emph{Wiener measure}. The
+useful form of this fact: if $H\in\mathcal C$ is a set of paths, the
+probability $\Prob(B\in H)$ is the same for every Brownian motion $B$.
+So a property of paths that can be written with countably many
+evaluations (being Hölder on $[0,n]$, staying below a level up to time
+$t$, \dots) may be proved for one Brownian motion, or computed from the
+finite-dimensional laws, and then holds for all.
+
+\begin{pitfall}[Continuity of the paths is needed]
+\Cref{brownian:lem:path-space}(i) compares processes whose paths are
+\emph{all} continuous. Without that, the finite-dimensional laws say
+nothing about the paths. Let $B$ be a Brownian motion, $U$ an
+independent uniform variable on $[0,1]$, and
+$B'_t=B_t+\ind_{\{t=U\}}$. For each fixed $t$,
+$\Prob(B'_t=B_t)=\Prob(U\ne t)=1$, so $B'$ is a modification of $B$ and
+has the same finite-dimensional laws: $B'$ satisfies (i) and (ii) of
+\cref{brownian:def:bm}. Yet every path of $B'$ has a jump of size $1$
+at the time $U$. This is why continuity is part of the definition.
+\end{pitfall}
 
 A more concrete construction comes from random walks: if $S_k$ is a
 simple random walk, the process $t\mapsto S_{\lfloor nt\rfloor}/\sqrt n$,
@@ -320,22 +566,94 @@ already suggests that paths are not differentiable
 
 Let $\mathcal F_t=\sigma(B_u,u\le t)$, the \emph{natural filtration}.
 
+\begin{figure}[!b]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=10.5cm, height=5cm, xmin=0, xmax=1, ymin=-1.2,
+    ymax=1.6, xlabel={time}, tick label style={font=\scriptsize},
+    label style={font=\small}, clip=false]
+  \addplot[black!55, restrict x to domain=0:0.375] table[x=t, y=a]
+    {figures/brownian-paths.dat};
+  \addplot[bookaccent, thick, restrict x to domain=0.375:1] table[x=t, y=a]
+    {figures/brownian-paths.dat};
+  \draw[black!60, dashed] (axis cs:0.375,-1.2) -- (axis cs:0.375,1.6);
+  \draw[black!60, dashed] (axis cs:0.375,\markovlevel) --
+    (axis cs:1,\markovlevel);
+  \node[font=\scriptsize, above] at (axis cs:0.375,1.6) {$s$};
+  \node[font=\scriptsize, right] at (axis cs:1,\markovlevel) {$B_s$};
+  \node[font=\scriptsize, black!70] at (axis cs:0.2,-0.95)
+    {known at time $s$: $\mathcal F_s$};
+  \node[font=\scriptsize, bookaccent] at (axis cs:0.72,-0.95)
+    {$W_t=B_{s+t}-B_s$};
+\end{axis}
+\end{tikzpicture}
+\caption{The Markov property, for $s=0.375$ and the first path of
+\cref{brownian:fig:paths}. The grey part of the path, up to time $s$,
+generates $\mathcal F_s$. Seen from the new origin $(s,B_s)$, where the
+two dashed lines cross, the blue part is the path of
+$W_t=B_{s+t}-B_s$: a Brownian motion that starts afresh, independent of
+the grey part.}
+\label{brownian:fig:markov}
+\end{figure}
+
 \begin{proposition}[Markov property]
 \label{brownian:prop:markov}
 For every $s\ge0$, the process $W_t=B_{s+t}-B_s$ is a Brownian motion
-independent of $\mathcal F_s$.
+independent of $\mathcal F_s$ (\cref{brownian:fig:markov}).
 \end{proposition}
 
 \begin{proof}
-$W$ has continuous paths, $W_0=0$, and its increments are increments of
-$B$ after time $s$, so it is a Brownian motion. For times
-$u_1,\dots,u_k\le s$ and $t_1,\dots,t_l$, the vector
-$(B_{u_1},\dots,B_{u_k},W_{t_1},\dots,W_{t_l})$ is Gaussian and
-$\Cov(B_u,W_t)=\min(u,s+t)-\min(u,s)=0$; so the two blocks are
-independent (\cref{gaussian:thm:independence}). Such events generate
-$\mathcal F_s$ and $\sigma(W)$ through $\pi$-systems, so the
-$\sigma$-algebras are independent (\measure{Proposition~13.5}).
+\emph{$W$ is a Brownian motion.} $W$ has continuous paths and $W_0=0$.
+For $0\le t_0<\dots<t_n$, the increments
+$W_{t_k}-W_{t_{k-1}}=B_{s+t_k}-B_{s+t_{k-1}}$ are increments of $B$
+over the disjoint intervals $[s+t_{k-1},s+t_k]$, so they are independent
+with laws $\Normal(0,t_k-t_{k-1})$: $W$ satisfies
+\cref{brownian:def:bm}.
+
+\emph{$W$ is independent of $\mathcal F_s$.} Take times
+$u_1,\dots,u_k\le s$ and $t_1,\dots,t_l\ge0$. The vector
+\[
+  (B_{u_1},\dots,B_{u_k},W_{t_1},\dots,W_{t_l})
+\]
+is a linear image of a Gaussian vector of values of $B$, hence
+Gaussian, and for $u\le s$ and $t\ge0$,
+\[
+  \Cov(B_u,W_t)=\Cov(B_u,B_{s+t})-\Cov(B_u,B_s)=\min(u,s+t)-\min(u,s)
+  =u-u=0 .
+\]
+The two blocks are uncorrelated; thus, by
+\cref{gaussian:thm:independence}, $(B_{u_1},\dots,B_{u_k})$ and
+$(W_{t_1},\dots,W_{t_l})$ are independent. The events
+$\{(B_{u_1},\dots,B_{u_k})\in A\}$ form a $\pi$-system that generates
+$\mathcal F_s$, and the events $\{(W_{t_1},\dots,W_{t_l})\in A'\}$ a
+$\pi$-system that generates $\sigma(W)=\sigma(W_t,t\ge0)$; each event of
+the first is independent of each event of the second. Hence, by
+\measure{Proposition~13.5}, $\mathcal F_s$ and $\sigma(W)$ are
+independent.
 \end{proof}
+
+The useful form for computations: for $s\le t$,
+$B_t=B_s+W_{t-s}$, where $B_s$ is $\mathcal F_s$-measurable and
+$W_{t-s}\sim\Normal(0,t-s)$ is independent of $\mathcal F_s$. Hence, for
+a bounded Borel function $f$,
+\[
+  \E[f(B_t)\cond\mathcal F_s]=g(B_s),\qquad
+  g(x)=\E f\bigl(x+\sqrt{t-s}\,Z\bigr),\quad Z\sim\Normal(0,1).
+\]
+To see this, take times $u_1,\dots,u_k\le s$, the vector
+$X=(B_{u_1},\dots,B_{u_k},B_s)$ and an event $A=\{X\in C\}$, $C$ Borel.
+The freezing lemma (\cref{gaussian:lem:freezing}), applied to $X$ and
+the independent variable $W_{t-s}$, gives
+$\E[f(B_s+W_{t-s})\cond X]=g(B_s)$, so
+$\E[f(B_t)\ind_A]=\E[g(B_s)\ind_A]$. The events $A$ of this form are a
+$\pi$-system that generates $\mathcal F_s$, and (for $f\ge0$; then
+split $f$ into positive and negative parts) both sides are finite
+measures in $A$ of the same total mass; hence, by
+\measure{Theorem~4.18}, the equality holds for every
+$A\in\mathcal F_s$, which is the definition of the conditional
+expectation. In words:
+given the past up to time $s$, the future depends on the past only
+through the present value $B_s$.
 
 In continuous time, a \emph{martingale} for a filtration
 $(\mathcal F_t)$ is an adapted integrable process with
@@ -351,15 +669,39 @@ $(\mathcal F_t)$.
 \end{proposition}
 
 \begin{proof}
-For $s\le t$, $B_t=B_s+(B_t-B_s)$ with the increment independent of
-$\mathcal F_s$, centred, of variance $t-s$, and with
-$\E e^{\lambda(B_t-B_s)}=e^{\lambda^2(t-s)/2}$
-(\cref{subgaussian:lem:mgf}). By the rules of conditional expectation
-(taking out what is known, independence; \measure{Theorem~15.5}),
-$\E[B_t\cond\mathcal F_s]=B_s$,
-$\E[B_t^2\cond\mathcal F_s]=B_s^2+2B_s\cdot0+(t-s)$, and
-$\E[e^{\lambda B_t}\cond\mathcal F_s]=e^{\lambda B_s}e^{\lambda^2(t-s)/2}$.
+The three processes are adapted, and integrable because a normal
+variable has moments of all orders and a finite moment generating
+function. Let $s\le t$ and $D=B_t-B_s$. By \cref{brownian:prop:markov},
+$D$ is independent of $\mathcal F_s$, with $\E D=0$, $\E D^2=t-s$ and
+$\E e^{\lambda D}=e^{\lambda^2(t-s)/2}$ (\cref{subgaussian:lem:mgf}). We
+use two rules of conditional expectation (\measure{Theorem~15.5}): an
+$\mathcal F_s$-measurable factor comes out, and the conditional
+expectation of a variable independent of $\mathcal F_s$ is its
+expectation.
+\begin{align*}
+  \E[B_t\cond\mathcal F_s]&=B_s+\E[D\cond\mathcal F_s]=B_s+\E D=B_s,\\
+  \E[B_t^2\cond\mathcal F_s]&=\E[B_s^2+2B_sD+D^2\cond\mathcal F_s]
+  =B_s^2+2B_s\E D+\E D^2=B_s^2+(t-s),\\
+  \E[e^{\lambda B_t}\cond\mathcal F_s]&=e^{\lambda B_s}\,
+  \E[e^{\lambda D}\cond\mathcal F_s]=e^{\lambda B_s}e^{\lambda^2(t-s)/2}.
+\end{align*}
+Subtracting $t$ in the second line gives
+$\E[B_t^2-t\cond\mathcal F_s]=B_s^2-s$, and multiplying the third by
+$e^{-\lambda^2t/2}$ gives
+$\E[e^{\lambda B_t-\lambda^2t/2}\cond\mathcal F_s]=
+e^{\lambda B_s-\lambda^2s/2}$.
 \end{proof}
+
+\begin{pitfall}[$B_t^2$ and $e^{\lambda B_t}$ are not martingales]
+The corrections $-t$ and $-\frac{\lambda^2}2t$ are needed: the second
+line of the proof shows $\E[B_t^2\cond\mathcal F_s]=B_s^2+(t-s)>B_s^2$
+for $s<t$, and the third line shows
+$\E[e^{\lambda B_t}\cond\mathcal F_s]=e^{\lambda B_s}e^{\lambda^2(t-s)/2}
+>e^{\lambda B_s}$ for $\lambda\ne0$. The square of a martingale grows
+on average, and the correction that compensates the growth of $B_t^2$
+is exactly $t$, the quadratic variation of
+\cref{brownian:sec:variation}.
+\end{pitfall}
 
 For a stopping time $\tau$, the \emph{events determined before $\tau$}
 form the $\sigma$-algebra $\mathcal F_\tau=\{A\in\mathcal F:A\cap\{\tau
@@ -408,6 +750,30 @@ $b\le a$,
 and consequently $\Prob(S_t\ge a)=2\Prob(B_t\ge a)=\Prob(\abs{B_t}\ge a)$.
 \end{theorem}
 
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=10cm, height=5.4cm, xmin=0, xmax=1, ymin=-0.6,
+    ymax=2.4, xlabel={$t$}, tick label style={font=\scriptsize},
+    label style={font=\small}]
+  \addplot[bookpitfall, thin] table[x=t, y=r] {figures/brownian-reflect.dat};
+  \addplot[bookaccent, thick] table[x=t, y=b] {figures/brownian-reflect.dat};
+  \draw[black!60, dashed] (axis cs:0,0.8) -- (axis cs:1,0.8)
+    node[pos=0.03, above, font=\scriptsize] {$a$};
+  \draw[black!60, dotted] (axis cs:\reflecttau,-0.6) --
+    (axis cs:\reflecttau,2.4) node[pos=0.04, right, font=\scriptsize]
+    {$\tau_a$};
+\end{axis}
+\end{tikzpicture}
+\caption{The reflection principle. A Brownian path (blue) first reaches
+$a=0.8$ at $\tau_a\approx\pgfmathprintnumber[precision=3]{\reflecttau}$;
+reflecting it about $a$ after $\tau_a$ gives another path (red) with the
+same law. Paths that reach $a$ and end below $b$ correspond one to one
+to paths that end above $2a-b$. Data from
+\texttt{tools/brownian\_data.py}.}
+\label{brownian:fig:reflection}
+\end{figure}
+
 \begin{proof}
 \emph{Step 1: the hitting time.} By \cref{brownian:lem:hitting} with
 $F=\{a\}$, $\tau_a$ is a stopping time and $B_{\tau_a}=a$ on
@@ -440,34 +806,21 @@ Multiplying by $\Prob(\tau_a<\infty)$, and since
 $\{\tau_a\le t\}\subset\{\tau_a<\infty\}$,
 $\Prob(\tau_a\le t,B_t\le b)=\Prob(\tau_a\le t,B_t\ge2a-b)$. Since
 $2a-b\ge a$, the event $\{B_t\ge2a-b\}$ is contained in
-$\{\tau_a\le t\}$, which gives the formula. With $b=a$,
-$\Prob(S_t\ge a)=\Prob(S_t\ge a,B_t\le a)+\Prob(B_t>a)=2\Prob(B_t\ge a)$,
-since $\Prob(B_t=a)=0$.
-\end{proof}
+$\{\tau_a\le t\}$ (a continuous path from $0$ to a value $\ge a$
+passes through $a$), so the right-hand side is $\Prob(B_t\ge2a-b)$; the
+left-hand side is $\Prob(S_t\ge a,B_t\le b)$ by Step~1. This is the
+formula.
 
-\begin{figure}[ht]
-\centering
-\begin{tikzpicture}
-\begin{axis}[width=10cm, height=5.4cm, xmin=0, xmax=1, ymin=-0.6,
-    ymax=2.4, xlabel={$t$}, tick label style={font=\scriptsize},
-    label style={font=\small}]
-  \addplot[bookpitfall, thin] table[x=t, y=r] {figures/brownian-reflect.dat};
-  \addplot[bookaccent, thick] table[x=t, y=b] {figures/brownian-reflect.dat};
-  \draw[black!60, dashed] (axis cs:0,0.8) -- (axis cs:1,0.8)
-    node[pos=0.03, above, font=\scriptsize] {$a$};
-  \draw[black!60, dotted] (axis cs:\reflecttau,-0.6) --
-    (axis cs:\reflecttau,2.4) node[pos=0.04, right, font=\scriptsize]
-    {$\tau_a$};
-\end{axis}
-\end{tikzpicture}
-\caption{The reflection principle. A Brownian path (blue) first reaches
-$a=0.8$ at $\tau_a\approx\pgfmathprintnumber[precision=3]{\reflecttau}$;
-reflecting it about $a$ after $\tau_a$ gives another path (red) with the
-same law. Paths that reach $a$ and end below $b$ correspond one to one
-to paths that end above $2a-b$. Data from
-\texttt{tools/brownian\_data.py}.}
-\label{brownian:fig:reflection}
-\end{figure}
+\emph{Step 4: the law of the maximum.} Split $\{S_t\ge a\}$ according
+to the position of $B_t$, and use $\{B_t>a\}\subset\{S_t\ge a\}$, the
+formula with $b=a$, and $\Prob(B_t=a)=0$:
+\[
+  \Prob(S_t\ge a)=\Prob(S_t\ge a,B_t\le a)+\Prob(B_t>a)
+  =\Prob(B_t\ge a)+\Prob(B_t>a)=2\Prob(B_t\ge a).
+\]
+Finally $2\Prob(B_t\ge a)=\Prob(B_t\ge a)+\Prob(-B_t\ge a)=
+\Prob(\abs{B_t}\ge a)$ by the symmetry of the law $\Normal(0,t)$.
+\end{proof}
 
 \begin{proposition}[Exit from an interval]
 \label{brownian:prop:exit}
@@ -481,20 +834,48 @@ $\{\tau<\infty\}$, by \cref{brownian:lem:hitting} with the closed set
 $F=\R\setminus(-a,b)$; as $B_s\in(-a,b)$ for $s<\tau$ and $B_0=0$,
 $B_\tau\in[-a,b]$ by continuity, so $B_\tau\in\{-a,b\}$.
 
-\emph{Finiteness.} $\tau>n$ implies $\abs{B_k-B_{k-1}}<a+b$ for
-$k=1,\dots,n$; these increments are independent standard normal, so
-$\Prob(\tau>n)\le q^n$ with $q=\Prob(\abs Z<a+b)<1$.
+\emph{Finiteness.} If $\tau>n$, then $B_0,B_1,\dots,B_n$ all lie in
+$(-a,b)$, an interval of length $a+b$, so $\abs{B_k-B_{k-1}}<a+b$ for
+$k=1,\dots,n$. These increments are independent standard normal
+variables, so
+\[
+  \Prob(\tau>n)\le\Prob\bigl(\abs{B_k-B_{k-1}}<a+b,\ 1\le k\le n\bigr)
+  =q^n,\qquad q=\Prob(\abs Z<a+b)<1 ,
+\]
+and $\Prob(\tau=\infty)\le\Prob(\tau>n)\le q^n\to0$: $\tau<\infty$
+almost surely.
 
-\emph{Exit probability.} $B_{\tau\wedge t}$ is a martingale with values
-in $[-a,b]$, so $0=\E B_{\tau\wedge t}\to\E B_\tau$ by dominated
-convergence. Since $B_\tau\in\{-a,b\}$,
-$b\Prob(B_\tau=b)-a(1-\Prob(B_\tau=b))=0$.
+\emph{Exit probability.} By optional stopping, $(B_{\tau\wedge t})_t$ is
+a martingale, so $\E B_{\tau\wedge t}=\E B_0=0$ for every $t$. As
+$t\to\infty$, $B_{\tau\wedge t}\to B_\tau$ almost surely (for
+$t\ge\tau$ the two are equal), and $\abs{B_{\tau\wedge t}}\le\max(a,b)$
+since the path stays in $[-a,b]$ up to time $\tau$. By dominated
+convergence, $\E B_\tau=\lim_t\E B_{\tau\wedge t}=0$. Since
+$B_\tau\in\{-a,b\}$, writing $p=\Prob(B_\tau=b)$,
+\[
+  0=\E B_\tau=bp-a(1-p)=(a+b)p-a,\qquad\text{so}\qquad p=\frac a{a+b}.
+\]
 
-\emph{Exit time.} $B_{\tau\wedge t}^2-\tau\wedge t$ is a martingale, so
-$\E[\tau\wedge t]=\E B_{\tau\wedge t}^2$. Let $t\to\infty$: monotone
-convergence on the left, dominated convergence on the right, and
-$\E\tau=\E B_\tau^2=b^2\frac a{a+b}+a^2\frac b{a+b}=ab$.
+\emph{Exit time.} By optional stopping applied to the martingale
+$B_t^2-t$, $\E[B_{\tau\wedge t}^2-\tau\wedge t]=0$, that is
+$\E[\tau\wedge t]=\E B_{\tau\wedge t}^2$. Let $t\to\infty$. On the left,
+$\tau\wedge t$ increases to $\tau$, so $\E[\tau\wedge t]\to\E\tau$ by
+monotone convergence. On the right, $B_{\tau\wedge t}^2\to B_\tau^2$
+with $B_{\tau\wedge t}^2\le\max(a,b)^2$, so
+$\E B_{\tau\wedge t}^2\to\E B_\tau^2$ by dominated convergence. Hence
+\[
+  \E\tau=\E B_\tau^2=b^2\cdot\frac a{a+b}+a^2\cdot\frac b{a+b}
+  =\frac{ab(a+b)}{a+b}=ab .\qedhere
+\]
 \end{proof}
+
+For instance, with $a=1$ and $b=3$ the path leaves $(-1,3)$ at the far
+end $3$ with probability $\frac14$ and at the near end $-1$ with
+probability $\frac34$, after a mean time $ab=3$; from the middle of an
+interval of half-length $a$ ($b=a$), each end has probability $\frac12$
+and the mean exit time is $a^2$: to move a distance $a$, Brownian
+motion needs a time of order $a^2$, as the scaling
+(\cref{brownian:prop:scaling}) predicts.
 
 These are the continuous versions of the gambler's ruin: $a/(a+b)$ is the
 limit $p\to\frac12$ of \cref{markov:exr:ruin}, whose biased case corresponds
@@ -523,9 +904,19 @@ stopped process stayed in $[-a,b]$.
 \label{brownian:sec:variation}
 % =====================================================================
 
-A continuously differentiable function $f$ has finite length on $[0,t]$,
-and $\sum_k(f(t_{k+1})-f(t_k))^2\to0$ as the partition gets finer. For
-Brownian motion it is the opposite.
+Let $f$ be continuously differentiable on $[0,t]$, with
+$M=\max_{[0,t]}\abs{f'}$, and let $0=t_0<t_1<\dots<t_k=t$ be a partition
+of mesh $\delta=\max_i(t_{i+1}-t_i)$. By the mean value inequality
+$\abs{f(t_{i+1})-f(t_i)}\le M(t_{i+1}-t_i)$, so
+\begin{align*}
+  \sum_i\abs{f(t_{i+1})-f(t_i)}&\le M\sum_i(t_{i+1}-t_i)=Mt,\\
+  \sum_i\bigl(f(t_{i+1})-f(t_i)\bigr)^2&\le\sum_iM^2(t_{i+1}-t_i)^2
+  \le M^2\delta\sum_i(t_{i+1}-t_i)=M^2t\,\delta .
+\end{align*}
+The sums of absolute increments stay bounded ($f$ has finite length),
+and the sums of squared increments tend to $0$ with the mesh. For
+Brownian motion it is the opposite: the squared increments add up to
+$t$, and the absolute increments to infinity.
 
 \begin{theorem}[Quadratic variation]
 \label{brownian:thm:qv}
@@ -539,15 +930,33 @@ Then
 \end{theorem}
 
 \begin{proof}
-The increments $\Delta_k=B_{t_{k+1}^n}-B_{t_k^n}$ are independent with
-$\Delta_k^2$ of mean $\delta_k=t_{k+1}^n-t_k^n$ and variance $2\delta_k^2$
-(the variance of $\delta Z^2$, $\Var Z^2=2$). So $\E Q_n=\sum_k\delta_k=t$
-and
+Fix $n$ and write $\delta_k=t_{k+1}^n-t_k^n$ and
+$\Delta_k=B_{t_{k+1}^n}-B_{t_k^n}$. The increment $\Delta_k$ has the law
+of $\sqrt{\delta_k}\,Z$ with $Z$ standard normal, so $\Delta_k^2$ has
+the law of $\delta_kZ^2$, and with $\E Z^2=1$, $\E Z^4=3$
+(\cref{gaussian:lem:moments}),
 \[
-  \E(Q_n-t)^2=\Var Q_n=2\sum_k\delta_k^2\le2\abs{\Pi_n}\sum_k\delta_k=
+  \E\Delta_k^2=\delta_k,\qquad
+  \Var\Delta_k^2=\delta_k^2\Var Z^2=\delta_k^2(\E Z^4-(\E Z^2)^2)
+  =2\delta_k^2 .
+\]
+So $\E Q_n=\sum_k\delta_k=t$. The variables $\Delta_k^2$ are
+independent, so the variance of their sum is the sum of their
+variances, and each $\delta_k\le\abs{\Pi_n}$:
+\[
+  \E(Q_n-t)^2=\Var Q_n=\sum_k2\delta_k^2\le2\abs{\Pi_n}\sum_k\delta_k=
   2t\abs{\Pi_n}\to0.\qedhere
 \]
 \end{proof}
+
+The mechanism is a law of large numbers: $Q_n$ is a sum of many small
+independent terms $\Delta_k^2$, each of mean $\delta_k$ and standard
+deviation $\sqrt2\,\delta_k$ of the same order, so the sum concentrates
+around the sum $t$ of the means. For the uniform partition into $N$
+intervals, every $\delta_k=t/N$, so $\Var Q_n=N\cdot2(t/N)^2=2t^2/N$
+and the standard deviation of $Q_n$ is $t\sqrt{2/N}$: with $t=1$ and
+$N=2^{12}$ intervals, $\sqrt{2/4096}\approx0.022$
+(\cref{brownian:fig:variation}).
 
 \begin{corollary}[Almost sure quadratic variation]
 \label{brownian:cor:qv-as}
@@ -571,13 +980,31 @@ B_{t_k}}$ of a Brownian path on $[0,t]$, $t>0$, is infinite.
 \end{corollary}
 
 \begin{proof}
-Take dyadic partitions $\Pi_n$ of mesh $t2^{-n}$. By
-\cref{brownian:thm:qv}, a subsequence $Q_{n_j}\to t$ almost surely. But
-$Q_n\le\max_k\abs{\Delta_k}\sum_k\abs{\Delta_k}\le\max_k\abs{\Delta_k}
-\cdot V$, where $V$ is the total variation, and
-$\max_k\abs{\Delta_k}\to0$ by uniform continuity of the path. If $V$
-were finite, $Q_n$ would tend to $0$, not $t>0$.
+Take the dyadic partitions $\Pi_n$ of $[0,t]$, of mesh $t2^{-n}$, with
+increments $\Delta_k$, and let $V\in[0,\infty]$ be the total variation
+of the path. Each $\Delta_k^2=\abs{\Delta_k}\cdot\abs{\Delta_k}$, so
+\[
+  Q_n=\sum_k\Delta_k^2\le\Bigl(\max_k\abs{\Delta_k}\Bigr)
+  \sum_k\abs{\Delta_k}\le\Bigl(\max_k\abs{\Delta_k}\Bigr)\cdot V .
+\]
+A path is uniformly continuous on $[0,t]$, so
+$\max_k\abs{\Delta_k}\to0$ as $n\to\infty$. On the event $\{V<\infty\}$
+the right-hand side tends to $0$, hence $Q_n\to0$. But by
+\cref{brownian:cor:qv-as}, $Q_n\to t>0$ almost surely. The two limits
+are incompatible, so $\Prob(V<\infty)=0$.
 \end{proof}
+
+\begin{pitfall}[The partitions are fixed in advance]
+In \cref{brownian:thm:qv,brownian:cor:qv-as} the partitions $\Pi_n$ are
+deterministic: chosen before the path is seen. The \emph{supremum} of
+$\sum_k(B_{t_{k+1}}-B_{t_k})^2$ over all partitions of $[0,t]$, which
+would be the analogue of the total variation, is almost surely infinite
+(a theorem of P.~Lévy, not proved here): for a given path one can
+choose partitions adapted to its oscillations. Also, the limit in
+\cref{brownian:thm:qv} is in $L^2$, hence in probability; almost sure
+convergence needs meshes that decrease fast enough
+(\cref{brownian:cor:qv-as,brownian:exr:qv-as}).
+\end{pitfall}
 
 \begin{figure}[ht]
 \centering

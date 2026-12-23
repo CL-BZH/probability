@@ -19,9 +19,11 @@ The path is continuous, so the Riemann sums
 $I_n=\frac1n\sum_{k=1}^nB_{k/n}$ converge to $I$ for every $\omega$; in
 particular $I$ is a random variable. Each $I_n$ is a linear combination
 of a Gaussian vector, hence centred normal, with variance
-$v_n=\frac1{n^2}\sum_{j,k}\min(\frac jn,\frac kn)$, a Riemann sum of
-$\int_0^1\int_0^1\min(s,t)\dd s\dd t=2\int_0^1\int_0^ts\dd s\dd t=
-\frac13$. By dominated convergence $\varphi_{I_n}(u)\to\varphi_I(u)$,
+$v_n=\frac1{n^2}\sum_{j,k}\min(\frac jn,\frac kn)$, a Riemann sum of the continuous function $\min(s,t)$ on $[0,1]^2$; so
+$v_n\to\int_0^1\int_0^1\min(s,t)\dd s\dd t=2\int_0^1\int_0^ts\dd s\dd t=
+2\int_0^1\frac{t^2}2\dd t=\frac13$ (by symmetry, twice the integral
+over $\{s\le t\}$). By dominated convergence (the integrands
+$e^{iuI_n}$ have modulus $1$) $\varphi_{I_n}(u)\to\varphi_I(u)$,
 and $\varphi_{I_n}(u)=e^{-u^2v_n/2}\to e^{-u^2/6}$. By uniqueness
 (\measure{Theorem~14.22}), $I\sim\Normal(0,\frac13)$.
 
@@ -43,8 +45,16 @@ uncountably many $t$.)
 \solution{brownian:exr:maximum}
 For $a>0$, $\Prob(S_t\ge a)=\Prob(\abs{B_t}\ge a)$ by
 Theorem~\ref*{book-brownian:thm:reflection}, and both $S_t$ and
-$\abs{B_t}$ are non-negative, so they have the same law. Hence
-$\E S_t=\E\abs{B_t}=\sqrt{2t/\pi}$. Next, for $t>0$, with $\gamma_1$
+$\abs{B_t}$ are non-negative, so they have the same distribution
+function, hence the same law. Since $B_t$ has the law of $\sqrt t\,Z$
+with $Z$ standard normal,
+\[
+  \E S_t=\E\abs{B_t}=\sqrt t\,\E\abs Z=\sqrt t\cdot2\int_0^\infty
+  z\,\frac{e^{-z^2/2}}{\sqrt{2\pi}}\dd z
+  =\sqrt t\cdot\frac2{\sqrt{2\pi}}\Bigl[-e^{-z^2/2}\Bigr]_0^\infty
+  =\sqrt{\frac{2t}\pi}.
+\]
+Next, for $t>0$, with $\gamma_1$
 the standard normal density and the substitution $z=a/\sqrt s$,
 $\dd z=-\frac a2s^{-3/2}\dd s$,
 \[
@@ -86,15 +96,17 @@ $\eps=1/k$, $Q_n\to t$ almost surely.
 
 % ---------------------------------------------------------------------
 \solution{brownian:exr:drift}
-$e^{-2\mu X_t}=\exp(-2\mu B_t-\frac{(2\mu)^2}2t)$, the exponential
-martingale with $\lambda=-2\mu$
+Since $X_t=B_t+\mu t$, $-2\mu X_t=-2\mu B_t-2\mu^2t=
+\lambda B_t-\frac{\lambda^2}2t$ with $\lambda=-2\mu$; so
+$e^{-2\mu X_t}$ is the exponential martingale with $\lambda=-2\mu$
 (Proposition~\ref*{book-brownian:prop:martingales}).
 The exit time is finite almost surely, by the argument of
 Proposition~\ref*{book-brownian:prop:exit} (the increments of $X$ over
 unit intervals are independent $\Normal(\mu,1)$). Stopped at $\tau$, the
 martingale stays in $[e^{-2\mu b},e^{2\mu a}]$, so by optional stopping
 and dominated convergence $\E e^{-2\mu X_\tau}=1$. With
-$p=\Prob(X_\tau=b)$, $pe^{-2\mu b}+(1-p)e^{2\mu a}=1$, which gives the
-formula. As $a\to\infty$, $p\to1$: with a positive drift, the level $b$
+$p=\Prob(X_\tau=b)$ and $X_\tau\in\{-a,b\}$,
+$pe^{-2\mu b}+(1-p)e^{2\mu a}=1$, that is
+$p(e^{-2\mu b}-e^{2\mu a})=1-e^{2\mu a}$, which gives the formula. As $a\to\infty$, $p\to1$: with a positive drift, the level $b$
 is reached surely; and as $b\to\infty$, the probability of ever going
 below $-a$ tends to $e^{-2\mu a}$.
