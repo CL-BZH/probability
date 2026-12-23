@@ -160,3 +160,8 @@ the publishers' records.
   Maximum likelihood training of score-based diffusion models,
   *Advances in Neural Information Processing Systems* 34 (2021)
   (Chapter 18).
+- P. Lévy, Le mouvement brownien plan, *American Journal of Mathematics*
+  62 (1940), 487–550; S. J. Taylor, Exact asymptotic estimates of
+  Brownian path variation, *Duke Mathematical Journal* 39 (1972),
+  219–241 (the supremum of the quadratic sums of a Brownian path over
+  all partitions is infinite; Chapter 14, quoted without proof).
