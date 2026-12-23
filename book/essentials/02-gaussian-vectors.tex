@@ -144,7 +144,11 @@ c^2)$, which is $1-e^{-c^2/2}$ in dimension $2$.
 Random vectors $X_N$ in $\R^n$ converge in distribution to $X$
 ($\E f(X_N)\to\E f(X)$ for bounded continuous $f$,
 \bk{gaussian:def:distribution}) if and only if their characteristic
-functions converge pointwise (Lévy, quoted, \bk{gaussian:thm:levy}).
+functions converge pointwise (Lévy, quoted, \bk{gaussian:thm:levy});
+equivalently, if and only if $u\tp X_N\to u\tp X$ in distribution for
+every $u\in\R^n$ (Cramér--Wold device,
+\bk{gaussian:cor:cramer-wold-device}), the convergence of each
+coordinate not being enough.
 If $\xi_1,\xi_2,\dots$ are independent random vectors in $\R^n$ with the
 same square integrable law, of mean $m$ and covariance $\Sigma$, then
 $N^{-1/2}\sum_{k\le N}(\xi_k-m)\to\Normal(0,\Sigma)$ in distribution.

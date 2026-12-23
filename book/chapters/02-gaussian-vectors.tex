@@ -84,10 +84,18 @@ u\tp\Sigma u}$. Since $\abs{\varphi_X(tu)}=e^{-\frac12t^2u\tp\Sigma u}\le1$
 for all $t$ (\cref{vectors:prop:cf}(i)), $u\tp\Sigma u\ge0$, and this is
 the characteristic function of
 $\Normal(u\tp m,u\tp\Sigma u)$; by uniqueness, $u\tp X$ has this law.
-So $X$ is Gaussian, and since $\E[u\tp X]=u\tp m$ and
-$\Var(u\tp X)=u\tp\Sigma u$ for every $u$, its mean is $m$ and its
-covariance is $\Sigma$ (a symmetric matrix is determined by its
-quadratic form, by polarisation).
+So $X$ is Gaussian. Its mean is $m$, since $u\tp\E X=\E[u\tp X]=u\tp m$
+for every $u$. Let $C=\Cov(X)$. By \cref{vectors:prop:rules}(i),
+$u\tp Cu=\Var(u\tp X)=u\tp\Sigma u$ for every $u$, and a symmetric matrix
+is determined by its quadratic form: for all $u,v$, by symmetry of $C$
+and of $\Sigma$ (polarisation),
+\begin{align*}
+  u\tp Cv&=\tfrac14\bigl((u+v)\tp C(u+v)-(u-v)\tp C(u-v)\bigr)\\
+  &=\tfrac14\bigl((u+v)\tp\Sigma(u+v)-(u-v)\tp\Sigma(u-v)\bigr)
+  =u\tp\Sigma v .
+\end{align*}
+Taking $u,v$ among the basis vectors gives $C_{ij}=\Sigma_{ij}$; thus
+the covariance of $X$ is $\Sigma$.
 \end{proof}
 
 \begin{theorem}[Existence and uniqueness of the law]
@@ -128,9 +136,26 @@ mean and covariance are given by \cref{vectors:prop:rules}(i).
 (ii) By independence (\cref{vectors:cor:independence}),
 $\varphi_{(X,Y)}(u,v)=\varphi_X(u)\varphi_Y(v)
 =\exp\bigl(i(u\tp m+v\tp m')-\frac12(u\tp\Sigma u+v\tp\Sigma'v)\bigr)$,
-the characteristic function of the stated Gaussian law. Then
-$X+Y=(I\ I)(X,Y)$ is Gaussian by (i), with covariance $\Sigma+\Sigma'$.
+the characteristic function of the stated Gaussian law
+(\cref{gaussian:prop:cf}, the quadratic form of $\diag(\Sigma,\Sigma')$
+at $(u,v)$ being $u\tp\Sigma u+v\tp\Sigma'v$). If $l=n$, then $X+Y=A(X,Y)$
+with the $n\times2n$ matrix $A=(I\ \ I)$; by (i), $X+Y$ is Gaussian with
+mean $A(m,m')=m+m'$ and covariance
+\[
+  A\begin{pmatrix}\Sigma&0\\0&\Sigma'\end{pmatrix}A\tp
+  =\begin{pmatrix}\Sigma&\Sigma'\end{pmatrix}
+  \begin{pmatrix}I\\I\end{pmatrix}=\Sigma+\Sigma' .
+\]
 \end{proof}
+
+\begin{pitfall}[The sum of two normal variables need not be normal]
+Part (ii) uses the independence of $X$ and $Y$ (more generally, it is
+enough that $(X,Y)$ be Gaussian, by (i)). Without it, the sum of two
+normal variables can fail to be normal: in the pitfall ``Gaussian
+coordinates do not make a Gaussian vector''
+(p.~\pageref{gaussian:pit:coordinates}), $X$ and $SX$ are both standard
+normal, and $X+SX$ equals $0$ with probability $\frac12$.
+\end{pitfall}
 
 \paragraph{Densities and degenerate vectors.} If $\Sigma$ is positive
 definite, $\Normal(m,\Sigma)$ has the density
@@ -195,6 +220,7 @@ coordinates.
 \end{proof}
 
 \begin{pitfall}[Gaussian coordinates do not make a Gaussian vector]
+\label{gaussian:pit:coordinates}
 The theorem needs $(Y,V)$ to be \emph{jointly} Gaussian. With $X$
 standard normal and $S=\pm1$ an independent fair sign, $(X,SX)$ has two
 standard normal coordinates and correlation $0$
@@ -223,9 +249,20 @@ $Q\tp Z$, where $Q$ has columns $q_j$.
 \begin{example}[Sum and difference]
 \label{gaussian:ex:sum-difference}
 If $X$ and $Y$ are independent $\Normal(0,1)$, then $X+Y$ and $X-Y$ are
-independent $\Normal(0,2)$: the vector $(X+Y,X-Y)$ is Gaussian (a linear
-image of $(X,Y)$) with covariance $\diag(2,2)$. This is the rotation by
-$45$ degrees of $(X,Y)$, scaled by $\sqrt2$.
+independent $\Normal(0,2)$. Indeed, the vector $(X+Y,X-Y)$ is Gaussian (a
+linear image of the Gaussian vector $(X,Y)$,
+\cref{gaussian:prop:stability}), with
+\begin{align*}
+  \Var(X\pm Y)&=\Var(X)+\Var(Y)=2,\\
+  \Cov(X+Y,X-Y)&=\Var(X)-\Cov(X,Y)+\Cov(Y,X)-\Var(Y)=0 ;
+\end{align*}
+its covariance is $\diag(2,2)$, so its coordinates are independent by
+\cref{gaussian:thm:independence}. Geometrically, $(X+Y,X-Y)$ is $\sqrt2$
+times the image of $(X,Y)$ by an orthogonal matrix (the reflection in
+the line of angle $22.5$ degrees), and \cref{gaussian:cor:rotation}
+applies. The equality of the variances matters: if $\Var(X)\ne\Var(Y)$,
+then $\Cov(X+Y,X-Y)=\Var(X)-\Var(Y)\ne0$, and $X+Y$ and $X-Y$ are not
+independent.
 \end{example}
 
 \begin{keyidea}[Gaussian computations are linear algebra]
@@ -326,6 +363,27 @@ of $W$ and $X$ (\measure{Theorem~15.5}),
 $\E[Y\mid X]=X^2+s\E[W]=X^2$.
 \end{intuition}
 
+\paragraph{The conditional density.}\label{gaussian:par:density}
+Statement (ii) describes the
+conditional law through expectations. When $S$ is invertible (this
+holds as soon as $\Sigma$ is positive definite,
+\cref{gaussian:prop:precision}) and $X$ has a density $p_X$, the same
+information reads on densities. Write $n_S$ for the density of
+$\Normal(0,S)$. By Step~1 of the proof, $X$ and $E$ are independent, so
+$(X,E)$ has the density $p_X(x)\,n_S(e)$
+(\cref{vectors:prop:marginal}(iii)). The map
+$g(x,e)=(x,\hat y(x)+e)$ is an affine bijection of $\R^{k+l}$ whose
+matrix $\bigl(\begin{smallmatrix}I&0\\\Sigma_{YX}\Sigma_{XX}^{-1}&I
+\end{smallmatrix}\bigr)$ is block triangular with determinant $1$, and
+$(X,Y)=g(X,E)$. Therefore, by \cref{vectors:thm:diffeo}, $(X,Y)$ has the
+density
+\[
+  r(x,y)=p_X(x)\,n_S\bigl(y-\hat y(x)\bigr) :
+\]
+the joint density is the density of $X$ times the density of
+$\Normal(\hat y(x),S)$ at $y$, and the conditional density of
+\cref{vectors:sec:conditional} is $r(y\cond x)=n_S(y-\hat y(x))$.
+
 \begin{example}[Two correlated normal variables]
 \label{gaussian:ex:bivariate}
 Let $(X,Y)$ be Gaussian with means $m_X,m_Y$, variances
@@ -339,13 +397,25 @@ The slope of the regression line is $\rho\sigma_Y/\sigma_X$, and the
 conditional variance is a fraction $1-\rho^2$ of the variance of $Y$.
 The regression line is not the major axis of the ellipses of constant
 density: it passes through the points where the ellipses have vertical
-tangents (\cref{gaussian:fig:conditioning}). Indeed, the joint density is
-the density of $X$ times the conditional density of $Y$, so, writing
-$\hat y(x)$ for the conditional mean and $S=\sigma_Y^2(1-\rho^2)$, the
-quadratic form in its exponent is $(x-m_X)^2/\sigma_X^2+(y-\hat y(x))^2
-/S$; on the ellipse where it equals $c^2$, $\abs{x-m_X}$ is largest,
-equal to $c\sigma_X$, exactly where $y=\hat y(x)$
-(\cref{gaussian:exr:tangent} expands the quadratic form directly). Nor is it
+tangents (\cref{gaussian:fig:conditioning}; we met this fact for the
+best affine predictor, \cref{vectors:fig:predictor}). Here is a second
+proof. Write $\hat y(x)$ for the conditional mean and
+$S=\sigma_Y^2(1-\rho^2)>0$. By the formula $r(x,y)=p_X(x)\,n_S(y-\hat
+y(x))$ (p.~\pageref{gaussian:par:density}), the joint density is
+\[
+  r(x,y)=\frac1{\sqrt{2\pi}\,\sigma_X}e^{-(x-m_X)^2/(2\sigma_X^2)}\cdot
+  \frac1{\sqrt{2\pi S}}e^{-(y-\hat y(x))^2/(2S)} ,
+\]
+so the ellipse of constant density of level $c$ is the set where
+\[
+  \frac{(x-m_X)^2}{\sigma_X^2}+\frac{(y-\hat y(x))^2}{S}=c^2 .
+\]
+Both terms are non-negative. Hence every point of this ellipse satisfies
+$(x-m_X)^2\le c^2\sigma_X^2$, with equality exactly when the second term
+vanishes, that is when $y=\hat y(x)$: the two points of the ellipse with
+the extreme abscissas $m_X\pm c\sigma_X$, where the tangent is vertical,
+lie on the regression line (\cref{gaussian:exr:tangent} expands the
+quadratic form directly). Nor is it
 the regression line of $X$ on
 $Y$: exchanging the roles, given $Y=y$ the mean of $X$ is
 $m_X+\rho\frac{\sigma_X}{\sigma_Y}(y-m_Y)$; with $m=0$,
@@ -534,13 +604,24 @@ and they are equal (\cref{vectors:prop:cdf}). The function $h$ is a
 multiple of $g^{(1/2)}$, and both integrate to $1$, so $h=g^{(1/2)}$
 (and $\Gamma(\frac12)=\sqrt\pi$).
 
-\emph{Step 2: sums.} For $a,b>0$ and $x>0$,
+\emph{Step 2: sums.} Let $a,b>0$ and $x>0$. The product
+$g^{(a)}(s)g^{(b)}(x-s)$ vanishes unless $0<s<x$, and there
+$e^{-s/2}e^{-(x-s)/2}=e^{-x/2}$; so
 \[
-  (g^{(a)}*g^{(b)})(x)=\frac{e^{-x/2}}{2^{a+b}\Gamma(a)\Gamma(b)}
-  \int_0^xs^{a-1}(x-s)^{b-1}\dd s
-  =C_{a,b}\,x^{a+b-1}e^{-x/2},
+  (g^{(a)}*g^{(b)})(x)=\int_0^xg^{(a)}(s)g^{(b)}(x-s)\dd s
+  =\frac{e^{-x/2}}{2^{a+b}\Gamma(a)\Gamma(b)}
+  \int_0^xs^{a-1}(x-s)^{b-1}\dd s .
 \]
-substituting $s=xt$, with a constant $C_{a,b}$. A convolution of
+The substitution $s=xt$, $\dd s=x\dd t$, gives
+\[
+  \int_0^xs^{a-1}(x-s)^{b-1}\dd s
+  =\int_0^1(xt)^{a-1}(x-xt)^{b-1}x\dd t
+  =x^{a+b-1}\int_0^1t^{a-1}(1-t)^{b-1}\dd t ,
+\]
+and the last integral is a finite positive number that does not depend
+on $x$. Hence $(g^{(a)}*g^{(b)})(x)=C_{a,b}\,x^{a+b-1}e^{-x/2}$ for
+$x>0$, with a constant $C_{a,b}>0$, and $(g^{(a)}*g^{(b)})(x)=0$ for
+$x\le0$. A convolution of
 probability densities is a probability density (Tonelli), and so is
 $g^{(a+b)}$, which is proportional to the same function: they are equal.
 By induction on $k$: $Z_1^2+\dots+Z_{k-1}^2$ has the density
@@ -549,8 +630,10 @@ $g^{((k-1)/2)}$ and is independent of $Z_k^2$ (grouping,
 $Z_1^2+\dots+Z_k^2$ has the density $g^{((k-1)/2)}*g^{(1/2)}=g^{(k/2)}$.
 
 \emph{Step 3: moments.} $\E[Z_1^2]=1$ and $\E[Z_1^4]=3$
-(\cref{gaussian:lem:moments}), so $\Var(Z_1^2)=3-1^2=2$;
-add over the $k$ independent coordinates.
+(\cref{gaussian:lem:moments}), so $\Var(Z_1^2)=\E[Z_1^4]-(\E[Z_1^2])^2
+=3-1^2=2$. The variables $Z_1^2,\dots,Z_k^2$ are independent with this
+mean and variance; therefore $\E\norm Z^2=\sum_j\E[Z_j^2]=k$ and
+$\Var(\norm Z^2)=\sum_j\Var(Z_j^2)=2k$ (\cref{vectors:prop:rules}(iii)).
 \end{proof}
 
 For $k=2$, $g_2(x)=\frac12e^{-x/2}$: the exponential law of mean $2$, as
@@ -600,6 +683,15 @@ are independent (\measure{Proposition~13.8}), and
 $\norm{P_iZ}^2=\sum_{q_l\in E_i}W_l^2\sim\chi^2_{r_i}$.
 \end{proof}
 
+\begin{pitfall}[The subspaces must be orthogonal]
+Without orthogonality the projections are not independent. In $\R^2$,
+let $E_1$ be the line of $e_1$ and $E_2$ the line of $e_1+e_2$. Then
+$P_1Z=Z_1e_1$ and $P_2Z=\frac12(Z_1+Z_2)(e_1+e_2)$, and
+$\Cov(Z_1,Z_1+Z_2)=\Var(Z_1)=1\ne0$: the two projections are correlated,
+hence dependent. The proof breaks down at its first line: no orthonormal
+basis of $\R^2$ contains a unit vector of each line.
+\end{pitfall}
+
 \begin{corollary}[Sample mean and sample variance]
 \label{gaussian:cor:sample}
 Let $X_1,\dots,X_N$ be independent $\Normal(\mu,\sigma^2)$, $\sigma>0$,
@@ -609,18 +701,78 @@ $\bar X\sim\Normal(\mu,\sigma^2/N)$, and $Q/\sigma^2\sim\chi^2_{N-1}$.
 \end{corollary}
 
 \begin{proof}
-$Z=(X-\mu\mathbf1)/\sigma\sim\Normal(0,I_N)$, with $\mathbf1=(1,\dots,
-1)\tp$. Let $P_1$ be the projection onto the line spanned by
-$\mathbf 1$, $P_1z=\bar z\mathbf1$, and $P_2=I-P_1$ the projection onto
-its orthogonal complement, of dimension $N-1$. Then
-$\bar X=\mu+\sigma\bar Z$ is a function of $P_1Z$, and
-$Q=\sigma^2\norm{P_2Z}^2$. Conclude with \cref{gaussian:thm:cochran};
-$\bar X$ is normal with variance $\sigma^2/N$ by
-\cref{gaussian:prop:stability}.
+\emph{Step 1: standardise.} Write $X=(X_1,\dots,X_N)\tp$ and
+$\mathbf1=(1,\dots,1)\tp$. The variables $Z_k=(X_k-\mu)/\sigma$ are
+independent and standard normal, so $Z=(X-\mu\mathbf1)/\sigma\sim
+\Normal(0,I_N)$ (\cref{vectors:cor:densities}).
+
+\emph{Step 2: two orthogonal projections.} Let $P_1=\frac1N\mathbf1
+\mathbf1\tp$ be the orthogonal projection onto the line spanned by
+$\mathbf1$: for $z\in\R^N$, $P_1z=\frac1N(\mathbf1\tp z)\mathbf1=\bar
+z\mathbf1$, with $\bar z=\frac1N\sum_kz_k$. Let $P_2=I-P_1$, the
+orthogonal projection onto the orthogonal complement $\mathbf1^\perp$,
+of dimension $N-1$: $P_2z=z-\bar z\mathbf1$ has the coordinates
+$z_k-\bar z$ (\cref{gaussian:fig:cochran}).
+
+\emph{Step 3: $\bar X$ and $Q$ in terms of the projections.} Since
+$X_k=\mu+\sigma Z_k$, averaging over $k$ gives $\bar X=\mu+\sigma\bar Z$,
+and subtracting, $X_k-\bar X=\sigma(Z_k-\bar Z)$. Hence
+\[
+  \bar X=\mu+\frac\sigma N\,\mathbf1\tp(P_1Z),\qquad
+  Q=\sigma^2\sum_k(Z_k-\bar Z)^2=\sigma^2\norm{P_2Z}^2 :
+\]
+$\bar X$ is a function of $P_1Z$ and $Q$ a function of $P_2Z$.
+
+\emph{Step 4: conclusion.} By \cref{gaussian:thm:cochran}, $P_1Z$ and
+$P_2Z$ are independent, and $\norm{P_2Z}^2\sim\chi^2_{N-1}$. Therefore
+$\bar X$ and $Q$ are independent, and $Q/\sigma^2\sim\chi^2_{N-1}$.
+Finally $\bar X=\mu+\frac\sigma N\mathbf1\tp Z$ is normal by
+\cref{gaussian:prop:stability}(i), with mean $\mu$ and variance
+$\frac{\sigma^2}{N^2}\mathbf1\tp I_N\mathbf1=\frac{\sigma^2}N$.
 \end{proof}
 
-So $Q/(N-1)$ is an unbiased estimator of $\sigma^2$
-(\cref{vectors:exr:quadratic}), and for Gaussian data it carries no
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.15]
+  \draw[->, black!50] (-0.6,0) -- (3.6,0) node[right, font=\small, black]
+    {$z_1$};
+  \draw[->, black!50] (0,-1.5) -- (0,3.0) node[above, font=\small, black]
+    {$z_2$};
+  % the line of 1 and its orthogonal complement
+  \draw[bookaccent, thick] (-0.5,-0.5) -- (2.8,2.8)
+    node[above right, font=\small] {$\R\mathbf1$};
+  \draw[bookexample, thick] (1.3,-1.3) -- (-0.7,0.7)
+    node[above left, font=\small] {$\mathbf1^\perp$};
+  % Z and its projections
+  \coordinate (Z) at (2.9,0.7);
+  \coordinate (P1) at (1.8,1.8);
+  \coordinate (P2) at (1.1,-1.1);
+  \draw[black!40, dashed] (Z) -- (P1);
+  \draw[black!40, dashed] (Z) -- (P2);
+  \draw[bookaccent, very thick, -{Stealth}] (0,0) -- (P1);
+  \draw[bookexample, very thick, -{Stealth}] (0,0) -- (P2);
+  \draw[thick, -{Stealth}] (0,0) -- (Z);
+  \fill (Z) circle [radius=1.4pt] node[right, font=\small] {$Z$};
+  \node[bookaccent, font=\small, anchor=south east] at (1.75,1.85)
+    {$P_1Z=\bar Z\mathbf1$};
+  \node[bookexample, font=\small, anchor=west] at (1.4,-1.2)
+    {$P_2Z=Z-\bar Z\mathbf1$};
+  % right angle at P1
+  \draw[black!60] (1.65,1.65) -- (1.80,1.50) -- (1.95,1.65);
+\end{tikzpicture}
+\caption{The proof of \cref{gaussian:cor:sample} for $N=2$. The vector
+$Z$ (black) is the sum of its orthogonal projections $P_1Z=\bar
+Z\mathbf1$ onto the line $\R\mathbf1$ (blue) and $P_2Z=Z-\bar Z\mathbf1$
+onto $\mathbf1^\perp$ (orange). The sample mean is read on the blue
+component and the sum of squares $Q/\sigma^2=\norm{P_2Z}^2$ on the
+orange one; by Cochran's theorem the two components are independent.}
+\label{gaussian:fig:cochran}
+\end{figure}
+
+So $Q/(N-1)$ is an unbiased estimator of $\sigma^2$: by
+\cref{gaussian:prop:chi-square}, $\E[Q/\sigma^2]=N-1$, that is
+$\E[Q/(N-1)]=\sigma^2$ (\cref{vectors:exr:quadratic} proves this without
+the Gaussian hypothesis). Moreover, for Gaussian data it carries no
 information about $\bar X$. The independence fails for every other law
 with finite variance; this is a classical characterisation of the
 normal law (Geary, 1936, \emph{J. Roy. Statist. Soc. Suppl.} 3; Lukacs,
@@ -635,9 +787,24 @@ $\int_0^{c^2}g_n$.
 \end{corollary}
 
 \begin{proof}
-$Z=\Sigma^{-1/2}(X-m)\sim\Normal(0,I_n)$ and
-$(X-m)\tp\Sigma^{-1}(X-m)=\norm Z^2$.
+Let $\Sigma^{-1/2}$ be the inverse of the symmetric square root
+$\Sigma^{1/2}$; it is symmetric, and $\Sigma^{-1/2}\Sigma^{-1/2}=
+\Sigma^{-1}$. By \cref{gaussian:prop:stability}(i),
+$Z=\Sigma^{-1/2}(X-m)$ is Gaussian with mean $0$ and covariance
+$\Sigma^{-1/2}\Sigma\,\Sigma^{-1/2}=I_n$, and
+\[
+  \norm Z^2=(X-m)\tp\Sigma^{-1/2}\Sigma^{-1/2}(X-m)
+  =(X-m)\tp\Sigma^{-1}(X-m).
+\]
+So this variable has the law $\chi^2_n$
+(\cref{gaussian:def:chi-square}), and the probability that it is at most
+$c^2$ is $\int_0^{c^2}g_n(x)\dd x$ (\cref{gaussian:prop:chi-square}).
 \end{proof}
+
+The quantity $\sqrt{(x-m)\tp\Sigma^{-1}(x-m)}$ is the \emph{Mahalanobis
+distance} from $x$ to $m$: the Euclidean distance after whitening
+(\cref{vectors:sec:covariance}), which counts each direction in units
+of its own standard deviation.
 
 % =====================================================================
 \section{The central limit theorem in $\R^n$}
@@ -699,7 +866,36 @@ $\Normal(0,\Sigma)$; conclude with \cref{gaussian:thm:levy}.
 \end{proof}
 
 The proof is the Cramér--Wold idea again: to prove a statement about
-the law of a vector, prove it for every linear form.
+the law of a vector, prove it for every linear form. The form in which
+this idea is used for limits deserves a statement.
+
+\begin{corollary}[Cramér--Wold device]
+\label{gaussian:cor:cramer-wold-device}
+Random vectors $X_N$ in $\R^n$ converge in distribution to $X$ if and
+only if, for every $u\in\R^n$, the real variables $u\tp X_N$ converge in
+distribution to $u\tp X$.
+\end{corollary}
+
+\begin{proof}
+If $X_N\to X$ in distribution, then $u\tp X_N\to u\tp X$ in distribution
+by the continuous mapping property, $x\mapsto u\tp x$ being continuous.
+Conversely, if $u\tp X_N\to u\tp X$ in distribution for every $u$, then
+by Lévy's theorem on $\R$ (\measure{Theorem~17.6}), for every $u$,
+$\varphi_{X_N}(u)=\varphi_{u\tp X_N}(1)\to\varphi_{u\tp X}(1)=
+\varphi_X(u)$; hence $X_N\to X$ in distribution by
+\cref{gaussian:thm:levy}.
+\end{proof}
+
+\begin{pitfall}[Convergence of each coordinate is not enough]
+The corollary needs \emph{all} linear forms, not only the coordinates.
+Let $Z$ be standard normal and $X_N=(Z,(-1)^NZ)$. Each coordinate of
+$X_N$ is standard normal for every $N$, so each coordinate converges in
+distribution. But for $u=(1,1)$, $u\tp X_N=2Z$ when $N$ is even and
+$u\tp X_N=0$ when $N$ is odd; the laws $\Normal(0,4)$ and $\delta_0$
+alternate, so $u\tp X_N$ does not converge in distribution, and neither
+does $X_N$. The marginal laws do not see how the coordinates move
+together (\cref{vectors:ex:marginals}).
+\end{pitfall}
 
 \begin{figure}[ht]
 \centering
