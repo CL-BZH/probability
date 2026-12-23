@@ -43,15 +43,23 @@ $X_1,\dots,X_N\sim p$, the \emph{Monte Carlo estimator} is
 \[
   \hat I_N=\frac1N\sum_{i=1}^Nf(X_i).
 \]
-It is unbiased, $\E\hat I_N=I$, and consistent: $\hat I_N\to I$ almost
-surely by the strong law of large numbers (\measure{Theorem~17.5}). If
-$\sigma^2=\Var f(X)<\infty$, its variance is $\sigma^2/N$ and, by the
-central limit theorem (\measure{Theorem~17.8}),
-$\sqrt N(\hat I_N-I)/\sigma\to\Normal(0,1)$ in distribution. The error
-is of order $\sigma/\sqrt N$, \emph{independently of the dimension of
-$X$}: a quadrature rule with $N$ points in dimension $d$ typically has
-an error of order $N^{-r/d}$ for functions with $r$ derivatives, which
-for large $d$ is far worse.
+It is unbiased, $\E\hat I_N=\frac1N\sum_i\E f(X_i)=I$, and consistent:
+$\hat I_N\to I$ almost surely by the strong law of large numbers
+(\measure{Theorem~17.5}). If $\sigma^2=\Var f(X)<\infty$, the variance of
+a sum of independent variables is the sum of the variances, so
+\[
+  \Var\hat I_N=\frac1{N^2}\sum_{i=1}^N\Var f(X_i)=\frac{\sigma^2}N,
+\]
+and, by the central limit theorem (\measure{Theorem~17.8}) when
+$\sigma>0$, $\sqrt N(\hat I_N-I)/\sigma\to\Normal(0,1)$ in distribution.
+The error is of order $\sigma/\sqrt N$, \emph{independently of the
+dimension of $X$}: a quadrature rule with $N$ points in dimension $d$
+typically has an error of order $N^{-r/d}$ for functions with $r$
+derivatives, which for large $d$ is far worse. The price is the slow
+rate: an error of size $\eps$ needs about $N=(\sigma/\eps)^2$ samples, so
+each further decimal digit ($\eps$ divided by $10$) multiplies the number
+of samples by $100$. This is why the rest of the chapter is about
+reducing $\sigma$.
 
 In practice $\sigma$ is unknown and is replaced by the sample standard
 deviation $\hat\sigma_N$, with $\hat\sigma_N^2=\frac1N\sum_if(X_i)^2-
@@ -72,31 +80,56 @@ confidence interval for $I$.
 \end{proposition}
 
 \begin{proof}
-Fix $\delta\in(0,1)$ and let $A_N=\{\abs{S_N-1}>\delta\}$, so that
-$\Prob(A_N)\to0$ (almost sure convergence implies convergence in
-probability). Outside $A_N$, $\abs{T_N}\le z(1-\delta)$ implies
-$\abs{T_N}\le zS_N$, which implies $\abs{T_N}\le z(1+\delta)$. Hence
+Let $\Phi$ be the distribution function of $Z$ and $F_N$ the one of
+$T_N$.
+
+\emph{Step 1: a fixed threshold.} We show that
+$\Prob(\abs{T_N}\le a)\to\Prob(\abs Z\le a)$ for every $a>0$. The function
+$\Phi$ is continuous, so $F_N\to\Phi$ at every point
+(\measure{Proposition~17.2}). Write
+$\Prob(\abs{T_N}\le a)=F_N(a)-\Prob(T_N<-a)$. For every $\eta>0$,
+$F_N(-a-\eta)\le\Prob(T_N<-a)\le F_N(-a)$; letting $N\to\infty$,
+\[
+  \Phi(-a-\eta)\le\liminf_N\Prob(T_N<-a)\le\limsup_N\Prob(T_N<-a)
+  \le\Phi(-a),
+\]
+and letting $\eta\to0$, by continuity of $\Phi$,
+$\Prob(T_N<-a)\to\Phi(-a)$. Therefore
+$\Prob(\abs{T_N}\le a)\to\Phi(a)-\Phi(-a)=\Prob(\abs Z\le a)$.
+
+\emph{Step 2: the random threshold $zS_N$.} Fix $\delta\in(0,1)$ and let
+$A_N=\{\abs{S_N-1}>\delta\}$, so that $\Prob(A_N)\to0$ (almost sure
+convergence implies convergence in probability). Outside $A_N$,
+$z(1-\delta)\le zS_N\le z(1+\delta)$; so, outside $A_N$,
+$\abs{T_N}\le z(1-\delta)$ implies $\abs{T_N}\le zS_N$, which implies
+$\abs{T_N}\le z(1+\delta)$. Hence
 \[
   \Prob(\abs{T_N}\le z(1-\delta))-\Prob(A_N)\le\Prob(\abs{T_N}\le zS_N)
   \le\Prob(\abs{T_N}\le z(1+\delta))+\Prob(A_N).
 \]
-The outer terms converge to $\Prob(\abs Z\le z(1\mp\delta))$. Indeed, for
-$a>0$, $\Prob(\abs{T_N}\le a)=F_N(a)-\Prob(T_N<-a)$ with $F_N$ the
-distribution function of $T_N$, and $F_N(-a-\eta)\le\Prob(T_N<-a)\le
-F_N(-a)$ for every $\eta>0$. The normal distribution function $\Phi$ is
-continuous, so $F_N\to\Phi$ at every point (\measure{Proposition~17.2}); the
-sandwich gives $\Phi(-a-\eta)\le\liminf\Prob(T_N<-a)\le\limsup
-\Prob(T_N<-a)\le\Phi(-a)$, and $\eta\to0$ gives $\Prob(T_N<-a)\to \Phi(-a)$.
-Finally let $\delta\to0$. Apply this to $T_N=\sqrt N(\hat I_N-I)/\sigma$ and
-$S_N=\hat\sigma_N/\sigma$, which tends to $1$ by the strong law applied to
-$f(X_i)$ and to $f(X_i)^2$, both integrable since $\sigma<\infty$.
+By Step~1 the outer terms converge to $\Prob(\abs Z\le z(1-\delta))$ and
+$\Prob(\abs Z\le z(1+\delta))$. So every limit point of
+$\Prob(\abs{T_N}\le zS_N)$ lies between these two numbers, which both
+tend to $\Prob(\abs Z\le z)$ as $\delta\to0$.
+
+\emph{Step 3: the Monte Carlo estimator.} Take
+$T_N=\sqrt N(\hat I_N-I)/\sigma$, which tends to $\Normal(0,1)$ in
+distribution by the central limit theorem, and
+$S_N=\hat\sigma_N/\sigma$. By the strong law applied to $f(X_i)$ and to
+$f(X_i)^2$, both integrable since $\sigma<\infty$,
+$\hat\sigma_N^2\to\E f(X)^2-I^2=\sigma^2$ almost surely, so $S_N\to1$.
+The event $\{\abs{T_N}\le zS_N\}$ is
+$\{\abs{\hat I_N-I}\le z\hat\sigma_N/\sqrt N\}$. For $z=1.96$,
+$\Prob(\abs Z\le1.96)\approx0.95$.
 \end{proof}
 
 \begin{pitfall}[The error bar can be the first casualty]
 The interval relies on $\hat\sigma_N$, which is itself a Monte Carlo
 estimate. For rare events and heavy tails it can be wildly wrong: if
 $f(X)$ is an indicator of probability $3\cdot10^{-5}$, then with
-$N=1000$ samples the estimate is usually exactly $0$, with an estimated
+$N=1000$ samples all the samples are $0$ with probability
+$(1-3\cdot10^{-5})^{1000}\approx0.97$: the estimate is usually exactly
+$0$, with an estimated
 standard deviation $0$ and a confidence interval $\{0\}$. A small
 reported error is no evidence of a small error when the samples have not
 explored the region that matters (\cref{montecarlo:fig:rare}).
@@ -118,16 +151,66 @@ $(0,1)$, then $F^{-1}(U)$ has distribution function $F$.
 \end{proposition}
 
 \begin{proof}
-Since $F\to1$ at $+\infty$ and $F\to0$ at $-\infty$, and $0<u<1$, the set
-$\{x:F(x)\ge u\}$ is not empty and bounded below, so $F^{-1}(u)$ is a
-real number. $F$ is non-decreasing and right-continuous, so this set is a
-closed half-line $[F^{-1}(u),\infty)$, and $F^{-1}(u)\le x$ if and only
-if $u\le F(x)$. Hence $\Prob(F^{-1}(U)\le x)=\Prob(U\le F(x))=F(x)$.
+Let $0<u<1$ and $E_u=\{x:F(x)\ge u\}$. Since $F\to1$ at $+\infty$ and
+$F\to0$ at $-\infty$, the set $E_u$ is not empty and is bounded below, so
+$F^{-1}(u)=\inf E_u$ is a real number. As $F$ is non-decreasing, $E_u$
+contains every point to the right of any of its points: $E_u$ is a
+half-line. As $F$ is right-continuous, $F(F^{-1}(u))=\lim F(x_n)\ge u$
+for a sequence $x_n\in E_u$ decreasing to $F^{-1}(u)$; so the endpoint
+belongs to $E_u$, and $E_u=[F^{-1}(u),\infty)$. In other words,
+\[
+  F^{-1}(u)\le x\iff x\in E_u\iff u\le F(x).
+\]
+Hence $\Prob(F^{-1}(U)\le x)=\Prob(U\le F(x))=F(x)$.
 \end{proof}
 
-For the exponential law, $F^{-1}(u)=-\log(1-u)$; for a discrete law it
-is a table lookup. When $F^{-1}$ is not explicit, rejection sampling
-uses a law we can sample to produce one we cannot.
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=2.4cm, y=3.3cm, font=\small, >=Stealth]
+  \draw[->] (-0.5,0) -- (4.2,0) node[right] {$x$};
+  \draw[->] (0,-0.05) -- (0,1.15) node[above] {$u$};
+  \draw[black!30] (-0.5,1) -- (4.1,1);
+  \node[left] at (0,1) {$1$};
+  % F
+  \draw[bookaccent, very thick] (-0.5,0) -- (0,0) -- (1,0.3) -- (2,0.3);
+  \draw[bookaccent, very thick] (2,0.6) -- (3.5,1) -- (4.1,1);
+  \draw[bookaccent, densely dotted] (2,0.3) -- (2,0.6);
+  \draw[bookaccent, fill=white] (2,0.3) circle (1.6pt);
+  \fill[bookaccent] (2,0.6) circle (1.6pt);
+  \node[bookaccent, below right] at (2.8,0.8) {$F$};
+  % u1 in a strictly increasing part
+  \draw[bookexample, ->] (0,0.15) -- (0.5,0.15) -- (0.5,0);
+  \node[left, bookexample] at (0,0.15) {$u_1$};
+  \node[below, bookexample] at (0.5,0) {$F^{-1}(u_1)$};
+  % u2 at the level of the flat part
+  \draw[bookdef, ->] (0,0.3) -- (1,0.3) -- (1,0);
+  \node[left, bookdef] at (0,0.3) {$u_2$};
+  \node[below, bookdef] at (1.15,0) {$F^{-1}(u_2)$};
+  % u3 inside the jump
+  \draw[bookpitfall, ->] (0,0.45) -- (2,0.45) -- (2,0);
+  \node[left, bookpitfall] at (0,0.45) {$u_3$};
+  \node[below, bookpitfall] at (2,0) {$F^{-1}(u_3)$};
+\end{tikzpicture}
+\caption{The generalised inverse $F^{-1}(u)=\inf\{x:F(x)\ge u\}$ of a
+distribution function $F$ (blue) with a flat part and a jump: go
+horizontally from the level $u$ to the first point where the graph is at
+or above $u$, then down. In a strictly increasing part ($u_1$, orange)
+$F^{-1}$ is the usual inverse. At the level of a flat part ($u_2$,
+green) it returns the left end of the flat part. Every level inside a
+jump ($u_3$, red) returns the position of the jump, so that this
+position is drawn with probability equal to the height of the jump.}
+\label{montecarlo:fig:inverse}
+\end{figure}
+
+For the exponential law of mean $1$, $F(x)=1-e^{-x}$ for $x\ge0$, and
+solving $1-e^{-x}=u$ gives $F^{-1}(u)=-\log(1-u)$: if $U$ is uniform,
+$-\log(1-U)$ is exponential. For a discrete law $F^{-1}$ is a table
+lookup: cut $(0,1)$ into pieces whose lengths are the probabilities and
+return the value whose piece contains $U$, exactly as in the simulation
+of a Markov chain (\cref{markov:prop:existence}). When $F^{-1}$ is not
+explicit, or in dimension $d>1$ where there is no distribution function
+to invert, rejection sampling uses a law we can sample to produce one we
+cannot.
 
 \begin{theorem}[Rejection sampling]
 \label{montecarlo:thm:rejection}
@@ -138,18 +221,72 @@ density $p$, and the number of trials is geometric with mean $M$.
 \end{theorem}
 
 \begin{proof}
-In one trial, for Borel $B$,
-$\Prob(Y\in B,\text{accept})=\int_Bq(y)\frac{p(y)}{Mq(y)}\dd y=
-\frac{P(B)}M$, where $P(B)=\int_Bp$. So each trial accepts with
-probability $\frac1M$, and the trials are independent, hence the number
-of trials is geometric with mean $M$. The returned value is $Y$ at the
-first accepted trial, so
-$\Prob(\text{returned}\in B)=\sum_{k\ge1}(1-\frac1M)^{k-1}\frac{P(B)}M=
-P(B)$.
+\emph{Step 1: one trial.} Given $Y=y$ (with $q(y)>0$, which holds almost
+surely), the trial is accepted when $U\le p(y)/(Mq(y))$; this ratio is in
+$[0,1]$ because $p\le Mq$, so the conditional probability of acceptance
+is $p(y)/(Mq(y))$. Integrating against the density $q$ of $Y$, for every
+Borel set $B$,
+\[
+  \Prob(Y\in B,\text{accept})=\int_Bq(y)\frac{p(y)}{Mq(y)}\dd y=
+  \frac{P(B)}M,\qquad\text{where }P(B)=\int_Bp(y)\dd y.
+\]
+With $B=\R^d$: each trial is accepted with probability $\frac1M$.
+
+\emph{Step 2: the number of trials.} The trials are independent and each
+succeeds with probability $\frac1M$, so the number of trials up to the
+first success is geometric with mean $M$.
+
+\emph{Step 3: the returned value.} The returned value is in $B$ when,
+for some $k\ge1$, the first $k-1$ trials are rejected and the $k$-th
+trial is accepted with $Y\in B$. By independence of the trials and
+Step~1,
+\[
+  \Prob(\text{returned}\in B)=\sum_{k\ge1}\Bigl(1-\frac1M\Bigr)^{k-1}
+  \frac{P(B)}M=\frac{P(B)}M\cdot\frac1{1-(1-\frac1M)}=P(B).\qedhere
+\]
 \end{proof}
 
-The method only needs $p$ up to a constant: if $p=\tilde p/Z$ with $Z$
-unknown, it suffices that $\tilde p\le\tilde Mq$. Its efficiency is
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=9cm, height=5cm, xmin=0, xmax=1, ymin=0, ymax=1.75,
+    xlabel={$y$}, tick label style={font=\scriptsize},
+    label style={font=\small}, axis lines=left, clip=false]
+  \addplot[bookaccent, very thick, domain=0:1, samples=80] {6*x*(1-x)};
+  \addplot[black, thick, dashed, domain=0:1] {1.5};
+  \node[bookaccent, font=\small] at (axis cs:0.5,0.62) {$p(y)=6y(1-y)$};
+  \node[font=\small, anchor=south] at (axis cs:0.5,1.5) {$Mq(y)=1.5$};
+  \addplot[only marks, mark=*, mark size=1.6pt, bookdef] coordinates
+    {(0.15,0.4) (0.3,0.75) (0.38,1.2) (0.45,0.3) (0.5,1.4) (0.57,0.95)
+     (0.7,0.5) (0.85,0.6) (0.95,0.15) (0.33,0.1)};
+  \addplot[only marks, mark=x, mark size=2.6pt, thick, bookpitfall]
+    coordinates {(0.08,0.9) (0.22,1.3) (0.65,1.45) (0.78,1.25)
+     (0.92,1.0)};
+\end{axis}
+\end{tikzpicture}
+\caption{Rejection sampling of the density $p(y)=6y(1-y)$ on $(0,1)$
+(blue curve) from the uniform density $q=1$, with $M=1.5=\max p$ (dashed
+line). A trial is a point $(Y,UMq(Y))$, uniform under the dashed line; it
+is accepted when it falls under the curve. Here $10$ trials are accepted
+(green dots) and $5$ are rejected (red crosses), in line with the
+acceptance probability $1/M=\frac23$. The abscissas of the accepted
+points have density $p$.}
+\label{montecarlo:fig:rejection}
+\end{figure}
+
+The picture behind the proof (\cref{montecarlo:fig:rejection}): the
+point $(Y,UMq(Y))$ is uniform on the region under the graph of $Mq$, and
+it is kept when it lies under the graph of $p$; the region under $p$ has
+area $1$ and the region under $Mq$ has area $M$, which is where the
+acceptance probability $1/M$ comes from. In particular $M\ge1$
+necessarily, as $1=\int p\le M\int q=M$, and $M=1$ only if $p=q$ almost
+everywhere.
+
+The method only needs $p$ up to a constant. If $p=\tilde p/Z$ with $Z$
+unknown and $\tilde p\le\tilde Mq$, accept when
+$U\le\tilde p(Y)/(\tilde Mq(Y))$: this ratio equals $p(Y)/(Mq(Y))$ with
+$M=\tilde M/Z$, so the algorithm is the one of the theorem, and no step
+of the algorithm uses $Z$. The efficiency of rejection sampling is
 $1/M$, and in high dimension $M$ is typically exponential in $d$
 (\cref{montecarlo:exr:rejection-dim}). The third method is to transform
 simple variables, as in the Box--Muller method
@@ -176,14 +313,46 @@ equals $\frac1N\bigl((\E_p\abs f)^2-I^2\bigr)$; it is $0$ if $f\ge0$.
 \end{proposition}
 
 \begin{proof}
-$\E_q[fw]=\int fq\frac pq=\int fp=I$, and $\E_q[f^2w^2]=\int f^2\frac
-{p^2}q=\E_p[f^2w]$. For the optimal $q$, Cauchy--Schwarz gives
-$\E_q[f^2w^2]\ge(\E_q\abs{fw})^2=(\E_p\abs f)^2$ (Cauchy--Schwarz for
-$\abs{fw}$ and the constant function $1$), with equality when $\abs fw$ is
-constant $q$-almost surely, that is $q\propto\abs fp$; normalising gives
-$q^*$, and the minimal variance $\frac1N((\E_p\abs f)^2-I^2)$. If $f\ge0$,
-$\E_p\abs f=I$ and this is $0$.
+Here $\E_p$ and $\E_q$ denote expectations of functions of a variable
+with density $p$, respectively $q$.
+
+\emph{Step 1: mean and variance.} The function $fw$ is defined where
+$q>0$, and $fp=0$ elsewhere by hypothesis, so
+\[
+  \E_q[fw]=\int_{\{q>0\}}f\,\frac pq\,q=\int fp=I,\qquad
+  \E_q[f^2w^2]=\int_{\{q>0\}}f^2\frac{p^2}{q^2}\,q=\int f^2w\,p
+  =\E_p[f^2w].
+\]
+The estimator is an average of $N$ independent copies of $f(Y)w(Y)$; so
+its mean is $I$ and its variance is
+$\frac1N\Var_q(fw)=\frac1N\bigl(\E_q[f^2w^2]-I^2\bigr)$.
+
+\emph{Step 2: a lower bound for every $q$.} By the Cauchy--Schwarz
+inequality for $\abs{fw}$ and the constant function $1$ under $q$,
+\[
+  \E_q[f^2w^2]\ge\bigl(\E_q\abs{fw}\bigr)^2
+  =\Bigl(\int\abs fp\Bigr)^2=(\E_p\abs f)^2.
+\]
+
+\emph{Step 3: $q^*$ attains the bound.} The function
+$q^*=\abs fp/\E_p\abs f$ is a density, positive wherever $fp\ne0$, with
+weight $w=p/q^*=\E_p\abs f/\abs f$ where $f\ne0$. Hence
+$f^2w=\abs f\,\E_p\abs f$ and
+\[
+  \E_{q^*}[f^2w^2]=\E_p[f^2w]=\E_p\abs f\cdot\E_p\abs f=(\E_p\abs f)^2,
+\]
+the lower bound of Step~2. So the minimal variance is
+$\frac1N\bigl((\E_p\abs f)^2-I^2\bigr)$. If $f\ge0$, $\E_p\abs f=I$ and
+the variance is $0$: indeed $f(y)w(y)=\E_pf=I$ for every $y$ with
+$f(y)>0$, so every single sample returns the exact answer.
 \end{proof}
+
+\begin{pitfall}[The proposal must cover the integrand]
+If $q$ vanishes on a set where $fp\ne0$, the samples never visit this
+set, and Step~1 shows that $\E_q[fw]$ is the integral of $fp$ over the
+set $\{q>0\}$ only, not $I$: the estimator converges, with a small
+estimated error, to the wrong number.
+\end{pitfall}
 
 The optimal $q^*$ requires $\E_p\abs f$, the quantity we want, so it is
 never used as such; but it says what a good proposal looks like:
@@ -197,12 +366,28 @@ infinite variance even when it looks reasonable
 For $I=\Prob(Z>4)\approx\pgfmathprintnumber[precision=2]{\rarep}\cdot
 10^{-5}$, $Z$ standard normal, plain Monte Carlo has relative standard
 deviation $\sqrt{(1-I)/(IN)}$: $N\approx3\cdot10^6$ samples for $10\%$
-accuracy. With the shifted proposal $q=\Normal(4,1)$, $w(y)=e^{-4y+8}$
-and half the samples fall in the event. The second moment of the
-weighted indicator is $\E_q[\ind_{\{Y>4\}}w(Y)^2]=e^{16}\Prob(Z>8)$, so the
-relative standard deviation per sample drops by a factor of
-$\pgfmathprintnumber[precision=0]{\rareratio}$
-(\cref{montecarlo:fig:rare}). Shifting the mean to
+accuracy (the indicator has variance $I(1-I)$, and
+$\frac{1-I}{IN}=0.1^2$ gives $N\approx100/I$). With the shifted proposal
+$q=\Normal(4,1)$, half the samples fall in the event, and the weight is
+\[
+  w(y)=\frac{e^{-y^2/2}}{e^{-(y-4)^2/2}}
+  =\exp\Bigl(-\frac{y^2}2+\frac{y^2-8y+16}2\Bigr)=e^{-4y+8}.
+\]
+The second moment of the weighted indicator is computed by completing
+the square, $-8y+16-\frac{(y-4)^2}2=-\frac{(y+4)^2}2+16$:
+\[
+  \E_q\bigl[\ind_{\{Y>4\}}w(Y)^2\bigr]
+  =\int_4^\infty e^{-8y+16}\,\frac{e^{-(y-4)^2/2}}{\sqrt{2\pi}}\dd y
+  =e^{16}\int_4^\infty\frac{e^{-(y+4)^2/2}}{\sqrt{2\pi}}\dd y
+  =e^{16}\,\Prob(Z>8).
+\]
+The relative standard deviation per sample is therefore
+$\sqrt{e^{16}\Prob(Z>8)/I^2-1}$ instead of $\sqrt{(1-I)/I}$: it drops by
+a factor of $\pgfmathprintnumber[precision=0]{\rareratio}$
+(\cref{montecarlo:fig:rare}), so the same accuracy needs about
+\pgfmathparse{round(\rareratio*\rareratio/100)*100}%
+$\pgfmathprintnumber[precision=0, 1000 sep={}]{\pgfmathresult}$ times fewer samples
+(the square of this factor). Shifting the mean to
 the boundary of the event is \emph{exponential tilting}, the tilted law
 of \cref{variational:thm:dv}.
 \end{example}
@@ -240,29 +425,49 @@ $\tilde w=\tilde p/q$ are then known up to the factor $Z$, and the
 \[
   \tilde I_N=\frac{\sum_i\tilde w(Y_i)f(Y_i)}{\sum_i\tilde w(Y_i)}
 \]
-does not need $Z$ (here $q$ must be positive wherever $p$ is). It is a
-ratio of two Monte Carlo estimators, of $ZI$
-and $Z$, so it is consistent by the strong law, but biased for finite
-$N$, with a bias that tends to $0$ (Rubinstein--Kroese,
+does not need $Z$ (here $q$ must be positive wherever $p$ is). Dividing
+its numerator and its denominator by $N$, it is a ratio of two Monte
+Carlo estimators: by the strong law, almost surely,
+\[
+  \frac1N\sum_i\tilde w(Y_i)f(Y_i)\longrightarrow
+  \E_q[\tilde wf]=\int\tilde pf=ZI
+  \qquad\text{and}\qquad
+  \frac1N\sum_i\tilde w(Y_i)\longrightarrow\E_q\tilde w=\int\tilde p=Z.
+\]
+So $\tilde I_N\to ZI/Z=I$ almost surely: the estimator is consistent. It
+is biased for finite $N$ (the expectation of a ratio is not the ratio of
+the expectations), with a bias that tends to $0$ (Rubinstein--Kroese,
 Section~5.7.1). A first-order (delta method) expansion, which we do not
 justify, suggests a bias of order $1/N$, smaller than the standard
 deviation, of order $1/\sqrt N$.
-The quality of the weights is summarised by the \emph{effective sample
+
+\paragraph{The effective sample size.} The quality of the weights
+$\tilde w_i=\tilde w(Y_i)$ is summarised by the \emph{effective sample
 size}
 \[
   \mathrm{ESS}=\frac{(\sum_i\tilde w_i)^2}{\sum_i\tilde w_i^2}\in[1,N],
 \]
-for non-negative weights not all zero. Indeed, by Cauchy--Schwarz,
-$(\sum_i\tilde w_i)^2\le N\sum_i\tilde w_i^2$, with equality when the
-weights are all equal; and, expanding the square, $(\sum_i\tilde w_i)^2=
+for non-negative weights not all zero. Both bounds are short
+computations. By Cauchy--Schwarz,
+$(\sum_i\tilde w_i\cdot1)^2\le N\sum_i\tilde w_i^2$, with equality when
+the weights are all equal; so $\mathrm{ESS}\le N$. Expanding the square,
+$(\sum_i\tilde w_i)^2=
 \sum_i\tilde w_i^2+\sum_{i\ne j}\tilde w_i\tilde w_j\ge\sum_i\tilde w_i^2$,
-with equality when only one weight is non-zero. So the ESS is $N$ when all
-weights are equal and $1$ when one weight carries everything, and it is
-close to $1$ when one weight dominates the others (the converse equality
-cases are \cref{montecarlo:exr:ess}). The name comes from a heuristic,
-not proved here: for bounded $f$, the same first-order expansion makes
-the variance of $\tilde I_N$ roughly that of a plain estimator with
-$\mathrm{ESS}$ samples.
+with equality when only one weight is non-zero; so $\mathrm{ESS}\ge1$
+(the converse equality cases are \cref{montecarlo:exr:ess}). For example,
+with $N=4$:
+\[
+  (1,1,1,1)\mapsto\frac{4^2}4=4,\qquad
+  (10,1,1,1)\mapsto\frac{13^2}{103}\approx1.6,\qquad
+  (1,0,0,0)\mapsto\frac{1^2}1=1.
+\]
+The ESS is $N$ when all weights are equal, $1$ when one weight carries
+everything, and close to $1$ when one weight dominates the others. It
+does not change when all the weights are multiplied by the same
+constant, so the unknown $Z$ does not matter. The name comes from a
+heuristic, not proved here: for bounded $f$, the same first-order
+expansion makes the variance of $\tilde I_N$ roughly that of a plain
+estimator with $\mathrm{ESS}$ samples.
 
 \begin{figure}[ht]
 \centering
@@ -283,6 +488,30 @@ $\pgfmathprintnumber[precision=4]{\esslast}$ of $N$, a handful of
 samples. Data from \texttt{tools/montecarlo\_data.py}.}
 \label{montecarlo:fig:ess}
 \end{figure}
+
+\paragraph{Why weights degenerate in high dimension.} Take
+$p=\Normal(0,I_d)$ and the wider proposal $q=\Normal(0,s^2I_d)$ with
+$s>1$. In dimension $1$, $p(y)^2/q(y)=\frac s{\sqrt{2\pi}}
+e^{-y^2+y^2/(2s^2)}$, and since
+$\int\frac1{\sqrt{2\pi}}e^{-ay^2/2}\dd y=a^{-1/2}$ for $a>0$,
+\[
+  \E_q[w^2]=\int\frac{p^2}q
+  =\frac s{\sqrt{2\pi}}\int e^{-\frac12(2-s^{-2})y^2}\dd y
+  =\frac s{\sqrt{2-s^{-2}}}=\frac{s^2}{\sqrt{2s^2-1}}=:\rho(s),
+\]
+which is larger than $1$ for $s\ne1$ (and equal to $\E_qw=1$ only when
+$s=1$). In dimension $d$ the densities are products over the
+coordinates, so the weight is a product of $d$ independent factors and
+\[
+  \E_q[w^2]=\rho(s)^d,\qquad\Var_q(w)=\rho(s)^d-1.
+\]
+For $s=1.5$, $\rho=2.25/\sqrt{3.5}\approx1.203$: harmless in dimension
+$1$, but $\rho^{60}\approx6.4\cdot10^4$ in dimension $60$. The variance
+of the weights grows exponentially with the dimension: a few samples
+carry almost all the weight, and the effective sample size collapses
+(\cref{montecarlo:fig:ess}). The same formula shows the danger of a
+proposal that is too narrow: for $s\le1/\sqrt2$ the integral diverges and
+$\E_q[w^2]=\infty$ already in dimension $1$.
 
 \begin{mlthread}[Importance weights in learning]
 Importance weights correct for sampling from the wrong law: off-policy
@@ -316,9 +545,21 @@ $g(X)$.
 \end{proposition}
 
 \begin{proof}
-$\Var(f-cg)=\Var f-2c\Cov(f,g)+c^2\Var g$ is a quadratic in $c$,
-minimal at $c^*$, with value $\Var f-\Cov(f,g)^2/\Var g=(1-\rho^2)
-\Var f$. This is the best affine predictor of $f(X)$ from $g(X)$
+Write $f,g$ for $f(X),g(X)$. Expanding the variance and completing the
+square in $c$, with $c^*=\Cov(f,g)/\Var g$,
+\[
+  \Var(f-cg)=\Var f-2c\Cov(f,g)+c^2\Var g
+  =\Var g\,(c-c^*)^2+\Var f-\frac{\Cov(f,g)^2}{\Var g}.
+\]
+The first term is non-negative and vanishes exactly at $c=c^*$, where
+the variance equals
+\[
+  \Var f-\frac{\Cov(f,g)^2}{\Var g}
+  =\Var f\Bigl(1-\frac{\Cov(f,g)^2}{\Var f\,\Var g}\Bigr)
+  =(1-\rho^2)\Var f
+\]
+(if $\Var f=0$ both sides are $0$). The function $c^*(g-\E g)+\E f$ is
+the best affine predictor of $f(X)$ from $g(X)$
 (\cref{vectors:thm:predictor}): the estimator averages the prediction
 error.
 \end{proof}
@@ -326,7 +567,8 @@ error.
 In practice $c^*$ is estimated from the same samples, which introduces a
 bias (of order $1/N$ to first order, a heuristic we do not prove;
 Rubinstein--Kroese, Section~5.3, discusses the estimated coefficient). A
-correlation $\rho=0.99$ divides the variance by $50$. Good control variates
+correlation $\rho=0.99$ leaves the fraction $1-0.99^2\approx0.02$ of the
+variance, that is, divides the variance by $50$. Good control variates
 are simplified versions of the problem with a known answer: a Taylor
 expansion, a Gaussian approximation, the same model at a coarser resolution
 (the idea of multilevel Monte Carlo).
@@ -344,14 +586,34 @@ plain estimator with $2N$ samples.
 \end{proposition}
 
 \begin{proof}
-Let $V$ be an independent copy of $U$. Since $f$ and $x\mapsto f(1-x)$
-are monotone in opposite directions,
-$(f(U)-f(V))(f(1-U)-f(1-V))\le0$ pointwise. Taking expectations and
-expanding, $2\E[f(U)f(1-U)]-2\E f(U)\E f(1-U)\le0$, since $U$ and
-$V$ are independent with the same law. For the second claim, the
-variance of $\frac12(f(U)+f(1-U))$ is
-$\frac14(2\Var f(U)+2\Cov)\le\frac12\Var f(U)$.
+\emph{Step 1: the covariance.} Let $V$ be an independent copy of $U$.
+The functions $f$ and $x\mapsto f(1-x)$ are monotone in opposite
+directions: if $f$ is non-decreasing and $U\ge V$, then $f(U)-f(V)\ge0$
+and $f(1-U)-f(1-V)\le0$; the other cases are similar. So
+$(f(U)-f(V))(f(1-U)-f(1-V))\le0$ pointwise. Expanding the product and
+taking expectations, with $U$ and $V$ independent of the same law,
+\begin{align*}
+  0&\ge\E[f(U)f(1-U)]-\E f(U)\,\E f(1-V)-\E f(V)\,\E f(1-U)
+     +\E[f(V)f(1-V)]\\
+   &=2\E[f(U)f(1-U)]-2\,\E f(U)\,\E f(1-U)=2\Cov(f(U),f(1-U)).
+\end{align*}
+
+\emph{Step 2: the variance.} Since $1-U$ is uniform on $(0,1)$,
+$\Var f(1-U)=\Var f(U)$, and
+\[
+  \Var\Bigl(\frac{f(U)+f(1-U)}2\Bigr)
+  =\frac14\bigl(2\Var f(U)+2\Cov(f(U),f(1-U))\bigr)
+  \le\frac12\Var f(U).
+\]
+The antithetic estimator averages $N$ independent such pairs, so its
+variance is at most $\frac1{2N}\Var f(U)$, the variance of the plain
+estimator with $2N$ independent samples; both use $2N$ evaluations of
+$f$.
 \end{proof}
+
+Monotonicity matters: for a function symmetric about $\frac12$ the two
+evaluations are equal, and antithetic sampling doubles the variance
+(\cref{montecarlo:exr:antithetic}).
 
 \paragraph{Stratification.} Split the space into strata $A_1,\dots,A_K$
 (disjoint Borel sets covering the range of $X$) of known probabilities
@@ -370,17 +632,62 @@ f(X)$.
 \end{proposition}
 
 \begin{proof}
-$\E\hat I_k=\mu_k$ and $\Var\hat I_k=\sigma_k^2/N_k$, the samples of a
-stratum being independent with the conditional law; the $\hat I_k$ are
-independent. So $\E\sum_kp_k\hat I_k=\sum_kp_k\mu_k=I$ and
-$\Var\sum_kp_k\hat I_k=\sum_kp_k^2\sigma_k^2/N_k$. By the law of total
-variance (\cref{vectors:thm:total}) applied to the stratum index,
-$\Var f(X)=\sum_kp_k\sigma_k^2+\sum_kp_k(\mu_k-I)^2\ge\sum_kp_k
-\sigma_k^2$.
+The samples of stratum $k$ are independent with the conditional law of
+$X$ given $X\in A_k$, so $\E\hat I_k=\mu_k$ and
+$\Var\hat I_k=\sigma_k^2/N_k$; the $\hat I_k$ are independent of each
+other. By the formula of total probability,
+$I=\sum_kp_k\,\E[f(X)\cond X\in A_k]=\sum_kp_k\mu_k$. Hence
+\[
+  \E\sum_kp_k\hat I_k=\sum_kp_k\mu_k=I,\qquad
+  \Var\sum_kp_k\hat I_k=\sum_kp_k^2\Var\hat I_k
+  =\sum_k\frac{p_k^2\sigma_k^2}{N_k}.
+\]
+With $N_k=p_kN$ the variance is
+$\sum_kp_k^2\sigma_k^2/(p_kN)=\frac1N\sum_kp_k\sigma_k^2$. By the law of
+total variance (\cref{vectors:thm:total}) applied to the index $\kappa$
+of the stratum containing $X$ (so that $\Prob(\kappa=k)=p_k$,
+$\E[f(X)\cond\kappa]=\mu_\kappa$ and
+$\Var(f(X)\cond\kappa)=\sigma_\kappa^2$),
+\[
+  \Var f(X)=\underbrace{\sum_kp_k\sigma_k^2}_{\text{within strata}}
+  +\underbrace{\sum_kp_k(\mu_k-I)^2}_{\text{between strata}}
+  \ge\sum_kp_k\sigma_k^2.\qedhere
+\]
 \end{proof}
 
-Stratification removes the between-strata part of the variance; a better
+Stratification with proportional allocation removes the between-strata
+part of the variance; the gain is large when the strata have very
+different means $\mu_k$. A better
 allocation is in \cref{montecarlo:exr:stratified}.
+
+\begin{intuition}[One integral, three methods]
+Let $I=\int_0^1e^u\dd u=e-1\approx1.718$, estimated from uniform samples
+with $f(u)=e^u$. Here $\E f(U)^2=\int_0^1e^{2u}\dd u=\frac{e^2-1}2$, so
+$\Var f(U)=\frac{e^2-1}2-(e-1)^2\approx0.2420$.
+\begin{itemize}
+  \item \emph{Control variate $g(u)=u$}, with $\E g=\frac12$ and
+        $\Var g=\frac1{12}$. Integrating by parts,
+        $\E[Ue^U]=\int_0^1ue^u\dd u=1$, so
+        $\Cov(f,g)=1-\frac{e-1}2\approx0.1409$,
+        $c^*=12\cdot0.1409\approx1.69$ and
+        $\rho^2=\frac{0.1409^2}{0.2420/12}\approx0.984$. The variance
+        per sample falls to $(1-\rho^2)\cdot0.2420\approx0.0039$: a
+        factor $61$.
+  \item \emph{Antithetic pairs.} $\E[e^Ue^{1-U}]=e$, so
+        $\Cov(f(U),f(1-U))=e-(e-1)^2\approx-0.2342$. A pair has variance
+        $\frac12(0.2420-0.2342)\approx0.0039$, against
+        $\frac12\cdot0.2420=0.1210$ for two independent samples: a
+        factor $31$.
+  \item \emph{Two strata $(0,\frac12)$ and $(\frac12,1)$}, with
+        $p_1=p_2=\frac12$. The conditional means are
+        $\mu_1=2(\sqrt e-1)\approx1.297$ and
+        $\mu_2=2(e-\sqrt e)\approx2.139$, the conditional second moments
+        $e-1$ and $e^2-e$, so $\sigma_1^2\approx0.0349$ and
+        $\sigma_2^2\approx0.0949$. Proportional allocation gives
+        $\frac12(\sigma_1^2+\sigma_2^2)\approx0.0649$ per sample: a
+        factor $3.7$, which grows quickly with the number of strata.
+\end{itemize}
+\end{intuition}
 
 % =====================================================================
 \section{Nested Monte Carlo}
@@ -402,8 +709,13 @@ independent with the conditional law of $Y$ given $X=X_i$:
   \hat J_{N,M}=\frac1N\sum_{i=1}^Ng\bigl(\hat\mu_M(X_i)\bigr),\qquad
   \hat\mu_M(X_i)=\frac1M\sum_{j=1}^Mh(X_i,Y_{ij}).
 \]
-For nonlinear $g$, $\E g(\hat\mu_M)\ne g(\mu)$: the estimator is biased,
-and only increasing $M$ removes the bias.
+For nonlinear $g$, $\E g(\hat\mu_M)\ne g(\mu)$ in general: the inner
+average $\hat\mu_M(x)$ is an unbiased but noisy estimate of $\mu(x)$, and
+a nonlinear function of an unbiased estimate is not unbiased (for a
+convex $g$, Jensen's inequality gives $\E g(\hat\mu_M)\ge g(\mu)$). So
+the nested estimator is biased. Increasing the number $N$ of outer
+samples reduces its variance but not its bias; only increasing $M$
+removes the bias.
 
 \begin{proposition}[Bias of nested Monte Carlo]
 \label{montecarlo:prop:nested}
@@ -419,34 +731,55 @@ error satisfies
 \end{proposition}
 
 \begin{proof}
-\emph{Integrability.} Since $\abs{g'(u)-g'(0)}\le K\abs u$, $\abs{g'(u)}\le
-\abs{g'(0)}+K\abs u$. The variables $\mu(X)=\E[h(X,Y)\cond X]$ and
-$\hat\mu_M(X)-\mu(X)$ are square integrable, so in the Taylor formula
-below each term is integrable (the linear one as a product of two square
-integrable variables), and so is $g(\hat\mu_M(X))$.
+Write $\mu=\mu(X)$ and $\hat\mu_M=\hat\mu_M(X)$ for one outer sample $X$
+with its $M$ inner samples. By Taylor's formula with Lagrange remainder,
+\begin{equation}
+\label{montecarlo:eq:taylor}
+  g(\hat\mu_M)=g(\mu)+g'(\mu)(\hat\mu_M-\mu)+\tfrac12g''(\xi)
+  (\hat\mu_M-\mu)^2
+\end{equation}
+for some $\xi$ between $\hat\mu_M$ and $\mu$.
 
-\emph{Bias.} Fix $x$. By Taylor's formula,
-$g(\hat\mu_M)=g(\mu)+g'(\mu)(\hat\mu_M-\mu)+\frac12g''(\xi)
-(\hat\mu_M-\mu)^2$ for some $\xi$ between $\hat\mu_M$ and $\mu=\mu(x)$.
-Given $X=x$, $\hat\mu_M$ is an average of $M$ independent variables of
-mean $\mu(x)$ and variance $v(x)$, so the linear term has conditional
-mean $0$ and $\abs{\E[g(\hat\mu_M)\cond X=x]-g(\mu(x))}\le\frac K2
-\frac{v(x)}M$. Average over $X$ for the bias.
+\emph{Step 1: integrability.} By the mean value theorem and
+$\abs{g''}\le K$, $\abs{g'(u)-g'(0)}\le K\abs u$, so
+$\abs{g'(u)}\le\abs{g'(0)}+K\abs u$. The variables
+$\mu(X)=\E[h(X,Y)\cond X]$ and $\hat\mu_M(X)-\mu(X)$ are square
+integrable, because $h(X,Y)$ is. So $g'(\mu)$ is square integrable, the
+linear term of \eqref{montecarlo:eq:taylor} is integrable as a product
+of two square integrable variables, the quadratic term is bounded by
+$\frac K2(\hat\mu_M-\mu)^2$, which is integrable, and $g(\mu)$ is
+integrable by hypothesis. Hence $g(\hat\mu_M(X))$ is integrable.
 
-\emph{Mean square error.} The $N$ terms $g(\hat\mu_M(X_i))$ are
-independent with the law of $g(\hat\mu_M(X))$, so $\hat J_{N,M}$ has the
-variance $\Var g(\hat\mu_M(X))/N$, and the mean square error is this
-variance plus the squared bias.
+\emph{Step 2: bias.} Given $X=x$, $\hat\mu_M$ is an average of $M$
+independent variables of mean $\mu(x)$ and variance $v(x)$; so
+\[
+  \E[\hat\mu_M-\mu\cond X=x]=0,\qquad
+  \E[(\hat\mu_M-\mu)^2\cond X=x]=\frac{v(x)}M.
+\]
+Taking conditional expectations in \eqref{montecarlo:eq:taylor}, the
+linear term disappears ($g'(\mu(x))$ is a constant given $X=x$), and
+\[
+  \bigl|\E[g(\hat\mu_M)\cond X=x]-g(\mu(x))\bigr|
+  \le\frac K2\,\E[(\hat\mu_M-\mu)^2\cond X=x]=\frac K2\cdot\frac{v(x)}M.
+\]
+Since $\E\hat J_{N,M}=\E g(\hat\mu_M(X))$ (the $N$ outer terms have the
+same law), averaging over $X$ gives
+$\abs{\E\hat J_{N,M}-J}\le\E\bigl|\E[g(\hat\mu_M)\cond X]-g(\mu(X))\bigr|
+\le\frac K{2M}\E v(X)$.
+
+\emph{Step 3: mean square error.} For any square integrable estimator,
+$\E(\hat J-J)^2=\Var\hat J+(\E\hat J-J)^2$: variance plus squared bias.
+The $N$ terms $g(\hat\mu_M(X_i))$ are independent with the law of
+$g(\hat\mu_M(X))$, so $\Var\hat J_{N,M}=\Var g(\hat\mu_M(X))/N$ (if this
+variance is infinite the bound is trivial), and the squared bias is
+bounded by Step~2.
 \end{proof}
 
-With a budget of $C=NM$ inner evaluations, the error is about
-$\frac aN+\frac{b^2}{M^2}$. Taking $M$ of order $C^{1/3}$ and $N$ of
-order $C^{2/3}$ gives a mean square error of order $C^{-2/3}$, worse
-than the $C^{-1}$ of an unbiased estimator: the price of the nesting.
-For $g=\log$, the bias is negative, $\E\log\hat\mu_M\le\log\mu$ by
+\paragraph{The logarithm.} For $g=\log$, the case of the log-evidence,
+the bias is negative, $\E\log\hat\mu_M\le\log\mu$ by
 Jensen, of first order $-\frac{v}{2\mu^2M}$ by a formal expansion
-(\cref{montecarlo:exr:log},
-\cref{montecarlo:fig:nested}); this is exactly the gap between the
+(\cref{montecarlo:exr:log}; \cref{montecarlo:fig:nested} shows this
+bias on an example); this is exactly the gap between the
 importance weighted bound with $M$ samples and the log-evidence. Since
 $\log''$ is unbounded, \cref{montecarlo:prop:nested} does not apply to
 $g=\log$ as stated; the first-order expansion of
@@ -479,6 +812,22 @@ first-order constant of \cref{montecarlo:exr:log}; for small $M$ the
 higher order terms reduce it. Data from \texttt{tools/montecarlo\_data.py}.}
 \label{montecarlo:fig:nested}
 \end{figure}
+
+\paragraph{Sharing a budget.} The cost of the nested estimator is
+$C=NM$ inner evaluations, and by the proposition its mean square error
+is about $\frac aN+\frac{b^2}{M^2}$, with $a$ the variance of one outer
+term and $b=\frac K2\E v(X)$. Substituting $N=C/M$, the error is
+\[
+  e(M)=\frac{aM}C+\frac{b^2}{M^2},\qquad
+  e'(M)=\frac aC-\frac{2b^2}{M^3}=0\iff M=\Bigl(\frac{2b^2C}a\Bigr)^{1/3}.
+\]
+So the best choice is $M$ of order $C^{1/3}$ and $N=C/M$ of order
+$C^{2/3}$; both terms of $e(M)$ are then of order $C^{-2/3}$. The mean
+square error is of order $C^{-2/3}$, worse than the $C^{-1}$ of an
+unbiased estimator using $C$ samples: this is the price of the nesting.
+In terms of the error itself (the square root), $C^{-1/3}$ instead of
+$C^{-1/2}$: a tenfold gain in accuracy costs $1000$ times more
+evaluations instead of $100$.
 
 \begin{sources}
 \textbf{Rubinstein--Kroese.} Chapter~2 (random number and random

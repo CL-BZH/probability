@@ -54,8 +54,19 @@ $d(t)\le(1-\alpha)^{\lfloor t/r\rfloor}\to0$ by
 \cref{markov:thm:convergence}.
 \end{definition}
 
-The worst starting point is used, so that $t_{\mathrm{mix}}$ is a
-guarantee for every initial law: $\TV{\mu P^t-\pi}\le d(t)$ by convexity.
+Here $P^t(x,\cdot)$, the row $x$ of the matrix $P^t$, is the law of $X_t$
+for the chain started at $x$. The worst starting point is used, so that
+$t_{\mathrm{mix}}$ is a guarantee for every initial law $\mu$: since
+$\sum_x\mu(x)=1$, $\mu P^t-\pi=\sum_x\mu(x)\bigl(P^t(x,\cdot)-\pi\bigr)$,
+and the triangle inequality for the total variation norm gives
+\begin{equation}
+\label{mixing:eq:convex}
+  \TV{\mu P^t-\pi}\le\sum_x\mu(x)\TV{P^t(x,\cdot)-\pi}\le d(t).
+\end{equation}
+The second quantity, $\bar d(t)$, compares two starting points with each
+other instead of comparing one starting point with $\pi$; it is the
+quantity $\beta(P^t)$ of \cref{markov:lem:contraction}, and it is the
+one that behaves well under composition.
 
 \begin{proposition}[Submultiplicativity]
 \label{mixing:prop:submult}
@@ -65,30 +76,82 @@ $t_{\mathrm{mix}}(\eps)\le\lceil\log_2(1/\eps)\rceil t_{\mathrm{mix}}$.
 \end{proposition}
 
 \begin{proof}
-Since $\pi P^t=\pi$, $P^t(x,\cdot)-\pi=\sum_y\pi(y)\bigl(P^t(x,\cdot)-
-P^t(y,\cdot)\bigr)$, so by the triangle inequality for the total
-variation norm $\TV{P^t(x,\cdot)-\pi}\le\sum_y\pi(y)\TV{P^t(x,\cdot)-
-P^t(y,\cdot)}\le\bar d(t)$. Conversely
+\emph{Step 1: $d(t)\le\bar d(t)$.} Since $\pi P^t=\pi$, that is
+$\pi=\sum_y\pi(y)P^t(y,\cdot)$, and $\sum_y\pi(y)=1$,
+\[
+  P^t(x,\cdot)-\pi=\sum_y\pi(y)\bigl(P^t(x,\cdot)-P^t(y,\cdot)\bigr).
+\]
+By the triangle inequality for the total variation norm,
+\[
+  \TV{P^t(x,\cdot)-\pi}\le\sum_y\pi(y)\TV{P^t(x,\cdot)-P^t(y,\cdot)}
+  \le\bar d(t).
+\]
+Taking the maximum over $x$ gives $d(t)\le\bar d(t)$.
+
+\emph{Step 2: $\bar d(t)\le2d(t)$.} By the triangle inequality,
 $\TV{P^t(x,\cdot)-P^t(y,\cdot)}\le\TV{P^t(x,\cdot)-\pi}+\TV{\pi-
-P^t(y,\cdot)}\le2d(t)$. This proves $d\le\bar d\le2d$. By
-\cref{markov:lem:contraction}, the total
-variation between two laws is contracted by $K=P^t$ by a factor at most
-$\beta(P^t)=\bar d(t)$, so
-$\TV{P^{s+t}(x,\cdot)-P^{s+t}(y,\cdot)}=\TV{P^s(x,\cdot)K-P^s(y,\cdot)
-K}\le\bar d(t)\bar d(s)$. By induction and $d\le\bar d$,
-$d(\ell t)\le\bar d(t)^\ell$. With $t=t_{\mathrm{mix}}$, $\bar d(t)\le
-2d(t)\le\frac12$, so $d(\ell t_{\mathrm{mix}})\le2^{-\ell}\le\eps$ for
-$\ell=\lceil\log_2(1/\eps)\rceil$.
+P^t(y,\cdot)}\le2d(t)$ for all $x,y$.
+
+\emph{Step 3: $\bar d(s+t)\le\bar d(s)\bar d(t)$.} Apply
+\cref{markov:lem:contraction} to the transition matrix $K=P^t$, for
+which $\beta(K)=\bar d(t)$ by definition, and to the laws
+$\mu=P^s(x,\cdot)$ and $\nu=P^s(y,\cdot)$. As $\mu K=P^{s+t}(x,\cdot)$ and
+$\nu K=P^{s+t}(y,\cdot)$,
+\[
+  \TV{P^{s+t}(x,\cdot)-P^{s+t}(y,\cdot)}\le\bar d(t)\,
+  \TV{P^s(x,\cdot)-P^s(y,\cdot)}\le\bar d(t)\,\bar d(s).
+\]
+Take the maximum over $x,y$.
+
+\emph{Step 4: the consequences.} By Step~1, then Step~3 applied
+$\ell-1$ times, $d(\ell t)\le\bar d(\ell t)\le\bar d(t)^\ell$. Take
+$t=t_{\mathrm{mix}}$: by Step~2, $\bar d(t_{\mathrm{mix}})\le
+2d(t_{\mathrm{mix}})\le2\cdot\frac14=\frac12$, so
+$d(\ell t_{\mathrm{mix}})\le2^{-\ell}$. For
+$\ell=\lceil\log_2(1/\eps)\rceil$ we have $2^{-\ell}\le\eps$; hence
+$d(\ell t_{\mathrm{mix}})\le\eps$, which means
+$t_{\mathrm{mix}}(\eps)\le\ell\,t_{\mathrm{mix}}$.
 \end{proof}
 
 So the whole function $d$ is controlled by one number, $t_{\mathrm{mix}}$:
 after it, the distance halves at least every $t_{\mathrm{mix}}$ steps.
-The constant $\frac14$ is arbitrary; any value below $\frac12$ works.
+The constant $\frac14$ is arbitrary; any value $c<\frac12$ works, because
+all that Step~4 needs is $\bar d(t_{\mathrm{mix}}(c))\le2c<1$. With
+$c=\frac12$ the argument would give $\bar d\le1$, which says nothing.
+
+\begin{intuition}[The two-state chain, with numbers]
+Let $P=\bigl(\begin{smallmatrix}0.9&0.1\\0.1&0.9\end{smallmatrix}\bigr)$,
+with $\pi=(\frac12,\frac12)$. By \cref{markov:exr:two-state}, with
+$\lambda=1-0.1-0.1=0.8$, the rows of $P^t$ satisfy
+$P^t(x,\cdot)-\pi=\lambda^t(\delta_x-\pi)$, and subtracting the two rows,
+$P^t(1,\cdot)-P^t(2,\cdot)=\lambda^t(\delta_1-\delta_2)$. As
+$\TV{\delta_x-\pi}=\frac12$ and $\TV{\delta_1-\delta_2}=1$,
+\[
+  d(t)=\tfrac12\cdot0.8^t,\qquad\bar d(t)=0.8^t=2d(t).
+\]
+\begin{itemize}
+  \item The bound $\bar d\le2d$ is attained.
+  \item $d(3)=0.256>\frac14$ and $d(4)=0.2048\le\frac14$:
+        $t_{\mathrm{mix}}=4$.
+  \item $d(t)\le0.01$ means $0.8^t\le0.02$, that is
+        $t\ge\log50/\log1.25\approx17.5$: $t_{\mathrm{mix}}(0.01)=18$,
+        within the bound $\lceil\log_2100\rceil\cdot4=7\cdot4=28$ of the
+        proposition.
+  \item $d$ itself is not submultiplicative: $d(1)\,d(1)=0.4^2=0.16$,
+        but $d(2)=0.32$. This is why the proposition goes through
+        $\bar d$.
+\end{itemize}
+\end{intuition}
 
 % =====================================================================
 \section{Coupling}
 \label{mixing:sec:coupling}
 % =====================================================================
+
+The total variation distance between two laws can be read off from two
+random variables having these laws, constructed on the same probability
+space: the more often the two variables can be made equal, the closer the
+laws.
 
 \begin{definition}[Coupling]
 \label{mixing:def:coupling}
@@ -103,24 +166,83 @@ For every coupling, $\TV{\mu-\nu}\le\Prob(X\ne Y)$, and there is a
 coupling with equality.
 \end{proposition}
 
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.5cm, y=6cm, font=\small]
+  % common part, excess of mu, excess of nu
+  \foreach \x/\m in {1/0.1, 2/0.2, 3/0.2, 4/0.1}
+    \fill[black!25] (\x-0.4,0) rectangle (\x+0.4,\m);
+  \foreach \x/\lo/\hi in {1/0.1/0.4, 2/0.2/0.3}
+    \fill[bookaccent!70] (\x-0.4,\lo) rectangle (\x+0.4,\hi);
+  \foreach \x/\lo/\hi in {3/0.2/0.3, 4/0.1/0.4}
+    \fill[bookexample!70] (\x-0.4,\lo) rectangle (\x+0.4,\hi);
+  \foreach \x/\h in {1/0.4, 2/0.3, 3/0.3, 4/0.4}
+    \draw (\x-0.4,0) rectangle (\x+0.4,\h);
+  \draw[->] (0.3,0) -- (4.9,0) node[right] {$x$};
+  \draw[->] (0.3,0) -- (0.3,0.5);
+  \foreach \y in {0.1,0.2,0.3,0.4}
+    \draw (0.3,\y) -- (0.24,\y) node[left] {$\y$};
+  \foreach \x in {1,2,3,4} \node[below] at (\x,0) {$\x$};
+  \node[anchor=west] at (5.4,0.42)
+    {\textcolor{black!55}{$\blacksquare$}\ $m=\min(\mu,\nu)$, mass $0.6$};
+  \node[anchor=west] at (5.4,0.32)
+    {\textcolor{bookaccent!70}{$\blacksquare$}\ $\mu-m$, mass $0.4$};
+  \node[anchor=west] at (5.4,0.22)
+    {\textcolor{bookexample!70}{$\blacksquare$}\ $\nu-m$, mass $0.4$};
+\end{tikzpicture}
+\caption{The optimal coupling of $\mu=(0.4,0.3,0.2,0.1)$ and
+$\nu=(0.1,0.2,0.3,0.4)$ on $\{1,2,3,4\}$. The grey part
+$m=\min(\mu,\nu)=(0.1,0.2,0.2,0.1)$ is common to both laws and has mass
+$0.6=1-\TV{\mu-\nu}$. The blue part $\mu-m=(0.3,0.1,0,0)$ and the orange
+part $\nu-m=(0,0,0.1,0.3)$ have mass $0.4=\TV{\mu-\nu}$ each and sit on
+different states. With probability $0.6$ the coupling draws $X=Y$ from
+the grey part; with probability $0.4$ it draws $X$ from the blue part and
+$Y$ from the orange part, and then $X\ne Y$.}
+\label{mixing:fig:coupling}
+\end{figure}
+
 \begin{proof}
-\emph{The inequality.} For any $A\subset S$, $\mu(A)-\nu(A)=\Prob(X\in
-A)-\Prob(Y\in A)\le\Prob(X\in A,Y\notin A)\le\Prob(X\ne Y)$; take the
-supremum over $A$.
+\emph{The inequality.} Let $A\subset S$. Splitting $\{X\in A\}$
+according to whether $Y\in A$ or not,
+\[
+  \Prob(X\in A)=\Prob(X\in A,Y\in A)+\Prob(X\in A,Y\notin A)
+  \le\Prob(Y\in A)+\Prob(X\ne Y),
+\]
+because $\{X\in A,Y\notin A\}\subset\{X\ne Y\}$. So
+$\mu(A)-\nu(A)=\Prob(X\in A)-\Prob(Y\in A)\le\Prob(X\ne Y)$, and in the
+same way $\nu(A)-\mu(A)\le\Prob(X\ne Y)$. Taking the supremum over $A$
+in $\TV{\mu-\nu}=\sup_A\abs{\mu(A)-\nu(A)}$ gives the inequality.
 
 \emph{An optimal coupling.} Let $p=\TV{\mu-\nu}$ and $m(x)=\min(\mu(x),
-\nu(x))$. Splitting the sum over $\{\mu>\nu\}$ and $\{\mu\le\nu\}$,
-$\sum_xm(x)=1-\TV{\mu-\nu}=1-p$ (\cref{entropy:lem:tv}). If $p=0$, then
-$\mu=\nu$ and $X=Y\sim\mu$ has $\Prob(X\ne Y)=0$. If $p=1$, any coupling
-has $\Prob(X\ne Y)\ge1$, for instance independent $X$ and $Y$. If
-$0<p<1$, with probability $1-p$ draw $X=Y$ from the law $m/(1-p)$, and
-otherwise draw $X$ from $(\mu-m)/p$ and, independently, $Y$ from
-$(\nu-m)/p$; these are laws, being non-negative with total mass $1$.
-Then $\Prob(X=x)=m(x)+(\mu(x)-m(x))=\mu(x)$, and likewise $Y\sim\nu$.
-The laws $(\mu-m)/p$ and $(\nu-m)/p$ have disjoint supports, contained
-in $\{\mu>\nu\}$ and $\{\nu>\mu\}$, so $X\ne Y$ exactly in the second
-case: $\Prob(X\ne Y)=p$.
+\nu(x))$, the part that the two laws have in common
+(\cref{mixing:fig:coupling}). By \cref{entropy:lem:tv},
+$\sum_xm(x)=1-\TV{\mu-\nu}=1-p$. If $p=0$, then
+$\mu=\nu$ and $X=Y\sim\mu$ has $\Prob(X\ne Y)=0$. If $p=1$, every
+coupling has $\Prob(X\ne Y)\ge1$ by the inequality, hence equality; for
+instance take $X$ and $Y$ independent. Let $0<p<1$. The functions
+\[
+  \frac m{1-p},\qquad\frac{\mu-m}p,\qquad\frac{\nu-m}p
+\]
+are laws on $S$: they are non-negative, and their sums are
+$\frac{1-p}{1-p}=1$, $\frac{1-(1-p)}p=1$ and $1$. Toss a coin: with
+probability $1-p$ draw one point from the law $m/(1-p)$ and let $X=Y$ be
+this point; with probability $p$ draw $X$ from $(\mu-m)/p$ and,
+independently, $Y$ from $(\nu-m)/p$. Then
+\[
+  \Prob(X=x)=(1-p)\frac{m(x)}{1-p}+p\,\frac{\mu(x)-m(x)}p=\mu(x),
+\]
+and likewise $\Prob(Y=x)=\nu(x)$: the pair $(X,Y)$ is a coupling. The
+law $(\mu-m)/p$ is carried by $\{\mu>\nu\}$ (elsewhere $m=\mu$), and
+$(\nu-m)/p$ by $\{\nu>\mu\}$; these two sets are disjoint, so in the
+second case $X\ne Y$ always, while in the first case $X=Y$. Therefore
+$\Prob(X\ne Y)=p=\TV{\mu-\nu}$.
 \end{proof}
+
+The independent coupling is usually far from optimal: if $\mu=\nu$ is
+uniform on $n$ points, independent $X$ and $Y$ differ with probability
+$1-\frac1n$, although $\TV{\mu-\nu}=0$ and the optimal coupling is $X=Y$
+(see also \cref{mixing:exr:optimal}). To use the inequality well, the two
+variables must be made as dependent as possible.
 
 To bound $d(t)$ we couple two copies of the chain, started at $x$ and
 $y$, so that they meet quickly. A \emph{Markovian coupling} is a Markov
@@ -136,10 +258,25 @@ $(x,y)$, then $d(t)\le\bar d(t)\le\max_{x,y}\Prob_{x,y}(\tau>t)$.
 \end{theorem}
 
 \begin{proof}
-$X_t\sim P^t(x,\cdot)$ and $Y_t\sim P^t(y,\cdot)$, and
-$\{X_t\ne Y_t\}\subset\{\tau>t\}$ because the chains stay together after
-meeting. Apply \cref{mixing:prop:coupling} and take the maximum.
+Fix $x,y$ and a Markovian coupling started at $(x,y)$. Its first
+coordinate is a chain with transition matrix $P$ started at $x$, so
+$X_t\sim P^t(x,\cdot)$; likewise $Y_t\sim P^t(y,\cdot)$. Thus
+$(X_t,Y_t)$ is a coupling of the laws $P^t(x,\cdot)$ and $P^t(y,\cdot)$,
+and by \cref{mixing:prop:coupling},
+\[
+  \TV{P^t(x,\cdot)-P^t(y,\cdot)}\le\Prob_{x,y}(X_t\ne Y_t)
+  \le\Prob_{x,y}(\tau>t),
+\]
+the last step because the two chains stay together after meeting: if
+$\tau\le t$ then $X_t=Y_t$. Taking the maximum over $x,y$ gives
+$\bar d(t)\le\max_{x,y}\Prob_{x,y}(\tau>t)$, and $d(t)\le\bar d(t)$ by
+\cref{mixing:prop:submult}.
 \end{proof}
+
+The coupling inequality turns a question about laws (how far is
+$P^t(x,\cdot)$ from $\pi$?) into a question about one random time (how
+long until two cleverly correlated copies meet?). The first example
+needs the following computation.
 
 \begin{lemma}[Exit time of the simple walk]
 \label{mixing:lem:exit}
@@ -148,18 +285,38 @@ the expected absorption time from $k$ is $g(k)=k(m-k)\le m^2/4$.
 \end{lemma}
 
 \begin{proof}
-From any state, the walk is absorbed within $m$ steps with probability
-at least $2^{-m}$ ($m$ steps in the same direction), so the absorption
-time $T$ satisfies $\Prob_k(T>jm)\le(1-2^{-m})^j$ and $\E_kT<\infty$.
-Conditioning on the first step, by the Markov property,
-$g(k)=1+\frac12(g(k-1)+g(k+1))$ for $0<k<m$, with $g(0)=g(m)=0$. The
-function $k(m-k)$ satisfies these equations:
-$1+\frac12\bigl((k-1)(m-k+1)+(k+1)(m-k-1)\bigr)=1+\frac12(2k(m-k)-2)=
-k(m-k)$. The difference $u$ of two solutions satisfies
-$u(k)=\frac12(u(k-1)+u(k+1))$ inside and vanishes at $0$ and $m$: at an
-interior maximum of $u$ both neighbours take the same value, so the
-maximum propagates to the boundary and $\max u=0$; likewise $\min u=0$,
-and $u=0$. So $g(k)=k(m-k)$.
+Let $T$ be the absorption time and $g(k)=\E_kT$.
+
+\emph{Step 1: $g$ is finite.} From any state, $m$ steps in the same
+direction lead to $0$ or $m$, so the walk is absorbed within $m$ steps
+with probability at least $2^{-m}$. By the Markov property at the times
+$m,2m,\dots$, as in Step~2 of the proof of
+\cref{markov:lem:finite-return}, $\Prob_k(T>jm)\le(1-2^{-m})^j$; hence
+$\E_kT=\sum_{n\ge0}\Prob_k(T>n)\le m\sum_{j\ge0}(1-2^{-m})^j<\infty$.
+
+\emph{Step 2: the equations.} Let $0<k<m$. The first step takes one unit
+of time and leads to $k-1$ or $k+1$ with probability $\frac12$ each, and
+by the Markov property the walk then starts afresh from there. So
+\[
+  g(k)=1+\tfrac12\bigl(g(k-1)+g(k+1)\bigr)\quad(0<k<m),\qquad
+  g(0)=g(m)=0.
+\]
+
+\emph{Step 3: $k(m-k)$ is a solution.} It vanishes at $k=0$ and $k=m$,
+and since $(k-1)(m-k+1)+(k+1)(m-k-1)=2k(m-k)-2$,
+\[
+  1+\tfrac12\bigl((k-1)(m-k+1)+(k+1)(m-k-1)\bigr)
+  =1+\tfrac12\bigl(2k(m-k)-2\bigr)=k(m-k).
+\]
+
+\emph{Step 4: the solution is unique.} Let $u$ be the difference of two
+solutions: $u(k)=\frac12(u(k-1)+u(k+1))$ for $0<k<m$ and $u(0)=u(m)=0$.
+Suppose $M=\max u>0$, attained at some $k$ with $0<k<m$. Then $u(k-1)$
+and $u(k+1)$ are at most $M$ and their average is $M$, so both equal $M$.
+Repeating at $k-1$, then $k-2$, and so on, $u(0)=M>0$, a contradiction.
+Hence $\max u\le0$; the same argument applied to $-u$ gives $\min u\ge0$.
+So $u=0$ and $g(k)=k(m-k)$. Finally $k(m-k)\le m^2/4$, the maximum of
+$s\mapsto s(m-s)$ being attained at $s=m/2$.
 \end{proof}
 
 \begin{example}[The lazy walk on a cycle]
@@ -168,14 +325,50 @@ On $\Z/m\Z$, the lazy walk stays with probability $\frac12$ and moves to
 each neighbour with probability $\frac14$. Couple two copies as follows:
 at each step, a fair coin decides which of the two moves, and the moving
 one goes to a uniform neighbour; once they meet, they move together.
-Each copy stays with probability $\frac12$ and moves to each neighbour
-with probability $\frac14$, so each is a lazy walk. Before meeting,
-their clockwise distance $D_t$ performs a simple random walk on
-$\{0,\dots,m\}$, and they meet when $D_t$ hits $0$ or $m$. By
-\cref{mixing:lem:exit}, $\E_k\tau=k(m-k)\le m^2/4$, so by Markov's
-inequality $\Prob(\tau>t)\le m^2/(4t)$, and $t_{\mathrm{mix}}\le m^2$.
-The walk needs of order $m^2$ steps: in $t$ steps it travels a distance
-of order $\sqrt t$, and it must spread over the whole cycle
+Each copy stays with probability $\frac12$ (the coin chose the other
+copy) and moves to each neighbour with probability
+$\frac12\cdot\frac12=\frac14$, so each copy is a lazy walk, and the pair
+is a Markovian coupling.
+
+\smallskip
+\noindent
+\begin{minipage}{0.36\textwidth}
+\centering
+\begin{tikzpicture}[font=\small, >=Stealth]
+  \draw[black!40] (0,0) circle (1.5);
+  \foreach \i in {0,...,11}
+    \fill[black!45] ({90-30*\i}:1.5) circle (1.3pt);
+  \fill[bookaccent] (90:1.5) circle (3pt) node[above=3pt] {$X_t$};
+  \fill[bookexample] (-30:1.5) circle (3pt) node[right=3pt] {$Y_t$};
+  \draw[->, thick, bookpitfall] (80:1.15) arc (80:-20:1.15);
+  \node[bookpitfall] at (30:0.75) {$D_t$};
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}{0.6\textwidth}
+Let $D_t$ be the clockwise distance from $X_t$ to $Y_t$: the number of
+clockwise steps from $X_t$ to $Y_t$ (in the picture, $m=12$ and
+$D_t=4$). A step is one of four moves, each with probability
+$\frac14$: $X$ clockwise ($D$ decreases by $1$), $X$ anticlockwise ($D$
+increases by $1$), $Y$ clockwise ($D$ increases by $1$), $Y$
+anticlockwise ($D$ decreases by $1$).
+\end{minipage}
+
+\smallskip
+So before the two copies meet, $D_t$ goes up or down by $1$ with
+probability $\frac12$ each: $D_t$ is a simple random walk on
+$\{0,\dots,m\}$ started at some $k\in\{1,\dots,m-1\}$, and the copies
+meet when $D_t$ hits $0$ ($X$ reaches $Y$ clockwise) or $m$ ($Y$ reaches
+$X$ clockwise). By \cref{mixing:lem:exit}, $\E_k\tau=k(m-k)\le m^2/4$.
+By Markov's inequality, $\Prob_{x,y}(\tau>t)\le\E\tau/t\le m^2/(4t)$ for
+every starting pair, so by \cref{mixing:thm:coupling}
+\[
+  d(t)\le\frac{m^2}{4t},\qquad\text{and}\qquad d(m^2)\le\tfrac14:
+  \quad t_{\mathrm{mix}}\le m^2.
+\]
+The order $m^2$ is the right one: in $t$ steps the walk travels a
+distance of order $\sqrt t$, and it must spread over the whole cycle. The
+constant is not sharp: for $m=20$ the bound is $400$ steps, while the
+exact mixing time is $\pgfmathprintnumber[precision=0]{\tmixcycle}$
 (\cref{mixing:fig:cycle}).
 \end{example}
 
@@ -185,14 +378,24 @@ On $\{0,1\}^n$, at each step choose a coordinate uniformly and replace
 it by a fair random bit. This is the lazy random walk: with probability
 $\frac12$ nothing changes, and otherwise a uniform neighbour is chosen.
 Couple two copies by choosing the \emph{same} coordinate and the
-\emph{same} bit for both. After a coordinate has been chosen once, the
-two copies agree there forever; they have met once every coordinate has
-been chosen. By a union bound,
-$\Prob(\tau>t)\le n(1-\frac1n)^t\le ne^{-t/n}$, which is at most $\frac14$
-for $t\ge n\log n+n\log4$. So $t_{\mathrm{mix}}\le\lceil n\log n+
-n\log4\rceil$: the
-\emph{coupon collector} bound. The chain has $2^n$ states, and it mixes
-in a time polynomial in $n=\log_22^n$.
+\emph{same} bit for both; each copy on its own follows the rule above,
+so this is a Markovian coupling. After a coordinate has been chosen
+once, the two copies agree there forever; they have met once every
+coordinate has been chosen. A given coordinate is not chosen during the
+first $t$ steps with probability $(1-\frac1n)^t$, and if $\tau>t$ then
+at least one of the $n$ coordinates has not been chosen. By a union
+bound over the coordinates, and $1-u\le e^{-u}$,
+\[
+  \Prob_{x,y}(\tau>t)\le n\Bigl(1-\frac1n\Bigr)^t\le ne^{-t/n}.
+\]
+The right-hand side is at most $\frac14$ when $e^{t/n}\ge4n$, that is
+when $t\ge n\log(4n)=n\log n+n\log4$. So $t_{\mathrm{mix}}\le\lceil
+n\log n+n\log4\rceil$: the \emph{coupon collector} bound (the time to
+collect all $n$ coupons, drawing one uniformly at each step, is about
+$n\log n$). For $n=10$ the bound is
+$\lceil10\log40\rceil=\lceil36.9\rceil=37$ steps, for a chain with
+$2^{10}=1024$ states: the chain mixes in a time polynomial in
+$n=\log_2(2^n)$, the logarithm of the number of states.
 \end{example}
 
 % =====================================================================
@@ -203,7 +406,11 @@ in a time polynomial in $n=\log_22^n$.
 For reversible chains, the transition matrix is self-adjoint in the
 right inner product, and its eigenvalues control the convergence. Let
 $\inner fg_\pi=\sum_x\pi(x)f(x)g(x)$ on functions $S\to\R$, and
-$L^2(\pi)$ the space of functions with this inner product.
+$L^2(\pi)$ the space of functions with this inner product, with norm
+$\norm f_\pi=\sqrt{\inner ff_\pi}$; it is an inner product because
+$\pi(x)>0$ for every $x$ (\cref{markov:thm:stationary}). Recall that $P$
+acts on functions by $Pf(x)=\sum_yP(x,y)f(y)$; an \emph{eigenfunction}
+with eigenvalue $\lambda$ is a non-zero function $f$ with $Pf=\lambda f$.
 
 \begin{lemma}[Reversible chains are self-adjoint]
 \label{mixing:lem:selfadjoint}
@@ -214,21 +421,52 @@ basis of eigenfunctions $f_1=\mathbf1,f_2,\dots$ in $L^2(\pi)$.
 \end{lemma}
 
 \begin{proof}
-$\inner{Pf}g_\pi=\sum_{x,y}\pi(x)P(x,y)f(y)g(x)$, which is symmetric in
-$f,g$ by detailed balance. By the spectral theorem
-(\linalg{Theorem~10.8}) there is an orthonormal eigenbasis with real
-eigenvalues. They lie in $[-1,1]$, since $\abs{Pf(x)}\le\max\abs f$.
-The eigenvalue $1$ has the constants as eigenfunctions, and only them
-(harmonic functions are constant, \cref{markov:lem:harmonic}). Finally $-1$ is
-not an eigenvalue. Let
-$Pf=-f$ with $f$ real and $x$ a point where $\abs f$ is maximal, say
-$f(x)>0$ (replace $f$ by $-f$). Then $-f(x)=\sum_yP(x,y)f(y)$ is an
-average of values $\ge-f(x)$, so $f(y)=-f(x)$ whenever $P(x,y)>0$.
-These $y$ also maximise $\abs f$; repeating, and by irreducibility,
-$f(X_n)=(-1)^nf(X_0)$ along every path of the chain. A return from $x$
-to $x$ needs $f(X_n)=f(x)$, so it happens only at even times $n$: the
-period is even, which contradicts aperiodicity unless $f=0$.
+\emph{Step 1: self-adjointness.} By definition of $Pf$, then exchanging
+the names of the summation variables $x$ and $y$, then by detailed
+balance $\pi(y)P(y,x)=\pi(x)P(x,y)$,
+\begin{align*}
+  \inner{Pf}g_\pi&=\sum_{x,y}\pi(x)P(x,y)f(y)g(x)
+  =\sum_{x,y}\pi(y)P(y,x)f(x)g(y)\\
+  &=\sum_{x,y}\pi(x)P(x,y)f(x)g(y)=\inner f{Pg}_\pi.
+\end{align*}
+Therefore, by the spectral theorem (\linalg{Theorem~10.8}), $L^2(\pi)$
+has an orthonormal basis of eigenfunctions of $P$, with real
+eigenvalues.
+
+\emph{Step 2: the eigenvalues lie in $[-1,1]$.} Let $Pf=\lambda f$ with
+$f\ne0$, and let $x$ be a point where $\abs f$ is maximal. Since
+$Pf(x)$ is an average of values of $f$,
+$\abs\lambda\abs{f(x)}=\abs{Pf(x)}\le\sum_yP(x,y)\abs{f(y)}\le
+\abs{f(x)}$; hence $\abs\lambda\le1$.
+
+\emph{Step 3: the eigenvalue $1$ is simple.} The constants satisfy
+$P\mathbf1=\mathbf1$ (rows sum to $1$), and $\norm{\mathbf1}_\pi=1$. By
+\cref{markov:lem:harmonic}, the functions with $Pf=f$ are the constants
+only. So the eigenvalue $1$ appears once in the list, with $f_1=\mathbf1$,
+and $\lambda_2<1$.
+
+\emph{Step 4: $-1$ is not an eigenvalue.} Suppose
+$Pf=-f$ with $f\ne0$ real, and let $x$ be a point where $\abs f$ is
+maximal, say $f(x)>0$ (otherwise replace $f$ by $-f$). Then
+$-f(x)=\sum_yP(x,y)f(y)$ is an average of values $\ge-f(x)$, so
+$f(y)=-f(x)$ whenever $P(x,y)>0$. These points $y$ also maximise
+$\abs f$, so the argument can be repeated from them. By induction on
+$n$, $f(x_n)=(-1)^nf(x)$ along every path $x=x_0,x_1,\dots,x_n$ with
+$P(x_{i-1},x_i)>0$ for all $i$. If $P^n(x,x)>0$ there is such a path
+with $x_n=x$, so $f(x)=(-1)^nf(x)$ with $f(x)>0$, and $n$ is even. Thus
+every return time to $x$ is even and the period is even, which
+contradicts aperiodicity.
 \end{proof}
+
+\begin{pitfall}[Without reversibility the eigenvalues need not be real]
+The walk on $\Z/3\Z$ of \cref{markov:ex:nonreversible} ($+1$ with
+probability $\frac23$, $-1$ with probability $\frac13$) is irreducible
+and aperiodic, but not reversible. For $\omega=e^{2\pi i/3}$ and
+$f(x)=\omega^x$, $Pf(x)=\frac23\omega^{x+1}+\frac13\omega^{x-1}=
+\bigl(\frac23\omega+\frac13\bar\omega\bigr)f(x)$: the eigenvalue
+$\frac23\omega+\frac13\bar\omega=-\frac12+\frac{\sqrt3}6i$ is not real.
+The spectral theory of this section is for reversible chains.
+\end{pitfall}
 
 Without aperiodicity $-1$ can be an eigenvalue, and the period is then
 even but need not be $2$: on $\{0,1,2,3\}$, the chain that moves
@@ -247,9 +485,15 @@ Let $\lambda_*=\max(\abs{\lambda_2},\abs{\lambda_{\abs S}})<1$. The
 \emph{relaxation time} is $t_{\mathrm{rel}}=1/\gamma_*$.
 \end{definition}
 
-For a lazy chain $P_L=\frac12(I+P)$ the eigenvalues
-$\frac12(1+\lambda_j)$ are non-negative, so $\lambda_*=\lambda_2$ and the
-gap is the usual one, $1-\lambda_2$.
+The number $\lambda_*$ is the largest absolute value of an eigenvalue
+other than $\lambda_1=1$; it is less than $1$ by
+\cref{mixing:lem:selfadjoint}. For the lazy version
+$P_L=\frac12(I+P)$ of a reversible chain $P$ with eigenvalues
+$\lambda_j$, the same eigenfunctions satisfy
+$P_Lf_j=\frac12(f_j+\lambda_jf_j)$: the eigenvalues of $P_L$ are
+$\frac12(1+\lambda_j)\ge0$. So for a lazy chain $\lambda_*$ is the
+second largest eigenvalue, and the gap $\gamma_*$ is one minus the
+second largest eigenvalue.
 
 \begin{theorem}[Spectral bounds]
 \label{mixing:thm:spectral}
@@ -267,53 +511,120 @@ $t_{\mathrm{mix}}(\eps)\ge(t_{\mathrm{rel}}-1)\log\frac1{2\eps}$.
 \end{theorem}
 
 \begin{proof}
-\emph{Step 1: the spectral expansion.} Let $h_t^x(y)=P^t(x,y)/\pi(y)$.
-The function $\delta_x/\pi(x)$ has coordinates
-$\inner{\delta_x/\pi(x)}{f_j}_\pi=f_j(x)$, so
-$\delta_x/\pi(x)=\sum_jf_j(x)f_j$ (recall $\pi(x)>0$,
-\cref{markov:thm:stationary}). Detailed balance holds for $P^t$: by
-induction on $t$, $\pi(x)P^{t+1}(x,y)=\sum_z\pi(x)P^t(x,z)P(z,y)=
-\sum_zP^t(z,x)\pi(z)P(z,y)=\sum_zP^t(z,x)P(y,z)\pi(y)=\pi(y)P^{t+1}(y,x)$.
-So $h_t^x(y)=P^t(y,x)/\pi(x)=P^t(\delta_x/\pi(x))(y)$. Hence
-$h_t^x=\sum_j\lambda_j^tf_j(x)f_j$, and since $\lambda_1=1$, $f_1=1$,
+Fix $x$, and let $h_t^x(y)=P^t(x,y)/\pi(y)$, the density of the law
+$P^t(x,\cdot)$ with respect to $\pi$. The plan is to expand $h_t^x$ in
+the eigenbasis $f_1,f_2,\dots$ of \cref{mixing:lem:selfadjoint}: the
+coefficient on $f_1=\mathbf1$ is the constant $1$, the density of $\pi$
+itself, and every other coefficient is multiplied by $\lambda_j^t$.
+
+\emph{Step 1: the starting point in the eigenbasis.} Let
+$g_x=\delta_x/\pi(x)$, the function equal to $1/\pi(x)$ at $x$ and to
+$0$ elsewhere. In an orthonormal basis, $g_x=\sum_j\inner{g_x}{f_j}_\pi
+f_j$, and
+$\inner{g_x}{f_j}_\pi=\sum_y\pi(y)g_x(y)f_j(y)=\pi(x)\frac1{\pi(x)}
+f_j(x)=f_j(x)$. So
+\[
+  g_x=\sum_jf_j(x)f_j,\qquad
+  \sum_jf_j(x)^2=\norm{g_x}_\pi^2=\pi(x)\cdot\frac1{\pi(x)^2}
+  =\frac1{\pi(x)},
+\]
+the second identity by Parseval.
+
+\emph{Step 2: detailed balance holds for $P^t$.} By induction on $t$:
+if $\pi(x)P^t(x,z)=\pi(z)P^t(z,x)$ for all $x,z$, then, using this
+identity and then detailed balance for $P$,
+\begin{align*}
+  \pi(x)P^{t+1}(x,y)&=\sum_z\pi(x)P^t(x,z)P(z,y)
+   =\sum_zP^t(z,x)\,\pi(z)P(z,y)\\
+  &=\sum_zP^t(z,x)\,\pi(y)P(y,z)=\pi(y)P^{t+1}(y,x).
+\end{align*}
+
+\emph{Step 3: the expansion of $h_t^x$.} By Step~2, for every $y$,
+\[
+  h_t^x(y)=\frac{P^t(x,y)}{\pi(y)}=\frac{P^t(y,x)}{\pi(x)}
+  =\sum_zP^t(y,z)g_x(z)=(P^tg_x)(y).
+\]
+Applying $P^t$ to the expansion of Step~1, with
+$P^tf_j=\lambda_j^tf_j$,
+\[
+  h_t^x=P^tg_x=\sum_j\lambda_j^tf_j(x)f_j
+  =1+\sum_{j\ge2}\lambda_j^tf_j(x)f_j,
+\]
+since $\lambda_1=1$ and $f_1=\mathbf1$. By Parseval, then
+$\abs{\lambda_j}\le\lambda_*$ for $j\ge2$, then Step~1 with
+$f_1(x)^2=1$,
 \[
   \norm{h_t^x-1}_\pi^2=\sum_{j\ge2}\lambda_j^{2t}f_j(x)^2\le
   \lambda_*^{2t}\sum_{j\ge2}f_j(x)^2=\lambda_*^{2t}\Bigl(\frac1{\pi(x)}-1
-  \Bigr),
+  \Bigr).
 \]
-using $\sum_jf_j(x)^2=\norm{\delta_x/\pi(x)}_\pi^2=1/\pi(x)$.
 
-\emph{Step 2: upper bound.} By Cauchy--Schwarz in $L^2(\pi)$,
-$\TV{P^t(x,\cdot)-\pi}=\frac12\sum_y\pi(y)\abs{h_t^x(y)-1}\le\frac12
-\norm{h_t^x-1}_\pi$. With $\lambda_*^t\le e^{-t/t_{\mathrm{rel}}}$
-($1-\gamma\le e^{-\gamma}$), the bound is at most $\eps$ for every
-integer $t\ge t_{\mathrm{rel}}\log(1/(2\eps\sqrt{\pi_{\min}}))$, hence for
-the smallest such integer. (The ceiling cannot be dropped: for
+\emph{Step 4: upper bound.} Since $P^t(x,y)-\pi(y)=\pi(y)(h_t^x(y)-1)$,
+and by the Cauchy--Schwarz inequality in $L^2(\pi)$ applied to
+$\abs{h_t^x-1}$ and $\mathbf1$,
+\[
+  \TV{P^t(x,\cdot)-\pi}=\frac12\sum_y\pi(y)\abs{h_t^x(y)-1}
+  \le\frac12\norm{h_t^x-1}_\pi\norm{\mathbf1}_\pi
+  \le\frac12\lambda_*^t\sqrt{\frac{1-\pi(x)}{\pi(x)}},
+\]
+which is the first claim. For the mixing time, bound
+$\frac{1-\pi(x)}{\pi(x)}\le\frac1{\pi_{\min}}$ and
+$\lambda_*^t=(1-\gamma_*)^t\le e^{-\gamma_*t}=e^{-t/t_{\mathrm{rel}}}$
+(as $1-\gamma\le e^{-\gamma}$): then
+$d(t)\le\frac1{2\sqrt{\pi_{\min}}}e^{-t/t_{\mathrm{rel}}}$, which is at
+most $\eps$ exactly when
+$t\ge t_{\mathrm{rel}}\log\frac1{2\eps\sqrt{\pi_{\min}}}$. So
+$d(t)\le\eps$ for every integer $t$ above this value, in particular for
+the smallest one, which is the ceiling. (The ceiling cannot be dropped:
+for
 $P=\bigl(\begin{smallmatrix}0.55&0.45\\0.45&0.55\end{smallmatrix}\bigr)$,
 $t_{\mathrm{mix}}(0.49)=1$ while
 $t_{\mathrm{rel}}\log(1/(2\eps\sqrt{\pi_{\min}}))\approx
 \pgfmathprintnumber[precision=2]{\twostatebound}$, computed in
 \texttt{tools/mixing\_data.py}.)
 
-\emph{Step 3: lower bound.} Let $f$ be an eigenfunction with eigenvalue
-$\lambda$, $\abs\lambda=\lambda_*$. It is orthogonal to the constants,
-$\sum_y\pi(y)f(y)=0$, so
+\emph{Step 5: lower bound.} Let $f$ be an eigenfunction with eigenvalue
+$\lambda$, $\abs\lambda=\lambda_*$ (so $f$ is $f_2$ or $f_{\abs S}$). It
+is orthogonal to $f_1=\mathbf1$, that is $\sum_y\pi(y)f(y)=0$. Hence, for
+every $x$,
+\begin{align*}
+  \abs{\lambda^tf(x)}=\abs{P^tf(x)}&=\Bigl|\sum_y\bigl(P^t(x,y)-\pi(y)
+  \bigr)f(y)\Bigr|\\
+  &\le\max\abs f\sum_y\abs{P^t(x,y)-\pi(y)}\le2\max\abs f\,d(t),
+\end{align*}
+the sum being twice a total variation distance. At a point $x$ where
+$\abs f$ is maximal, dividing by $\abs{f(x)}=\max\abs f>0$ gives
+$\lambda_*^t\le2d(t)$, the first claim.
+
+For the mixing time, let $t=t_{\mathrm{mix}}(\eps)$, so that
+$\lambda_*^t\le2d(t)\le2\eps$. If $\eps\ge\frac12$ the claimed lower
+bound is $\le0$ and there is nothing to prove; if $\lambda_*=0$, then
+$t_{\mathrm{rel}}=1$ and the claimed bound is $0$. Otherwise, taking
+logarithms, $t\log\frac1{\lambda_*}\ge\log\frac1{2\eps}$. By
+$\log u\le u-1$ with $u=1/\lambda_*$,
 \[
-  \abs{\lambda^tf(x)}=\abs{P^tf(x)}=\Bigl|\sum_y\bigl(P^t(x,y)-\pi(y)
-  \bigr)f(y)\Bigr|\le2\max\abs f\,d(t).
+  \log\frac1{\lambda_*}\le\frac1{\lambda_*}-1
+  =\frac{1-\lambda_*}{\lambda_*}=\frac{\gamma_*}{1-\gamma_*}
+  =\frac1{t_{\mathrm{rel}}-1}.
 \]
-At a point $x$ where $\abs f$ is maximal, this gives
-$\lambda_*^t\le2d(t)$. At $t=t_{\mathrm{mix}}(\eps)$,
-$\lambda_*^t\le2\eps$. If $\lambda_*=0$ the claim is trivial, as
-$t_{\mathrm{rel}}=1$. Otherwise $t\ge\log\frac1{2\eps}/\log
-\frac1{\lambda_*}$, and $\log\frac1{\lambda_*}\le\frac{1-\lambda_*}
-{\lambda_*}=\frac1{t_{\mathrm{rel}}-1}$.
+Hence
+$t\ge\log\frac1{2\eps}\big/\log\frac1{\lambda_*}
+\ge(t_{\mathrm{rel}}-1)\log\frac1{2\eps}$.
 \end{proof}
 
-The relaxation time is the mixing time up to a factor $\log(1/\pi_{\min})$,
-which for chains on huge spaces (the hypercube has $\pi_{\min}=2^{-n}$) can
-be large: the spectral upper bound is of order $n^2$ for the hypercube
-(about $\frac12n^2\log2$), while coupling gives $n\log n$.
+The two bounds say that the relaxation time is the mixing time up to a
+factor of order $\log(1/\pi_{\min})$. For chains on huge spaces this
+factor can be large. For the lazy walk on the hypercube,
+$\pi_{\min}=2^{-n}$ and $t_{\mathrm{rel}}=n$ (\cref{mixing:ex:spectra}
+below), so with $\eps=\frac14$ the spectral upper bound is
+\[
+  \Bigl\lceil n\log\frac1{2\cdot\frac14\cdot2^{-n/2}}\Bigr\rceil
+  =\Bigl\lceil n\Bigl(1+\frac n2\Bigr)\log2\Bigr\rceil
+  \approx\tfrac12n^2\log2,
+\]
+of order $n^2$, while coupling gives $n\log n$
+(\cref{mixing:ex:hypercube}; \cref{mixing:exr:cube-eigen} compares the
+numbers).
 
 \begin{example}[The two examples, spectrally]
 \label{mixing:ex:spectra}
@@ -323,10 +634,17 @@ i\theta}f_j(x)$, $Pf_j=(\frac12+\frac14(e^{i\theta}+e^{-i\theta}))f_j=
 (\frac12+\frac12\cos\theta)f_j$; the real and imaginary parts of $f_j$
 are real eigenfunctions with the same eigenvalue. The $m$ functions $f_j$
 are orthogonal for the uniform law ($\sum_xe^{2\pi i(j-l)x/m}=0$ for
-$j\ne l$), so these are all the eigenvalues. They lie in $[0,1]$, the
-largest below $1$ is for $j=1$, so $\gamma_*=\frac12(1-\cos\frac{2\pi}m)=
-\sin^2\frac\pi m$ and $t_{\mathrm{rel}}=1/\sin^2\frac\pi m\approx
-m^2/\pi^2$, matching the coupling bound up to constants.
+$j\ne l$, a geometric sum), so these are all the eigenvalues. They lie in
+$[0,1]$, and the largest below $1$ is for $j=1$ (and $j=m-1$, the angle
+closest to $0$). So $\lambda_*=\frac12+\frac12\cos\frac{2\pi}m$,
+\[
+  \gamma_*=\tfrac12\bigl(1-\cos\tfrac{2\pi}m\bigr)=\sin^2\frac\pi m
+  \qquad\text{and}\qquad
+  t_{\mathrm{rel}}=\frac1{\sin^2\frac\pi m}\approx\frac{m^2}{\pi^2}
+\]
+for large $m$ (as $\sin u\approx u$ for small $u$), matching the
+coupling bound $m^2$ up to constants. For $m=20$,
+$t_{\mathrm{rel}}\approx\pgfmathprintnumber[precision=1]{\trelcycle}$.
 
 For the lazy walk on $\{0,1\}^n$, $\pi$ is uniform; for
 $I\subset\{1,\dots,n\}$ let $\chi_I(x)=(-1)^{\sum_{i\in I}x_i}$. A step
@@ -336,8 +654,10 @@ values of the bit is $0$. So $P\chi_I=(1-\frac{\abs I}n)\chi_I$. Under
 the uniform law the coordinates are independent fair bits, so
 $\inner{\chi_I}{\chi_J}_\pi=\prod_{i\in I\triangle J}\E[(-1)^{x_i}]$,
 which is $1$ if $I=J$ and $0$ otherwise: the $2^n$ functions $\chi_I$
-are an orthonormal basis, the eigenvalues are $1-k/n$, $k=0,\dots,n$,
-and $t_{\mathrm{rel}}=n$.
+are an orthonormal basis. The eigenvalues are $1-k/n$, $k=0,\dots,n$
+(with $\binom nk$ sets $I$ of size $k$ each); they are non-negative, the
+largest below $1$ is $\lambda_*=1-\frac1n$, so $\gamma_*=\frac1n$ and
+$t_{\mathrm{rel}}=n$.
 \end{example}
 
 \begin{figure}[ht]

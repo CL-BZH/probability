@@ -138,6 +138,11 @@ $I=\E_pf$.
         variance: estimating the mean of an exponential law from an
         exponential proposal of rate $\lambda$ needs $\lambda<2$
         (\exr{montecarlo:exr:heavy}).
+  \item Importance weights degenerate in high dimension: for
+        $p=\Normal(0,I_d)$ and $q=\Normal(0,s^2I_d)$,
+        $\E_q[w^2]=\bigl(s^2/\sqrt{2s^2-1}\bigr)^d$, about $1.2^d$ for
+        $s=1.5$ and infinite for $s\le1/\sqrt2$; the effective sample
+        size collapses (\bk{montecarlo:fig:ess}).
   \item Rejection fails in high dimension: sampling $\Normal(0,I_d)$ from
         $\Normal(0,s^2I_d)$, $s>1$, needs $M=s^d$
         (\exr{montecarlo:exr:rejection-dim}).
