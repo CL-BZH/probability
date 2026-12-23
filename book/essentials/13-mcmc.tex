@@ -47,13 +47,6 @@ $\int_AK(x,B)\pi(\dd x)=\int_BK(x,A)\pi(\dd x)$ for all Borel $A,B$.
 Taking $B=\R^d$, $\pi$ is stationary: $\int K(x,A)\pi(\dd x)=\pi(A)$.
 \end{essthm}
 
-\begin{essthm}[2]{Irreducibility of Metropolis--Hastings}{mcmc:prop:mh-irreducible}
-In the setting of \bk{mcmc:thm:mh}, if $q(x,y)>0$ for all $x,y$, then $K$
-is $\pi$-irreducible and aperiodic. It is also Harris recurrent (Tierney
-1994, Corollary~2, quoted), so \bk{mcmc:thm:convergence} applies from
-every start.
-\end{essthm}
-
 \begin{essproof}[3]{The flow is a minimum}{mcmc:thm:mh}
 The setting is that of \bk{mcmc:thm:mh}. For $x\ne y$,
 $\pi(x)q(x,y)\alpha(x,y)=\min(\pi(x)q(x,y),\pi(y)q(y,x))$, symmetric in
@@ -61,6 +54,13 @@ $(x,y)$, and $Z$ cancels. Rejections only add mass on the diagonal,
 which is symmetric too. Integrating over $A\times B$ gives detailed
 balance.
 \end{essproof}
+
+\begin{essthm}[2]{Irreducibility of Metropolis--Hastings}{mcmc:prop:mh-irreducible}
+In the setting of \bk{mcmc:thm:mh}, if $q(x,y)>0$ for all $x,y$, then $K$
+is $\pi$-irreducible and aperiodic. It is also Harris recurrent (Tierney
+1994, Corollary~2, quoted), so \bk{mcmc:thm:convergence} applies from
+every start.
+\end{essthm}
 
 \begin{essthm}[3]{Gibbs updates are reversible}{mcmc:prop:gibbs}
 Let $\pi$ be a density of $x=(x_1,\dots,x_k)$, by blocks, with full
@@ -110,8 +110,10 @@ and Roberts--Gelman--Gilks, quoted).
 \end{essdef}
 
 \begin{essthm}[2]{Leapfrog}{mcmc:lem:leapfrog}
-Let $U=-\log\tilde\pi$ be $C^2$ and $H(x,p)=U(x)+\frac12\norm p^2$. The
-leapfrog step $p_{1/2}=p-\frac h2\nabla U(x)$, $x'=x+hp_{1/2}$,
+Let $\pi$ have a positive density proportional to $\tilde\pi$ on $\R^d$,
+with $U=-\log\tilde\pi$ of class $C^2$, and $H(x,p)=U(x)+\frac12\norm
+p^2$ for $x,p\in\R^d$. For a step size $h>0$, the leapfrog step
+$p_{1/2}=p-\frac h2\nabla U(x)$, $x'=x+hp_{1/2}$,
 $p'=p_{1/2}-\frac h2\nabla U(x')$, composed $L$ times into $\Psi$ and
 followed by the flip $F(x,p)=(x,-p)$, gives $\Phi=F\circ\Psi$ with
 $\Phi\circ\Phi=\id$ and $\abs{\det D\Phi}=1$.
@@ -126,6 +128,7 @@ moves of length about $Lh$ are accepted, at the cost of $L$ gradients
 per step.
 \end{essthm}
 
+\bookroom{11\baselineskip}
 \begin{essmethod}[3]{sample a posterior by MCMC}
 A target $\tilde\pi$ known up to a constant.
 \begin{steps}

@@ -10,6 +10,13 @@
 \input{../tex/style}
 \input{../tex/essentials}
 \externaldocument[book-]{main}
+% A box that summarises a section of the book (label prefix:sec:name)
+% shows "Section 7.1, p. 86" in its corner, so that the section number is
+% not read as the number of a result.
+\makeatletter
+\renewcommand{\bkp}[1]{\ifblank{#1}{}{\in@{:sec:}{#1}\ifin@ Section~\fi
+  \ref*{book-#1}, p.~\pageref*{book-#1}}}
+\makeatother
 \hypersetup{pdftitle={Probability for Machine Learning: Essentials}}
 \pagestyle{fancy}
 
