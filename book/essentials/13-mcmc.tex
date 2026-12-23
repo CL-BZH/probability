@@ -147,6 +147,12 @@ A target $\tilde\pi$ known up to a constant.
         accepted and go nowhere. For random walk Metropolis on products
         of many identical factors the optimal acceptance rate tends to
         $0.234$ (quoted), with steps of order $d^{-1/2}$.
+  \item A stationary law is not enough: Metropolis--Hastings is
+        reversible for every proposal, but the chain must also reach
+        every part of the target. For $\pi$ uniform on $[0,1]\cup[3,4]$
+        and a proposal uniform on $[x-1,x+1]$, a chain started in
+        $[0,1]$ never reaches $[3,4]$ (\bk{mcmc:prop:mh-irreducible}
+        asks for $q>0$).
   \item No diagnostic proves convergence: a chain trapped in one mode of
         a multimodal target looks perfectly stationary.
   \item Unadjusted Langevin is biased: for $\Normal(0,1)$ its stationary
