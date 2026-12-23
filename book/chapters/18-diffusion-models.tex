@@ -61,19 +61,56 @@ for $0<t\le T$,
 
 \begin{proof}
 The equation has coefficients continuous in $t$ and Lipschitz in $x$,
-uniformly in $t$, so it has a unique solution (\cref{sde:rem:time}). By
-Itô's formula with the deterministic factor $\alpha_t^{-1}$, whose
-derivative is $\frac12\beta(t)\alpha_t^{-1}$,
-$\dd(\alpha_t^{-1}X_t)=\alpha_t^{-1}\sqrt{\beta(t)}\dd B_t$, so
-$X_t=\alpha_tX_0+\alpha_t\int_0^t\alpha_s^{-1}\sqrt{\beta(s)}\dd B_s$. The
-integral is independent of $X_0$ and centred Gaussian with covariance
-$\int_0^t\beta(s)\alpha_s^{-2}\dd s\,I_n=(\alpha_t^{-2}-1)I_n$
-(\cref{ito:prop:wiener}), as $\frac{\dd}{\dd s}\alpha_s^{-2}=\beta(s)
-\alpha_s^{-2}$. Multiplying by $\alpha_t^2$ gives the variance
-$1-\alpha_t^2$.
+uniformly in $t$, so it has a unique solution (\cref{sde:rem:time}).
+
+\emph{Step 1: an integrating factor.} The function
+$\alpha_t^{-1}=\exp(\frac12\int_0^t\beta)$ is $C^1$ with derivative
+$\frac12\beta(t)\alpha_t^{-1}$. By the rule for a deterministic $C^1$
+factor (\cref{ito:sec:formula}), the drift terms cancel:
+\[
+  \dd\bigl(\alpha_t^{-1}X_t\bigr)=\tfrac12\beta(t)\alpha_t^{-1}X_t\dd t
+  +\alpha_t^{-1}\bigl(-\tfrac12\beta(t)X_t\dd t+\sqrt{\beta(t)}\dd B_t
+  \bigr)=\alpha_t^{-1}\sqrt{\beta(t)}\dd B_t .
+\]
+Integrating from $0$ to $t$ (with $\alpha_0=1$) and multiplying by
+$\alpha_t$,
+\[
+  X_t=\alpha_tX_0+\alpha_tG_t,\qquad
+  G_t=\int_0^t\alpha_s^{-1}\sqrt{\beta(s)}\dd B_s .
+\]
+\emph{Step 2: the law of the noise.} $G_t$ is a vector of Wiener
+integrals against the independent coordinates of $B$, with the same
+deterministic integrand; by \cref{ito:prop:wiener} it is centred
+Gaussian with covariance $\int_0^t\beta(s)\alpha_s^{-2}\dd s\,I_n$, and
+it is independent of $X_0$, which is independent of $B$. Since
+$\frac{\dd}{\dd s}\alpha_s^{-2}=\beta(s)\alpha_s^{-2}$,
+\[
+  \int_0^t\beta(s)\alpha_s^{-2}\dd s=\alpha_t^{-2}-\alpha_0^{-2}
+  =\alpha_t^{-2}-1 .
+\]
+So $\alpha_tG_t$ has covariance $\alpha_t^2(\alpha_t^{-2}-1)I_n=
+(1-\alpha_t^2)I_n=\sigma_t^2I_n$, and $Z_t=\alpha_tG_t/\sigma_t$ is
+standard normal and independent of $X_0$.
 \end{proof}
 
-If $\Cov X_0=I_n$, then $\Cov X_t=I_n$ for all $t$, whence the name. As
+The formula says that the noisy point is a shrunk copy of the data
+point plus independent Gaussian noise: $\alpha_t$ decreases from $1$ to
+$0$ and is the fraction of signal that remains, $\sigma_t$ increases
+from $0$ to $1$ and is the noise level, and
+$\alpha_t^2+\sigma_t^2=1$. For a constant $\beta$ the equation is the
+Ornstein--Uhlenbeck equation of \cref{ito:prop:ou} in each coordinate,
+with $\theta=\frac12\beta$ and $\sigma^2=\beta$: then
+$\alpha_t=e^{-\beta t/2}$, and the stationary variance
+$\sigma^2/(2\theta)$ is $1$. A function $\beta(t)$ only changes the
+clock: $X_t$ is that process run for the time $\int_0^t\beta$. With the
+schedule $\beta(t)=0.1+19.9t$ of \cref{diffusion:fig:density},
+$\int_0^t\beta=0.1t+9.95t^2$, so $\alpha_{0.1}=e^{-0.05475}\approx0.95$,
+$\alpha_{0.3}=e^{-0.46275}\approx0.63$ and
+$\alpha_1=e^{-5.025}\approx0.0066$.
+
+If $\Cov X_0=I_n$, then by independence
+$\Cov X_t=\alpha_t^2\Cov X_0+\sigma_t^2I_n=(\alpha_t^2+\sigma_t^2)I_n=
+I_n$ for all $t$, whence the name. As
 $\int_0^T\beta\to\infty$, $\alpha_T\to0$ and the law of $X_T$ approaches
 $\Normal(0,I_n)$ whatever $p_0$ (\cref{diffusion:prop:forgetting}
 below). The \emph{variance-exploding} process $\dd X=g(t)\dd B$, with
@@ -93,6 +130,39 @@ positive and infinitely differentiable even if $p_0$ is concentrated on
 a low-dimensional set or on finitely many training points
 (\cref{diffusion:fig:density}). Throughout, $p_0$ is a probability
 measure with finite second moment, and $p_t$, for $t>0$, this density.
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=10cm, height=5.2cm, xmin=-3.5, xmax=3.5, ymin=0,
+    ymax=0.9, xlabel={$x$}, tick label style={font=\scriptsize},
+    label style={font=\small},
+    legend style={font=\scriptsize, draw=none, fill=none},
+    legend pos=north west]
+  \addplot[black, thick] table[x=x, y=p0] {figures/diffusion-density.dat};
+  \addlegendentry{$t=0$}
+  \addplot[bookaccent, thick] table[x=x, y=p1]
+    {figures/diffusion-density.dat};
+  \addlegendentry{$t=0.1$}
+  \addplot[bookexample, thick] table[x=x, y=p2]
+    {figures/diffusion-density.dat};
+  \addlegendentry{$t=0.2$}
+  \addplot[bookdef, thick] table[x=x, y=p3]
+    {figures/diffusion-density.dat};
+  \addlegendentry{$t=0.3$}
+  \addplot[bookpitfall, thick, dashed] table[x=x, y=p10]
+    {figures/diffusion-density.dat};
+  \addlegendentry{$t=1$}
+\end{axis}
+\end{tikzpicture}
+\caption{The marginals $p_t$ of the variance-preserving process with
+$\beta(t)=\diffbeta$ on $[0,1]$, for data $p_0=\diffmix$. The modes merge and
+move to $0$; at $t=1$, $\alpha_1\approx
+\pgfmathprintnumber[precision=4]{\alphaone}$ and $p_1$ is
+indistinguishable from $\Normal(0,1)$. Data from
+\texttt{tools/diffusion\_data.py}.}
+\label{diffusion:fig:density}
+\end{figure}
 
 \begin{lemma}[The noised densities]
 \label{diffusion:lem:density}
@@ -134,59 +204,57 @@ which tends to $0$ as $\alpha_t\to0$.
 \end{proposition}
 
 \begin{proof}
-Let $q=\gamma_n$, the density of $\Normal(0,I_n)$, and
-$P_{x_0}=\Normal(\alpha_tx_0,\sigma_t^2I_n)$, with density
-$\rho_{x_0}=\gamma_{n,\sigma_t}(\cdot-\alpha_tx_0)$, so that
-$p_t=\int\rho_{x_0}\,p_0(\dd x_0)$. With $\phi(u)=u\log u$, convex and
-bounded below by $-e^{-1}$, $\KL{p_t}q=\int q\,\phi(p_t/q)$
-(\cref{entropy:lem:densities}). By Jensen's inequality for each $x$,
-$\phi\bigl(\int\frac{\rho_{x_0}(x)}{q(x)}p_0(\dd x_0)\bigr)\le\int
-\phi\bigl(\frac{\rho_{x_0}(x)}{q(x)}\bigr)p_0(\dd x_0)$; multiplying by
-$q(x)$ and integrating (Tonelli, after adding the constant $e^{-1}$),
-$\KL{p_t}q\le\int\KL{P_{x_0}}q\,p_0(\dd x_0)$. By
-\cref{entropy:ex:gaussians},
-$\KL{P_{x_0}}q=\frac12(n\sigma_t^2+\alpha_t^2\norm{x_0}^2-n-n\log
-\sigma_t^2)$; integrating gives the bound. As $\alpha_t\to0$,
+The law $p_t$ is a mixture of Gaussian laws, one for each data point;
+the proof bounds the divergence of the mixture by the average
+divergence of its components. Let $q=\gamma_n$, the density of
+$\Normal(0,I_n)$, and $P_{x_0}=\Normal(\alpha_tx_0,\sigma_t^2I_n)$, with
+density $\rho_{x_0}=\gamma_{n,\sigma_t}(\cdot-\alpha_tx_0)$, so that
+$p_t=\int\rho_{x_0}\,p_0(\dd x_0)$.
+
+\emph{Step 1: convexity.} With $\phi(u)=u\log u$, convex and bounded
+below by $-e^{-1}$, $\KL{p_t}q=\int q\,\phi(p_t/q)$
+(\cref{entropy:lem:densities}). By Jensen's inequality for the
+probability measure $p_0$, for each $x$,
+\[
+  \phi\Bigl(\frac{p_t(x)}{q(x)}\Bigr)=\phi\Bigl(\int
+  \frac{\rho_{x_0}(x)}{q(x)}\,p_0(\dd x_0)\Bigr)\le\int\phi\Bigl(
+  \frac{\rho_{x_0}(x)}{q(x)}\Bigr)p_0(\dd x_0).
+\]
+Multiplying by $q(x)$ and integrating in $x$ (Tonelli, after adding
+the constant $e^{-1}$ to make the integrands non-negative),
+\[
+  \KL{p_t}q\le\int\KL{P_{x_0}}q\,p_0(\dd x_0).
+\]
+\emph{Step 2: the Gaussian components.} By \cref{entropy:ex:gaussians}
+with $\Sigma_1=\sigma_t^2I_n$, $\Sigma_0=I_n$, $m_1=\alpha_tx_0$ and
+$m_0=0$, for which $\tr(\Sigma_0^{-1}\Sigma_1)=n\sigma_t^2$ and
+$\log(\det\Sigma_0/\det\Sigma_1)=-n\log\sigma_t^2$,
+\[
+  \KL{P_{x_0}}q=\tfrac12\bigl(n\sigma_t^2+\alpha_t^2\norm{x_0}^2-n
+  -n\log\sigma_t^2\bigr).
+\]
+Integrating against $p_0$, with $\int\norm{x_0}^2p_0(\dd x_0)=
+\E\norm{X_0}^2$, gives the bound. As $\alpha_t\to0$,
 $\sigma_t^2=1-\alpha_t^2\to1$, and $\sigma_t^2-1-\log\sigma_t^2\to0$.
 \end{proof}
 
-More precisely $\sigma_t^2-1-\log\sigma_t^2\sim\frac12(\sigma_t^2-1)^2=
+More precisely, since $u-1-\log u\sim\frac12(u-1)^2$ as $u\to1$,
+$\sigma_t^2-1-\log\sigma_t^2\sim\frac12(\sigma_t^2-1)^2=
 \frac12\alpha_t^4$, so the bound is of order $\alpha_t^2\E\norm{X_0}^2$,
 and $\alpha_T=e^{-\frac12\int_0^T\beta}$ decays exponentially in
-$\int_0^T\beta$.
+$\int_0^T\beta$. In \cref{diffusion:fig:density}, $\alpha_1\approx0.0066$
+and $\E X_0^2\approx2.7$, so the bound at $t=1$ is about
+$\frac12\alpha_1^2\,\E X_0^2\approx6\times10^{-5}$.
 
-\begin{figure}[ht]
-\centering
-\begin{tikzpicture}
-\begin{axis}[width=10cm, height=5.2cm, xmin=-3.5, xmax=3.5, ymin=0,
-    ymax=0.9, xlabel={$x$}, tick label style={font=\scriptsize},
-    label style={font=\small},
-    legend style={font=\scriptsize, draw=none, fill=none},
-    legend pos=north west]
-  \addplot[black, thick] table[x=x, y=p0] {figures/diffusion-density.dat};
-  \addlegendentry{$t=0$}
-  \addplot[bookaccent, thick] table[x=x, y=p1]
-    {figures/diffusion-density.dat};
-  \addlegendentry{$t=0.1$}
-  \addplot[bookexample, thick] table[x=x, y=p2]
-    {figures/diffusion-density.dat};
-  \addlegendentry{$t=0.2$}
-  \addplot[bookdef, thick] table[x=x, y=p3]
-    {figures/diffusion-density.dat};
-  \addlegendentry{$t=0.3$}
-  \addplot[bookpitfall, thick, dashed] table[x=x, y=p10]
-    {figures/diffusion-density.dat};
-  \addlegendentry{$t=1$}
-\end{axis}
-\end{tikzpicture}
-\caption{The marginals $p_t$ of the variance-preserving process with
-$\beta(t)=\diffbeta$ on $[0,1]$, for data $p_0=\diffmix$. The modes merge and
-move to $0$; at $t=1$, $\alpha_1\approx
-\pgfmathprintnumber[precision=4]{\alphaone}$ and $p_1$ is
-indistinguishable from $\Normal(0,1)$. Data from
-\texttt{tools/diffusion\_data.py}.}
-\label{diffusion:fig:density}
-\end{figure}
+\begin{pitfall}[The variance-exploding process does not forget in the
+same way]
+For $\dd X=g\dd B$, $X_T=X_0+\sigma_TZ$ keeps the data point at full
+size, and no fixed Gaussian law is approached: $p_T$ is compared with
+the wide prior $\Normal(0,\sigma_T^2I_n)$, and the bound of
+\cref{diffusion:exr:ve}, $\E\norm{X_0}^2/(2\sigma_T^2)$, decays only
+like $1/\sigma_T^2$, not exponentially. The noise must grow until it
+dwarfs the data, whence the name.
+\end{pitfall}
 
 % =====================================================================
 \section{The score and the reversed process}
@@ -207,21 +275,44 @@ With $X_t=\alpha_tX_0+\sigma_tZ$ as above and $t>0$, for every $x$,
 \end{proposition}
 
 \begin{proof}
-Differentiating under the integral sign (\measure{Theorem~6.22}; the
-derivative of $\gamma_{n,\sigma}$ is bounded),
-$\nabla p_t(x)=\int-\frac{x-\alpha_tx_0}{\sigma_t^2}\gamma_{n,\sigma_t}
-(x-\alpha_tx_0)\,p_0(\dd x_0)$. Given $X_t=x$, $X_0$ has the law
-$\gamma_{n,\sigma_t}(x-\alpha_tx_0)p_0(\dd x_0)/p_t(x)$: for bounded
-Borel $h$ and $\psi$, by Tonelli,
-$\E[h(X_0)\psi(X_t)]=\int\psi(x)\bigl[\int h(x_0)\gamma_{n,\sigma_t}
-(x-\alpha_tx_0)\,p_0(\dd x_0)/p_t(x)\bigr]p_t(x)\dd x$, which is the
-defining property of $\E[h(X_0)\cond X_t]$ (the argument of
+\emph{Step 1: the gradient of $p_t$.} Since
+$\nabla\gamma_{n,\sigma}(u)=-\frac u{\sigma^2}\gamma_{n,\sigma}(u)$,
+differentiating under the integral sign (\measure{Theorem~6.22}; the
+derivative of $\gamma_{n,\sigma}$ is bounded) gives
+\[
+  \nabla p_t(x)=\int-\frac{x-\alpha_tx_0}{\sigma_t^2}\,
+  \gamma_{n,\sigma_t}(x-\alpha_tx_0)\,p_0(\dd x_0).
+\]
+\emph{Step 2: the law of $X_0$ given $X_t=x$.} It is the probability
+measure
+\[
+  \mu_x(\dd x_0)=\frac{\gamma_{n,\sigma_t}(x-\alpha_tx_0)}{p_t(x)}\,
+  p_0(\dd x_0),
+\]
+the prior $p_0$ reweighted by the likelihood of $x$ (Bayes' rule).
+Indeed, for bounded Borel $h$ and $\psi$, as $X_t$ has the density
+$\gamma_{n,\sigma_t}(\cdot-\alpha_tx_0)$ given $X_0=x_0$, Tonelli's
+theorem gives
+\[
+  \E[h(X_0)\psi(X_t)]=\int\psi(x)\Bigl[\int h(x_0)\,\mu_x(\dd x_0)
+  \Bigr]p_t(x)\dd x ,
+\]
+which is the defining property of
+$\E[h(X_0)\cond X_t]=\int h\dd\mu_{X_t}$ (the argument of
 \measure{Proposition~15.9}, with $p_0(\dd x_0)$ in place of a density;
-it extends to $h(x_0)=x_0$, as $\E\norm{X_0}^2<\infty$). So dividing by
-$p_t(x)$,
-$\nabla\log p_t(x)=-\E[(x-\alpha_tX_0)/\sigma_t^2\cond X_t=x]$; and
-$(X_t-\alpha_tX_0)/\sigma_t=Z$. The second formula is the first with
-$Z=(X_t-\alpha_tX_0)/\sigma_t$.
+it extends to $h(x_0)=x_0$, as $\E\norm{X_0}^2<\infty$).
+
+\emph{Step 3: conclusion.} Dividing Step~1 by $p_t(x)$ and recognising
+$\mu_x$,
+\begin{align*}
+  \nabla\log p_t(x)=\frac{\nabla p_t(x)}{p_t(x)}
+  &=-\int\frac{x-\alpha_tx_0}{\sigma_t^2}\,\mu_x(\dd x_0)\\
+  &=-\E\Bigl[\frac{X_t-\alpha_tX_0}{\sigma_t^2}\Bigm|X_t=x\Bigr]
+  =-\frac1{\sigma_t}\E[Z\cond X_t=x],
+\end{align*}
+because $X_t-\alpha_tX_0=\sigma_tZ$. For the second formula, the same
+display reads $\sigma_t^2\nabla\log p_t(x)=-x+\alpha_t\E[X_0\cond
+X_t=x]$; solve for the conditional expectation.
 \end{proof}
 
 So the score is, up to the factor $-1/\sigma_t$, the best prediction of
@@ -231,6 +322,70 @@ the same problem}. For a single training point $p_0=\delta_{x_0}$, the
 score is $-(x-\alpha_tx_0)/\sigma_t^2$, pointing back to the scaled data
 point; for many points it is a weighted average of such pulls
 (\cref{diffusion:exr:memorisation}).
+
+\phantomsection\label{diffusion:par:two-points}%
+\emph{Two data points.} Let $n=1$ and $p_0=\frac12\delta_{-1}+\frac12\delta_1$. Write $\alpha$,
+$\sigma$ for $\alpha_t$, $\sigma_t$. Then
+$p_t(x)=\frac12\gamma_{1,\sigma}(x-\alpha)+\frac12\gamma_{1,\sigma}
+(x+\alpha)$, and given $X_t=x$ the data point is $\pm1$ with
+probabilities proportional to $e^{-(x\mp\alpha)^2/(2\sigma^2)}$, that
+is, after dividing both by $e^{-(x^2+\alpha^2)/(2\sigma^2)}$, to
+$e^{\pm\alpha x/\sigma^2}$. Hence
+\[
+  \E[X_0\cond X_t=x]=\frac{e^{\alpha x/\sigma^2}-e^{-\alpha x/\sigma^2}}
+  {e^{\alpha x/\sigma^2}+e^{-\alpha x/\sigma^2}}
+  =\tanh\Bigl(\frac{\alpha x}{\sigma^2}\Bigr),\qquad
+  \nabla\log p_t(x)=\frac{\alpha\tanh(\alpha x/\sigma^2)-x}{\sigma^2},
+\]
+the score by Tweedie's formula. At a low noise level the denoiser is
+almost the sign of $x$: the noisy point tells which data point it came
+from. At a high noise level it is almost $0$, the mean of the data: the
+noisy point says little (\cref{diffusion:fig:two-points}). The score
+vanishes at $x=0$ and, for small $\sigma$, near $\pm\alpha$; it pushes
+towards the nearer of the two scaled data points.
+
+\begin{figure}[ht]
+\noindent
+\begin{tikzpicture}
+\begin{axis}[width=7.4cm, height=5.4cm, xmin=-2.5, xmax=2.5, ymin=-1.3,
+    ymax=1.3, xlabel={$x$}, title={\small denoiser
+    $\E[X_0\cond X_t=x]$}, title style={yshift=-1ex}, samples=201,
+    domain=-2.5:2.5, tick label style={font=\scriptsize},
+    label style={font=\small},
+    legend style={font=\scriptsize, draw=none, fill=none},
+    legend pos=south east, legend cell align=left]
+  \addplot[bookaccent, thick] {tanh(0.954*x/0.09)};
+  \addlegendentry{$\sigma_t=0.3$}
+  \addplot[bookexample, thick] {tanh(0.714*x/0.49)};
+  \addlegendentry{$\sigma_t=0.7$}
+  \addplot[bookpitfall, thick, dashed] {tanh(0.312*x/0.9025)};
+  \addlegendentry{$\sigma_t=0.95$}
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[width=7.4cm, height=5.4cm, xmin=-2.5, xmax=2.5, ymin=-6,
+    ymax=6, xlabel={$x$}, title={\small score $\nabla\log p_t(x)$},
+    title style={yshift=-1ex}, samples=201, domain=-2.5:2.5,
+    restrict y to domain=-20:20,
+    tick label style={font=\scriptsize}, label style={font=\small}]
+  \addplot[black!40, thin] {0};
+  \addplot[bookaccent, thick] {(0.954*tanh(0.954*x/0.09)-x)/0.09};
+  \addplot[bookexample, thick] {(0.714*tanh(0.714*x/0.49)-x)/0.49};
+  \addplot[bookpitfall, thick, dashed]
+    {(0.312*tanh(0.312*x/0.9025)-x)/0.9025};
+\end{axis}
+\end{tikzpicture}
+\caption{Two data points $\pm1$ noised by the variance-preserving
+process, at three noise levels ($\alpha_t=\sqrt{1-\sigma_t^2}\approx
+0.95$, $0.71$, $0.31$). Left: the best estimate of the data point from
+the noisy point, $\tanh(\alpha_tx/\sigma_t^2)$; almost a step at
+$\sigma_t=0.3$ (blue), almost flat at $\sigma_t=0.95$ (red, dashed).
+Right: the corresponding scores, with the same colours; at
+$\sigma_t=0.3$ the score crosses zero near $\pm\alpha_t$, the scaled
+data points, going down, so it pulls towards them, while at
+$\sigma_t=0.95$ it is close to $-x$, the score of $\Normal(0,1)$.}
+\label{diffusion:fig:two-points}
+\end{figure}
 
 Consider now a forward equation $\dd X_t=b(t,X_t)\dd t+g(t)\dd B_t$ with
 a scalar diffusion coefficient, as in both examples, and its reversal
@@ -257,14 +412,44 @@ are concentrated.
 \end{theorem}
 
 \begin{proof}
-By \cref{sde:prop:fp}, $\partial_tp=-\nabla\cdot(bp)+\frac12g^2\Delta p$.
-So $\partial_sq=-(\partial_tp)(T-s)=\nabla\cdot(bq)-\frac12g^2\Delta q$.
-The Fokker--Planck operator of the reversed equation, with drift
-$\tilde b=-b+g^2\nabla\log q$, applied to $q$ is
-$-\nabla\cdot(\tilde bq)+\frac12g^2\Delta q=\nabla\cdot(bq)-g^2\nabla
-\cdot(q\nabla\log q)+\frac12g^2\Delta q$, and $q\nabla\log q=\nabla q$,
-so it equals $\nabla\cdot(bq)-\frac12g^2\Delta q=\partial_sq$.
+In this proof $b$, $g$ and $p$ are evaluated at time $T-s$ when they
+appear next to $q_s$. The Fokker--Planck equation of the forward
+process (\cref{sde:prop:fp}, with $a=g^2I_n$) is
+$\partial_tp=-\nabla\cdot(bp)+\frac12g^2\Delta p$.
+
+\emph{Step 1: the equation satisfied by $q$.} By the chain rule,
+reversing time changes the sign of the time derivative:
+\[
+  \partial_sq_s=-(\partial_tp)_{T-s}=\nabla\cdot(bq)-\tfrac12g^2\Delta q .
+\]
+The transport term has changed sign, as expected, but so has the
+diffusion term: this is a heat equation run backwards, and it is not
+the Fokker--Planck equation of any diffusion.
+
+\emph{Step 2: the score repairs the sign.} Since
+$q\nabla\log q=\nabla q$, we have
+$\nabla\cdot(q\nabla\log q)=\Delta q$. Write
+$-\frac12g^2\Delta q=-g^2\Delta q+\frac12g^2\Delta q$ and express the
+first term with the score:
+\[
+  \partial_sq=\nabla\cdot(bq)-g^2\nabla\cdot(q\nabla\log q)
+  +\tfrac12g^2\Delta q
+  =-\nabla\cdot\bigl((-b+g^2\nabla\log q)\,q\bigr)+\tfrac12g^2\Delta q .
+\]
+This is the Fokker--Planck equation of a diffusion with drift
+$\tilde b=-b+g^2\nabla\log q$ and diffusion coefficient $g$: the
+reversed equation of the statement.
 \end{proof}
+
+A check on the simplest case: take the variance-preserving process
+with data $p_0=\Normal(0,I_n)$, so that $p_t=\Normal(0,I_n)$ for all
+$t$ and $\nabla\log p_t(x)=-x$. The reversed drift is
+$-b+g^2\nabla\log p=\frac12\beta x-\beta x=-\frac12\beta x$, the
+forward drift (at the reversed time): the stationary
+Ornstein--Uhlenbeck process looks the same run backwards, in agreement
+with the reversibility of \cref{sde:prop:langevin}. Without the score
+term the reversed drift would be $+\frac12\beta x$, which pushes away
+from the origin, and the variance would grow instead of staying $1$.
 
 This computation suggests that the reversed equation, started from $p_T$,
 has the marginals $p_{T-s}$; turning it into a proof would need a
@@ -291,9 +476,34 @@ continuity equation $\partial_tp+\nabla\cdot(vp)=0$ for the vector field
 \end{proposition}
 
 \begin{proof}
-$-\nabla\cdot(vp)=-\nabla\cdot(bp)+\frac12g^2\nabla\cdot(p\nabla\log p)
-=-\nabla\cdot(bp)+\frac12g^2\Delta p=\partial_tp$.
+Using $p\nabla\log p=\nabla p$ once more, and then the Fokker--Planck
+equation,
+\[
+  -\nabla\cdot(vp)=-\nabla\cdot(bp)+\tfrac12g^2\nabla\cdot(p\nabla\log p)
+  =-\nabla\cdot(bp)+\tfrac12g^2\Delta p=\partial_tp .\qedhere
+\]
 \end{proof}
+
+The continuity equation $\partial_tp+\nabla\cdot(vp)=0$ is the
+Fokker--Planck equation of the equation without noise $\dot x=v(t,x)$:
+it describes how a cloud of points moving along the vector field $v$
+changes its density. So the proposition says that the spreading effect
+of the noise on the \emph{density} can be reproduced by a deterministic
+drift $-\frac12g^2\nabla\log p$, which pushes points from high to low
+density. The three equations with the marginals $p_t$ differ only by
+the multiple of the score in the drift and by the noise:
+\begin{center}
+\begin{tabular}{lll}
+  forward SDE & drift $b$ & noise $g\dd B$\\
+  probability flow ODE & drift $b-\frac12g^2\nabla\log p_t$ & no noise\\
+  reversed SDE (in reversed time) & drift $-(b-g^2\nabla\log p_t)$ &
+  noise $g\dd\bar B$
+\end{tabular}
+\end{center}
+In the stationary check above ($p_t=\Normal(0,I_n)$),
+$v=-\frac12\beta x+\frac12\beta x=0$: the points of the probability
+flow do not move at all, while those of the SDE move all the time; both
+keep the law $\Normal(0,I_n)$.
 
 The field $v$ is defined only for $t\in(0,T]$, and its derivative in $x$
 involves $\nabla^2\log p_t$, which can blow up as $t\to0$. Fix $\delta>0$
@@ -389,7 +599,11 @@ the right side is at most $\frac{\sup\norm{\nabla\chi}}R\int\norm F\to0$.
 
 The last term does not depend on $s$, so minimising $J$ amounts to
 minimising $\E[\norm{s}^2+2\nabla\cdot s]$, which needs only samples of
-$p$; this is Hyvärinen's score matching. The divergence $\nabla\cdot
+$p$; this is Hyvärinen's score matching. For instance, let
+$p=\Normal(0,1)$ and try the fields $s(x)=-cx$: then
+$\E[s(X)^2+2s'(X)]=c^2\E X^2-2c=c^2-2c$, minimal at $c=1$, which is the
+true score $-x$; no knowledge of the score was used, only $\E X^2=1$,
+which samples estimate. The divergence $\nabla\cdot
 s=\tr Ds$ costs $n$ backward passes of automatic differentiation;
 \emph{sliced score matching} replaces it by $v\tp Ds\,v$ for a random
 direction $v$ with $\E vv\tp=I$, an unbiased estimate of the trace
@@ -411,14 +625,39 @@ p_t$.
 \end{theorem}
 
 \begin{proof}
-By \cref{diffusion:prop:tweedie}, $\nabla\log p_t(X_t)=\E[-Z/\sigma_t
-\cond X_t]$, the orthogonal projection of $-Z/\sigma_t$ on the square
-integrable functions of $X_t$ (\measure{Theorem~15.4}; each coordinate
-separately). So $s(X_t)-\nabla\log p_t(X_t)$ is orthogonal to
-$\nabla\log p_t(X_t)+Z/\sigma_t$, and Pythagoras gives the identity. The
-first term on the right vanishes exactly when $s=\nabla\log p_t$
-almost everywhere for the law of $X_t$.
+Write $Y=-Z/\sigma_t$, the target, and $S=\nabla\log p_t(X_t)$. By
+\cref{diffusion:prop:tweedie}, $S=\E[Y\cond X_t]$, the orthogonal
+projection of $Y$ on the square integrable functions of $X_t$
+(\measure{Theorem~15.4}; each coordinate separately). Decompose
+\[
+  s(X_t)-Y=\bigl(s(X_t)-S\bigr)+\bigl(S-Y\bigr).
+\]
+The first bracket is a square integrable function of $X_t$, and the
+second is orthogonal to all such functions, because
+$\E[S-Y\cond X_t]=0$:
+\[
+  \E\bigl[(s(X_t)-S)\cdot(S-Y)\bigr]=\E\bigl[(s(X_t)-S)\cdot
+  \E[S-Y\cond X_t]\bigr]=0 .
+\]
+Expanding the square of the sum, the cross term vanishes
+(Pythagoras):
+\[
+  \E\norm{s(X_t)-Y}^2=\E\norm{s(X_t)-S}^2+\E\norm{S-Y}^2 ,
+\]
+which is the identity, with $C_t=\E\norm{S-Y}^2$. The first term on the
+right is non-negative and vanishes exactly when $s=\nabla\log p_t$
+almost everywhere for the law of $X_t$; so these $s$ are the
+minimisers.
 \end{proof}
+
+The left-hand side contains no unknown: $X_t$ and $Z$ are simulated
+from a data point. The theorem is the general fact that a least
+squares regression of $Y$ on $X_t$ estimates $\E[Y\cond X_t]$, and that
+the noise of the target only adds the constant $C_t$ to the loss. In the example of two data points
+(p.~\pageref{diffusion:par:two-points}), regressing $-Z/\sigma_t$ on $X_t$ over
+many simulated pairs would recover the curves of
+\cref{diffusion:fig:two-points}, although each individual target
+$-z/\sigma_t$ is far from the score.
 
 This is the identity that makes diffusion models trainable: draw a data
 point $x_0$, a time $t$ and a noise $z$, form $x_t=\alpha_tx_0+\sigma_tz$,
@@ -502,17 +741,30 @@ for measurable maps (\cref{entropy:prop:dpi-map}) gives
 $\KL{p_0}{q_\theta}\le\KL{\mathbb P}{\mathbb Q}$.
 \end{proof}
 
-The first term is small when the noising runs long enough
-(\cref{diffusion:prop:forgetting}); the second is the explicit score matching
-loss with weight $\frac12g(t)^2$. By \cref{diffusion:thm:dsm}, at each
-$t$ it differs from the denoising loss by $C_t$, and the theorem with
-$s=0$ gives $\E\norm{Z/\sigma_t}^2=\E\norm{\nabla\log p_t(X_t)}^2+C_t$,
-that is $C_t=n/\sigma_t^2-\E\norm{\nabla\log p_t(X_t)}^2$. This constant
-does not involve $\theta$, but its integral against $\frac12g^2$ need not
-be finite: $\sigma_t^2\to0$ as $t\to0$, and for the variance-preserving
-process $g^2/\sigma_t^2=\beta(t)/(1-e^{-\int_0^t\beta})$ behaves like $1/t$,
-so when $\E\norm{\nabla\log p_t(X_t)}^2$ stays bounded (for a regular
-$p_0$), $\int_0^Tg^2C_t\dd t=\infty$. The comparison is therefore made on
+\emph{Reading the bound.} The first term is small when the noising runs
+long enough (\cref{diffusion:prop:forgetting}); the second is the
+explicit score matching loss with weight $\frac12g(t)^2$: the error
+made on the score at each noise level, accumulated along the reversed
+path. The bound has the form of \cref{ito:cor:kl}, half the integral of
+a squared drift difference.
+
+\emph{From the score loss to the denoising loss.} By
+\cref{diffusion:thm:dsm}, at each $t$ the score loss differs from the
+denoising loss by $C_t$, and the theorem with $s=0$ gives
+$\E\norm{Z/\sigma_t}^2=\E\norm{\nabla\log p_t(X_t)}^2+C_t$, that is,
+since $\E\norm Z^2=n$,
+\[
+  C_t=\frac n{\sigma_t^2}-\E\norm{\nabla\log p_t(X_t)}^2 .
+\]
+This constant does not involve $\theta$, but its integral against
+$\frac12g^2$ need not be finite: $\sigma_t^2\to0$ as $t\to0$, and for
+the variance-preserving process
+$g^2/\sigma_t^2=\beta(t)/(1-e^{-\int_0^t\beta})$ behaves like $1/t$
+(as $1-e^{-u}\sim u$ and $\int_0^t\beta\sim\beta(0)t$), so when
+$\E\norm{\nabla\log p_t(X_t)}^2$ stays bounded (for a regular $p_0$),
+$\int_0^Tg^2C_t\dd t=\infty$.
+
+\emph{Stopping at $\delta$.} The comparison is therefore made on
 $[\delta,T]$ for a small $\delta>0$, which is also where training and
 sampling stop: the theorem applied to the reversal up to time $T-\delta$
 bounds $\KL{p_\delta}{q_\theta}$ by the same expression with the integral
@@ -522,7 +774,9 @@ g^2C_t\dd t$. So training by denoising with this \emph{likelihood
 weighting} on $[\delta,T]$ minimises an upper bound on
 $\KL{p_\delta}{q_\theta}$, that is (up to the entropy of $p_\delta$)
 maximises a lower bound on the expected log-likelihood of the slightly
-noised data, as the evidence lower bound of \cref{ch:variational} does. In
+noised data, as the evidence lower bound of \cref{ch:variational} does.
+
+\emph{Weights used in practice.} In
 practice the uniform weighting $\lambda=1$
 for $\eps_\theta$ often gives better samples, but it is no longer a bound on
 the divergence: the likelihood weight $g^2/(2\sigma_t^2)$ for $\eps_\theta$
@@ -541,11 +795,33 @@ instead of an SDE. With $0<\beta_k<1$, $k=1,\dots,K$,
   \Normal(0,I_n)\text{ independent},
 \]
 an Euler-type discretisation of the variance-preserving equation with
-$\beta(t)h\approx\beta_k$. By induction, $X_k=\sqrt{\bar\alpha_k}X_0+
-\sqrt{1-\bar\alpha_k}\,\eps$ with $\bar\alpha_k=\prod_{j\le k}
-(1-\beta_j)$ and $\eps$ standard normal independent of $X_0$: the
-discrete counterpart of \cref{diffusion:prop:vp}, exact for the chain.
-Given $X_0$ and $X_k$, the previous state is Gaussian.
+$\beta(t)h\approx\beta_k$ (for a step $h$,
+$\alpha_{t+h}/\alpha_t=e^{-\frac12\int_t^{t+h}\beta}\approx
+1-\frac12\beta h\approx\sqrt{1-\beta h}$). Let
+$\bar\alpha_k=\prod_{j\le k}(1-\beta_j)$, with $\bar\alpha_0=1$. Then
+\[
+  X_k=\sqrt{\bar\alpha_k}\,X_0+\sqrt{1-\bar\alpha_k}\,\eps_k,\qquad
+  \eps_k\sim\Normal(0,I_n)\text{ independent of }X_0,
+\]
+the discrete counterpart of \cref{diffusion:prop:vp}, exact for the
+chain; $\bar\alpha_k$ plays the role of $\alpha_t^2$. The proof is an
+induction on $k$. If the formula holds at $k-1$, then
+\[
+  X_k=\sqrt{1-\beta_k}\sqrt{\bar\alpha_{k-1}}\,X_0
+  +\sqrt{1-\beta_k}\sqrt{1-\bar\alpha_{k-1}}\,\eps_{k-1}
+  +\sqrt{\beta_k}\,Z_k .
+\]
+The first coefficient is $\sqrt{\bar\alpha_k}$. The last two terms are
+independent centred Gaussian vectors, independent of $X_0$, and their
+sum has covariance
+$\bigl((1-\beta_k)(1-\bar\alpha_{k-1})+\beta_k\bigr)I_n=
+(1-\bar\alpha_k)I_n$, since
+$(1-\beta_k)\bar\alpha_{k-1}=\bar\alpha_k$; call the sum
+$\sqrt{1-\bar\alpha_k}\,\eps_k$. For example, with $\beta_k=0.02$ for
+all $k$, $\bar\alpha_k=0.98^k$: $\bar\alpha_{100}\approx0.13$ and
+$\bar\alpha_{500}\approx4\times10^{-5}$, so after $500$ steps almost
+nothing of $X_0$ is left. Given $X_0$ and $X_k$, the previous state is
+Gaussian.
 
 \begin{lemma}[The DDPM posterior]
 \label{diffusion:lem:ddpm}
@@ -586,7 +862,16 @@ the freezing lemma (\cref{gaussian:lem:freezing}), the conditional law
 of $X_{k-1}$ given $(X_0,X_k)$ is that of the mean of the statement plus
 $E$.
 \end{proof}
-The generative model replaces the unknown $X_0$ by its estimate from
+
+The lemma is the reversed transition of the chain \emph{when the data
+point is known}. Its variance $\tilde\beta_k$ is smaller than the
+forward variance $\beta_k$, by the factor
+$(1-\bar\alpha_{k-1})/(1-\bar\alpha_k)<1$: knowing $X_0$ helps. The
+conditional law of $X_{k-1}$ given $X_k$ alone, which a sampler needs,
+is a mixture of these Gaussian laws over the possible $X_0$ and is not
+Gaussian in general.
+
+\emph{The sampler.} The generative model replaces the unknown $X_0$ by its estimate from
 $X_k$, by Tweedie's formula with the learned noise predictor:
 $\hat x_0=(x_k-\sqrt{1-\bar\alpha_k}\,\eps_\theta(k,x_k))/
 \sqrt{\bar\alpha_k}$. Substituting it for $X_0$ and $x_k$ for $X_k$ in
@@ -610,7 +895,9 @@ gives the \emph{ancestral sampler}
   {\sqrt{1-\bar\alpha_k}}\eps_\theta(k,x_k)\Bigr)+\sqrt{\tilde\beta_k}\,
   \xi_k ,
 \]
-from $x_K\sim\Normal(0,I_n)$, with fresh noise $\xi_k$. With
+from $x_K\sim\Normal(0,I_n)$, with fresh noise $\xi_k$.
+
+\emph{Link with the reversed SDE.} With
 $s_\theta=-\eps_\theta/\sqrt{1-\bar\alpha_k}$ this is, to first order in
 $\beta_k$, the Euler--Maruyama step of the reversed SDE (for the noise
 term, as long as $1-\bar\alpha_k$ is large compared with $\beta_k$, that
@@ -622,7 +909,9 @@ and $s_\theta$ it is $x_k+\beta_k(\frac12x_k+s_\theta)+O(\beta_k^2)$, the
 drift part of an Euler--Maruyama step of length $\beta_k$ of the reversed
 variance-preserving equation, whose drift is $\frac12\beta x+\beta s$; and
 $\tilde\beta_k=\beta_k(1-\bar\alpha_{k-1})/(1-\bar\alpha_k)$ is close to
-$\beta_k$ when $1-\bar\alpha_k$ is large compared with $\beta_k$. With
+$\beta_k$ when $1-\bar\alpha_k$ is large compared with $\beta_k$.
+
+\emph{Training.} With
 the exact noise predictor the ancestral mean is the conditional mean of
 $X_{k-1}$ given $X_k$ (\cref{diffusion:exr:ancestral}). The evidence lower
 bound of the chain is a sum over $k$ of divergences between Gaussians,

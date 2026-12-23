@@ -87,11 +87,11 @@ own.
 | 11 | Mixing Times | `mixing` | drafted (8 exercises, 2 figures) |
 | 12 | Monte Carlo Methods | `montecarlo` | drafted (8 exercises, 3 figures) |
 | 13 | Markov Chain Monte Carlo | `mcmc` | drafted (7 exercises, 2 figures) |
-| 14 | Brownian Motion | `brownian` | drafted (7 exercises, 3 figures) |
-| 15 | The Itô Integral | `ito` | drafted (8 exercises, 3 figures) |
-| 16 | Stochastic Differential Equations | `sde` | drafted (8 exercises, 2 figures) |
-| 17 | Filtering | `filtering` | drafted (7 exercises, 2 figures) |
-| 18 | Diffusion Models | `diffusion` | drafted (7 exercises, 2 figures) |
+| 14 | Brownian Motion | `brownian` | drafted (7 exercises, 5 figures) |
+| 15 | The Itô Integral | `ito` | drafted (8 exercises, 4 figures) |
+| 16 | Stochastic Differential Equations | `sde` | drafted (8 exercises, 4 figures) |
+| 17 | Filtering | `filtering` | drafted (7 exercises, 5 figures) |
+| 18 | Diffusion Models | `diffusion` | drafted (6 exercises, 3 figures) |
 
 "Drafted" means written, built and checked for consistency, not yet
 reviewed. All eighteen chapters are drafted (December 2026); the
