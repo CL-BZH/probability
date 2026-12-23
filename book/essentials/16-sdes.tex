@@ -32,8 +32,8 @@ coefficients continuous in $(t,x)$ and Lipschitz in $x$ uniformly in $t$
 (\bk{sde:rem:time}). Existence and uniqueness also hold, by stopping,
 for locally Lipschitz coefficients with linear growth (quoted). The solution
 is a Markov
-process with transition operators $P_tf(x)=\E f(X^x_t)$, a semigroup
-(quoted).
+process with transition operators $P_tf(x)=\E f(X^x_t)$, where $X^x$ is
+the solution started at $x$, and they form a semigroup (quoted).
 \end{essthm}
 
 \begin{essproof}[2]{Picard iteration}{sde:thm:existence}
@@ -72,8 +72,8 @@ and $a=\sigma\sigma\tp$, the generator is
 $Lf=b\cdot\nabla f+\frac12\tr(a\nabla^2f)=\sum_ib_i\partial_if+\frac12
 \sum_{i,j}a_{ij}\partial_{ij}f$ on $C^2(\R^n)$. For $f\in C^2$ with
 compact support, $f(X_t)-f(X_0)-\int_0^tLf(X_s)\dd s$ is a martingale,
-so $\frac{\dd}{\dd t}\E f(X^x_t)|_{t=0}=Lf(x)$ (Dynkin,
-\bk{sde:prop:dynkin}).
+so $\frac{\dd}{\dd t}\E f(X^x_t)|_{t=0}=Lf(x)$ for the solution $X^x$
+started at $x$ (Dynkin, \bk{sde:prop:dynkin}).
 \end{essdef}
 
 \begin{essthm}[3]{Backward equation}{sde:prop:backward}
