@@ -56,14 +56,47 @@ for all $n$ and $x_0,\dots,x_n\in S$,
 \]
 \end{definition}
 
-Equivalently (together with $X_0\sim\mu$), $\Prob(X_{n+1}=y\cond
-X_0=x_0,\dots,X_n=x)=P(x,y)$ whenever the conditioning event has
-positive probability: divide the formula for $n+1$ by the formula for
-$n$; conversely, multiply the conditional probabilities, by induction on
-$n$. The next step depends on the past only through the present.
-Summing the formula over $x_0,\dots,x_{n-1}$ gives $\Prob(X_n=y)=\mu
-P^n(y)$, where $P^n$ is the matrix power ($P^{m+n}=P^mP^n$, the
-Chapman--Kolmogorov equation).
+\paragraph{The next step depends on the past only through the present.}
+The definition is equivalent to: $X_0\sim\mu$ and, for all $n$, all
+$x_0,\dots,x_n$ with $\Prob(X_0=x_0,\dots,X_n=x_n)>0$ and all $y$,
+\begin{equation}
+\label{markov:eq:conditional}
+  \Prob(X_{n+1}=y\cond X_0=x_0,\dots,X_n=x_n)=P(x_n,y).
+\end{equation}
+If $X$ is a Markov chain, the formula of the definition with $n=0$ says
+$X_0\sim\mu$, and dividing the formula for $n+1$ by the formula for $n$
+gives
+\[
+  \Prob(X_{n+1}=y\cond X_0=x_0,\dots,X_n=x_n)
+  =\frac{\mu(x_0)P(x_0,x_1)\cdots P(x_{n-1},x_n)P(x_n,y)}
+        {\mu(x_0)P(x_0,x_1)\cdots P(x_{n-1},x_n)}=P(x_n,y).
+\]
+Conversely, assume $X_0\sim\mu$ and \eqref{markov:eq:conditional}. Then
+$\Prob(X_0=x_0,\dots,X_{n+1}=x_{n+1})=\Prob(X_0=x_0,\dots,X_n=x_n)
+P(x_n,x_{n+1})$ (both sides vanish when $\Prob(X_0=x_0,\dots,X_n=x_n)=0$),
+and the formula of the definition follows by induction on $n$.
+
+\paragraph{The law at time $n$.} Summing the formula of the definition
+over $x_0,\dots,x_{n-1}$, with $x_n=y$,
+\[
+  \Prob(X_n=y)=\sum_{x_0,\dots,x_{n-1}}\mu(x_0)P(x_0,x_1)\cdots
+  P(x_{n-1},y)=\mu P^n(y),
+\]
+where $P^n$ is the $n$-th matrix power of $P$ (the sum is the definition
+of the product of the row vector $\mu$ by $n$ copies of the matrix $P$).
+For a chain started at $x$ (that is, $\mu=\delta_x$), this reads
+$\Prob(X_n=y)=P^n(x,y)$: the entry $P^n(x,y)$ is the probability of going
+from $x$ to $y$ in exactly $n$ steps. The rule $P^{m+n}=P^mP^n$ for
+matrix powers is called the \emph{Chapman--Kolmogorov equation}. Written
+entrywise, and keeping a single term of the sum of non-negative numbers,
+\begin{equation}
+\label{markov:eq:ck}
+  P^{m+n}(x,y)=\sum_{z\in S}P^m(x,z)P^n(z,y)\ge P^m(x,z)P^n(z,y)
+  \qquad\text{for every }z\in S.
+\end{equation}
+The inequality is the form used most often below: a way of going from
+$x$ to $y$ in $m+n$ steps is to go from $x$ to $z$ in $m$ steps and then
+from $z$ to $y$ in $n$ steps.
 
 \begin{proposition}[Existence, and the law of the path]
 \label{markov:prop:existence}
@@ -79,14 +112,21 @@ when $\mu=\delta_x$.
 for $\sum_{j<k}P(x,s_j)\le u<\sum_{j\le k}P(x,s_j)$; these intervals
 cover $[0,1)$, since the row sums to $1$. Let $X_0\sim\mu$ and
 $U_1,U_2,\dots$ be independent uniform on $[0,1)$, independent of $X_0$
-(such a sequence exists by \measure{Theorem~13.16}), and $X_{n+1}=F(X_n,
-U_{n+1})$. Then $\Prob(F(x,U)=s_k)$ is the length of
-the $k$-th interval, $P(x,s_k)$. The vector $(X_0,\dots,X_n)$ is a
-function of $(X_0,U_1,\dots,U_n)$, hence independent of $U_{n+1}$, and on
-$\{X_n=x_n\}$, $F(X_n,U_{n+1})=F(x_n,U_{n+1})$; so
-$\Prob(X_0=x_0,\dots,X_n=x_n,X_{n+1}=y)=\Prob(X_0=x_0,\dots,X_n=x_n)
-P(x_n,y)$ (\measure{Proposition~13.8}), and the formula of the
-definition follows by induction on $n$.
+(such a sequence exists by \measure{Theorem~13.16}), and define
+$X_{n+1}=F(X_n,U_{n+1})$ for $n\ge0$. For a uniform variable $U$ on
+$[0,1)$, $\Prob(F(x,U)=s_k)$ is the length of the $k$-th interval, which
+is $P(x,s_k)$. The vector $(X_0,\dots,X_n)$ is a function of
+$(X_0,U_1,\dots,U_n)$; hence $(X_0,\dots,X_n)$ is independent of
+$U_{n+1}$. On the event $\{X_n=x_n\}$, $X_{n+1}=F(x_n,U_{n+1})$.
+Therefore, by independence (\measure{Proposition~13.8}),
+\begin{align*}
+  \Prob(X_0=x_0,\dots,X_n=x_n,X_{n+1}=y)
+  &=\Prob\bigl(X_0=x_0,\dots,X_n=x_n,\ F(x_n,U_{n+1})=y\bigr)\\
+  &=\Prob(X_0=x_0,\dots,X_n=x_n)\,\Prob\bigl(F(x_n,U_{n+1})=y\bigr)\\
+  &=\Prob(X_0=x_0,\dots,X_n=x_n)\,P(x_n,y),
+\end{align*}
+and the formula of the definition follows by induction on $n$, starting
+from $\Prob(X_0=x_0)=\mu(x_0)$.
 
 \emph{Uniqueness of the law.} The cylinders $\{y\in S^\N:y_0=x_0,\dots,
 y_n=x_n\}$, together with $\emptyset$ and $S^\N$, form a $\pi$-system
@@ -97,7 +137,9 @@ constant sequence $S^\N$), two laws of paths of chains with the same
 $\mu$ and $P$ agree.
 \end{proof}
 
-The construction of the proof is also how chains are simulated.
+The construction of the proof is also how chains are simulated: to move
+from the state $x$, draw a uniform number $u$ and look up which piece of
+$[0,1)$, cut according to the row $P(x,\cdot)$, contains $u$.
 
 \begin{example}[Random walks on graphs]
 \label{markov:ex:graph}
@@ -141,6 +183,44 @@ $\pi=(\frac29,\frac49,\frac13)$
 \label{markov:fig:diagram}
 \end{figure}
 
+\begin{intuition}[The chain of Figure~\ref*{markov:fig:diagram}, with numbers]
+Start the chain at state $1$: $\mu=\delta_1=(1,0,0)$. The law after one
+step is the first row of $P$, and one more multiplication by $P$ gives
+the law after two steps:
+\[
+  \mu P=\bigl(\tfrac12,\tfrac12,0\bigr),\qquad
+  \mu P^2=(\mu P)P=\bigl(\tfrac12\cdot\tfrac12+\tfrac12\cdot\tfrac14,\
+  \tfrac12\cdot\tfrac12,\ \tfrac12\cdot\tfrac34\bigr)
+  =\bigl(\tfrac38,\tfrac14,\tfrac38\bigr).
+\]
+The path $1\to2\to3\to2$ has probability
+$\Prob_1(X_1=2,X_2=3,X_3=2)=P(1,2)P(2,3)P(3,2)=\tfrac12\cdot\tfrac34\cdot1
+=\tfrac38$. To simulate a step from state $2$, whose row is
+$(\frac14,0,\frac34)$, cut $[0,1)$ into $[0,\frac14)$ (go to $1$), an
+empty piece (stay at $2$) and $[\frac14,1)$ (go to $3$), and draw $u$
+uniformly:
+
+\smallskip
+\centering
+\begin{tikzpicture}[x=9cm, y=1cm, font=\small]
+  \fill[bookaccent!25] (0,0) rectangle (0.25,0.3);
+  \fill[bookexample!25] (0.25,0) rectangle (1,0.3);
+  \draw (0,0) rectangle (1,0.3);
+  \draw (0.25,0) -- (0.25,0.3);
+  \node[below] at (0,0) {$0$};
+  \node[below] at (0.25,0) {$\frac14$};
+  \node[below] at (1,0) {$1$};
+  \node[above] at (0.125,0.3) {$F(2,u)=1$};
+  \node[above] at (0.625,0.3) {$F(2,u)=3$};
+  \fill (0.6,0.15) circle (1.5pt);
+  \node[below] at (0.6,0) {$u=0.6$};
+\end{tikzpicture}
+
+\smallskip
+\raggedright
+With $u=0.6\ge\frac14$, the chain moves to state $3$.
+\end{intuition}
+
 \paragraph{The Markov property.} Given the present, the future is a
 fresh chain started there, independent of the past. Let
 $\theta_n(X)=(X_{n+k})_{k\ge0}$ be the path after time $n$, a random
@@ -158,29 +238,59 @@ $\Prob(\theta_nX\in B\cond A,X_n=x)=\Prob_x(X\in B)$.
 \end{proposition}
 
 \begin{proof}
-For $A=\{X_0=x_0,\dots,X_n=x_n\}$ with $x_n=x$ and a cylinder
-$B=\{y:y_0=z_0,y_1=z_1,\dots,y_k=z_k\}$, both sides below vanish if
-$z_0\ne x$; if $z_0=x$, the formula of the definition gives
+We prove that $\Prob(A',\theta_nX\in B)=\Prob(A')\Prob_x(X\in B)$ for
+every event $A'\in\mathcal F_n$ contained in $\{X_n=x\}$ and every
+measurable $B$; the statement is the case $A'=A\cap\{X_n=x\}$, divided by
+$\Prob(A')>0$.
+
+\emph{Step 1: an elementary event and a cylinder.} Let
+$A'=\{X_0=x_0,\dots,X_n=x_n\}$ with $x_n=x$ and
+$B=\{y\in S^\N:y_0=z_0,y_1=z_1,\dots,y_k=z_k\}$, so that
+$\{\theta_nX\in B\}=\{X_n=z_0,X_{n+1}=z_1,\dots,X_{n+k}=z_k\}$. If
+$z_0\ne x$, the event $A'\cap\{\theta_nX\in B\}$ is empty (it requires
+$X_n=x$ and $X_n=z_0$), and $\Prob_x(X\in B)=0$ because $\Prob_x(X_0=x)
+=1$: both sides vanish. If $z_0=x$, the formula of the definition at time
+$n+k$ gives
 \[
-  \Prob(A,\theta_nX\in B)=\Prob(A)P(x,z_1)\cdots P(z_{k-1},z_k)=
-  \Prob(A)\Prob_x(X\in B).
-\] Both sides are additive in $A$, so this holds
-for every $A\in\mathcal F_n$ contained in $\{X_n=x\}$ (a countable
-disjoint union of such elementary events). For fixed $A$, both sides are
-probability measures in $B$ after division by $\Prob(A)$, equal on the
-cylinders, on $\emptyset$ and on $S^\N$; as in the proof of
+  \Prob(A',\theta_nX\in B)
+  =\underbrace{\mu(x_0)P(x_0,x_1)\cdots P(x_{n-1},x)}_{=\Prob(A')}\;
+   \underbrace{P(x,z_1)\cdots P(z_{k-1},z_k)}_{=\Prob_x(X\in B)},
+\]
+the second factor being the formula of the definition for a chain with
+initial law $\delta_x$.
+
+\emph{Step 2: any $A'$, a cylinder $B$.} An event $A'\in\mathcal F_n$
+contained in $\{X_n=x\}$ has the form $\{(X_0,\dots,X_n)\in C\}$ for a set
+$C$ of sequences $(x_0,\dots,x_n)$ ending at $x_n=x$; the set $C$ is
+countable, so $A'$ is a countable disjoint union of elementary events as
+in Step~1. Both sides of the identity are countably additive in $A'$;
+thus the identity holds for $A'$.
+
+\emph{Step 3: any $B$.} Fix $A'$ with $\Prob(A')>0$ (if $\Prob(A')=0$
+both sides vanish). The maps $B\mapsto\Prob(A',\theta_nX\in B)/\Prob(A')$
+and $B\mapsto\Prob_x(X\in B)$ are two probability measures on $S^\N$.
+By Step~2 they are equal on the cylinders, and they are equal on
+$\emptyset$ and on $S^\N$. As in the proof of
 \cref{markov:prop:existence}, these sets form a $\pi$-system containing
-$S^\N$ and generating the product $\sigma$-algebra, so by
-\measure{Theorem~4.18} the two measures agree for every $B$.
+$S^\N$ and generating the product $\sigma$-algebra; therefore, by
+\measure{Theorem~4.18}, the two measures agree for every measurable $B$.
 \end{proof}
 
 A \emph{stopping time} is a random time $\tau\in\N\cup\{\infty\}$ with
 $\{\tau=n\}\in\mathcal F_n$ for every $n$ (\measure{Definition~16.6}):
 whether to stop at time $n$ is decided from the path up to time $n$.
 The first hitting time $\tau_x=\inf\{n\ge0:X_n=x\}$ and the first return
-time $\tau_x^+=\inf\{n\ge1:X_n=x\}$ are stopping times. The events
+time $\tau_x^+=\inf\{n\ge1:X_n=x\}$ (with $\inf\emptyset=\infty$) are
+stopping times:
+\begin{align*}
+  \{\tau_x=n\}&=\{X_0\ne x,\dots,X_{n-1}\ne x,\ X_n=x\}\in\mathcal F_n,\\
+  \{\tau_x^+=n\}&=\{X_1\ne x,\dots,X_{n-1}\ne x,\ X_n=x\}\in\mathcal F_n.
+\end{align*}
+The two times differ only for a chain started at $x$: then $\tau_x=0$,
+while $\tau_x^+\ge1$ is the time of the first \emph{return}. The events
 \emph{determined before $\tau$} are those $A$ with
-$A\cap\{\tau=n\}\in\mathcal F_n$ for all $n$.
+$A\cap\{\tau=n\}\in\mathcal F_n$ for all $n$: on $\{\tau=n\}$, whether
+$A$ happens is decided from $X_0,\dots,X_n$.
 
 \begin{corollary}[Strong Markov property]
 \label{markov:cor:strong}
@@ -192,10 +302,32 @@ Markov chain with transition matrix $P$ started at $x$.
 
 \begin{proof}
 Decompose according to the value of $\tau$: $A\cap\{\tau=n,X_n=x\}\in
-\mathcal F_n$, so by \cref{markov:prop:markov},
+\mathcal F_n$, so by \cref{markov:prop:markov} (in the product form
+established in its proof),
 $\Prob(A,\tau=n,X_n=x,\theta_nX\in B)=\Prob(A,\tau=n,X_n=x)
-\Prob_x(X\in B)$ for each $n$. Sum over $n$.
+\Prob_x(X\in B)$ for each $n$ and each measurable $B\subset S^\N$. On
+$\{\tau=n\}$, $\theta_nX=(X_{\tau+k})_{k\ge0}$ and $X_n=X_\tau$. Summing
+over $n\ge0$ (the events $\{\tau=n\}$ are disjoint, with union
+$\{\tau<\infty\}$),
+\[
+  \Prob\bigl(A,\tau<\infty,X_\tau=x,(X_{\tau+k})_{k\ge0}\in B\bigr)
+  =\Prob(A,\tau<\infty,X_\tau=x)\,\Prob_x(X\in B),
+\]
+and dividing by $\Prob(A,\tau<\infty,X_\tau=x)>0$ gives the statement.
 \end{proof}
+
+\begin{pitfall}[The strong Markov property needs a stopping time]
+Let $L=\sup\{n\ge0:X_n=x\}$ be the \emph{last} time the chain is at $x$,
+on the event where this time exists. The event
+$\{L=n\}=\{X_n=x,\ X_m\ne x\text{ for all }m>n\}$ depends on the whole
+future of the path, so $L$ is not a stopping time in general, and the
+conclusion of \cref{markov:cor:strong} fails for $L$: by construction
+the path $(X_{L+k})_{k\ge0}$ never returns to $x$, whereas a chain
+started at $x$ returns to $x$ with probability $\Prob_x(\tau_x^+<\infty)$,
+which is positive in general. Knowing that a time is the last visit
+tells something about the future; knowing that a time is the first
+visit, or the $j$-th visit, does not.
+\end{pitfall}
 
 \begin{corollary}[Excursions are independent]
 \label{markov:cor:excursions}
@@ -218,8 +350,48 @@ determined before $T_j$ ($A\cap\{T_j=n\}$ depends only on
 $X_0,\dots,X_n$), and $X_{T_j}=x$. By \cref{markov:cor:strong},
 $\Prob_x(A,E_{j+1}\in C_{j+1})=\Prob_x(A)\Prob_x(E_1\in C_{j+1})$; by
 induction on $j$, $\Prob_x(E_1\in C_1,\dots,E_{j+1}\in C_{j+1})=
-\prod_{i\le j+1}\Prob_x(E_1\in C_i)$.
+\prod_{i\le j+1}\Prob_x(E_1\in C_i)$. Taking all the sets $C_i$ but one
+equal to the set of all finite sequences shows that $\Prob_x(E_i\in C_i)=
+\Prob_x(E_1\in C_i)$ (same law); the product formula is then the
+independence of $E_1,\dots,E_{j+1}$.
 \end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=0.78cm, y=0.62cm, font=\small]
+  % axes
+  \draw[->] (-0.3,0) -- (14.9,0) node[right] {$n$};
+  \foreach \s/\l in {0/$x$, 1/$a$, 2/$b$, 3/$c$}
+    \node[left] at (-0.4,\s) {\l};
+  \foreach \s in {1,2,3} \draw[black!20] (-0.3,\s) -- (14.5,\s);
+  % excursions
+  \draw[bookaccent, very thick] (0,0)--(1,2)--(2,1)--(3,0);
+  \draw[bookexample, very thick] (3,0)--(4,1)--(5,0);
+  \draw[bookaccent, very thick] (5,0)--(6,3)--(7,2)--(8,2)--(9,1)--(10,0);
+  \draw[bookexample, very thick] (10,0)--(11,1)--(12,3)--(13,0);
+  \draw[black!50, very thick, dashed] (13,0)--(14,2);
+  \foreach \n/\s in {1/2,2/1,6/3,7/2,8/2,9/1}
+    \fill[bookaccent] (\n,\s) circle (1.7pt);
+  \foreach \n/\s in {4/1,11/1,12/3}
+    \fill[bookexample] (\n,\s) circle (1.7pt);
+  \foreach \n in {0,3,5,10,13} \fill (\n,0) circle (2.2pt);
+  \foreach \n/\l in {0/{T_0=0}, 3/{T_1=3}, 5/{T_2=5}, 10/{T_3=10},
+      13/{T_4=13}}
+    \node[below=2pt] at (\n,0) {$\l$};
+  \foreach \a/\b/\l in {0/3/E_1, 3/5/E_2, 5/10/E_3, 10/13/E_4}
+    \draw[decorate, decoration={brace, mirror, amplitude=4pt}]
+      (\a+0.08,-0.95) -- (\b-0.08,-0.95)
+      node[midway, below=4pt] {$\l$};
+\end{tikzpicture}
+\caption{A path started at $x$, on the states $x,a,b,c$, cut at its
+successive visits $T_0<T_1<T_2<\dots$ to $x$ (black dots). The
+excursions, drawn alternately in blue and orange, are
+$E_1=(x,b,a)$, $E_2=(x,a)$, $E_3=(x,c,b,b,a)$ and $E_4=(x,a,c)$, of
+lengths $3$, $2$, $5$ and $3$; each excursion starts at $x$ and stops just
+before the next visit to $x$. By \cref{markov:cor:excursions} the
+excursions are independent copies of the first one.}
+\label{markov:fig:excursions}
+\end{figure}
 
 % =====================================================================
 \section{Recurrence and transience}
@@ -228,8 +400,11 @@ induction on $j$, $\Prob_x(E_1\in C_1,\dots,E_{j+1}\in C_{j+1})=
 
 A state $y$ is \emph{accessible} from $x$ if $P^n(x,y)>0$ for some
 $n\ge0$; the chain (or $P$) is \emph{irreducible} if every state is
-accessible from every other. A state $x$ is \emph{recurrent} if
-$\Prob_x(\tau_x^+<\infty)=1$, and \emph{transient} otherwise.
+accessible from every other (with $n=0$, every state is accessible from
+itself). A state $x$ is \emph{recurrent} if
+$\Prob_x(\tau_x^+<\infty)=1$, that is, if the chain started at $x$ comes
+back to $x$ almost surely, and \emph{transient} otherwise: with positive
+probability the chain started at $x$ never comes back.
 
 \begin{theorem}[Recurrence and the number of visits]
 \label{markov:thm:recurrence}
@@ -246,36 +421,84 @@ Let $N_x=\sum_{n\ge0}\ind_{\{X_n=x\}}$ be the number of visits to $x$.
 \end{theorem}
 
 \begin{proof}
-(i) Let $\tau^{(k)}$ be the time of the $k$-th return to $x$
-($\tau^{(1)}=\tau_x^+$), a stopping time, as in the proof of
-\cref{markov:cor:excursions}. The event $\{\tau^{(k)}<\infty\}$ is
-determined before $\tau^{(k)}$, and $\{\tau^{(k+1)}<\infty\}$ is the event
-that the path after $\tau^{(k)}$ returns to $x$. By the strong Markov
-property at $\tau^{(k)}$ (\cref{markov:cor:strong}, with
-$X_{\tau^{(k)}}=x$), $\Prob_x(\tau^{(k+1)}<\infty)=\Prob_x(\tau^{(k)}<
-\infty)\Prob_x(\tau_x^+<\infty)=\Prob_x(\tau^{(k)}<\infty)q$ when
-$\Prob_x(\tau^{(k)}<\infty)>0$ (and both sides vanish otherwise), and by
-induction $\Prob_x(N_x>k)=\Prob_x(\tau^{(k)}<\infty)=q^k$. For $q=1$
-this is $1$ for all $k$; for $q<1$ it is a geometric law, of mean
-$\sum_kq^k=1/(1-q)$.
+(i) Write $q=\Prob_x(\tau_x^+<\infty)$ in both cases. Let $\tau^{(0)}=0$
+and let $\tau^{(k)}$ be the time of the $k$-th return to $x$
+($\tau^{(1)}=\tau_x^+$, and $\tau^{(k)}=\infty$ if there are fewer than
+$k$ returns), a stopping time, as in the proof of
+\cref{markov:cor:excursions}. Under $\Prob_x$ the chain is at $x$ at
+time $0$, so the visits counted by $N_x$ are the visit at time $0$ and
+the returns: $\{N_x>k\}=\{\tau^{(k)}<\infty\}$. The event
+$\{\tau^{(k)}<\infty\}$ is determined before $\tau^{(k)}$, and
+$\{\tau^{(k+1)}<\infty\}$ is the event that $\tau^{(k)}<\infty$ and the
+path after $\tau^{(k)}$ returns to $x$. By the strong Markov property at
+$\tau^{(k)}$ (\cref{markov:cor:strong}, with $X_{\tau^{(k)}}=x$), when
+$\Prob_x(\tau^{(k)}<\infty)>0$,
+\[
+  \Prob_x(\tau^{(k+1)}<\infty)=\Prob_x(\tau^{(k)}<\infty)\,
+  \Prob_x(\tau_x^+<\infty)=\Prob_x(\tau^{(k)}<\infty)\,q
+\]
+(and both sides vanish when $\Prob_x(\tau^{(k)}<\infty)=0$). By
+induction on $k$, starting from $\Prob_x(\tau^{(0)}<\infty)=1$,
+\[
+  \Prob_x(N_x>k)=\Prob_x(\tau^{(k)}<\infty)=q^k\qquad(k\ge0).
+\]
+If $x$ is recurrent, $q=1$ and $\Prob_x(N_x>k)=1$ for all $k$; the
+events $\{N_x>k\}$ decrease to $\{N_x=\infty\}$, hence
+$\Prob_x(N_x=\infty)=\lim_k\Prob_x(N_x>k)=1$. If $x$ is transient, $q<1$,
+$\Prob_x(N_x=\infty)=\lim_kq^k=0$, and $N_x$ is geometric:
+$\Prob_x(N_x=k+1)=q^k-q^{k+1}=q^k(1-q)$. Since
+$N_x=\sum_{k\ge0}\ind_{\{N_x>k\}}$, monotone convergence gives
+$\E_xN_x=\sum_{k\ge0}\Prob_x(N_x>k)=\sum_{k\ge0}q^k=1/(1-q)$.
 
-(ii) $\E_xN_x=\sum_n\Prob_x(X_n=x)=\sum_nP^n(x,x)$ by monotone
-convergence. By (i) it is infinite if $x$ is recurrent and finite
-otherwise.
+(ii) By monotone convergence, $\E_xN_x=\sum_{n\ge0}\Prob_x(X_n=x)=
+\sum_{n\ge0}P^n(x,x)$. By (i), $\E_xN_x=\infty$ if $x$ is recurrent and
+$\E_xN_x=1/(1-q)<\infty$ if $x$ is transient.
 
-(iii) If $x$ is recurrent and $y$ is another state, pick $a,b$ with
-$P^a(y,x)>0$ and $P^b(x,y)>0$. Then $P^{a+n+b}(y,y)\ge P^a(y,x)
-P^n(x,x)P^b(x,y)$, and summing over $n$ gives
-$\sum_mP^m(y,y)=\infty$: $y$ is recurrent.
+(iii) Let $x$ be recurrent and $y$ another state. By irreducibility pick
+$a,b\ge0$ with $P^a(y,x)>0$ and $P^b(x,y)>0$. By \eqref{markov:eq:ck}
+applied twice, $P^{a+n+b}(y,y)\ge P^a(y,x)P^n(x,x)P^b(x,y)$ for every
+$n$: go from $y$ to $x$, come back to $x$ after $n$ steps, then go to
+$y$. Summing over $n$ and using (ii) for $x$,
+\[
+  \sum_{m\ge0}P^m(y,y)\ge\sum_{n\ge0}P^{a+n+b}(y,y)\ge
+  P^a(y,x)P^b(x,y)\sum_{n\ge0}P^n(x,x)=\infty;
+\]
+therefore, by (ii), $y$ is recurrent. So if one state is recurrent, all
+states are; otherwise no state is recurrent, that is, all are transient.
 \end{proof}
+
+\begin{intuition}[A transient and a recurrent state, with numbers]
+On $S=\{1,2\}$ let $P(1,1)=P(1,2)=\frac12$ and $P(2,2)=1$: from $1$ the
+chain tosses a fair coin at each step to stay or to leave for $2$, and
+it never leaves $2$. The chain started at $1$ returns to $1$ only if its
+first step stays at $1$, so $q=\Prob_1(\tau_1^+<\infty)=\frac12$: state
+$1$ is transient, $\Prob_1(N_1>k)=2^{-k}$ and $\E_1N_1=1/(1-\frac12)=2$.
+This agrees with (ii): $P^n(1,1)=2^{-n}$ (stay $n$ times) and
+$\sum_{n\ge0}2^{-n}=2<\infty$. State $2$ is recurrent, since
+$\Prob_2(\tau_2^+=1)=1$. A chain can therefore have states of both types:
+part (iii) needs irreducibility, which fails here because $1$ is not
+accessible from $2$.
+\end{intuition}
 
 The simple random walk on $\Z^d$ is recurrent for $d=1,2$ and transient for
 $d\ge3$ (Pólya's theorem), a drunk man finds his way home, a drunk bird may
-not (as Kakutani put it). For $d=1$: a return at time $2n$ takes $n$
-steps up and $n$ down, so $P^{2n}(0,0)=\binom{2n}n4^{-n}\ge\frac1{2n+1}$,
-as $\binom{2n}n$ is the largest of the $2n+1$ binomial coefficients
-$\binom{2n}j$, whose sum is $4^n$; the series diverges, and the walk is
-recurrent by \cref{markov:thm:recurrence}(ii). \Cref{markov:exr:polya} treats
+not (as Kakutani put it). These walks are irreducible, so by
+\cref{markov:thm:recurrence}(iii) it is enough to look at the state $0$.
+
+\emph{The case $d=1$.} A return to $0$ at time $2n$ takes $n$ steps up and
+$n$ steps down, in any order, and each of the $2^{2n}=4^n$ sequences of
+steps has the same probability; a return at an odd time is impossible.
+The coefficient $\binom{2n}n$ is the largest of the $2n+1$ binomial
+coefficients $\binom{2n}j$, $0\le j\le2n$, whose sum is $4^n$; so
+$(2n+1)\binom{2n}n\ge4^n$ and
+\[
+  P^{2n}(0,0)=\binom{2n}n4^{-n}\ge\frac1{2n+1},\qquad
+  \sum_{m\ge0}P^m(0,0)\ge\sum_{n\ge0}\frac1{2n+1}=\infty.
+\]
+Therefore, by \cref{markov:thm:recurrence}(ii), the walk on $\Z$ is
+recurrent.
+
+\emph{The other cases.} \Cref{markov:exr:polya} treats
 $d=2$, and
 Grimmett--Stirzaker, Theorem~13.11.22, prove the case $d=3$, which we
 quote. For $d>3$, let $Y$ be the first three coordinates of the walk
@@ -286,10 +509,12 @@ at its successive moving times, the positions of $Y$ after its moves form
 a simple random walk on $\Z^3$, which visits $0$ finitely often almost
 surely; between two moves $Y$ stays still for a finite time. So $Y$, and
 a fortiori $X$, is at $0$ at finitely many times almost surely, and $0$
-is transient by \cref{markov:thm:recurrence}(i). A
-finite irreducible chain is recurrent: return times are finite almost surely
-(\cref{markov:lem:finite-return} below). Much more is true: return times
-have finite mean.
+is transient by \cref{markov:thm:recurrence}(i).
+
+Transience needs room to escape: a finite irreducible chain is always
+recurrent, because its return times are finite almost surely
+(\cref{markov:lem:finite-return} below). Much more is true: the return
+times of a finite irreducible chain have finite mean.
 
 \begin{lemma}[Return times of finite chains]
 \label{markov:lem:finite-return}
@@ -300,14 +525,42 @@ $\E_y\tau_x^+<\infty$ for all $x,y$.
 \end{lemma}
 
 \begin{proof}
-For each pair $(y,x)$ choose $n_{yx}$ with $P^{n_{yx}}(y,x)>0$; let $r$
-be the largest $n_{yx}$ and $\delta$ the smallest of these probabilities
-(finitely many). Then $\Prob_y(\tau_x\le r)\ge\delta$ for all $x,y$.
-After the first step, by the Markov property at times $1,1+r,1+2r,
-\dots$, the chain fails to visit $x$ during each block of $r$ steps with
-probability at most $1-\delta$, whatever happened before, so
-$\Prob_y(\tau_x^+>1+kr)\le(1-\delta)^k$. Then
-$\E_y\tau_x^+=\sum_m\Prob_y(\tau_x^+>m)\le1+r\sum_k(1-\delta)^k<\infty$.
+\emph{Step 1: $r$ and $\delta$.} For each pair $(y,x)$ choose
+$n_{yx}\ge0$ with $P^{n_{yx}}(y,x)>0$ (irreducibility; $n_{xx}=0$). There
+are finitely many pairs; let $r\ge1$ be at least as large as every
+$n_{yx}$ and let $\delta>0$ be the smallest of the numbers
+$P^{n_{yx}}(y,x)$. A chain that is at $x$ at time $n_{yx}\le r$ has hit
+$x$ by time $r$; hence, for all $x,y$,
+\[
+  \Prob_y(\tau_x\le r)\ge\Prob_y(X_{n_{yx}}=x)=P^{n_{yx}}(y,x)\ge\delta.
+\]
+
+\emph{Step 2: blocks of $r$ steps.} Fix $x,y$ and let
+$G_k=\{\tau_x^+>1+kr\}=\{X_1\ne x,\dots,X_{1+kr}\ne x\}\in
+\mathcal F_{1+kr}$. The event $G_{k+1}$ is $G_k$ together with the
+requirement that the path after time $1+kr$, namely
+$\theta_{1+kr}X$, is not at $x$ at any of its times $0,1,\dots,r$ (its
+time $0$ is the time $1+kr$, already excluded by $G_k$). By the Markov
+property at time $1+kr$ (\cref{markov:prop:markov}), for every state $z$
+with $\Prob_y(G_k,X_{1+kr}=z)>0$,
+\[
+  \Prob_y(G_{k+1},X_{1+kr}=z)=\Prob_y(G_k,X_{1+kr}=z)\,\Prob_z(\tau_x>r)
+  \le\Prob_y(G_k,X_{1+kr}=z)\,(1-\delta),
+\]
+by Step~1. Summing over $z$ gives
+$\Prob_y(G_{k+1})\le(1-\delta)\Prob_y(G_k)$, and by induction on $k$,
+starting from $\Prob_y(G_0)\le1$,
+$\Prob_y(\tau_x^+>1+kr)\le(1-\delta)^k$.
+
+\emph{Step 3: the mean.} As $\tau_x^+=\sum_{m\ge0}\ind_{\{\tau_x^+>m\}}$,
+$\E_y\tau_x^+=\sum_{m\ge0}\Prob_y(\tau_x^+>m)$. The term $m=0$ is at most
+$1$. Every $m\ge1$ lies in exactly one block $1+kr\le m\le(k+1)r$ with
+$k\ge0$; a block contains $r$ integers, and for $m$ in the $k$-th block
+$\Prob_y(\tau_x^+>m)\le\Prob_y(\tau_x^+>1+kr)\le(1-\delta)^k$. Hence
+\[
+  \E_y\tau_x^+\le1+r\sum_{k\ge0}(1-\delta)^k=1+\frac r\delta<\infty.
+\]
+In particular $\Prob_x(\tau_x^+<\infty)=1$: every state is recurrent.
 \end{proof}
 
 % =====================================================================
@@ -338,23 +591,49 @@ $\sum_y\mu_x(y)=\E_x\tau_x^+$.
 \end{theorem}
 
 \begin{proof}
-\emph{Invariance.} $\mu_x(y)=\sum_{n\ge0}\Prob_x(X_n=y,n<\tau_x^+)$, and
-the event $\{n<\tau_x^+\}$ is in $\mathcal F_n$. By the Markov property,
-\[
-  \mu_xP(z)=\sum_{n\ge0}\sum_y\Prob_x(X_n=y,n<\tau_x^+)P(y,z)
-  =\sum_{n\ge0}\Prob_x(X_{n+1}=z,n+1\le\tau_x^+).
-\]
-Split the last sum into the terms with $n+1<\tau_x^+$, which give
-$\mu_x(z)-\Prob_x(X_0=z)$, and the term $n+1=\tau_x^+$, which gives
-$\Prob_x(X_{\tau_x^+}=z)=\ind_{\{z=x\}}$ by recurrence. The total is
-$\mu_x(z)$.
+Write $\tau=\tau_x^+$ in this proof. All the sums below have non-negative
+terms, with values in $[0,\infty]$, so they can be reordered (Tonelli).
 
-\emph{The other claims.} $\mu_x(x)=1$, since $x$ is visited exactly
-once in an excursion (at time $0$). By irreducibility pick $n,m$ with
-$P^n(x,y)>0$ and $P^m(y,x)>0$; invariance gives $\mu_x=\mu_xP^n$, so
-$\mu_x(y)\ge\mu_x(x)P^n(x,y)>0$, and $1=\mu_x(x)\ge\mu_x(y)P^m(y,x)$, so
-$\mu_x(y)<\infty$. Finally $\sum_y\mu_x(y)$ is the expected length of
-the excursion (Tonelli).
+\emph{Step 1: $\mu_x(x)=1$.} For $0\le n<\tau$ the chain is at $x$ only
+at time $n=0$, so the sum defining $\mu_x(x)$ has exactly one non-zero
+term, equal to $1$.
+
+\emph{Step 2: invariance.} By definition,
+$\mu_x(y)=\sum_{n\ge0}\Prob_x(X_n=y,n<\tau)$. The event
+$\{X_n=y,n<\tau\}=\{X_n=y,X_1\ne x,\dots,X_n\ne x\}$ is in
+$\mathcal F_n$, so by the Markov property at time $n$
+(\cref{markov:prop:markov}),
+$\Prob_x(X_n=y,n<\tau,X_{n+1}=z)=\Prob_x(X_n=y,n<\tau)P(y,z)$. Summing
+over $y$ and $n$, and writing $\{n<\tau\}=\{n+1\le\tau\}$ and then
+$m=n+1$,
+\[
+  \mu_xP(z)=\sum_{n\ge0}\sum_y\Prob_x(X_n=y,n<\tau)P(y,z)
+  =\sum_{m\ge1}\Prob_x(X_m=z,m<\tau)+\sum_{m\ge1}\Prob_x(X_m=z,m=\tau).
+\]
+If $z\ne x$: the first sum is $\mu_x(z)$, because the missing term $m=0$
+is $\Prob_x(X_0=z,0<\tau)=0$; the second sum is $0$, because
+$X_\tau=x\ne z$. If $z=x$: the first sum is $0$, because $X_m\ne x$ for
+$1\le m<\tau$; the second sum is $\sum_{m\ge1}\Prob_x(\tau=m)=
+\Prob_x(\tau<\infty)=1$ by recurrence, which is $\mu_x(x)$ by Step~1. In
+both cases $\mu_xP(z)=\mu_x(z)$.
+
+\emph{Step 3: $0<\mu_x(y)<\infty$.} Let $y\ne x$. By irreducibility pick
+$n,m$ with $P^n(x,y)>0$ and $P^m(y,x)>0$. Applying invariance $n$ times,
+$\mu_x=\mu_xP^n$, so
+\[
+  \mu_x(y)=\sum_z\mu_x(z)P^n(z,y)\ge\mu_x(x)P^n(x,y)=P^n(x,y)>0.
+\]
+In the same way $\mu_x=\mu_xP^m$ gives
+$1=\mu_x(x)=\sum_z\mu_x(z)P^m(z,x)\ge\mu_x(y)P^m(y,x)$; therefore
+$\mu_x(y)\le1/P^m(y,x)<\infty$.
+
+\emph{Step 4: the total mass.} At each time $n$ the chain is at exactly
+one state, so $\sum_y\ind_{\{X_n=y\}}=1$ and
+\[
+  \sum_y\mu_x(y)=\E_x\Bigl[\sum_{n=0}^{\tau-1}\sum_y\ind_{\{X_n=y\}}\Bigr]
+  =\E_x\Bigl[\sum_{n=0}^{\tau-1}1\Bigr]=\E_x\tau_x^+,
+\]
+the expected length of the excursion (finite or not).
 \end{proof}
 
 \begin{lemma}[Harmonic functions are constant]
@@ -364,12 +643,35 @@ $Ph=h$ (\emph{harmonic}). Then $h$ is constant.
 \end{lemma}
 
 \begin{proof}
-Let $x$ be a point where $h$ is maximal ($S$ is finite). Then
-$h(x)=\sum_yP(x,y)h(y)$ is an average of values $\le h(x)$, so
-$h(y)=h(x)$ whenever $P(x,y)>0$; these $y$ are maximal points too, and
-repeating the argument along paths of positive probability, which reach
-every state by irreducibility, $h$ is constant.
+Let $M=\max_Sh$ ($S$ is finite) and let $x$ be a state with $h(x)=M$.
+
+\emph{Step 1: the neighbours of a maximal point are maximal.} Since the
+row $P(x,\cdot)$ sums to $1$ and $Ph(x)=h(x)=M$,
+\[
+  0=M-\sum_yP(x,y)h(y)=\sum_yP(x,y)\bigl(M-h(y)\bigr).
+\]
+Every term is non-negative, so every term is zero: $h(y)=M$ whenever
+$P(x,y)>0$.
+
+\emph{Step 2: every state is maximal.} Let $y\in S$. By irreducibility
+$P^n(x,y)>0$ for some $n$, and since $P^n(x,y)$ is a sum of products
+$P(x,x_1)P(x_1,x_2)\cdots P(x_{n-1},y)$, one of these products is
+positive: there is a path $x=x_0,x_1,\dots,x_n=y$ with
+$P(x_{i-1},x_i)>0$ for every $i$. By Step~1 applied successively at
+$x_0,x_1,\dots,x_{n-1}$, $h(x_1)=M$, then $h(x_2)=M$, and so on up to
+$h(y)=M$. Thus $h$ is constant, equal to $M$.
 \end{proof}
+
+\begin{pitfall}[Both hypotheses are needed]
+\emph{Without irreducibility:} for $P=I$ on two states every function is
+harmonic. A less trivial case is the gambler's ruin chain of
+\cref{markov:exr:ruin}, which stops at $0$ and $N$: the probability
+$h(x)$ of reaching $N$ before $0$ is harmonic and goes from $h(0)=0$ to
+$h(N)=1$. \emph{On an infinite set} a maximum need not exist: for the
+walk on $\Z$ that moves up with probability $p\ne\frac12$ and down with
+probability $q=1-p$, which is irreducible, $h(x)=(q/p)^x$ is harmonic,
+since $p(q/p)^{x+1}+q(q/p)^{x-1}=(q/p)^x(q+p)=(q/p)^x$, and not constant.
+\end{pitfall}
 
 \begin{theorem}[Stationary law of a finite chain]
 \label{markov:thm:stationary}
@@ -384,14 +686,31 @@ $\pi(x)=1/\E_x\tau_x^+$ for every $x$.
 $\pi=\mu_x/\E_x\tau_x^+$ is a stationary law, with
 $\pi(x)=1/\E_x\tau_x^+$.
 
-\emph{Uniqueness.} By \cref{markov:lem:harmonic}, the kernel
-of $P-I$ is the line of constants, $P-I$ has rank $\abs S-1$ by
-rank--nullity (\linalg{Theorem~3.10}), and so does its transpose
-(\linalg{Theorem~3.34}): the solutions of $\nu(P-I)=0$ form a line, which
-contains exactly one law. Applied to every $x$, this shows that the
-stationary law obtained from any $x$ is the same, so Kac's formula holds
-at every state.
+\emph{Uniqueness.} A column vector $h$ is in the kernel of the matrix
+$P-I$ exactly when $Ph=h$. The constant vectors are in this kernel (the
+rows of $P$ sum to $1$), and by \cref{markov:lem:harmonic} there are no
+others: the kernel of $P-I$ is the line of constants, of dimension $1$.
+By rank--nullity (\linalg{Theorem~3.10}), $P-I$ has rank $\abs S-1$, and
+so does its transpose (\linalg{Theorem~3.34}); by rank--nullity for the
+transpose, the row vectors $\nu$ with $\nu(P-I)=0$, that is $\nu P=\nu$,
+form a space of dimension $1$. This line contains $\pi\ne0$, so every
+solution is $\nu=c\pi$ with $c\in\R$, and $\sum_y\nu(y)=c$: the only
+solution that is a law is $\pi$ itself.
+
+\emph{Kac's formula and positivity at every state.} The existence step
+can be run from any state $x$, and gives a stationary law whose value at
+$x$ is $1/\E_x\tau_x^+$. By uniqueness this law is $\pi$; hence
+$\pi(x)=1/\E_x\tau_x^+$ for every $x$, and $\pi(x)>0$ because
+$\E_x\tau_x^+<\infty$.
 \end{proof}
+
+\begin{pitfall}[Without irreducibility a stationary law need not be
+unique]
+For $P=I$ on two states, every law is stationary. More generally, if $S$
+splits into two parts that do not communicate, a stationary law of each
+part (extended by $0$) is stationary for the whole chain, and so is
+every mixture of the two.
+\end{pitfall}
 
 On a countable irreducible state space, a stationary law exists if and
 only if the chain is \emph{positive recurrent}, $\E_x\tau_x^+<\infty$;
@@ -400,9 +719,11 @@ it is then unique and given by Kac's formula. The ``if'' part is
 Grimmett--Stirzaker, Theorem~6.4.3, which we quote. The simple random
 walk on $\Z$ is recurrent (shown after \cref{markov:thm:recurrence}) but
 has no stationary
-law: if $\pi$ were one, its translate $\pi(\cdot+1)$ would be one too,
-since $P$ commutes with translations; by uniqueness $\pi$ would be
-constant, and a constant cannot sum to $1$ over $\Z$. So the walk is not
+law. If $\pi$ were one, its translate $\pi'(x)=\pi(x+1)$ would be one
+too: since $P(x,y)=P(x+1,y+1)$,
+$\pi'P(y)=\sum_x\pi(x+1)P(x+1,y+1)=\pi P(y+1)=\pi(y+1)=\pi'(y)$. By
+uniqueness $\pi'=\pi$, that is $\pi(x+1)=\pi(x)$ for all $x$: $\pi$ would
+be constant, and a constant cannot sum to $1$ over $\Z$. So the walk is not
 positive recurrent: it returns to $0$ surely, but after an infinite
 expected time.
 
@@ -417,10 +738,26 @@ $\pi$ is stationary, and under $\Prob_\pi$ the chain is
 \end{proposition}
 
 \begin{proof}
-Summing over $x$, $\pi P(y)=\sum_x\pi(y)P(y,x)=\pi(y)$. For the path,
-detailed balance applied step by step gives
-$\pi(x_0)P(x_0,x_1)\cdots P(x_{n-1},x_n)=\pi(x_n)P(x_n,x_{n-1})\cdots
-P(x_1,x_0)$.
+\emph{Stationarity.} By detailed balance, then because the row
+$P(y,\cdot)$ sums to $1$,
+\[
+  \pi P(y)=\sum_x\pi(x)P(x,y)=\sum_x\pi(y)P(y,x)=\pi(y)\sum_xP(y,x)
+  =\pi(y).
+\]
+
+\emph{Reversibility.} Detailed balance moves $\pi$ one factor to the
+right and reverses that factor:
+$\pi(x_0)P(x_0,x_1)=P(x_1,x_0)\pi(x_1)$, then
+$\pi(x_1)P(x_1,x_2)=P(x_2,x_1)\pi(x_2)$, and so on. After $n$ such
+moves,
+\[
+  \pi(x_0)P(x_0,x_1)\cdots P(x_{n-1},x_n)=\pi(x_n)P(x_n,x_{n-1})\cdots
+  P(x_1,x_0).
+\]
+The left-hand side is $\Prob_\pi(X_0=x_0,X_1=x_1,\dots,X_n=x_n)$ and the
+right-hand side is $\Prob_\pi(X_0=x_n,X_1=x_{n-1},\dots,X_n=x_0)$, that
+is $\Prob_\pi\bigl((X_n,\dots,X_0)=(x_0,\dots,x_n)\bigr)$. The two
+vectors have the same law.
 \end{proof}
 
 Detailed balance says that in equilibrium the flow of probability from
@@ -430,6 +767,24 @@ since $\pi(x)P(x,y)=1/(2\abs E)$ for every edge
 (\cref{markov:exr:graph}). Metropolis--Hastings
 (\cref{ch:mcmc}) constructs chains with a prescribed $\pi$ by enforcing
 detailed balance.
+
+\begin{intuition}[The chain of Figure~\ref*{markov:fig:diagram}, with numbers
+(continued)]
+Detailed balance gives one equation per edge:
+$\pi(1)\cdot\frac12=\pi(2)\cdot\frac14$, so $\pi(2)=2\pi(1)$, and
+$\pi(2)\cdot\frac34=\pi(3)\cdot1$, so $\pi(3)=\frac32\pi(1)$. The sum
+$\pi(1)\bigl(1+2+\frac32\bigr)=\frac92\pi(1)$ must be $1$; hence
+$\pi=\bigl(\frac29,\frac49,\frac13\bigr)$. By Kac's formula the chain
+started at $1$ comes back to $1$ after $\E_1\tau_1^+=1/\pi(1)=\frac92$
+steps on average, and the excursion measure of
+\cref{markov:thm:excursion} is $\mu_1=\pi/\pi(1)=(1,2,\frac32)$. This
+can be checked directly: an excursion from $1$ reaches $2$ with
+probability $\frac12$; each time the chain is at $2$ it goes back to $1$
+with probability $\frac14$, so once at $2$ the number of visits to $2$
+is geometric with mean $4$, and $\mu_1(2)=\frac12\cdot4=2$. All these
+visits to $2$ but the last are followed by a visit to $3$, so
+$\mu_1(3)=\frac12\cdot(4-1)=\frac32$.
+\end{intuition}
 
 \begin{example}[Stationary but not reversible]
 \label{markov:ex:nonreversible}
@@ -447,7 +802,33 @@ $\Prob_\pi$ the pairs $(X_0,X_1)$ and $(X_1,X_0)$ have different laws.
 In equilibrium probability circulates around the cycle, with a net flow
 of $\frac29-\frac19=\frac19$ per step through each edge in the $+1$
 direction. Stationarity balances the total flow into and out of each
-state; detailed balance balances it along each edge.
+state (each state receives $\frac29+\frac19=\frac13$ per step and sends
+out $\frac13$); detailed balance balances the flow along each edge.
+
+\smallskip
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small,
+    st/.style={circle, draw=bookaccent, thick, minimum size=0.75cm}]
+  \node[st] (a) at (90:2.1) {$0$};
+  \node[st] (b) at (-30:2.1) {$1$};
+  \node[st] (c) at (210:2.1) {$2$};
+  \draw[->, line width=1.6pt, bookexample] (a) to[bend left=15] (b);
+  \draw[->, line width=1.6pt, bookexample] (b) to[bend left=15] (c);
+  \draw[->, line width=1.6pt, bookexample] (c) to[bend left=15] (a);
+  \draw[->, line width=0.6pt, bookaccent] (b) to[bend left=15] (a);
+  \draw[->, line width=0.6pt, bookaccent] (c) to[bend left=15] (b);
+  \draw[->, line width=0.6pt, bookaccent] (a) to[bend left=15] (c);
+  \node[bookexample] at (30:1.62) {$\frac29$};
+  \node[bookexample] at (270:1.62) {$\frac29$};
+  \node[bookexample] at (150:1.62) {$\frac29$};
+  \node[bookaccent] at (30:0.48) {$\frac19$};
+  \node[bookaccent] at (270:0.48) {$\frac19$};
+  \node[bookaccent] at (150:0.48) {$\frac19$};
+  \node[anchor=west, text width=6.2cm] at (3.2,0.3)
+    {Flows $\pi(x)P(x,y)$ in equilibrium: $\frac29$ along each thick
+     orange arrow (direction $+1$) and $\frac19$ along each thin blue
+     arrow (direction $-1$).};
+\end{tikzpicture}
 \end{example}
 
 % =====================================================================
@@ -479,27 +860,65 @@ copy of the first one, whatever happened before. Their means are
 $\E_xL_1=\E_x\tau_x^+$ and $\E_xY_1=\sum_y\mu_x(y)f(y)$ (Tonelli), both
 finite.
 
-\emph{Step 2: the law of large numbers.} By the strong law
-(\measure{Theorem~17.5}), $T_m/m\to\E_x\tau_x^+$ and
-$\frac1m\sum_{j\le m}Y_j\to\E_xY_1$ almost surely. For
-$T_m\le n<T_{m+1}$, as $f\ge0$,
+\emph{Step 2: the law of large numbers.} Since $T_m=L_1+\dots+L_m$, the
+strong law (\measure{Theorem~17.5}) gives, $\Prob_x$-almost surely,
+\[
+  \frac{T_m}m\longrightarrow\E_x\tau_x^+\qquad\text{and}\qquad
+  \frac1m\sum_{j\le m}Y_j\longrightarrow\E_xY_1.
+\]
+For $n\ge T_1$ let $m=m(n)\ge1$ be the number of returns to $x$ up to
+time $n$, so that $T_m\le n<T_{m+1}$; $m(n)\to\infty$ as $n\to\infty$,
+because every $T_m$ is finite. As $f\ge0$, the sum $\sum_{k<n}f(X_k)$
+contains the sums over the first $m$ excursions and is contained in the
+sum over the first $m+1$:
+$\sum_{j\le m}Y_j\le\sum_{k<n}f(X_k)\le\sum_{j\le m+1}Y_j$. Dividing by
+$n$, with $T_m\le n<T_{m+1}$,
 \[
   \frac{\sum_{j\le m}Y_j}{T_{m+1}}\le\frac1n\sum_{k<n}f(X_k)\le
-  \frac{\sum_{j\le m+1}Y_j}{T_m},
+  \frac{\sum_{j\le m+1}Y_j}{T_m}.
 \]
-and both bounds tend to $\E_xY_1/\E_x\tau_x^+=\sum_y\pi(y)f(y)$, by
-\cref{markov:thm:stationary,markov:thm:excursion}.
+The lower bound is
+$\bigl(\frac1m\sum_{j\le m}Y_j\bigr)\cdot\frac m{m+1}\cdot
+\frac{m+1}{T_{m+1}}$, which tends to $\E_xY_1\cdot1\cdot
+\frac1{\E_x\tau_x^+}$; the upper bound is
+$\bigl(\frac1{m+1}\sum_{j\le m+1}Y_j\bigr)\cdot\frac{m+1}m\cdot
+\frac m{T_m}$, which has the same limit. Finally
+$\pi=\mu_x/\E_x\tau_x^+$ (proof of \cref{markov:thm:stationary}), so the
+common limit is
+\[
+  \frac{\E_xY_1}{\E_x\tau_x^+}=\sum_y\frac{\mu_x(y)}{\E_x\tau_x^+}f(y)
+  =\sum_y\pi(y)f(y).
+\]
 
-\emph{Step 3: any initial law.} The chain hits $x$ at a finite time
-$\tau_x$ (\cref{markov:lem:finite-return}), after which it is a chain
-started at $x$ (strong Markov property). The finitely many terms before
-$\tau_x$ do not change the limit of the averages.
+\emph{Step 3: any initial law.} Under any initial law the chain hits $x$
+at a time $\tau_x$ that is finite almost surely
+(\cref{markov:lem:finite-return}), and by the strong Markov property at
+$\tau_x$ (\cref{markov:cor:strong}) the path $(X_{\tau_x+k})_{k\ge0}$ is
+a chain started at $x$; by Steps~1 and~2,
+$\frac1N\sum_{k<N}f(X_{\tau_x+k})\to\sum_y\pi(y)f(y)$ almost surely as
+$N\to\infty$. For $n>\tau_x$,
+\[
+  \frac1n\sum_{k<n}f(X_k)=\frac1n\sum_{k<\tau_x}f(X_k)
+  +\frac{n-\tau_x}n\cdot\frac1{n-\tau_x}\sum_{k<n-\tau_x}f(X_{\tau_x+k}).
+\]
+As $n\to\infty$, the first term tends to $0$ (a fixed finite sum divided
+by $n$), the factor $\frac{n-\tau_x}n$ tends to $1$, and the last
+average tends to $\sum_y\pi(y)f(y)$.
 \end{proof}
 
 Time averages along one long run are space averages under $\pi$: this is
 what Markov chain Monte Carlo relies on, and it holds even for periodic
-chains. The law of $X_n$ itself, however, need not converge: the walk on
-a cycle of even length alternates between even and odd states.
+chains. The most used case is $f=\ind_{\{y\}}$: the fraction of time
+spent at $y$ converges,
+\[
+  \frac1n\,\#\{k<n:X_k=y\}\longrightarrow\pi(y)=\frac1{\E_y\tau_y^+}
+  \qquad\text{almost surely,}
+\]
+which is how Kac's formula should be remembered: a state that is
+revisited every $\E_y\tau_y^+$ steps on average occupies a fraction
+$1/\E_y\tau_y^+$ of the time. The law of $X_n$ itself, however, need not
+converge: the walk on a cycle of even length alternates between even and
+odd states.
 
 Let $P$ be irreducible. For every $x$, the set $\{n\ge1:P^n(x,x)>0\}$ is
 not empty: if $S=\{x\}$ it contains $1$; otherwise go to another state
@@ -512,6 +931,14 @@ common divisor of $\{n\ge1:P^n(x,x)>0\}$. The chain is \emph{aperiodic}
 if every state has period $1$.
 \end{definition}
 
+For example, the deterministic chain $1\to2\to3\to1$ returns to each
+state exactly at the multiples of $3$: its period is $3$. For the simple
+walk on the cycle $\Z/m\Z$ with $m\ge3$, the return times to $0$ include
+$2$ (one step and back) and $m$ (once around). If $m$ is odd,
+$\gcd(2,m)=1$ and the walk is aperiodic. If $m$ is even, each step
+changes the parity of the position, so every return time is even, and
+the period is $2$.
+
 \begin{lemma}[The period is a class property]
 \label{markov:lem:period}
 In an irreducible chain all states have the same period. In particular a
@@ -520,11 +947,16 @@ loop $P(x,x)>0$ at a single state makes the chain aperiodic.
 
 \begin{proof}
 Let $d_x,d_y$ be the periods of $x,y$ and choose $a,b$ with
-$P^a(x,y)>0$, $P^b(y,x)>0$. Then $P^{a+b}(x,x)>0$, so $d_x$ divides
-$a+b$; and for every $n$ with $P^n(y,y)>0$, $P^{a+n+b}(x,x)\ge P^a(x,y)
-P^n(y,y)P^b(y,x)>0$, so $d_x$ divides $a+n+b$, hence $n$. So $d_x$
-divides $d_y$, and by symmetry they are equal. A loop at $x$ gives
-$d_x=1$, hence period $1$ everywhere.
+$P^a(x,y)>0$, $P^b(y,x)>0$. By \eqref{markov:eq:ck},
+$P^{a+b}(x,x)\ge P^a(x,y)P^b(y,x)>0$, so $d_x$ divides $a+b$. For every
+$n$ with $P^n(y,y)>0$, by \eqref{markov:eq:ck} applied twice,
+$P^{a+n+b}(x,x)\ge P^a(x,y)P^n(y,y)P^b(y,x)>0$, so $d_x$ divides
+$a+n+b$; hence $d_x$ divides the difference $(a+n+b)-(a+b)=n$. Thus
+$d_x$ is a common divisor of $\{n\ge1:P^n(y,y)>0\}$, and therefore $d_x$
+divides the greatest one, $d_y$. Exchanging the roles of $x$ and $y$,
+$d_y$ divides $d_x$; so $d_x=d_y$. A loop at $x$ puts $1$ in
+$\{n\ge1:P^n(x,x)>0\}$, which gives $d_x=1$, hence period $1$ at every
+state.
 \end{proof}
 
 This is why lazy chains are used: they have a loop at every state.
@@ -542,61 +974,46 @@ enumeration $t_1,t_2,\dots$ of $T$, $\gcd(t_1,\dots,t_k)$ is a
 non-increasing sequence of positive integers, hence eventually constant,
 and its final value divides every element of $T$, so it is $1$), and by
 Bézout's identity $1=\sum_ic_it_i$ with integers $c_i$ and $t_i\in T$.
-Grouping positive and negative coefficients, $1=p-q$ with $p\in T$ and
-$q\in T\cup\{0\}$. If $q=0$, $1\in T$ and $T$ contains every positive
-integer. Otherwise, every $n\ge q^2$ can be written $n=aq+b$ with
-$0\le b<q\le a$, so $n=(a-b)q+b(q+1)=(a-b)q+bp\in T$.
-
-\emph{Step 2: powers.} $T_x=\{n\ge1:P^n(x,x)>0\}$ is closed under
-addition ($P^{m+n}(x,x)\ge P^m(x,x)P^n(x,x)$) and has gcd $1$, so it
-contains all $n\ge N_x$. For $x,y$ choose $m$ with $P^m(x,y)>0$; then
-$P^{n+m}(x,y)\ge P^n(x,x)P^m(x,y)>0$ for $n\ge N_x$. Take $r$ larger
-than all the $N_x+m_{xy}$.
-\end{proof}
-
-\begin{lemma}[Contraction in total variation]
-\label{markov:lem:contraction}
-For a transition matrix $K$ on a countable set let $\beta(K)=
-\max_{x,x'}\TV{K(x,\cdot)-K(x',\cdot)}$ (a supremum if the set is
-infinite). Then $\TV{\mu K-\nu K}\le\beta(K)\TV{\mu-\nu}$ for all laws
-$\mu,\nu$.
-\end{lemma}
-
-\begin{proof}
-Let $t=\TV{\mu-\nu}$; if $t=0$ there is nothing to prove. Otherwise
-$\mu-\nu=t(a-b)$ with $a=(\mu-\nu)^+/t$ and $b=(\mu-\nu)^-/t$ two laws
-(the positive and negative parts have the same mass $t$). So $\mu K-\nu
-K=t(aK-bK)$ and $aK-bK=\sum_{x,x'}a(x)b(x')(K(x,\cdot)-K(x',\cdot))$,
-whose total variation is at most $\beta(K)$ by the triangle inequality.
-\end{proof}
-
-\begin{theorem}[Convergence theorem]
-\label{markov:thm:convergence}
-Let $P$ be irreducible and aperiodic on a finite set $S$, with
-stationary law $\pi$, and let $r$ be as in \cref{markov:lem:positive}
-and $\alpha=\min_{x,x'}\sum_y\min\bigl(P^r(x,y),P^r(x',y)\bigr)>0$. For
-every initial law $\mu$ and every $n$,
+Group the positive and the negative coefficients:
+$p=\sum_{c_i>0}c_it_i$ and $q=\sum_{c_i<0}\abs{c_i}t_i$, so that
+$1=p-q$. As $T$ is closed under addition, $p\in T$ (some $c_i$ is
+positive, since the sum is $1$) and $q\in T\cup\{0\}$. If $q=0$, then
+$1=p\in T$ and $T$ contains every positive integer. Otherwise, let
+$n\ge q^2$ and divide $n$ by $q$: $n=aq+b$ with $0\le b<q$, and $a\ge q$
+because $n\ge q^2$. Then $a-b\ge1$ and, as $p=q+1$,
 \[
-  \TV{\mu P^n-\pi}\le(1-\alpha)^{\lfloor n/r\rfloor}.
+  n=aq+b=(a-b)q+b(q+1)=(a-b)q+bp\in T,
 \]
-\end{theorem}
+a sum of elements of $T$. So $T$ contains every integer $n\ge q^2$.
 
-\begin{proof}
-For $K=P^r$,
-$\TV{K(x,\cdot)-K(x',\cdot)}=1-\sum_y\min(K(x,y),K(x',y))\le1-\alpha$
-(for two laws, $\frac12\sum\abs{p-q}=1-\sum\min(p,q)$). Since $\pi
-P^n=\pi$, writing $n=kr+j$,
-$\TV{\mu P^n-\pi}=\TV{(\mu P^j)K^k-(\pi P^j)K^k}\le(1-\alpha)^k$, by
-$k$ applications of \cref{markov:lem:contraction}, as a total variation
-distance is at most $1$. Finally $\alpha>0$ because
-$P^r$ has positive entries.
+\emph{Step 2: powers.} For each state $x$, the set
+$T_x=\{n\ge1:P^n(x,x)>0\}$ is closed under addition, since
+$P^{m+n}(x,x)\ge P^m(x,x)P^n(x,x)$ by \eqref{markov:eq:ck}, and has gcd
+$1$ by aperiodicity. By Step~1 there is $N_x$ such that $P^n(x,x)>0$ for
+all $n\ge N_x$. For each pair $(x,y)$ choose $m_{xy}\ge0$ with
+$P^{m_{xy}}(x,y)>0$ (irreducibility), and let $r$ be the largest of the
+finitely many numbers $N_x+m_{xy}$. For all $x,y$, $r-m_{xy}\ge N_x$;
+hence, by \eqref{markov:eq:ck},
+\[
+  P^r(x,y)\ge P^{r-m_{xy}}(x,x)\,P^{m_{xy}}(x,y)>0.\qedhere
+\]
 \end{proof}
+
+\begin{pitfall}[Irreducible is not enough]
+The chain on $\{1,2\}$ that changes state at every step is irreducible,
+with period $2$. Its powers are $P^r=I$ for even $r$ and $P^r=P$ for odd
+$r$: every power has two zero entries. This is exactly the obstruction
+to convergence: started at $1$, the law of $X_n$ alternates between
+$\delta_1$ and $\delta_2$ and never approaches $\pi=(\frac12,\frac12)$. The left
+panel of \cref{markov:fig:convergence} shows the same phenomenon on a
+cycle of $10$ states, and the cure: make the walk lazy.
+\end{pitfall}
 
 \begin{figure}[ht]
 \centering
 \begin{tikzpicture}
-\begin{groupplot}[group style={group size=2 by 1, horizontal sep=1.3cm},
-    width=6.4cm, height=5cm, tick label style={font=\scriptsize},
+\begin{groupplot}[group style={group size=2 by 1, horizontal sep=2.6cm},
+    width=7cm, height=5cm, tick label style={font=\scriptsize},
     label style={font=\small}, legend style={font=\scriptsize,
     draw=none, fill=none}]
 \nextgroupplot[xmin=0, xmax=120, ymin=0, ymax=1, xlabel={$n$},
@@ -627,7 +1044,93 @@ large random fluctuations. Data from \texttt{tools/markov\_data.py}.}
 \label{markov:fig:convergence}
 \end{figure}
 
-The rate $(1-\alpha)^{1/r}$ given by the theorem is usually pessimistic:
+\begin{lemma}[Contraction in total variation]
+\label{markov:lem:contraction}
+For a transition matrix $K$ on a countable set let $\beta(K)=
+\max_{x,x'}\TV{K(x,\cdot)-K(x',\cdot)}$ (a supremum if the set is
+infinite). Then $\TV{\mu K-\nu K}\le\beta(K)\TV{\mu-\nu}$ for all laws
+$\mu,\nu$.
+\end{lemma}
+
+\begin{proof}
+Recall that $\TV{p-q}=\frac12\sum_x\abs{p(x)-q(x)}$ for two laws on a
+countable set (\cref{entropy:lem:tv}). Let $t=\TV{\mu-\nu}$; if $t=0$,
+then $\mu=\nu$ and there is nothing to prove.
+
+\emph{Step 1: $\mu-\nu$ is $t$ times a difference of two laws.} Let
+$(\mu-\nu)^+$ and $(\mu-\nu)^-$ be the positive and negative parts of
+the function $\mu-\nu$ on the state space. Their difference sums to
+$\sum_x(\mu(x)-\nu(x))=1-1=0$, and their sum, $\abs{\mu-\nu}$, sums to
+$2t$; hence each of them sums to $t$. So $a=(\mu-\nu)^+/t$ and
+$b=(\mu-\nu)^-/t$ are two laws, and $\mu-\nu=t(a-b)$.
+
+\emph{Step 2: the bound.} By linearity $\mu K-\nu K=t(aK-bK)$. Since
+$\sum_xa(x)=\sum_{x'}b(x')=1$, for every $y$,
+\[
+  aK(y)-bK(y)=\sum_xa(x)K(x,y)-\sum_{x'}b(x')K(x',y)
+  =\sum_{x,x'}a(x)b(x')\bigl(K(x,y)-K(x',y)\bigr).
+\]
+Taking absolute values, summing over $y$ and halving, the triangle
+inequality gives
+\[
+  \TV{aK-bK}\le\sum_{x,x'}a(x)b(x')\TV{K(x,\cdot)-K(x',\cdot)}
+  \le\beta(K)\sum_{x,x'}a(x)b(x')=\beta(K).
+\]
+Therefore $\TV{\mu K-\nu K}=t\,\TV{aK-bK}\le\beta(K)\,t$.
+\end{proof}
+
+Every transition matrix has $\beta(K)\le1$, so a step of a chain never
+increases the total variation distance between two laws. The step is a
+strict contraction, $\beta(K)<1$, as soon as any two rows of $K$
+overlap; this is what aperiodicity provides, for the power $K=P^r$.
+
+\begin{theorem}[Convergence theorem]
+\label{markov:thm:convergence}
+Let $P$ be irreducible and aperiodic on a finite set $S$, with
+stationary law $\pi$, and let $r$ be as in \cref{markov:lem:positive}
+and $\alpha=\min_{x,x'}\sum_y\min\bigl(P^r(x,y),P^r(x',y)\bigr)>0$. For
+every initial law $\mu$ and every $n$,
+\[
+  \TV{\mu P^n-\pi}\le(1-\alpha)^{\lfloor n/r\rfloor}.
+\]
+\end{theorem}
+
+\begin{proof}
+Let $K=P^r$. First, $\alpha>0$: every entry of $P^r$ is positive, so
+each of the sums of minima over $y$ in the definition of $\alpha$ is
+positive, and $\alpha$ is the smallest of finitely many such sums. Next,
+by the identity
+$\TV{p-q}=1-\sum_y\min(p(y),q(y))$ for two laws
+(\cref{entropy:lem:tv}), for all $x,x'$,
+\[
+  \TV{K(x,\cdot)-K(x',\cdot)}=1-\sum_y\min\bigl(K(x,y),K(x',y)\bigr)
+  \le1-\alpha;
+\]
+that is, $\beta(K)\le1-\alpha$ in the notation of
+\cref{markov:lem:contraction}. Now divide $n$ by $r$: $n=kr+j$ with
+$k=\lfloor n/r\rfloor$ and $0\le j<r$, so $P^n=P^jK^k$. Since
+$\pi=\pi P^n=(\pi P^j)K^k$, $k$ applications of
+\cref{markov:lem:contraction} give
+\[
+  \TV{\mu P^n-\pi}=\TV{(\mu P^j)K^k-(\pi P^j)K^k}
+  \le(1-\alpha)^k\,\TV{\mu P^j-\pi P^j}\le(1-\alpha)^k,
+\]
+the last step because a total variation distance is at most $1$.
+\end{proof}
+
+\begin{intuition}[The two-state chain: the bound is attained]
+Let $P=\bigl(\begin{smallmatrix}1-a&a\\b&1-b\end{smallmatrix}\bigr)$
+with $0<a,b<1$, so that $r=1$. Here $\alpha=\min(1-a,b)+\min(a,1-b)$. If
+$a+b\le1$, then $b\le1-a$ and $a\le1-b$, so $\alpha=a+b$ and
+$1-\alpha=1-a-b$. If $a+b>1$, then $\alpha=(1-a)+(1-b)$ and
+$1-\alpha=a+b-1$. In both cases $1-\alpha=\abs{1-a-b}$, and the theorem
+gives $\TV{\mu P^n-\pi}\le\abs{1-a-b}^n$. \Cref{markov:exr:two-state}
+shows that $\TV{\delta_xP^n-\pi}=\abs{1-a-b}^n\,\TV{\delta_x-\pi}$
+exactly: for this chain the rate of the theorem cannot be improved.
+\end{intuition}
+
+For chains with many states the rate $(1-\alpha)^{1/r}$ given by the
+theorem is usually pessimistic:
 how many steps a chain really needs to approach equilibrium, the
 \emph{mixing time}, is the subject of \cref{ch:mixing}.
 
@@ -689,8 +1192,9 @@ Show that if $f$ is injective, $f(X)$ is a Markov chain.
 \label{markov:exr:two-state}
 Let $P=\bigl(\begin{smallmatrix}1-a&a\\b&1-b\end{smallmatrix}\bigr)$
 with $a,b\in(0,1]$. Find the stationary law, show that
-$P^n=\Pi+(1-a-b)^n(I-\Pi)$ where $\Pi$ has both rows equal to $\pi$, and
-check Kac's formula at both states.
+$P^n=\Pi+(1-a-b)^n(I-\Pi)$ where $\Pi$ has both rows equal to $\pi$,
+deduce that $\TV{\delta_xP^n-\pi}=\abs{1-a-b}^n\,\TV{\delta_x-\pi}$ for
+both states $x$, and check Kac's formula at both states.
 \end{exercise}
 
 \begin{exercise}[A chain on three states]

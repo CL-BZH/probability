@@ -16,16 +16,40 @@ $Q(f(x),f(y))=P(x,y)$ on $f(S)$.
 \solution{markov:exr:two-state}
 $\pi P=\pi$ reads $\pi_1a=\pi_2b$, so $\pi=\frac1{a+b}(b,a)$. Let
 $\lambda=1-a-b$. The matrix $\Pi$ satisfies $P\Pi=\Pi$ (rows of $P$ sum
-to $1$), $\Pi P=\Pi$ ($\pi$ is stationary) and $\Pi^2=\Pi$. A direct
-check gives $P-\Pi=\lambda(I-\Pi)$: for instance
-$P(1,1)-\pi_1=1-a-\frac b{a+b}=\frac a{a+b}-a=\lambda\pi_2=\lambda(1-
-\pi_1)$. Since $(I-\Pi)^2=I-\Pi$ and $\Pi(I-\Pi)=0$, induction gives
-$P^n=\Pi+\lambda^n(I-\Pi)$, so $\TV{\delta_xP^n-\pi}=\abs\lambda^n
+to $1$), $\Pi P=\Pi$ ($\pi$ is stationary) and $\Pi^2=\Pi$ (each row of
+$\Pi^2$ is $\pi\Pi=\pi$).
+
+\emph{$P-\Pi=\lambda(I-\Pi)$.} With $\pi_1=\frac b{a+b}$ and
+$\pi_2=\frac a{a+b}$,
+\[
+  I-\Pi=\begin{pmatrix}\pi_2&-\pi_2\\-\pi_1&\pi_1\end{pmatrix},\qquad
+  P-\Pi=\begin{pmatrix}1-a-\pi_1&a-\pi_2\\b-\pi_1&1-b-\pi_2\end{pmatrix}.
+\]
+Using $1-\pi_1=\pi_2$ and $a=(a+b)\pi_2$, the first row of $P-\Pi$ is
+$(\pi_2-a,\ a-\pi_2)=(\pi_2(1-a-b),\ -\pi_2(1-a-b))$, which is $\lambda$
+times the first row of $I-\Pi$. In the same way, with $b=(a+b)\pi_1$, the
+second row is $(b-\pi_1,\ \pi_1-b)=(-\lambda\pi_1,\ \lambda\pi_1)$.
+
+\emph{The powers.} We have $(I-\Pi)^2=I-2\Pi+\Pi^2=I-\Pi$ and
+$\Pi(I-\Pi)=\Pi-\Pi^2=0=(I-\Pi)\Pi$. If
+$P^n=\Pi+\lambda^n(I-\Pi)$ (true for $n=1$ by the previous step), then
+\[
+  P^{n+1}=\bigl(\Pi+\lambda^n(I-\Pi)\bigr)\bigl(\Pi+\lambda(I-\Pi)\bigr)
+  =\Pi^2+\lambda^{n+1}(I-\Pi)^2=\Pi+\lambda^{n+1}(I-\Pi),
+\]
+the cross terms being zero.
+
+\emph{The distance.} Since $\delta_x\Pi=\pi$,
+$\delta_xP^n-\pi=\lambda^n(\delta_x-\delta_x\Pi)=\lambda^n(\delta_x-
+\pi)$, so $\TV{\delta_xP^n-\pi}=\abs\lambda^n
 \TV{\delta_x-\pi}$: geometric convergence when $\abs\lambda<1$, that is
-unless $a=b=1$ (the periodic chain that alternates). Kac's formula: from
-$1$, the chain either stays ($\tau_1^+=1$, probability $1-a$) or moves
-to $2$ and waits there a geometric time of mean $1/b$; so
-$\E_1\tau_1^+=1+\frac ab=\frac{a+b}b=1/\pi_1$, and symmetrically at $2$.
+unless $a=b=1$ (the periodic chain that alternates).
+
+\emph{Kac's formula.} From $1$, the chain either stays ($\tau_1^+=1$,
+probability $1-a$) or moves to $2$ (probability $a$), where it waits a
+geometric time of mean $1/b$ before returning to $1$; so
+$\E_1\tau_1^+=(1-a)\cdot1+a\bigl(1+\frac1b\bigr)=1+\frac ab=\frac{a+b}b
+=1/\pi_1$, and symmetrically $\E_2\tau_2^+=1+\frac ba=1/\pi_2$.
 
 % ---------------------------------------------------------------------
 \solution{markov:exr:three-states}
@@ -44,8 +68,13 @@ $t=1+\frac14(2+t)$, so $t=2$ and $\E_3\tau_3^+=1+t=3$.
 For neighbours $x\sim y$, $\pi(x)P(x,y)=\frac{\deg x}{2\abs E}\cdot
 \frac1{\deg x}=\frac1{2\abs E}=\pi(y)P(y,x)$, and both sides vanish for
 non-neighbours: detailed balance, so $\pi$ is stationary and the walk is
-reversible. It is a law because $\sum_x\deg x=2\abs E$ (each edge is
-counted at both ends). On the $5\times5$ board, a king has $3$ moves
+reversible (Proposition~\ref*{book-markov:prop:reversible}). It is a law
+because $\sum_x\deg x=2\abs E$ (each edge is
+counted at both ends). The graph is connected, so the walk is
+irreducible, $\pi$ is its only stationary law and Kac's formula applies
+(Theorem~\ref*{book-markov:thm:stationary}). On the $5\times5$ board (a
+connected graph: squares are vertices, king moves are edges), a king
+has $3$ moves
 from the $4$ corners, $5$ from the $12$ other border squares and $8$
 from the $9$ inner squares, so $2\abs E=12+60+72=144$; by Kac's formula
 the expected return time to a corner is $144/3=48$ moves.
