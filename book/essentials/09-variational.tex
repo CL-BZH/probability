@@ -22,6 +22,16 @@ $\theta\in\Theta$. Categorical laws (softmax), Gaussians ($T(x)=(x,x^2)$),
 Poisson and exponential laws are examples (\bk{variational:ex:families}).
 \end{essdef}
 
+\begin{essthm}[3]{Maximum entropy}{variational:thm:maxent}
+In the setting of \bk{variational:def:expfam}, let $\theta\in\Theta$ and
+$\mu=\E_{p_\theta}T$, finite. For every law
+$p$ with a density with respect to $\nu$ and $\E_pT=\mu$, the entropy
+relative to $\nu$, $H_\nu(p)=-\int p\log p\dd\nu$, satisfies
+$H_\nu(p)\le H_\nu(p_\theta)$, with equality only for $p=p_\theta$. The
+proof is Gibbs' inequality for $\KL p{p_\theta}$, in which $\log
+p_\theta$ is affine in $T$.
+\end{essthm}
+
 \begin{essthm}[3]{The log-partition function}{variational:prop:log-partition}
 In the setting of \bk{variational:def:expfam}, $\Theta$ is convex and $A$
 is convex on it; on the interior of $\Theta$, $A$ is infinitely
@@ -31,16 +41,6 @@ $\bar T=\frac1n\sum_iT(x_i)$, the average log-likelihood is concave on
 the interior of $\Theta$, and an interior $\theta$ maximises it if and
 only if $\E_\theta T=\bar T$: maximum likelihood is moment matching
 (\bk{variational:cor:mle}).
-\end{essthm}
-
-\begin{essthm}[3]{Maximum entropy}{variational:thm:maxent}
-In the setting of \bk{variational:def:expfam}, let $\theta\in\Theta$ and
-$\mu=\E_{p_\theta}T$, finite. For every law
-$p$ with a density with respect to $\nu$ and $\E_pT=\mu$, the entropy
-relative to $\nu$, $H_\nu(p)=-\int p\log p\dd\nu$, satisfies
-$H_\nu(p)\le H_\nu(p_\theta)$, with equality only for $p=p_\theta$. The
-proof is Gibbs' inequality for $\KL p{p_\theta}$, in which $\log
-p_\theta$ is affine in $T$.
 \end{essthm}
 
 \esssection{Variational formulas}
@@ -55,10 +55,11 @@ Let $P,Q$ be probability measures on the same space.
   \item For bounded $g$, $\log\E_Qe^g=\sup_P(\E_Pg-\KL PQ)$, attained
         at the tilted law $Q_g=e^gQ/\E_Qe^g$.
 \end{tight}
-Part (i) estimates divergences and mutual information from samples
-alone; part (ii) is the free energy of statistical physics.
+The first formula estimates divergences and mutual information from
+samples alone; the second is the free energy of statistical physics.
 \end{essthm}
 
+\bookroom{13\baselineskip}
 \begin{essthm}[3]{Evidence lower bound}{variational:thm:elbo}
 A latent variable model has a joint density $p(x,z)$ of an observation
 $x$ and a latent $z$ (densities in $z$ with respect to Lebesgue or
@@ -95,7 +96,10 @@ the M-step, then the ELBO bound.
 \end{essproof}
 
 \begin{essthm}[3]{Coordinate ascent (mean field)}{variational:thm:cavi}
-For a product family $q=\prod_jq_j$, fix all factors but $q_j$ and let
+In the setting of \bk{variational:thm:elbo}, with a latent variable $z$
+of coordinates $z_j$, the ELBO is maximised over the mean-field family of
+product densities $q(z)=\prod_jq_j(z_j)$. Fix all factors but $q_j$ and
+let
 $\tilde q_j(z_j)\propto\exp(\E_{-j}\log p(x,Z))$, the expectation being
 over $Z_i\sim q_i$, $i\ne j$. If $\E_q\abs{\log p(x,Z)}<\infty$,
 $\E_{q_i}\abs{\log q_i(Z_i)}<\infty$ for every $i$, and the normalising
@@ -132,6 +136,7 @@ A model $p(x,z)$ and an observation $x$.
 \end{steps}
 \end{essmethod}
 
+\bookroom{11\baselineskip}
 \begin{esspitfall}
 \begin{tight}
   \item Mean field underestimates the spread. For a Gaussian posterior

@@ -23,7 +23,7 @@ one writes $Pf=\E f(z)$ and $P_nf=\frac1n\sum_if(z_i)$.
 \end{essdef}
 
 \begin{essthm}[3]{Excess risk and uniform deviation}{generalisation:lem:excess}
-In the setting of ERM (\bk{generalisation:sec:erm}), with $\hat h$ a
+In the setting of ERM (Section~\bk{generalisation:sec:erm}), with $\hat h$ a
 minimiser of $\hat R_S$ over $\mathcal H$, for every $h^*\in\mathcal H$,
 $R(\hat h)-R(h^*)\le2\sup_{h\in\mathcal H}\abs{R(h)-\hat R_S(h)}$:
 $R(\hat h)-\hat R_S(\hat h)$, $\hat R_S(\hat h)-\hat R_S(h^*)\le0$ and
@@ -31,7 +31,7 @@ $\hat R_S(h^*)-R(h^*)$ add up to the excess risk.
 \end{essthm}
 
 \begin{essthm}[3]{Finite classes}{generalisation:thm:finite}
-In the setting of ERM (\bk{generalisation:sec:erm}), with a sample of
+In the setting of ERM (Section~\bk{generalisation:sec:erm}), with a sample of
 $n$ independent draws, let $\mathcal H$ be finite, $\ell\in[0,1]$ and
 $\delta\in(0,1)$. With probability at least
 $1-\delta$, $\sup_{h\in\mathcal H}\abs{R(h)-\hat R_S(h)}\le\sqrt{\log(2
@@ -62,7 +62,7 @@ $\E\sup_f(P_nf-Pf)\le2\mathfrak R_n(\mathcal F)$.
 
 \begin{essproof}[3]{A ghost sample and random signs}{generalisation:thm:symmetrisation}
 The setting is that of \bk{generalisation:thm:symmetrisation}. With an
-independent copy $S'$ of the sample, $Pf=\E[P_n'f\mid S]$, so
+independent copy $S'$ of the sample, $Pf=\E[P_n'f\cond S]$, so
 $\E\sup_f(Pf-P_nf)\le\E\sup_f\frac1n\sum_i(f(z_i')-f(z_i))$. Exchanging
 $z_i$ and $z_i'$ does not change the joint law, so random signs $\eps_i$
 can be inserted; split the supremum into $\sup_f\sum_i\eps_if(z_i')$ and
@@ -121,8 +121,9 @@ If $\mathcal H$ has VC dimension $d<\infty$, then $\Pi_{\mathcal H}(n)
 (en/d)^d$ for $n\ge d\ge1$: the growth is polynomial, not $2^n$.
 \end{essthm}
 
+\bookroom{13\baselineskip}
 \begin{essthm}[3]{VC generalisation bound}{generalisation:thm:vc}
-In the setting of ERM (\bk{generalisation:sec:erm}), let $\mathcal H$ be
+In the setting of ERM (Section~\bk{generalisation:sec:erm}), let $\mathcal H$ be
 a class of binary classifiers of VC dimension $d\ge1$, labels in
 $\{0,1\}$, the $0$--$1$ loss, $\mathcal F$ its loss class, and $n\ge d$.
 Then $\mathfrak R_n(\mathcal F)\le\sqrt{2d\log(en/d)/n}$, and for
