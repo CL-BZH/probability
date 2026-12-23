@@ -86,7 +86,10 @@ the mean square error $\E\norm{Y-a-BX}^2$ is smallest exactly for
 \]
 The error $Y-\hat Y$ has mean $0$, is uncorrelated with $X$, and has
 covariance the Schur complement $\Sigma_{YY}-\Sigma_{YX}\Sigma_{XX}^{-1}
-\Sigma_{XY}$.
+\Sigma_{XY}$. For real $X$ and $Y$ with standard deviations
+$\sigma_X,\sigma_Y>0$ and correlation $\rho$, this is the regression
+line $\hat Y=m_Y+\rho\frac{\sigma_Y}{\sigma_X}(X-m_X)$, with error
+variance $\sigma_Y^2(1-\rho^2)$.
 \end{essthm}
 
 \begin{essproof}[2]{Orthogonality of the error}{vectors:thm:predictor}

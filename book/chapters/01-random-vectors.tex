@@ -83,8 +83,41 @@ $(Z,Z')$, $(Z,Z)$ and $(Z,-Z)$ all have two standard normal coordinates.
 Their laws differ: the first gives probability $\Prob(Z>0)^2=\frac14$ to
 the quadrant $\{x_1>0,x_2>0\}$, the second $\frac12$ and the third $0$.
 Knowing each coordinate tells us nothing about how they move together:
-independently, in the same direction, or in opposite directions.
+independently, in the same direction, or in opposite directions
+(\cref{vectors:fig:marginals}).
 \end{example}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.82]
+  \foreach \k/\t in {0/{$(Z,Z')$: mass $\tfrac14$},
+      1/{$(Z,Z)$: mass $\tfrac12$}, 2/{$(Z,-Z)$: mass $0$}} {
+    \begin{scope}[xshift=\k*5.6cm]
+      \fill[bookexample!18] (0,0) rectangle (2,2);
+      \draw[->, black!50] (-2.1,0) -- (2.3,0) node[right, font=\small,
+        black] {$x_1$};
+      \draw[->, black!50] (0,-2.1) -- (0,2.3) node[above, font=\small,
+        black] {$x_2$};
+      \node[font=\small] at (0,-2.6) {\t};
+    \end{scope}
+  }
+  % independent coordinates: level circles of the density
+  \foreach \r in {0.5,1,1.5}
+    \draw[bookaccent, thick] (0,0) circle [radius=\r];
+  % equal coordinates: the diagonal
+  \draw[bookaccent, very thick] (5.6-1.9,-1.9) -- (5.6+1.9,1.9);
+  % opposite coordinates: the antidiagonal
+  \draw[bookaccent, very thick] (11.2-1.9,1.9) -- (11.2+1.9,-1.9);
+\end{tikzpicture}
+\caption{\Cref{vectors:ex:marginals}: three joint laws with standard
+normal coordinates. Left: independent coordinates; the blue circles are
+level sets of the density $\gamma_2$, which gives each of the four
+quadrants the mass $\frac14$. Middle: the law of $(Z,Z)$ is carried by
+the diagonal (blue line), half of which lies in the shaded quadrant
+$\{x_1>0,x_2>0\}$. Right: the law of $(Z,-Z)$ is carried by the
+antidiagonal (blue line), which does not meet the shaded quadrant.}
+\label{vectors:fig:marginals}
+\end{figure}
 
 \paragraph{Distribution functions.} The \emph{distribution function} of
 $X$ is $F_X(x)=\Prob(X_1\le x_1,\dots,X_n\le x_n)$, $x\in\R^n$. We write
@@ -340,8 +373,10 @@ $u_j\tp\Sigma u_j=0$, so by (ii) $u_j\tp(X-m)=0$ outside a null set
 $N_j$. Outside $N_1\cup\dots\cup N_d$, $X-m$ is orthogonal to
 $\Ker\Sigma$, that is $X-m\in\Img\Sigma$.
 
-\emph{Step 2: no density.} If $\Sigma$ is singular, $\Img\Sigma$ is
-contained in a hyperplane $H=\{x:u\tp x=0\}$ with $u\ne0$. Choose an
+\emph{Step 2: no density.} If $\Sigma$ is singular, pick $u\ne0$ in
+$\Ker\Sigma$. Since $\Img\Sigma=(\Ker\Sigma)^\perp$, every vector of
+$\Img\Sigma$ is orthogonal to $u$; hence $\Img\Sigma$ is contained in the
+hyperplane $H=\{x:u\tp x=0\}$. Choose an
 invertible linear map $T$ sending the coordinate hyperplane
 $H_0=\R^{n-1}\times\{0\}$ onto $H$. Write $\lambda_n$ for Lebesgue measure
 on $\R^n$ in this step, $m$ being the mean. By Tonelli,
@@ -358,60 +393,7 @@ vector. By \cref{vectors:prop:rules}(i),
 $\Cov(\Sigma^{1/2}Z)=\Sigma^{1/2}I\Sigma^{1/2}=\Sigma$.
 \end{proof}
 
-\begin{intuition}
-The covariance matrix is a variance for every direction at once:
-$u\tp\Sigma u$ is the variance of the coordinate of $X$ along a unit
-vector $u$. Its eigenvectors are the directions of largest and smallest
-variance, and a zero eigenvalue is a direction in which $X$ does not move
-at all. Geometrically, when $\Sigma$ is positive definite, it is drawn as
-the ellipse
-$\{x:(x-m)\tp\Sigma^{-1}(x-m)=c^2\}$, whose axes point along the
-eigenvectors with half-lengths $c\sqrt{\lambda_i}$
-(\cref{vectors:fig:covariance}).
-\end{intuition}
-
-\paragraph{Correlation.} For two square integrable real variables with
-positive variances, the \emph{correlation} is
-$\Corr(X,Y)=\Cov(X,Y)/\sqrt{\Var(X)\Var(Y)}$.
-
-\begin{corollary}[Correlation]
-\label{vectors:cor:correlation}
-$\abs{\Corr(X,Y)}\le1$, with equality if and only if $Y=aX+b$ almost
-surely for some $a\ne0$ and $b$; then $a$ has the sign of the
-correlation.
-\end{corollary}
-
-\begin{proof}
-The covariance matrix of $(X,Y)$ is positive semidefinite, so its
-determinant is non-negative:
-\[
-  \Var(X)\Var(Y)-\Cov(X,Y)^2\ge0 ,
-\]
-which is the inequality. Equality means that the determinant vanishes, that
-is the covariance matrix has a non-zero $u=(u_1,u_2)$ in its kernel; by
-\cref{vectors:thm:covariance}(ii), $u_1X+u_2Y$ is then almost surely
-constant. Neither $u_1$ nor $u_2$ is $0$, the variances being positive, so
-$Y=aX+b$ with $a=-u_1/u_2$. Conversely, if $Y=aX+b$, then
-$\Cov(X,Y)=a\Var(X)$ and $\Var(Y)=a^2\Var(X)$, so $\Corr(X,Y)=a/\abs a$.
-\end{proof}
-
-\paragraph{Whitening.} A square integrable vector is \emph{white} if its
-mean is $0$ and its covariance is the identity: its coordinates are
-centred, uncorrelated and of variance $1$. When $\Sigma$ is positive
-definite, every factorisation $\Sigma=LL\tp$ with $L$ invertible turns
-$X$ into a white vector and back:
-\[
-  W=L^{-1}(X-m)\ \text{is white,}\qquad X=m+LW .
-\]
-Indeed $\Cov(W)=L^{-1}\Sigma(L^{-1})\tp=L^{-1}LL\tp(L\tp)^{-1}=I$ by
-\cref{vectors:prop:rules}(i). Two choices of $L$ are standard: the
-symmetric square root $L=\Sigma^{1/2}$, and the Cholesky factor, lower
-triangular with positive diagonal (\linalg{Theorem~10.13}), which is
-cheaper to compute. Read backwards, the factorisation is how one
-\emph{samples} a vector with a prescribed covariance: draw a white
-vector $W$, for instance a standard Gaussian one, and return $m+LW$.
-
-\begin{figure}[ht]
+\begin{figure}[!t]
 \centering
 \input{figures/vectors-cloud}
 \begin{tikzpicture}
@@ -463,6 +445,96 @@ $\bigl(\begin{smallmatrix}\pgfmathprintnumber[precision=2]{\cloudwxx}&
 Data from \texttt{tools/vectors\_data.py}.}
 \label{vectors:fig:covariance}
 \end{figure}
+
+\paragraph{Reading $\Sigma$ through its eigenvectors.} By the spectral
+theorem (\linalg{Chapter~10}), $\Sigma=Q\Lambda Q\tp$ with $Q$ orthogonal,
+its columns $q_1,\dots,q_n$ being unit eigenvectors, and
+$\Lambda=\diag(\lambda_1,\dots,\lambda_n)$, $\lambda_1\ge\dots\ge
+\lambda_n\ge0$. For a unit vector $u$, put $\alpha=Q\tp u$, so that
+$\norm\alpha=1$. Then
+\[
+  \Var(u\tp X)=u\tp\Sigma u=\alpha\tp\Lambda\alpha=\sum_{i=1}^n\lambda_i\alpha_i^2
+  \in[\lambda_n,\lambda_1],
+\]
+because the $\alpha_i^2$ are non-negative and sum to $1$. The value
+$\lambda_1$ is reached for $u=q_1$ and the value $\lambda_n$ for
+$u=q_n$: the variance of $u\tp X$ is largest along $q_1$ and smallest
+along $q_n$. When $\Sigma$ is positive definite, the same change of
+coordinates $y=Q\tp(x-m)$ turns the equation
+$(x-m)\tp\Sigma^{-1}(x-m)=c^2$ (with $c>0$) into
+$y\tp\Lambda^{-1}y=c^2$, that is
+\[
+  \sum_{i=1}^n\frac{y_i^2}{(c\sqrt{\lambda_i})^2}=1 :
+\]
+an ellipse (ellipsoid if $n\ge3$) of centre $m$, whose axes point along
+$q_1,\dots,q_n$ with half-lengths $c\sqrt{\lambda_i}$.
+
+\begin{intuition}
+The covariance matrix is a variance for every direction at once:
+$u\tp\Sigma u$ is the variance of the coordinate of $X$ along a unit
+vector $u$. Its eigenvectors are the directions of largest and smallest
+variance, and a zero eigenvalue is a direction in which $X$ does not move
+at all. Geometrically, when $\Sigma$ is positive definite, it is drawn as
+the ellipse
+$\{x:(x-m)\tp\Sigma^{-1}(x-m)=c^2\}$, whose axes point along the
+eigenvectors with half-lengths $c\sqrt{\lambda_i}$
+(\cref{vectors:fig:covariance}).
+\end{intuition}
+
+\paragraph{Correlation.} For two square integrable real variables with
+positive variances, the \emph{correlation} is
+$\Corr(X,Y)=\Cov(X,Y)/\sqrt{\Var(X)\Var(Y)}$.
+
+\begin{corollary}[Correlation]
+\label{vectors:cor:correlation}
+$\abs{\Corr(X,Y)}\le1$, with equality if and only if $Y=aX+b$ almost
+surely for some $a\ne0$ and $b$; then $a$ has the sign of the
+correlation.
+\end{corollary}
+
+\begin{proof}
+The covariance matrix of $(X,Y)$ is positive semidefinite, so its
+determinant is non-negative:
+\[
+  \Var(X)\Var(Y)-\Cov(X,Y)^2\ge0 ,
+\]
+that is $\Cov(X,Y)^2\le\Var(X)\Var(Y)$; dividing by $\Var(X)\Var(Y)>0$
+and taking square roots gives $\abs{\Corr(X,Y)}\le1$.
+
+\emph{The case of equality.} Write $\Sigma$ for the covariance matrix of
+$(X,Y)$. Equality means $\det\Sigma=0$, that is $\Sigma u=0$ for some
+non-zero $u=(u_1,u_2)$. Then $u\tp\Sigma u=0$, so by
+\cref{vectors:thm:covariance}(ii) $u_1X+u_2Y=c$ almost surely, with the
+constant $c=u_1\E X+u_2\E Y$. If $u_2=0$, then $u_1\ne0$ and $X=c/u_1$
+almost surely, so $\Var(X)=0$, which is excluded; in the same way
+$u_1\ne0$. Hence $Y=aX+b$ almost surely, with $a=-u_1/u_2\ne0$ and
+$b=c/u_2$.
+
+\emph{Conversely}, if $Y=aX+b$ almost surely with $a\ne0$, then
+$\Cov(X,Y)=a\Var(X)$ and $\Var(Y)=a^2\Var(X)$
+(\cref{vectors:prop:rules}(i) and (v)), so
+\[
+  \Corr(X,Y)=\frac{a\Var(X)}{\sqrt{\Var(X)\cdot a^2\Var(X)}}
+  =\frac a{\abs a}=\pm1 ,
+\]
+with the sign of $a$.
+\end{proof}
+
+\paragraph{Whitening.} A square integrable vector is \emph{white} if its
+mean is $0$ and its covariance is the identity: its coordinates are
+centred, uncorrelated and of variance $1$. When $\Sigma$ is positive
+definite, every factorisation $\Sigma=LL\tp$ with $L$ invertible turns
+$X$ into a white vector and back:
+\[
+  W=L^{-1}(X-m)\ \text{is white,}\qquad X=m+LW .
+\]
+Indeed, by \cref{vectors:prop:rules}(i), $\E W=L^{-1}(\E X-m)=0$ and
+$\Cov(W)=L^{-1}\Sigma(L^{-1})\tp=L^{-1}LL\tp(L\tp)^{-1}=I$. Two choices of $L$ are standard: the
+symmetric square root $L=\Sigma^{1/2}$, and the Cholesky factor, lower
+triangular with positive diagonal (\linalg{Theorem~10.13}), which is
+cheaper to compute. Read backwards, the factorisation is how one
+\emph{samples} a vector with a prescribed covariance: draw a white
+vector $W$, for instance a standard Gaussian one, and return $m+LW$.
 
 \begin{pitfall}[Uncorrelated does not mean independent]
 Independence implies $\Cov(X,Y)=0$, not the converse. Two examples, both
@@ -543,6 +615,76 @@ The error $E=Y-\hat Y$ has mean $0$, is uncorrelated with $X$, and
 \]
 \end{theorem}
 
+\paragraph{The case of two real variables.} For real $X$ and $Y$
+($k=l=1$) with standard deviations $\sigma_X,\sigma_Y>0$ and correlation
+$\rho=\Corr(X,Y)$, we have $\Sigma_{XX}=\sigma_X^2$,
+$\Sigma_{YY}=\sigma_Y^2$ and $\Sigma_{YX}=\rho\sigma_X\sigma_Y$, so
+the theorem reads
+\[
+  \hat Y=m_Y+\rho\,\frac{\sigma_Y}{\sigma_X}\,(X-m_X),\qquad
+  \Var(Y-\hat Y)=\sigma_Y^2-\frac{(\rho\sigma_X\sigma_Y)^2}{\sigma_X^2}
+  =\sigma_Y^2(1-\rho^2).
+\]
+This is the form used most often: the \emph{regression line} has slope
+$\rho\sigma_Y/\sigma_X$ and passes through the mean $(m_X,m_Y)$, and
+$\rho^2$ is the fraction of the variance of $Y$ that the line explains.
+The regression line is \emph{not} the long axis of the covariance
+ellipse (\cref{vectors:fig:predictor}, left). The ellipse
+$\{z:(z-m)\tp\Sigma^{-1}(z-m)=c^2\}$ of the vector $(X,Y)$, with
+$m=(m_X,m_Y)\tp$, has a vertical tangent at $z$ exactly when the gradient
+$2\Sigma^{-1}(z-m)$ of the quadratic form is horizontal, that is when
+$z-m$ is a multiple of $\Sigma e_1=(\sigma_X^2,\rho\sigma_X\sigma_Y)\tp$,
+a vector of slope $\rho\sigma_Y/\sigma_X$. Thus the regression line joins
+the two points of the ellipse where the tangent is vertical.
+
+\begin{figure}[!ht]
+\noindent
+\begin{tikzpicture}[scale=1.05]
+  \draw[->, black!50] (-2.3,0) -- (2.5,0) node[right, font=\small, black]
+    {$x$};
+  \draw[->, black!50] (0,-2.1) -- (0,2.3) node[above, font=\small, black]
+    {$y$};
+  % covariance ellipse: sigma_X = sigma_Y = 1, rho = 0.6, c = 1.5
+  \draw[bookpitfall, thick, rotate=45] (0,0) ellipse
+    [x radius=1.897, y radius=0.949];
+  % long axis and regression line
+  \draw[black!55, dashed] (-1.75,-1.75) -- (1.75,1.75)
+    node[right, font=\scriptsize, black] {long axis};
+  \draw[bookdef, very thick] (-2.2,-1.32) -- (2.2,1.32);
+  \node[bookdef, font=\scriptsize, anchor=west] at (2.22,1.32) {$\hat y$};
+  % vertical tangents
+  \draw[black!40, densely dotted] (1.5,-0.3) -- (1.5,1.5);
+  \draw[black!40, densely dotted] (-1.5,0.3) -- (-1.5,-1.5);
+  \fill[bookdef] (1.5,0.9) circle [radius=1.6pt];
+  \fill[bookdef] (-1.5,-0.9) circle [radius=1.6pt];
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[scale=1.05]
+  \draw[->, black!50] (-2.3,0) -- (2.5,0) node[right, font=\small, black]
+    {$x$};
+  \draw[->, black!50] (0,-0.4) -- (0,4.2) node[above, font=\small, black]
+    {$y$};
+  \draw[bookaccent, very thick, domain=-2:2, samples=60]
+    plot (\x,{\x*\x});
+  \node[bookaccent, font=\scriptsize, anchor=east] at (-1.75,2.9)
+    {$x^2$};
+  \draw[bookdef, very thick] (-2.2,1) -- (2.2,1);
+  \node[bookdef, font=\scriptsize, anchor=west] at (2.22,1)
+    {$\hat y=1$};
+  \draw (1,0.06) -- (1,-0.06) node[below, font=\scriptsize] {$1$};
+  \draw (0.06,1) -- (-0.06,1);
+  \node[font=\scriptsize, anchor=north east] at (-0.02,0.98) {$1$};
+\end{tikzpicture}
+\caption{Left: the covariance ellipse $(z-m)\tp\Sigma^{-1}(z-m)=c^2$
+(red) of a centred pair with $\sigma_X=\sigma_Y=1$, $\rho=0.6$ and
+$c=1.5$. The regression line $\hat y=0.6\,x$ (green) passes through the
+two points $\pm(1.5,0.9)$ of the ellipse where the tangent is vertical
+(dotted); it is flatter than the long axis $y=x$ (dashed). Right: $X$
+standard normal and $Y=X^2$. The best affine predictor is the constant
+$\hat y=1$ (green), whereas the conditional expectation $\E[Y\mid X=x]=x^2$
+(blue parabola) predicts $Y$ exactly.}
+\label{vectors:fig:predictor}
+\end{figure}
+
 \begin{proof}
 The idea is the one of least squares (\linalg{Chapter~9}): the best
 approximation is characterised by an error orthogonal to everything
@@ -586,7 +728,24 @@ The matrix $\Sigma_{YY}-\Sigma_{YX}\Sigma_{XX}^{-1}\Sigma_{XY}$ is the
 $(X,Y)$. It is positive semidefinite, being a covariance, and smaller
 than $\Sigma_{YY}$ in the order of positive semidefinite matrices:
 observing $X$ reduces the uncertainty on $Y$ by
-$\Sigma_{YX}\Sigma_{XX}^{-1}\Sigma_{XY}\psd0$.
+$\Sigma_{YX}\Sigma_{XX}^{-1}\Sigma_{XY}$. This matrix is positive
+semidefinite: for $v\in\R^l$, put $w=\Sigma_{XY}v$; then
+$v\tp\Sigma_{YX}\Sigma_{XX}^{-1}\Sigma_{XY}v=w\tp\Sigma_{XX}^{-1}w\ge0$,
+the inverse of a positive definite matrix being positive definite.
+
+\begin{pitfall}[When $\Sigma_{XX}$ is singular]
+\Cref{vectors:thm:predictor} assumes $\Sigma_{XX}$ invertible, and the
+hypothesis is needed for uniqueness. Take $k=2$ and $X=(X_1,X_1)\tp$ with
+$\Var(X_1)=1$, so that
+$\Sigma_{XX}=\bigl(\begin{smallmatrix}1&1\\1&1\end{smallmatrix}\bigr)$
+is singular. The predictors $a+b_1X_1+b_2X_1$ with the same sum $b_1+b_2$
+are the same random variable: a best affine predictor still exists (it
+is the best affine predictor from $X_1$ alone), but infinitely many pairs
+$(b_1,b_2)$ give it. In general, when $\Sigma_{XX}$ is singular, some
+coordinates of $X$ are almost surely affine functions of the others
+(\cref{vectors:thm:covariance}(ii)); remove them before applying the
+theorem.
+\end{pitfall}
 
 \begin{mlthread}[Linear regression and Gaussian conditioning]
 \Cref{vectors:thm:predictor} is linear regression at the level of laws:
@@ -639,8 +798,35 @@ $X=Z$ standard Gaussian and $A=L$, this gives the density of $m+LZ$,
   =\frac{1}{(2\pi)^{n/2}\sqrt{\det\Sigma}}
   e^{-\frac12(x-m)\tp\Sigma^{-1}(x-m)},\qquad\Sigma=LL\tp ,
 \]
-because $\norm{L^{-1}v}^2=v\tp\Sigma^{-1}v$ and $\det\Sigma=(\det L)^2$.
+because $\norm{L^{-1}v}^2=v\tp(L^{-1})\tp L^{-1}v=v\tp(LL\tp)^{-1}v
+=v\tp\Sigma^{-1}v$ and $\det\Sigma=\det L\,\det L\tp=(\det L)^2$.
 Its level sets are the ellipses of \cref{vectors:fig:covariance}.
+
+\begin{pitfall}[The map must be injective]
+\Cref{vectors:thm:diffeo} fails for a map that is not one-to-one,
+because several points $x$ then contribute to the density at the same
+$y$. Let $Z$ be standard normal and $Y=Z^2$. The map $x\mapsto x^2$ is
+not injective on $\R$, and the formula of the theorem has no meaning.
+Compute the distribution function instead: for $y>0$,
+\[
+  \Prob(Y\le y)=\Prob(-\sqrt y\le Z\le\sqrt y)
+  =\int_{-\sqrt y}^{\sqrt y}\gamma_1(x)\dd x
+  =2\int_0^{\sqrt y}\gamma_1(x)\dd x ,
+\]
+and differentiating in $y$ (chain rule, the derivative of $\sqrt y$
+being $\frac1{2\sqrt y}$) gives the density
+\[
+  q(y)=2\gamma_1(\sqrt y)\cdot\frac1{2\sqrt y}
+  =\frac{\gamma_1(\sqrt y)}{2\sqrt y}+\frac{\gamma_1(-\sqrt y)}{2\sqrt y}
+  =\frac{e^{-y/2}}{\sqrt{2\pi y}}\qquad(y>0),
+\]
+and $q(y)=0$ for $y\le0$: \emph{each} of the two preimages
+$\pm\sqrt y$ of $y$ contributes a term of the form
+$\gamma_1(x)/\abs{g'(x)}$, where $g(x)=x^2$ and
+$g'(\pm\sqrt y)=\pm2\sqrt y$. Applying the
+theorem on $(0,\infty)$ alone, as if $Z$ were positive, would give half
+of this, a function of integral $\frac12$.
+\end{pitfall}
 
 \begin{example}[Polar coordinates of a Gaussian vector]
 \label{vectors:ex:polar}
@@ -1176,22 +1362,64 @@ Let $K$ take the values $1,\dots,c$ with probabilities
 $\pi_1,\dots,\pi_c>0$, and let $X=\mu_K+L_KW$, where $\mu_k\in\R^n$, the
 $L_k$ are $n\times n$ matrices, and $W$ is a white vector independent of
 $K$. Write $\Sigma_k=L_kL_k\tp$. $X$ is square integrable, as $\norm X\le
-\max_k(\norm{\mu_k}+\norm{L_k}\norm W)$. On $\{K=k\}$, $\E[X\mid K]=\mu_k$
+\max_k(\norm{\mu_k}+\norm{L_k}\norm W)$, where $\norm{L_k}=
+\max_{\norm v=1}\norm{L_kv}$ is the operator norm. On $\{K=k\}$, $\E[X\mid K]=\mu_k$
 and $\Cov(X\mid K)=\Sigma_k$, by conditioning on the partition $\{K=k\}$
 (\measure{Section~15.1}): by independence of $W$ and $K$,
 $\E[X\ind_{\{K=k\}}]=(\mu_k+L_k\E W)\pi_k=\mu_k\pi_k$ and
 $\E[(X-\mu_k)(X-\mu_k)\tp\ind_{\{K=k\}}]=L_k\E[WW\tp]L_k\tp\pi_k=
-\Sigma_k\pi_k$; divide by $\pi_k$. So $\E X=\bar\mu=\sum_k\pi_k\mu_k$, and
+\Sigma_k\pi_k$; divide by $\pi_k$. So $\E[X\mid K]=\mu_K$ and
+$\Cov(X\mid K)=\Sigma_K$. The vector $\mu_K$ takes the value $\mu_k$
+with probability $\pi_k$; therefore
+\[
+  \E X=\E[\mu_K]=\sum_k\pi_k\mu_k=\bar\mu,\quad
+  \E[\Sigma_K]=\sum_k\pi_k\Sigma_k,\quad
+  \Cov(\mu_K)=\sum_k\pi_k(\mu_k-\bar\mu)(\mu_k-\bar\mu)\tp,
+\]
+and the law of total covariance (\cref{vectors:thm:total}) gives
 \[
   \Cov(X)=\underbrace{\sum_k\pi_k\Sigma_k}_{S_W\text{ (within)}}
   +\underbrace{\sum_k\pi_k(\mu_k-\bar\mu)(\mu_k-\bar\mu)\tp}_{S_B
-  \text{ (between)}} .
+  \text{ (between)}}
 \]
+(\cref{vectors:fig:mixture}).
 Fisher's linear discriminant looks for directions $u$ in which the
 between part $u\tp S_Bu$ is large compared with the within part
 $u\tp S_Wu$: directions that separate the classes without spreading
 each of them.
 \end{example}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.0]
+  % two classes
+  \draw[bookaccent, thick, rotate around={20:(-2,0)}] (-2,0) ellipse
+    [x radius=0.55, y radius=1.2];
+  \draw[bookaccent, thick, rotate around={20:(2.4,0.6)}] (2.4,0.6) ellipse
+    [x radius=0.75, y radius=1.5];
+  \fill[bookaccent] (-2,0) circle [radius=1.6pt]
+    node[above, font=\small] {$\mu_1$};
+  \fill[bookaccent] (2.4,0.6) circle [radius=1.6pt]
+    node[above, font=\small] {$\mu_2$};
+  % overall mean (pi_1 = pi_2 = 1/2)
+  \draw[bookpitfall, dashed, thick] (-2,0) -- (2.4,0.6);
+  \fill[bookpitfall] (0.2,0.3) circle [radius=1.8pt]
+    node[above, font=\small] {$\bar\mu$};
+  % the discriminant direction and a bad direction
+  \draw[bookdef, very thick, -{Stealth}] (0.2,-2.0) -- ++(20:1.6)
+    node[right, font=\small] {$u$};
+  \draw[bookexample, very thick, -{Stealth}] (0.2,-2.0) -- ++(110:1.3)
+    node[above, font=\small] {$u'$};
+\end{tikzpicture}
+\caption{A mixture of two classes with $\pi_1=\pi_2=\frac12$. The blue
+ellipses are the covariance ellipses of the two classes (the matrices
+$\Sigma_1$, $\Sigma_2$, averaged in the within part $S_W$); the red
+dashed segment joins the class means $\mu_1$, $\mu_2$, whose spread about
+the overall mean $\bar\mu$ is the between part $S_B$. Along the green
+direction $u$ the two classes are far apart compared with their widths;
+along the orange direction $u'$ their projections overlap.}
+\label{vectors:fig:mixture}
+\end{figure}
 
 \begin{mlthread}[Two kinds of uncertainty]
 A Bayesian neural network, or an ensemble of networks, predicts an
