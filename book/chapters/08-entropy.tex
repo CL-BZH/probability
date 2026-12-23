@@ -56,13 +56,59 @@ $p(x,y)$, the \emph{joint entropy} is $H(X,Y)=\E[-\log p(X,Y)]$ and the
 $p(y\cond x)=p(x,y)/p(x)$ for $p(x)>0$ (almost surely $p(X)>0$).
 \end{definition}
 
-Summing first over $y$ (Tonelli, the terms being nonnegative),
-$H(Y\cond X)=\sum_{x:p(x)>0}p(x)H(Y\cond X=x)$, where $H(Y\cond X=x)$ is
-the entropy of the law $p(\cdot\cond x)$.
+The conditional entropy is an average of entropies. Write
+$p(x,y)=p(x)p(y\cond x)$ and sum first over $y$ (Tonelli, the terms
+being nonnegative):
+\[
+  H(Y\cond X)=\sum_{x:p(x)>0}p(x)\sum_yp(y\cond x)\bigl(-\log p(y\cond x)
+  \bigr)=\sum_{x:p(x)>0}p(x)H(Y\cond X=x),
+\]
+where $H(Y\cond X=x)$ is the entropy of the law $p(\cdot\cond x)$.
 
-The quantity $-\log p(x)$ is the \emph{surprise} of the outcome $x$, and
-the entropy is the average surprise: $0$ for a constant, $\log2$ for a
-fair coin, $\log m$ for a uniform choice among $m$ values. Shannon's
+The quantity $-\log p(x)$ is the \emph{surprise} of the outcome $x$:
+it is $0$ for an outcome of probability $1$ and large for a rare one.
+The entropy is the average surprise. For a constant, $p(x)=1$ at one
+point and $H(X)=-1\log1=0$. For a uniform choice among $m$ values,
+$H(X)=-\sum_x\frac1m\log\frac1m=\log m$; a fair coin has entropy
+$\log2\approx0.693$ nats, that is $1$ bit. For a coin that shows heads
+with probability $\theta$, the entropy is the \emph{binary entropy}
+\[
+  H_{\mathrm b}(\theta)=-\theta\log\theta-(1-\theta)\log(1-\theta)
+  \qquad(0\le\theta\le1),
+\]
+which is symmetric about $\frac12$, largest at $\theta=\frac12$, and
+$0$ at $\theta=0$ and $\theta=1$ (\cref{entropy:fig:binary}). A coin
+with $\theta=0.1$ has
+$H_{\mathrm b}(0.1)=0.1\log10+0.9\log\frac{10}9\approx0.230+0.095=0.325$
+nats, less than half of $\log2$: the outcome is usually tails, and
+there is little to learn from a toss.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=9cm, height=4.6cm, xmin=0, xmax=1, ymin=0, ymax=0.8,
+    xlabel={$\theta$}, xtick={0,0.1,0.5,1}, xticklabels={$0$,$0.1$,
+    $\frac12$,$1$}, ytick={0,0.325,0.693},
+    yticklabels={$0$,$0.325$,$\log2$},
+    tick label style={font=\scriptsize}, label style={font=\small}]
+  \addplot[bookaccent, thick, domain=0.0005:0.9995, samples=200]
+    {-x*ln(x)-(1-x)*ln(1-x)};
+  \draw[black!50, densely dashed] (axis cs:0.5,0) -- (axis cs:0.5,0.693)
+    -- (axis cs:0,0.693);
+  \draw[black!50, densely dashed] (axis cs:0.1,0) -- (axis cs:0.1,0.325)
+    -- (axis cs:0,0.325);
+  \fill[bookaccent] (axis cs:0.5,0.693) circle (1.5pt);
+  \fill[bookaccent] (axis cs:0.1,0.325) circle (1.5pt);
+\end{axis}
+\end{tikzpicture}
+\caption{The binary entropy $H_{\mathrm b}(\theta)$, in nats: the
+entropy of a coin that shows heads with probability $\theta$. The two
+marked points are the fair coin, $H_{\mathrm b}(\frac12)=\log2$, and
+the coin of the text, $H_{\mathrm b}(0.1)\approx0.325$.}
+\label{entropy:fig:binary}
+\end{figure}
+
+Shannon's
 source coding theorem (Cover--Thomas, Theorem~5.4.2, for codes of blocks of
 symbols,
 and Section~3.2 for long blocks), which we do not prove, says that $H(X)$ in
@@ -89,10 +135,33 @@ $\frac{p(x,y,z)}{p(z)}=\frac{p(x,z)}{p(z)}\cdot\frac{p(x,y,z)}{p(x,z)}$;
 take expectations again.
 \end{proof}
 
+\paragraph{A noisy copy.} The following pair is used as a running
+example. Let $X$ be a fair bit, and let $Y$ be a copy of $X$ that is
+flipped with probability $\frac14$, independently of $X$: $p(x,y)=\frac38$
+if $y=x$ and $\frac18$ if $y\ne x$. Then $H(X)=\log2$. Given $X=x$, $Y$
+is a coin with probabilities $\frac34,\frac14$, so
+$H(Y\cond X=x)=H_{\mathrm b}(\frac14)=\frac14\log4+\frac34\log\frac43
+\approx0.347+0.216=0.562$ for both values of $x$, and
+$H(Y\cond X)=0.562$. By the chain rule,
+$H(X,Y)=\log2+H_{\mathrm b}(\frac14)\approx1.255$; directly,
+$H(X,Y)=2\cdot\frac38\log\frac83+2\cdot\frac18\log8\approx0.736+0.520$,
+the same number. Two extreme cases frame this one: if $Y=X$ (no flips),
+$H(Y\cond X)=0$ and $H(X,Y)=H(X)$; if $Y$ is a fair bit independent of
+$X$ (flips with probability $\frac12$), $H(Y\cond X)=H(Y)=\log2$ and
+$H(X,Y)=2\log2$.
+
 % =====================================================================
 \section{The Kullback--Leibler divergence}
 \label{entropy:sec:kl}
 % =====================================================================
+
+The entropy measures the uncertainty of one law. The next quantity
+compares two laws $P$ and $Q$ on the same space, through the
+\emph{likelihood ratio} $\frac{\dd P}{\dd Q}$: for mass functions,
+the ratio $p(x)/q(x)$ says how much more likely the outcome $x$ is
+under $P$ than under $Q$. Its logarithm is positive where $P$ gives more
+mass than $Q$ and negative where it gives less; the divergence is the
+mean of this logarithm when the outcome is drawn from $P$.
 
 \begin{definition}[Kullback--Leibler divergence]
 \label{entropy:def:kl}
@@ -113,13 +182,30 @@ $\KL PQ\ge0$, with equality if and only if $P=Q$.
 \end{theorem}
 
 \begin{proof}
-Assume $L=\frac{\dd P}{\dd Q}$ exists (otherwise $\KL PQ=\infty$). Then
-$\KL PQ=\int L\log L\dd Q$ (\measure{Proposition~11.1}; the negative
-part of $L\log L$ is bounded by $e^{-1}$, so the integral exists). For
-$t\ge0$, $t\log t\ge t-1$, with equality only at $t=1$, since
-$t\log t-t+1$ is strictly convex with minimum $0$ at $t=1$. Hence
-$\KL PQ\ge\E_Q[L-1]=0$, and equality forces $L\log L-L+1=0$
-$Q$-almost surely, that is $L=1$ $Q$-almost surely: $P=Q$.
+If $P$ has no density with respect to $Q$, then $\KL PQ=\infty$ and
+$P\ne Q$ (as $Q$ has the density $1$ with respect to $Q$). Assume now
+that $L=\frac{\dd P}{\dd Q}$ exists.
+
+\emph{Step 1: an integral against $Q$.} For a measurable $g\ge0$,
+$\int g\dd P=\int gL\dd Q$ (\measure{Proposition~11.1}); so
+$\KL PQ=\int\log L\dd P=\int L\log L\dd Q$, with $0\log0=0$. The
+function $t\mapsto t\log t$ has minimum $-e^{-1}$ on $[0,\infty)$, at
+$t=e^{-1}$; so the negative part of $L\log L$ is bounded by $e^{-1}$,
+and the integral exists in $(-\infty,\infty]$.
+
+\emph{Step 2: a convexity inequality.} Let $\psi(t)=t\log t-t+1$ for
+$t\ge0$. Then $\psi'(t)=\log t$ is negative on $(0,1)$ and positive on
+$(1,\infty)$, so $\psi$ has a strict minimum at $t=1$, where
+$\psi(1)=0$: $\psi(t)\ge0$, that is $t\log t\ge t-1$, with equality only
+at $t=1$.
+
+\emph{Step 3: conclusion.} By Step~2, $L\log L\ge L-1$, and
+$\int L\dd Q=P(\Omega)=1$; therefore
+$\KL PQ\ge\int(L-1)\dd Q=1-1=0$. If $\KL PQ=0$, then
+$\int\psi(L)\dd Q=\KL PQ-\int(L-1)\dd Q=0$ with $\psi(L)\ge0$, so
+$\psi(L)=0$ $Q$-almost surely, that is $L=1$ $Q$-almost surely by
+Step~2; hence $P(A)=\int_AL\dd Q=Q(A)$ for every measurable $A$.
+Conversely, if $P=Q$ then $L=1$ and $\KL PQ=\int\log1\dd P=0$.
 \end{proof}
 
 In practice the divergence is computed from densities with respect to a
@@ -139,20 +225,53 @@ Lebesgue measure) it is $\int p\log\frac pq$.
 \end{lemma}
 
 \begin{proof}
-If $P(q=0)=0$, then for every measurable $A$, $P(A)=\int_{A\cap\{q>0\}}
-\frac pqq\dd\nu=\int_A\frac pq\ind_{\{q>0\}}\dd Q$, so $L=\frac pq
-\ind_{\{q>0\}}$ is a density of $P$ with respect to $Q$, and
-$\KL PQ=\int\log L\dd P=\int_{\{p>0,q>0\}}p\log\frac pq\dd\nu$
-(\measure{Proposition~11.1}), which is the stated integral since the
-set $\{p>0,q=0\}$ has $\nu$-measure $0$ ($\int_{\{q=0\}}p\dd\nu=P(q=0)=0$)
-and the terms with $p=0$ vanish. If $P(q=0)>0$, then $Q(q=0)=0<P(q=0)$,
-so $P$ has no density with respect to $Q$ and $\KL PQ=\infty$. The
-integral is defined: its negative part is at most $q/e$ on $\{q>0\}$
-(as $t\log t\ge-1/e$, $p\log\frac pq=q\cdot\frac pq\log\frac pq\ge-q/e$)
-and vanishes elsewhere, and $q$ is integrable. The integrand is $\infty$
-on $\{p>0,q=0\}$, of positive $\nu$-measure, so the integral is $\infty$
-too.
+\emph{Step 1: the integral is defined.} On $\{q>0\}$,
+$p\log\frac pq=q\cdot\frac pq\log\frac pq\ge-q/e$, as $t\log t\ge-1/e$.
+On $\{q=0\}$ the integrand is $0$ or $\infty$. So the negative part of
+the integrand is at most $q/e$, which is $\nu$-integrable, and the
+integral exists in $(-\infty,\infty]$.
+
+\emph{Step 2: the case $P(q=0)=0$.} Here $P$ is carried by $\{q>0\}$,
+and for every measurable $A$,
+\[
+  P(A)=\int_{A\cap\{q>0\}}p\dd\nu=\int_{A\cap\{q>0\}}\frac pq\,q\dd\nu
+  =\int_A\frac pq\ind_{\{q>0\}}\dd Q,
+\]
+so $L=\frac pq\ind_{\{q>0\}}$ is a density of $P$ with respect to $Q$.
+Then $\KL PQ=\int\log L\dd P=\int_{\{p>0,q>0\}}p\log\frac pq\dd\nu$
+(\measure{Proposition~11.1}; $P$ is carried by $\{p>0,q>0\}$). This is
+the stated integral: the points with $p=0$ contribute $0$ by the
+convention $0\log\frac0q=0$, and the set $\{p>0,q=0\}$ has
+$\nu$-measure $0$, because $\int_{\{q=0\}}p\dd\nu=P(q=0)=0$ with $p>0$
+on this set.
+
+\emph{Step 3: the case $P(q=0)>0$.} The set $N=\{q=0\}$ has
+$Q(N)=\int_Nq\dd\nu=0$ and $P(N)>0$. If $P$ had a density $L$ with
+respect to $Q$, we would have $P(N)=\int_NL\dd Q=0$; so there is no
+density, and $\KL PQ=\infty$. On the other side,
+$\nu(\{p>0,q=0\})>0$ (otherwise $P(q=0)=\int_{\{q=0\}}p\dd\nu$ would be
+$0$), and the integrand is $\infty$ on this set; with Step~1, the
+integral is $\infty$ too.
 \end{proof}
+
+\paragraph{Two coins.} For Bernoulli laws with parameters $a$ and $b$,
+that is the mass functions $(a,1-a)$ and $(b,1-b)$ on $\{1,0\}$, the
+lemma gives
+\begin{equation}
+\label{entropy:eq:binary-kl}
+  d(a,b)=a\log\frac ab+(1-a)\log\frac{1-a}{1-b},
+\end{equation}
+a notation used again below. For instance
+$d(\frac12,\frac1{10})=\frac12\log5+\frac12\log\frac59\approx0.805-0.294
+=0.511$, while
+$d(\frac1{10},\frac12)=\frac1{10}\log\frac15+\frac9{10}\log\frac95\approx
+-0.161+0.529=0.368$: the divergence depends on the order of the two
+laws. Single terms of the sum can be negative, as here; Gibbs'
+inequality says that the sum is not. The extreme case is $b=0$: then
+$d(\frac12,0)=\frac12\log\frac{1/2}0+\frac12\log\frac{1/2}1=\infty$,
+because the first law gives mass to an outcome that the second one
+excludes, whereas $d(0,\frac12)=0+1\cdot\log\frac1{1/2}=\log2$ is
+finite.
 
 \begin{corollary}[Consequences for entropy]
 \label{entropy:cor:entropy}
@@ -162,9 +281,20 @@ uniform.
 \end{corollary}
 
 \begin{proof}
-With $u$ the uniform mass function, $\KL pu=\log m-H(X)\ge0$
-(\cref{entropy:lem:densities}), with equality only for $p=u$.
+$H(X)\ge0$ because $-\log p(x)\ge0$ for every $x$. Let $u$ be the
+uniform mass function, $u(x)=\frac1m$. By \cref{entropy:lem:densities},
+\[
+  \KL pu=\sum_xp(x)\log\frac{p(x)}{1/m}=\sum_xp(x)\log p(x)+\log m
+  \sum_xp(x)=\log m-H(X).
+\]
+By \cref{entropy:thm:gibbs}, $\KL pu\ge0$, with equality only for
+$p=u$; therefore $H(X)\le\log m$, with equality only for the uniform
+law.
 \end{proof}
+
+On the left, $H(X)=0$ if and only if $X$ is almost surely constant: a
+sum of nonnegative terms $-p(x)\log p(x)$ vanishes only if each
+$p(x)$ is $0$ or $1$.
 
 \begin{definition}[Mutual information]
 \label{entropy:def:mi}
@@ -200,6 +330,48 @@ $H(X,Y)=H(X)+H(Y\cond X)$, and with all terms finite the first form
 gives $I(X;Y)=H(Y)-H(X,Y)+H(X)$.
 \end{proof}
 
+In the noisy copy example (a fair bit $X$, flipped with probability
+$\frac14$ to give $Y$), $Y$ is a fair bit too, so $H(Y)=\log2$ and
+\[
+  I(X;Y)=H(Y)-H(Y\cond X)=\log2-H_{\mathrm b}(\tfrac14)\approx0.693-0.562
+  =0.131\text{ nats}:
+\]
+observing $Y$ removes $0.131$ of the $0.693$ nats of uncertainty on $X$.
+With no flips ($Y=X$), $I(X;Y)=H(X)=\log2$, everything; with flips of
+probability $\frac12$, $X$ and $Y$ are independent and $I(X;Y)=0$.
+\Cref{entropy:fig:diagram} shows how the identities of
+\cref{entropy:prop:chain,entropy:prop:mi} fit together.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm, y=1cm, font=\scriptsize]
+  \fill[bookaccent!25] (0,1.25) rectangle (5.4,1.85);
+  \draw[bookaccent, thick] (0,1.25) rectangle (5.4,1.85);
+  \node[bookaccent] at (1.6,1.55) {$H(X)$};
+  \fill[bookexample!25] (3.2,0.45) rectangle (8.2,1.05);
+  \draw[bookexample, thick] (3.2,0.45) rectangle (8.2,1.05);
+  \node[bookexample] at (6.8,0.75) {$H(Y)$};
+  \draw[black!40, densely dashed] (3.2,-0.05) -- (3.2,1.85);
+  \draw[black!40, densely dashed] (5.4,-0.05) -- (5.4,1.85);
+  \draw[decorate, decoration={brace, amplitude=4pt, mirror}]
+    (0,-0.1) -- (3.15,-0.1) node[midway, below=5pt] {$H(X\cond Y)$};
+  \draw[decorate, decoration={brace, amplitude=4pt, mirror}]
+    (3.25,-0.1) -- (5.35,-0.1) node[midway, below=5pt] {$I(X;Y)$};
+  \draw[decorate, decoration={brace, amplitude=4pt, mirror}]
+    (5.45,-0.1) -- (8.2,-0.1) node[midway, below=5pt] {$H(Y\cond X)$};
+  \draw[decorate, decoration={brace, amplitude=4pt}]
+    (0,2.0) -- (8.2,2.0) node[midway, above=5pt] {$H(X,Y)$};
+\end{tikzpicture}
+\caption{The entropies of a pair of discrete variables with finite
+entropies, as lengths (schematic). The blue bar is $H(X)$ and the
+orange bar is $H(Y)$; together they cover a segment of length $H(X,Y)$,
+and they overlap on a segment of length $I(X;Y)$. Reading the lengths
+between the dashed lines: $H(X)=H(X\cond Y)+I(X;Y)$,
+$H(Y)=I(X;Y)+H(Y\cond X)$, $H(X,Y)=H(X)+H(Y\cond X)$ and
+$H(X,Y)=H(X)+H(Y)-I(X;Y)$.}
+\label{entropy:fig:diagram}
+\end{figure}
+
 \begin{example}[Two Gaussians]
 \label{entropy:ex:gaussians}
 For $P=\Normal(m_1,\Sigma_1)$ and $Q=\Normal(m_0,\Sigma_0)$ on $\R^n$,
@@ -208,8 +380,11 @@ both covariances positive definite,
   \KL PQ=\frac12\Bigl(\tr(\Sigma_0^{-1}\Sigma_1)+(m_1-m_0)\tp\Sigma_0^{-1}
   (m_1-m_0)-n+\log\frac{\det\Sigma_0}{\det\Sigma_1}\Bigr).
 \]
-Indeed, with $p,q$ the two densities, by \cref{entropy:lem:densities}
-$\KL PQ=\E_P\log\frac{p(X)}{q(X)}$, and
+To prove it, let $p,q$ be the two densities,
+$p(x)=(2\pi)^{-n/2}(\det\Sigma_1)^{-1/2}\exp\bigl(-\frac12(x-m_1)\tp
+\Sigma_1^{-1}(x-m_1)\bigr)$ and likewise for $q$ with $m_0,\Sigma_0$. By
+\cref{entropy:lem:densities}, $\KL PQ=\E_P\log\frac{p(X)}{q(X)}$, where
+$X\sim P$; the factors $(2\pi)^{-n/2}$ cancel in the ratio, and
 \[
   \log\frac{p(X)}{q(X)}=\frac12\log\frac{\det\Sigma_0}{\det\Sigma_1}
   -\frac12(X-m_1)\tp\Sigma_1^{-1}(X-m_1)+\frac12(X-m_0)\tp\Sigma_0^{-1}
@@ -219,28 +394,21 @@ Under $P$, $X-m_1$ has mean $0$ and covariance $\Sigma_1$, and $X-m_0$
 has mean $m_1-m_0$ and covariance $\Sigma_1$; by
 \cref{vectors:prop:rules}(iv) the two quadratic forms have expectations
 $\tr(\Sigma_1^{-1}\Sigma_1)=n$ and $\tr(\Sigma_0^{-1}\Sigma_1)+(m_1-m_0)
-\tp\Sigma_0^{-1}(m_1-m_0)$. For equal covariances it is half the
-squared Mahalanobis distance between the means. For $n=1$, $m_0=m_1$
-and $\Sigma_1=s^2\Sigma_0$, it is $\frac12(s^2-1-\log s^2)$, which is
-large both when $s\to0$ and when $s\to\infty$, but not symmetrically.
-\end{example}
+\tp\Sigma_0^{-1}(m_1-m_0)$. Taking the expectation of the display, the
+first quadratic form contributes $-\frac n2$ and the second one
+$\frac12\tr(\Sigma_0^{-1}\Sigma_1)+\frac12(m_1-m_0)\tp\Sigma_0^{-1}
+(m_1-m_0)$, which gives the formula.
 
-\begin{pitfall}[The divergence is not a distance]
-$\KL PQ\ne\KL QP$ in general: for $P=\Normal(0,1)$ and $Q=\Normal(0,2)$,
-the example gives $\KL QP=\frac12(1-\log2)\approx
-\pgfmathprintnumber[precision=3]{\pitqp}$ and $\KL PQ=\frac12(\log2-
-\frac12)\approx\pgfmathprintnumber[precision=3]{\pitpq}$. Neither direction
-satisfies
-the triangle inequality: for $P_k=\Normal(k,1)$, $\KL{P_0}{P_2}=2$ while
-$\KL{P_0}{P_1}+\KL{P_1}{P_2}=\frac12+\frac12=1$, and the same numbers in
-the other order. The asymmetry matters in practice. Minimising $\KL pq$ over
-$q$ in a family (as maximum likelihood does, with $p$ the data) heavily
-penalises $q\approx0$ where $p>0$: the fit covers all the mass of $p$,
-even if it puts mass where $p$ has none. Minimising $\KL qp$ (as
-variational inference does, with $p$ the posterior) heavily penalises
-$q>0$ where $p\approx0$: the fit stays inside the mass of $p$, often on
-a single mode (\cref{entropy:fig:kl}).
-\end{pitfall}
+Two special cases. For equal covariances $\Sigma_0=\Sigma_1=\Sigma$,
+the trace is $n$, the logarithm is $0$, and
+$\KL PQ=\frac12(m_1-m_0)\tp\Sigma^{-1}(m_1-m_0)$, half the squared
+Mahalanobis distance between the means; this case is symmetric in $P$
+and $Q$. For $n=1$, equal means and variances $\Sigma_1=s^2\Sigma_0$,
+the trace is $s^2$ and $\log\frac{\det\Sigma_0}{\det\Sigma_1}=-\log
+s^2$, so $\KL PQ=\frac12(s^2-1-\log s^2)$. This is large both when
+$s\to0$ and when $s\to\infty$, but not symmetrically: it grows like
+$\log\frac1s$ as $s\to0$ and like $\frac12s^2$ as $s\to\infty$.
+\end{example}
 
 \begin{figure}[ht]
 \centering
@@ -279,6 +447,24 @@ $(m,s)$.}
 \label{entropy:fig:kl}
 \end{figure}
 
+\begin{pitfall}[The divergence is not a distance]
+$\KL PQ\ne\KL QP$ in general: for $P=\Normal(0,1)$ and $Q=\Normal(0,2)$,
+the example gives $\KL QP=\frac12(1-\log2)\approx
+\pgfmathprintnumber[precision=3]{\pitqp}$ and $\KL PQ=\frac12(\log2-
+\frac12)\approx\pgfmathprintnumber[precision=3]{\pitpq}$. Neither direction
+satisfies
+the triangle inequality: for $P_k=\Normal(k,1)$, $\KL{P_0}{P_2}=2$ while
+$\KL{P_0}{P_1}+\KL{P_1}{P_2}=\frac12+\frac12=1$, and the same numbers in
+the other order. The asymmetry matters in practice. Minimising $\KL pq$ over
+$q$ in a family (as maximum likelihood does, with $p$ the data) heavily
+penalises $q\approx0$ where $p>0$: the fit covers all the mass of $p$,
+even if it puts mass where $p$ has none. Minimising $\KL qp$ (as
+variational inference does, with $p$ the posterior) heavily penalises
+$q>0$ where $p\approx0$: the fit stays inside the mass of $p$, often on
+a single mode (\cref{entropy:fig:kl}).
+\end{pitfall}
+
+
 \paragraph{Data processing.} Processing data cannot create information:
 a divergence can only decrease when both laws go through the same
 channel. We prove it for discrete laws and channels, then for any
@@ -292,14 +478,30 @@ $\sum_ia_i\log\frac{a_i}{b_i}\ge a\log\frac ab$.
 \end{lemma}
 
 \begin{proof}
-If $a=0$ both sides are $0$. If some $b_i=0<a_i$ (in particular if $b=0<a$)
-the left side is $\infty$. Otherwise drop the indices with $a_i=0$ (which
-decrease $b$, hence increase the right side, so it suffices to prove the
-inequality for the remaining ones) and apply Jensen to the convex
-$\phi(t)=t\log t$ with weights $b_i/b$ at the points $a_i/b_i$:
-$\sum_i\frac{b_i}b\phi\bigl(\frac{a_i}{b_i}\bigr)\ge\phi\bigl(\frac ab
-\bigr)$; multiply by $b$.
+The conventions are those of the beginning of the chapter. If $a=0$,
+all $a_i$ are $0$ and both sides are $0$. If some $b_i=0<a_i$ (in
+particular if $b=0<a$), the left side is $\infty$. Otherwise $a>0$ and
+$b_i>0$ wherever $a_i>0$. The indices with $a_i=0$ contribute $0$ to
+the left side; removing them does not change $a$ and can only decrease
+$b$, which increases the right side $a\log\frac ab$. So it suffices to
+prove the inequality when all $a_i>0$, and then all $b_i>0$. Apply
+Jensen's inequality to the convex function $\phi(t)=t\log t$, with the
+weights $b_i/b$, which sum to $1$, at the points $a_i/b_i$, whose
+weighted mean is $\sum_i\frac{b_i}b\cdot\frac{a_i}{b_i}=\frac ab$:
+\[
+  \sum_i\frac{b_i}b\cdot\frac{a_i}{b_i}\log\frac{a_i}{b_i}\ge
+  \frac ab\log\frac ab .
+\]
+The left side is $\frac1b\sum_ia_i\log\frac{a_i}{b_i}$; multiply by $b$.
 \end{proof}
+
+The lemma says that merging the terms can only decrease the sum. For
+mass functions $p,q$ on a finite set, taking all the terms gives
+$\KL pq\ge1\cdot\log\frac11=0$, Gibbs' inequality again; taking the
+terms of a subset $A$ and those of its complement gives
+$\KL pq\ge d(p(A),q(A))$, with the notation
+\eqref{entropy:eq:binary-kl}. The next theorem is the general form of
+this merging.
 
 \begin{theorem}[Data processing inequality]
 \label{entropy:thm:dpi}
@@ -314,29 +516,81 @@ $I(X;Z)\le I(X;Y)$.
 
 \begin{proof}
 If $\KL pq=\infty$ there is nothing to prove; otherwise $q(x)>0$
-wherever $p(x)>0$. For each $y$, apply the log-sum inequality to
-$a_x=p(x)K(y\cond x)$ and $b_x=q(x)K(y\cond x)$ (a countable version,
-obtained from the finite one by letting the number of terms tend to
-infinity: since $a\log(a/b)\ge a-b$, the negative parts of the terms are
-summable, so the partial sums of the left side converge in
-$(-\infty,\infty]$; on the right, the partial sums $a_N,b_N$ tend to
-$a,b$, and $a_N\log(a_N/b_N)\to a\log(a/b)$ by continuity of
-$(s,t)\mapsto s\log(s/t)$ where $t>0$, while $b=0$ forces $a=0$; the
-same remark allows exchanging the sums over $x$ and $y$ below):
-$\sum_xp(x)K(y\cond x)\log\frac{p(x)}{q(x)}\ge pK(y)\log\frac{pK(y)}
-{qK(y)}$. Summing over $y$ and using $\sum_yK(y\cond x)=1$ gives the
-inequality. For the Markov chain, the joint law of $(X,Z)$ is obtained
-from that of $(X,Y)$ by the channel $(x,y)\mapsto(x,z)$ with
-probabilities $K(z\cond y)$, and the product of the marginals of
-$(X,Z)$ from the product of those of $(X,Y)$ by the same channel; apply
-the first part.
+wherever $p(x)>0$ (\cref{entropy:lem:densities}).
+
+\emph{Step 1: a countable log-sum inequality.} Let $(a_x)$ and $(b_x)$
+be families of non-negative numbers indexed by $\mathcal X$, with finite
+sums $a$ and $b$, and with $a_x=0$ wherever $b_x=0$. We show that
+\[
+  \sum_xa_x\log\frac{a_x}{b_x}\ge a\log\frac ab ,
+\]
+the series being defined in $(-\infty,\infty]$. Each term satisfies
+$a_x\log\frac{a_x}{b_x}\ge a_x-b_x\ge-b_x$: for $b_x>0$ this is
+$t\log t\ge t-1$ at $t=a_x/b_x$, multiplied by $b_x$, and for $b_x=0$
+both sides are $0$. So the negative parts of the terms have a finite
+sum, at most $b$, and the series is defined; its value is the limit of
+the sums over finite sets $F_N$ that increase to $\mathcal X$. Let
+$a_N,b_N$ be the sums of the $a_x$ and of the $b_x$ over $F_N$; by
+\cref{entropy:lem:logsum},
+$\sum_{x\in F_N}a_x\log\frac{a_x}{b_x}\ge a_N\log\frac{a_N}{b_N}$. If
+$b>0$, then $a_N\to a$, $b_N\to b$ and
+$a_N\log\frac{a_N}{b_N}\to a\log\frac ab$, because
+$(s,t)\mapsto s\log\frac st$ is continuous on $[0,\infty)\times
+(0,\infty)$. If $b=0$, all the $b_x$ and all the $a_x$ are $0$, and both
+sides are $0$.
+
+\emph{Step 2: one output $y$.} Fix $y\in\mathcal Y$ and apply Step~1 to
+$a_x=p(x)K(y\cond x)$ and $b_x=q(x)K(y\cond x)$, whose sums are $pK(y)$
+and $qK(y)$; here $b_x=0$ forces $a_x=0$, because $q(x)=0$ forces
+$p(x)=0$. When $a_x>0$ the factor $K(y\cond x)$ cancels in the ratio
+$a_x/b_x=p(x)/q(x)$, so
+\[
+  \sum_xp(x)K(y\cond x)\log\frac{p(x)}{q(x)}\ge
+  pK(y)\log\frac{pK(y)}{qK(y)}.
+\]
+
+\emph{Step 3: sum over $y$.} On the right, the sum over $y$ is
+$\KL{pK}{qK}$ (\cref{entropy:lem:densities}). On the left, the terms
+are bounded below by $-q(x)K(y\cond x)$, whose sum over $(x,y)$ is
+$1$; so the order of summation can be exchanged (Tonelli, for the
+terms plus $q(x)K(y\cond x)$), and
+\[
+  \sum_y\sum_xp(x)K(y\cond x)\log\frac{p(x)}{q(x)}
+  =\sum_xp(x)\log\frac{p(x)}{q(x)}\sum_yK(y\cond x)=\KL pq ,
+\]
+because $\sum_yK(y\cond x)=1$. This proves $\KL pq\ge\KL{pK}{qK}$.
+
+\emph{Step 4: the Markov chain.} Write $r(x,y)$ for the mass function of
+$(X,Y)$, $p_X,p_Y$ for those of $X$ and $Y$, and
+$K(z\cond y)=\Prob(Z=z\cond Y=y)$ (any mass function in $z$ when
+$\Prob(Y=y)=0$). The Markov property
+says that $\Prob(X=x,Y=y,Z=z)=r(x,y)K(z\cond y)$. Consider the channel
+from pairs $(x,y)$ to pairs $(x',z)$ that keeps the first coordinate
+and draws the second from $K(\cdot\cond y)$:
+$\tilde K\bigl((x',z)\cond(x,y)\bigr)=\ind_{\{x'=x\}}K(z\cond y)$. It
+maps the joint law of $(X,Y)$ to
+\[
+  \sum_yr(x,y)K(z\cond y)=\sum_y\Prob(X=x,Y=y,Z=z)=\Prob(X=x,Z=z),
+\]
+the joint law of $(X,Z)$. The same channel maps the product
+$p_X(x)p_Y(y)$ of the marginals of $(X,Y)$ to
+\[
+  p_X(x)\sum_yp_Y(y)K(z\cond y)=p_X(x)\Prob(Z=z),
+\]
+the product of the marginals of $(X,Z)$. By the first part of the theorem and
+\cref{entropy:def:mi},
+$I(X;Z)=\KL{\Prob_{(X,Z)}}{\Prob_X\otimes\Prob_Z}\le
+\KL{\Prob_{(X,Y)}}{\Prob_X\otimes\Prob_Y}=I(X;Y)$.
 \end{proof}
 
-A function of the data is a deterministic channel: for discrete $X,Y$,
-$I(X;f(Y))\le I(X;Y)$. No feature extraction can increase the information that
-the
-data carry about the label. For deterministic channels, the inequality
-holds for arbitrary laws.
+A function of the data is a deterministic channel,
+$K(z\cond y)=\ind_{\{z=f(y)\}}$, and $X\to Y\to f(Y)$ is a Markov chain;
+so for discrete $X,Y$, $I(X;f(Y))\le I(X;Y)$. No feature extraction can
+increase the information that the data carry about the label. The
+inequality can be strict or not: a constant $f$ loses everything,
+$I(X;f(Y))=0$, while an injective $f$ loses nothing, since then
+$Y=f^{-1}(f(Y))$ and the inequality applies in both directions. For
+deterministic channels, the inequality holds for arbitrary laws.
 
 \begin{proposition}[Data processing for a measurable map]
 \label{entropy:prop:dpi-map}
@@ -348,11 +602,20 @@ whenever $P$ has a density with respect to $Q$.
 \end{proposition}
 
 \begin{proof}
+The idea is the one of the discrete case, where the map $T$ merges the
+points of each set $\{T=y\}$: the likelihood ratio of the image laws at
+$y$ is the average of the likelihood ratio $L$ over $\{T=y\}$, that is
+a conditional expectation of $L$ given $T$, and Jensen's inequality for
+the convex function $t\log t$ says that averaging decreases the
+divergence.
+
+\emph{Step 1: the density of $P_T$.}
 Let $\phi$ be $t\mapsto t\log t$, or $f$. If $P$ has no density with
 respect to $Q$, $\KL PQ=\infty$ and there is nothing to prove. Otherwise
 let $L=\frac{\dd P}{\dd Q}$; we may assume $\E_Q\phi(L)<\infty$, so that
-$\phi(L)$ is $Q$-integrable (its negative part is, as $\phi$ lies above
-an affine function). By \measure{Lemma~15.8} there is a measurable
+$\phi(L)$ is $Q$-integrable (the negative part of $\phi(L)$ is
+integrable, as $\phi$ lies above an affine function). By
+\measure{Lemma~15.8} there is a measurable
 $\ell$ on $E$ with $\E_Q[L\cond T]=\ell(T)$ (the lemma is stated for $T$
 with values in $\R^n$, but its proof uses only $\sigma(T)=\{T^{-1}(B)\}$
 and holds for any measurable space $E$); $\ell\ge0$ $Q_T$-almost
@@ -360,6 +623,7 @@ everywhere, as $L\ge0$. For measurable $B\subset E$,
 $P_T(B)=\E_Q[L\ind_B(T)]=\E_Q[\ell(T)\ind_B(T)]=\int_B\ell\dd Q_T$, so
 $\ell$ is a density of $P_T$ with respect to $Q_T$.
 
+\emph{Step 2: a conditional Jensen inequality.}
 We show that $\phi(\ell(T))\le\E_Q[\phi(L)\cond T]$ almost surely, the
 conditional Jensen inequality of \measure{Theorem~15.7}, which is stated
 for convex functions on $\R$, while $\phi$ lives on $[0,\infty)$ with
@@ -376,7 +640,9 @@ $\sup_rl_r(t)=\phi(t)$, since $l_r(t)\to\phi(t)$ as rationals $r\to t$
 ($\phi$ is continuous at $t$ and $\phi_+'$ is bounded near $t$). For
 each $r$, $l_r(\ell(T))=\E_Q[l_r(L)\cond T]\le\E_Q[\phi(L)\cond T]$
 almost surely, and the supremum over the countably many $r$ gives the
-claim. Taking expectations,
+claim.
+
+\emph{Step 3: conclusion.} Taking expectations in Step~2,
 \[
   \int\phi(\ell)\dd Q_T=\E_Q\bigl[\phi(\E_Q[L\cond T])\bigr]\le
   \E_Q\bigl[\E_Q[\phi(L)\cond T]\bigr]=\E_Q\phi(L),
@@ -402,6 +668,12 @@ largest difference in probability of an event. For mass functions we
 write $\TV{p-q}$.
 \end{definition}
 
+The total variation distance is between $0$ (for $P=Q$) and $1$; it is
+$1$ when some event has probability $1$ under $P$ and $0$ under $Q$,
+that is when the two laws live on disjoint sets. The next lemma
+computes it for mass functions, and \cref{entropy:lem:tv-density}
+below for laws with a density.
+
 \begin{lemma}[Total variation of mass functions]
 \label{entropy:lem:tv}
 Let $p,q$ be mass functions on a countable set and $A^*=\{p>q\}$. Then
@@ -415,15 +687,33 @@ $1-\TV{p-q}$, with equality for $B=A^*$.
 \end{lemma}
 
 \begin{proof}
-For any $B$, $p(B)-q(B)=\sum_{B\cap A^*}(p-q)+\sum_{B\setminus A^*}(p-q)
-\le p(A^*)-q(A^*)$, and likewise $q(B)-p(B)\le q(A^{*c})-p(A^{*c})$. The
-two right sides are equal, since $\sum_x(p(x)-q(x))=0$, and their sum is
-$\sum_x\abs{p(x)-q(x)}$; so $\TV{p-q}=p(A^*)-q(A^*)=\frac12\sum_x
-\abs{p-q}$, the supremum being attained at $A^*$. Next
-$\sum_x\min(p,q)=\sum_{A^*}q+\sum_{A^{*c}}p=q(A^*)+1-p(A^*)$. The
-$\ell^1$ form is symmetric, vanishes only for $p=q$, and satisfies the
-triangle inequality, so it is a distance. Finally $q(B)+p(B^c)=1-(p(B)-
-q(B))\ge1-\TV{p-q}$.
+\emph{Step 1: the supremum.} Let $B$ be any set. The terms $p(x)-q(x)$
+are positive on $A^*$ and $\le0$ off $A^*$; so, dropping the terms of
+$B\setminus A^*$ and then adding those of $A^*\setminus B$,
+\begin{align*}
+  p(B)-q(B)&=\sum_{x\in B\cap A^*}(p(x)-q(x))+\sum_{x\in B\setminus A^*}
+  (p(x)-q(x))\\
+  &\le\sum_{x\in A^*}(p(x)-q(x))=p(A^*)-q(A^*).
+\end{align*}
+In the same way $q(B)-p(B)\le q(A^{*c})-p(A^{*c})$. The two bounds are
+equal: $q(A^{*c})-p(A^{*c})=(1-q(A^*))-(1-p(A^*))=p(A^*)-q(A^*)$.
+Therefore $\abs{p(B)-q(B)}\le p(A^*)-q(A^*)$ for every $B$, with
+equality for $B=A^*$: $\TV{p-q}=p(A^*)-q(A^*)$.
+
+\emph{Step 2: the two sums.} Splitting the sum according to the sign of
+$p(x)-q(x)$,
+$\sum_x\abs{p(x)-q(x)}=\bigl(p(A^*)-q(A^*)\bigr)+\bigl(q(A^{*c})-
+p(A^{*c})\bigr)=2\,\TV{p-q}$. Next, $\min(p,q)$ is $q$ on $A^*$ and $p$
+off $A^*$, so
+$\sum_x\min(p(x),q(x))=q(A^*)+p(A^{*c})=q(A^*)+1-p(A^*)=1-\TV{p-q}$.
+
+\emph{Step 3: distance and tests.} The form
+$\frac12\sum_x\abs{p(x)-q(x)}$ is symmetric in $p$ and $q$, vanishes
+only for $p=q$, and satisfies the triangle inequality, since
+$\abs{p(x)-r(x)}\le\abs{p(x)-q(x)}+\abs{q(x)-r(x)}$ for every $x$; so
+it is a distance. Finally, for any $B$,
+$q(B)+p(B^c)=q(B)+1-p(B)=1-(p(B)-q(B))\ge1-\TV{p-q}$, with equality for
+$B=A^*$ by Step~1.
 \end{proof}
 
 So no test can distinguish $P$ from $Q$ with total error below
@@ -441,21 +731,42 @@ $b=q(A)$, so that $\TV{p-q}=a-b$. The map $x\mapsto\ind_A(x)$ is a
 deterministic channel to $\{0,1\}$, so by \cref{entropy:thm:dpi},
 $\KL pq\ge d(a,b)$, where
 $d(a,b)=a\log\frac ab+(1-a)\log\frac{1-a}{1-b}$ is the divergence between
-Bernoulli laws.
+the Bernoulli laws of parameters $a$ and $b$
+\eqref{entropy:eq:binary-kl}: the channel maps $p$ to the law of
+$\ind_A$ under $p$, which is Bernoulli with parameter $p(A)=a$, and $q$
+to the Bernoulli law with parameter $b$. It remains to show that
+$d(a,b)\ge2(a-b)^2$.
 
-\emph{Step 2: two points.} If $a=0$, $A$ is empty, $p\le q$ everywhere,
-so $p=q$ and there is nothing to prove; if $b=0<a$, $d(a,b)=\infty$. Let
-$0<b\le a$, so $b<1$ (as $b<a\le1$ unless $A$ is empty). Fix $a$ and let
-$g(b)=d(a,b)-2(a-b)^2$ for $b\in(0,1)$, $b\le a$, with $0\log0=0$ (for
-$a=1$, $d(1,b)=-\log b$); $g$ extends continuously to $b=a$ with
-$g(a)=0$, and
+\emph{Step 2: two points.} If $A$ is empty, then $p\le q$ everywhere;
+as both sum to $1$, $p=q$, and both sides of the inequality are $0$.
+Suppose $A$ is not empty; then $a-b=\sum_{x\in A}(p(x)-q(x))>0$, so
+$0\le b<a\le1$. If $b=0$, $d(a,0)=\infty$ and there is nothing to
+prove. Let $0<b<a\le1$. Fix $a$ and let
 \[
-  g'(b)=-\frac ab+\frac{1-a}{1-b}+4(a-b)=(a-b)\Bigl(4-\frac1{b(1-b)}
-  \Bigr)\le0,
+  g(t)=d(a,t)-2(a-t)^2\qquad\text{for }t\in(0,a],
 \]
-since $b(1-b)\le\frac14$. So $g$ is non-increasing and $g(b)\ge g(a)=0$
-for $b\le a$: $d(a,b)\ge2(a-b)^2$.
+with $0\log0=0$ (for $a=1$, $d(1,t)=-\log t$). Then
+$g(a)=d(a,a)-0=0$, and for $t\in(0,a)$, as
+$d(a,t)=a\log a-a\log t+(1-a)\log(1-a)-(1-a)\log(1-t)$,
+\[
+  g'(t)=-\frac at+\frac{1-a}{1-t}+4(a-t)
+  =\frac{-a(1-t)+(1-a)t}{t(1-t)}+4(a-t)
+  =(a-t)\Bigl(4-\frac1{t(1-t)}\Bigr)\le0,
+\]
+since $a-t>0$ and $t(1-t)\le\frac14$. So $g$ is non-increasing on
+$(0,a]$, and $g(b)\ge g(a)=0$: $d(a,b)\ge2(a-b)^2$. With Step~1,
+$\KL pq\ge2\,\TV{p-q}^2$.
 \end{proof}
+
+The constant $2$ cannot be improved. For two coins with parameters
+$\frac12+\eps$ and $\frac12$, the total variation is $\eps$ and, using
+$\log(1+u)=u-\frac{u^2}2+O(u^3)$,
+\[
+  d(\tfrac12+\eps,\tfrac12)=(\tfrac12+\eps)\log(1+2\eps)+(\tfrac12-\eps)
+  \log(1-2\eps)=2\eps^2+O(\eps^3),
+\]
+so the ratio of the two sides of Pinsker's inequality tends to $1$ as
+$\eps\to0$.
 
 \begin{lemma}[Total variation with a density]
 \label{entropy:lem:tv-density}
@@ -470,6 +781,50 @@ Q\le\int_A(L-1)\dd Q=P(A)-Q(A)$, and likewise $Q(B)-P(B)\le\int_{A^c}
 Q=0$. So the supremum is $P(A)-Q(A)$, attained at $A$, and $\E_Q\abs{L-
 1}=\int_A(L-1)\dd Q+\int_{A^c}(1-L)\dd Q=2(P(A)-Q(A))$.
 \end{proof}
+
+For laws $P,Q$ on $\R$ with densities $p,q$, the density of $P$ with
+respect to $Q$ is $L=p/q$ where $q>0$ (\cref{entropy:lem:densities}),
+the set $A$ is $\{p>q\}$, and the lemma reads
+$\TV{P-Q}=\int_{\{p>q\}}(p-q)=\frac12\int\abs{p-q}$
+(\cref{entropy:fig:tv}).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=11cm, height=4.6cm, xmin=-4.5, xmax=4.5, ymin=0,
+    ymax=0.5, xlabel={$x$}, xtick={-1,0,1}, ytick=\empty,
+    tick label style={font=\scriptsize}, label style={font=\small},
+    samples=120, axis on top]
+  \addplot[draw=none, fill=bookaccent!30, domain=-4.5:0]
+    {exp(-(x+1)^2/2)/sqrt(2*pi)} \closedcycle;
+  \addplot[draw=none, fill=black!12, domain=-4.5:0]
+    {exp(-(x-1)^2/2)/sqrt(2*pi)} \closedcycle;
+  \addplot[draw=none, fill=black!12, domain=0:4.5]
+    {exp(-(x+1)^2/2)/sqrt(2*pi)} \closedcycle;
+  \addplot[bookaccent, thick, domain=-4.5:4.5]
+    {exp(-(x+1)^2/2)/sqrt(2*pi)};
+  \addplot[bookexample, thick, domain=-4.5:4.5]
+    {exp(-(x-1)^2/2)/sqrt(2*pi)};
+  \draw[black!50, densely dashed] (axis cs:0,0) -- (axis cs:0,0.46);
+  \node[font=\scriptsize, bookaccent] at (axis cs:-1.8,0.36) {$p$};
+  \node[font=\scriptsize, bookexample] at (axis cs:1.8,0.36) {$q$};
+  \node[font=\scriptsize, bookaccent!70!black] at (axis cs:-1.35,0.16)
+    {$P(A)-Q(A)$};
+  \node[font=\scriptsize, fill=black!12, inner sep=1pt] at
+    (axis cs:0,0.06) {$\min(p,q)$};
+  \node[font=\scriptsize, anchor=west] at (axis cs:0.05,0.46)
+    {$A=\{p>q\}$ to the left};
+\end{axis}
+\end{tikzpicture}
+\caption{Total variation between $P=\Normal(-1,1)$ (density $p$, blue
+curve) and $Q=\Normal(1,1)$ (density $q$, orange curve). Here
+$A=\{p>q\}=(-\infty,0)$. The blue area, between the two curves on $A$,
+is $P(A)-Q(A)=\TV{P-Q}$; the grey area, under both curves, is
+$\int\min(p,q)=1-\TV{P-Q}$. With $\Phi$ the standard normal
+distribution function, $P(A)=\Phi(1)$ and $Q(A)=\Phi(-1)$, so
+$\TV{P-Q}=2\Phi(1)-1\approx0.683$.}
+\label{entropy:fig:tv}
+\end{figure}
 
 \begin{corollary}[Pinsker for arbitrary laws]
 \label{entropy:cor:pinsker}
@@ -487,8 +842,10 @@ proof of \cref{entropy:thm:pinsker} gives $d(a,b)\ge2(a-b)^2$.
 \end{proof}
 
 The bound is useful
-when the divergence is small; when it is large,
-$\TV{p-q}\le1$ is better. Divergences between products add up
+when the divergence is small; when $\KL PQ\ge2$ it says nothing, since
+$\TV{P-Q}\le1$ always. And it goes in one direction only: a small total
+variation does not make the divergence small, or even finite
+(\cref{entropy:exr:reverse}). Divergences between products add up
 (\cref{entropy:exr:products}), while total variations do not, which is
 why Pinsker is the usual way to bound the total variation between laws
 of samples.
@@ -522,10 +879,24 @@ $H_{1,y}\le\log M$ (\cref{entropy:cor:entropy}). Hence
 $H(X\cond E,Y)\le p_e\log M$ (the events with $\Prob(E=e,Y=y)=0$ do not
 enter the sum).
 
-\emph{Step 3: conclusion.} $H(X\cond Y)\le\log2+p_e\log M$, and since
-$H(X)=\log M$ is finite, \cref{entropy:prop:mi} gives
-$H(X\cond Y)=H(X)-I(X;Y)=\log M-I(X;Y)$. Rearrange.
+\emph{Step 3: conclusion.} By Steps~1 and~2,
+$H(X\cond Y)=H(E\cond Y)+H(X\cond E,Y)\le\log2+p_e\log M$. Since
+$H(X)=\log M$ is finite (\cref{entropy:cor:entropy}),
+\cref{entropy:prop:mi} gives
+$H(X\cond Y)=H(X)-I(X;Y)=\log M-I(X;Y)$. Therefore
+$\log M-I(X;Y)\le\log2+p_e\log M$, that is
+$p_e\ge1-\frac{I(X;Y)+\log2}{\log M}$.
 \end{proof}
+
+Two checks. If $Y$ is independent of $X$, then $I(X;Y)=0$ and the
+theorem gives $p_e\ge1-\frac{\log2}{\log M}$; the truth is
+$p_e=1-\frac1M$ for every estimator, since $\hat X=g(Y)$ is independent
+of the uniform variable $X$. The bound is not exact, but it also tends
+to $1$ as $M\to\infty$. If $Y=X$, then $I(X;Y)=H(X)=\log M$, the bound is
+negative and says nothing, as it should: $\hat X=Y$ makes no error. In
+between, the theorem is mostly used in this form: \emph{if
+$I(X;Y)\le\frac12\log M-\log2$, then every estimator errs with
+probability at least $\frac12$.}
 
 Fano's inequality is the standard tool for lower bounds: if the data
 carry little information about which of $M$ hypotheses is true, no
@@ -594,9 +965,13 @@ for every function $g$ for which both expectations make sense, with equality
 when $g(x)$ is a subgradient of $f$ at $L(x)$ for every $x$, for instance
 $g=f'(L)$ when $f$ is differentiable: if $s$ is a subgradient at $t$, then
 $su-f(u)\le st-f(t)$ for all $u$, so $f^*(s)=st-f(t)$. For the divergence
-$\KL PQ$, maximising $st-t\log t$ over $t\ge0$ gives $t=e^{s-1}$ and
-$f^*(s)=e^{s-1}$, so $\KL PQ\ge\E_P[g]-\E_Q[e^{g-1}]$, a lower bound that
-can be estimated from samples of $P$ and $Q$ alone. Maximising it over a
+$\KL PQ$, $f(t)=t\log t$: the derivative of $t\mapsto st-t\log t$ is
+$s-\log t-1$, which vanishes at $t=e^{s-1}$, a maximum by concavity, and
+$f^*(s)=se^{s-1}-e^{s-1}(s-1)=e^{s-1}$. So
+$\KL PQ\ge\E_P[g]-\E_Q[e^{g-1}]$, a lower bound that
+can be estimated from samples of $P$ and $Q$ alone. The equality case
+can be checked directly: with $g=f'(L)=1+\log L$,
+$\E_P[g]-\E_Q[e^{g-1}]=1+\E_P[\log L]-\E_Q[L]=1+\KL PQ-1$. Maximising it over a
 neural network $g$ estimates the divergence, and the generator of an $f$-GAN
 is trained to minimise the maximum. The sharper Donsker--Varadhan formula is
 the subject of \cref{ch:variational}.
@@ -613,13 +988,31 @@ For a random vector $X$ with density $p$ on $\R^n$, the
 exists.
 \end{definition}
 
-Unlike the discrete entropy, $h$ can be negative ($h=\log a$ for the
-uniform law on $[0,a]$), and it is not invariant under changes of
-variables: by \cref{vectors:thm:diffeo}, $h(AX+b)=h(X)+\log\abs{\det A}$
-for invertible $A$ (\cref{entropy:exr:scaling}). Squeezing a law makes it
-more certain. Divergences and mutual information, which are ratios, are
-invariant: $\KL PQ$ is unchanged when both laws are pushed through the
-same diffeomorphism (\cref{entropy:prop:dpi-map}, in both directions).
+Unlike the discrete entropy, $h$ can be negative: the uniform law on
+$[0,a]$ has density $\frac1a$ on $[0,a]$, so
+$h=-\int_0^a\frac1a\log\frac1a\dd x=\log a$, which is negative for
+$a<1$. And $h$ is not invariant under changes of variables: by
+\cref{vectors:thm:diffeo}, $h(AX+b)=h(X)+\log\abs{\det A}$
+for invertible $A$ (\cref{entropy:exr:scaling}). Squeezing a law makes
+the law more certain. Divergences and mutual information, which are
+ratios, are invariant: $\KL PQ$ is unchanged when both laws are pushed
+through the same diffeomorphism (\cref{entropy:prop:dpi-map}, in both
+directions).
+
+\begin{pitfall}[Differential entropy is not the entropy of a fine
+discretisation]
+Let $X$ be uniform on $[0,1]$, so that $h(X)=\log1=0$, and let $X_m$ be
+$X$ rounded down to a multiple of $\frac1m$. Then $X_m$ is uniform on
+$m$ values and $H(X_m)=\log m$, which tends to $\infty$ with $m$: a
+real number drawn from a density carries infinitely many nats. Here
+$H(X_m)=h(X)+\log m$ exactly: the differential entropy is what remains
+of the entropy at resolution $\frac1m$ after the term $\log m$, which
+depends on the resolution and not on the law, has been subtracted. This
+is why $h$ depends on the unit of length, can be negative, and has no
+meaning in isolation; differences of differential entropies, such as
+$h(X)-h(Y)$ in the same units or the divergence $\int p\log\frac pq$, do
+not have this defect.
+\end{pitfall}
 
 \begin{example}[Gaussian entropy]
 \label{entropy:ex:gaussian-entropy}
@@ -627,7 +1020,11 @@ For $X\sim\Normal(m,\Sigma)$ with $\Sigma$ positive definite,
 $-\log p(X)=\frac n2\log(2\pi)+\frac12\log\det\Sigma+\frac12(X-m)\tp
 \Sigma^{-1}(X-m)$, and the last term has expectation
 $\frac12\tr(\Sigma^{-1}\Sigma)=\frac n2$ (\cref{vectors:prop:rules}(iv)).
-So $h(X)=\frac12\log\bigl((2\pi e)^n\det\Sigma\bigr)$.
+So $h(X)=\frac n2\log(2\pi)+\frac12\log\det\Sigma+\frac n2
+=\frac12\log\bigl((2\pi e)^n\det\Sigma\bigr)$. For $n=1$ and variance
+$\sigma^2$, $h(X)=\frac12\log(2\pi e\sigma^2)$: it is $\approx1.419$ for
+$\sigma=1$, increases by $\log2$ when $\sigma$ doubles, and is negative
+for $\sigma^2<\frac1{2\pi e}\approx0.059$.
 \end{example}
 
 \begin{theorem}[The Gaussian maximises entropy]
@@ -651,6 +1048,15 @@ $0\le\KL p\varphi=\int p\log p-\int p\log\varphi=-h(X)+h(\Normal(m,
 bound, with equality if and only if $\KL p\varphi=0$, that is
 $p=\varphi$.
 \end{proof}
+
+For instance, the uniform law on $[-a,a]$ has variance
+$\sigma^2=\frac{a^2}3$ and differential entropy
+$\log(2a)=\frac12\log(4a^2)=\frac12\log(12\sigma^2)$, while the Gaussian
+law with the same variance has $\frac12\log(2\pi e\sigma^2)$, and
+$2\pi e\approx17.08>12$: the Gaussian has $\frac12\log\frac{2\pi e}{12}
+\approx0.176$ nats more, whatever $a$. The hypothesis of a given
+covariance cannot be dropped: without it $h$ is unbounded, since
+$h(\Normal(0,\sigma^2))\to\infty$ as $\sigma\to\infty$.
 
 Among all laws with a given covariance, the Gaussian is the most
 uncertain: modelling unknown noise as Gaussian assumes nothing beyond

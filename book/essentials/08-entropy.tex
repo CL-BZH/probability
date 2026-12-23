@@ -91,7 +91,9 @@ total variation can be small while the divergence is infinite
 Let $X$ be uniform on a set of $M\ge2$ elements, $Y$ a discrete variable,
 and $\hat X=g(Y)$ an estimator of $X$. Then $\Prob(\hat X\ne X)\ge1-
 \frac{I(X;Y)+\log2}{\log M}$: an estimator cannot be reliable unless the
-observation carries about $\log M$ nats of information on $X$.
+observation carries about $\log M$ nats of information on $X$. The
+form used for lower bounds: if $I(X;Y)\le\frac12\log M-\log2$, every
+estimator errs with probability at least $\frac12$.
 \end{essthm}
 
 \begin{essdef}[3]{$f$-divergence}{entropy:def:f}

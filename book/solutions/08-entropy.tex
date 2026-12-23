@@ -16,9 +16,15 @@ reverse is expensive.
 
 % ---------------------------------------------------------------------
 \solution{entropy:exr:mi-gaussian}
-For densities, $I(X;Y)=\int r\log\frac r{pq}=-h(X,Y)+h(X)+h(Y)$, where
-$r$ is the joint density and $p,q$ the marginal ones (when the three
-entropies are finite). By Example~\ref*{book-entropy:ex:gaussian-entropy}
+Let $r$ be the joint density of $(X,Y)$ and $p,q$ the densities of $X$
+and $Y$. The law $\Prob_X\otimes\Prob_Y$ has the density $p(x)q(y)$ on
+$\R^2$, so by Lemma~\ref*{book-entropy:lem:densities} with Lebesgue
+measure, $I(X;Y)=\int r\log\frac r{pq}$. Here $\log r$, $\log p(x)$ and
+$\log q(y)$ are polynomials of degree $2$ in $(x,y)$, hence integrable
+against the Gaussian density $r$, so the integral splits:
+$I(X;Y)=\int r\log r-\int r\log p-\int r\log q=-h(X,Y)+h(X)+h(Y)$,
+since $\int r(x,y)\log p(x)\dd x\dd y=\int p\log p$ and likewise for
+$q$. By Example~\ref*{book-entropy:ex:gaussian-entropy}
 with variances $\sigma_X^2,\sigma_Y^2$ and covariance determinant
 $\sigma_X^2\sigma_Y^2(1-\rho^2)$,
 \[
