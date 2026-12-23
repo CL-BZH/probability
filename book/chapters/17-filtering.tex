@@ -71,7 +71,44 @@ for each $x$.
 \end{definition}
 
 The factorisation says that the state evolves as a Markov chain and is
-observed through independent noise.
+observed through independent noise (\cref{filtering:fig:ssm}): each
+factor $f(x_k\cond x_{k-1})$ is an arrow from one state to the next,
+and each factor $g(y_k\cond x_k)$ an arrow from a state to its
+observation. Only the $Y_k$ are seen.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=2.4cm, y=1.5cm, font=\small,
+    st/.style={circle, draw=bookaccent, thick, minimum size=0.95cm,
+      inner sep=0pt},
+    ob/.style={circle, draw=black!60, fill=black!10, thick,
+      minimum size=0.95cm, inner sep=0pt},
+    ar/.style={-{Stealth[length=5pt]}, thick}]
+  \node[st] (x0) at (0,1) {$X_0$};
+  \node[st] (x1) at (1,1) {$X_1$};
+  \node[st] (x2) at (2,1) {$X_2$};
+  \node (xd) at (3,1) {$\cdots$};
+  \node[st] (xn) at (4,1) {$X_n$};
+  \node[ob] (y1) at (1,0) {$Y_1$};
+  \node[ob] (y2) at (2,0) {$Y_2$};
+  \node[ob] (yn) at (4,0) {$Y_n$};
+  \draw[ar] (x0) -- node[above, font=\scriptsize] {$f$} (x1);
+  \draw[ar] (x1) -- node[above, font=\scriptsize] {$f$} (x2);
+  \draw[ar] (x2) -- node[above, font=\scriptsize] {$f$} (xd);
+  \draw[ar] (xd) -- node[above, font=\scriptsize] {$f$} (xn);
+  \draw[ar] (x1) -- node[right, font=\scriptsize] {$g$} (y1);
+  \draw[ar] (x2) -- node[right, font=\scriptsize] {$g$} (y2);
+  \draw[ar] (xn) -- node[right, font=\scriptsize] {$g$} (yn);
+  \node[left=2pt, font=\scriptsize] at (x0.west) {$p_0$};
+\end{tikzpicture}
+\caption{A state-space model. The hidden states (white circles, top
+row) form a Markov chain with initial density $p_0$ and transition
+density $f$; each observation (grey circles, bottom row) depends on the
+current state only, through the observation density $g$. The joint
+density is the product of the factors attached to $X_0$ and to the
+arrows.}
+\label{filtering:fig:ssm}
+\end{figure}
 
 \begin{proposition}[Dynamics of a state-space model]
 \label{filtering:prop:ssm}
@@ -91,7 +128,12 @@ $g(\cdot\cond X_k)$.
 
 \begin{proof}
 Write $q_k$ for the product in \cref{filtering:def:ssm} up to the factor
-$g(y_k\cond x_k)$ included, and $q_k'$ for the same product without it.
+$g(y_k\cond x_k)$ included, and $q_k'$ for the same product without it:
+\[
+  q_k'=q_{k-1}\cdot f(x_k\cond x_{k-1}),\qquad
+  q_k=q_k'\cdot g(y_k\cond x_k).
+\]
+\emph{A state-space model satisfies (i) and (ii).}
 If $(X_{0:k},Y_{1:k})$ has the density $q_k$, integrating out $y_k$
 (\cref{vectors:prop:marginal}(i), and $\int g(y\cond x)\dd y=1$) shows
 that $(X_{0:k},Y_{1:k-1})$ has the density $q_k'$; integrating out $x_k$
@@ -100,14 +142,20 @@ conditional density of $X_k$ given $(X_{0:k-1},Y_{1:k-1})$ is then
 $q_k'/q_{k-1}=f(x_k\cond x_{k-1})$, and that of $Y_k$ given
 $(X_{0:k},Y_{1:k-1})$ is $q_k/q_k'=g(y_k\cond x_k)$, where the
 denominators are positive and finite, which holds almost surely
-(\cref{vectors:prop:conditional} and the remark before it). Conversely,
-if (i) and (ii) hold, then by induction on $k$, using that a vector
+(\cref{vectors:prop:conditional} and the remark before it).
+
+\emph{Conversely}, if (i) and (ii) hold, then by induction on $k$, using
+that a vector
 $(U,V)$ whose block $U$ has the density $p_U$ and whose block $V$ has the
 conditional density $q(\cdot\cond U)$ given $U$ has the density
 $p_U(u)q(v\cond u)$ (Tonelli: both sides give the same mass to every
 rectangle $A\times C$, as $\Prob(U\in A,V\in C)=\E[\ind_A(U)\int_C
-q(v\cond U)\dd v]$), $(X_{0:k},Y_{1:k})$ has the density $q_k$. For the
-last assertion, (i) gives the Markov property with transition density
+q(v\cond U)\dd v]$), $(X_{0:k},Y_{1:k})$ has the density $q_k$: apply
+this fact once with $U=(X_{0:k-1},Y_{1:k-1})$, $V=X_k$ and (i) to pass
+from $q_{k-1}$ to $q_k'$, and once with $U=(X_{0:k},Y_{1:k-1})$,
+$V=Y_k$ and (ii) to pass from $q_k'$ to $q_k$.
+
+\emph{The last assertion.} (i) gives the Markov property with transition density
 $f$, and integrating out all the $y$ shows that given $X_{0:n}$ the
 conditional density of $Y_{1:n}$ is $\prod_kg(y_k\cond x_k)$, a product.
 \end{proof}
@@ -161,28 +209,73 @@ $p(y_{1:n})=\prod_{k=1}^np(y_k\cond y_{1:k-1})$.
 \end{theorem}
 
 \begin{proof}
-Let $\alpha_k(x_k)=p(x_k,y_{1:k})=\int p(x_{0:k},y_{1:k})\dd x_{0:k-1}$.
-Integrating the factorisation first in $x_0$, then in $x_1$, and so on
-(Tonelli), gives
+The proof works with the \emph{unnormalised} filtering density
+$\alpha_k(x_k)=p(x_k,y_{1:k})$, the joint density of the current state
+and of the observations so far, and normalises at the end.
+
+\emph{Step 1: a recursion for $\alpha_k$.} By definition
+$\alpha_k(x_k)=\int p(x_{0:k},y_{1:k})\dd x_{0:k-1}$. In the
+factorisation of $p(x_{0:k},y_{1:k})$, the last two factors
+$f(x_k\cond x_{k-1})g(y_k\cond x_k)$ are the only ones containing
+$x_k$, and the others form $p(x_{0:k-1},y_{1:k-1})$. Integrating first
+over $x_{0:k-2}$ (Tonelli),
 \[
   \alpha_k(x_k)=g(y_k\cond x_k)\int f(x_k\cond x_{k-1})\,
   \alpha_{k-1}(x_{k-1})\dd x_{k-1},\qquad\alpha_0=p_0 .
 \]
-Now $p(y_{1:k})=\int\alpha_k$, and $p(x_k\cond y_{1:k})=\alpha_k(x_k)/
-p(y_{1:k})$ wherever $p(y_{1:k})\in(0,\infty)$, which holds for a set of
-$y_{1:k}$ of probability $1$ (as in \cref{vectors:sec:conditional}).
-Integrating the factorisation over $x_{0:k-1}$ without the factor
-$g(y_k\cond x_k)$ gives
+\emph{Step 2: normalising.} The density of $Y_{1:k}$ is
+$p(y_{1:k})=\int\alpha_k(x)\dd x$, and
+$p(x_k\cond y_{1:k})=\alpha_k(x_k)/p(y_{1:k})$ wherever
+$p(y_{1:k})\in(0,\infty)$, which holds for a set of $y_{1:k}$ of
+probability $1$ (as in \cref{vectors:sec:conditional}).
+
+\emph{Step 3: prediction.} Integrating the factorisation over
+$x_{0:k-1}$ without the factor $g(y_k\cond x_k)$ gives the joint density
+of $X_k$ and $Y_{1:k-1}$:
 $p(x_k,y_{1:k-1})=\int f(x_k\cond x_{k-1})\alpha_{k-1}(x_{k-1})\dd
-x_{k-1}$; dividing by $p(y_{1:k-1})$ and using
-$\alpha_{k-1}/p(y_{1:k-1})=p(\cdot\cond y_{1:k-1})$ gives the prediction
-step. The recursion reads $\alpha_k(x_k)=g(y_k\cond x_k)\,
-p(x_k\cond y_{1:k-1})\,p(y_{1:k-1})$; integrating in $x_k$,
-$p(y_{1:k})=p(y_{1:k-1})\int g(y_k\cond x)p(x\cond y_{1:k-1})\dd x=
-p(y_{1:k-1})\,p(y_k\cond y_{1:k-1})$, which gives the product formula for
-the likelihood, and dividing $\alpha_k$ by $p(y_{1:k})$ gives the
-update.
+x_{k-1}$. Dividing by $p(y_{1:k-1})$ and using
+$\alpha_{k-1}/p(y_{1:k-1})=p(\cdot\cond y_{1:k-1})$ (Step~2 at time
+$k-1$) gives the prediction formula.
+
+\emph{Step 4: update and likelihood.} By Steps~1 and~3,
+\[
+  \alpha_k(x_k)=g(y_k\cond x_k)\,p(x_k\cond y_{1:k-1})\,p(y_{1:k-1}).
+\]
+Integrating in $x_k$,
+\[
+  p(y_{1:k})=p(y_{1:k-1})\int g(y_k\cond x)\,p(x\cond y_{1:k-1})\dd x
+  =p(y_{1:k-1})\,p(y_k\cond y_{1:k-1}),
+\]
+where the integral is the conditional density of $Y_k$ given
+$Y_{1:k-1}$, as the notation says, because it is the ratio
+$p(y_{1:k})/p(y_{1:k-1})$. By induction on $k$ this is the product
+formula for the likelihood. Finally, dividing the first display by
+$p(y_{1:k})=p(y_{1:k-1})\,p(y_k\cond y_{1:k-1})$ gives the update.
 \end{proof}
+
+\emph{A two-state computation.} Let the state take the values $1$ and
+$2$, with initial law $\mu=(0.5,0.5)$ and transition matrix
+$P=\bigl(\begin{smallmatrix}0.8&0.2\\0.3&0.7\end{smallmatrix}\bigr)$,
+and let the observation be $0$ or $1$ with $g(1\cond1)=0.9$ and
+$g(1\cond2)=0.2$: state $1$ usually shows a $1$, state $2$ rarely.
+Suppose $y_1=1$. Densities are with respect to counting measure, so
+integrals are sums.
+\begin{itemize}
+  \item Prediction: $p(x_1)=\mu P=(0.5\cdot0.8+0.5\cdot0.3,\
+        0.5\cdot0.2+0.5\cdot0.7)=(0.55,0.45)$.
+  \item Update: multiply by $g(1\cond\cdot)=(0.9,0.2)$ to get
+        $(0.495,0.09)$; the sum is $p(y_1)=0.585$, and dividing,
+        $p(x_1\cond y_1)=(0.846,0.154)$. The observation $1$ has moved
+        the belief towards state $1$.
+\end{itemize}
+If $y_2=1$ as well: the prediction is
+$(0.846,0.154)P=(0.723,0.277)$, the products with $(0.9,0.2)$ are
+$(0.651,0.055)$, of sum $p(y_2\cond y_1)=0.706$, and
+$p(x_2\cond y_{1:2})=(0.922,0.078)$. The likelihood of the two
+observations is $p(y_{1:2})=0.585\times0.706=0.413$. Note the effect of
+the prediction step: from $0.846$ to $0.723$, the belief relaxes
+towards the stationary law of the chain before the next observation
+sharpens it again.
 
 The recursion carries one function of $x$ from step to step, instead of
 a function of the whole path, and costs the same at every step. For a
@@ -200,7 +293,11 @@ For $k<n$,
 \end{proposition}
 
 \begin{proof}
-Integrating the factorisation over $x_{0:k-1}$ and $x_{k+2:n}$ gives
+The idea is that, once $X_{k+1}$ is known, the later observations say
+nothing more about $X_k$; so the law of $X_k$ given $X_{k+1}$ and all
+the observations is computed from the filter at time $k$, and it remains
+to average over $X_{k+1}$. Integrating the factorisation over
+$x_{0:k-1}$ and $x_{k+2:n}$ gives
 \[
   p(x_k,x_{k+1},y_{1:n})=\alpha_k(x_k)f(x_{k+1}\cond x_k)
   \beta_{k+1}(x_{k+1}),
@@ -217,9 +314,17 @@ normalising,
   p(x_k\cond x_{k+1},y_{1:n})=\frac{p(x_k\cond y_{1:k})\,
   f(x_{k+1}\cond x_k)}{p(x_{k+1}\cond y_{1:k})} ,
 \]
-where $p(x_{k+1}\cond y_{1:k})=\int\alpha_k(x_k)f(x_{k+1}\cond x_k)\dd x_k
-/p(y_{1:k})$ is positive. Integrate against $p(x_{k+1}\cond y_{1:n})$.
-The integrand is read as $0$ where $p(x_{k+1}\cond y_{1:k})=0$: there
+where the normalising constant is the predictive density
+\[
+  p(x_{k+1}\cond y_{1:k})=\frac1{p(y_{1:k})}\int\alpha_k(x_k)
+  f(x_{k+1}\cond x_k)\dd x_k ,
+\]
+assumed positive. The law of $X_k$ given $Y_{1:n}$ is the average of
+these conditional laws over $X_{k+1}$:
+$p(x_k\cond y_{1:n})=\int p(x_k\cond x_{k+1},y_{1:n})\,
+p(x_{k+1}\cond y_{1:n})\dd x_{k+1}$, which is the formula of the
+statement. The integrand is read as $0$ where
+$p(x_{k+1}\cond y_{1:k})=0$: there
 $\int\alpha_kf\dd x_k=0$, and integrating the display above over $x_k$,
 $p(x_{k+1},y_{1:n})=\beta_{k+1}(x_{k+1})\int\alpha_kf\dd x_k=0$, so
 $p(x_{k+1}\cond y_{1:n})=0$ too.
@@ -263,56 +368,131 @@ $\Normal(m_k,P_k)$, by the freezing lemma (\cref{gaussian:lem:freezing})
 applied to $Y_{1:k}$ and the independent error. For $k=0$ there is nothing to
 condition on.
 
-\emph{Prediction.} $X_k-m_k^-=A(X_{k-1}-m_{k-1})+W_k$. Both terms are
+\emph{Prediction.} Since $X_k=AX_{k-1}+W_k$ and $m_k^-=Am_{k-1}$,
+$X_k-m_k^-=A(X_{k-1}-m_{k-1})+W_k$. Both terms are
 independent of $Y_{1:k-1}$ and of each other ($W_k$ is independent of
 everything before time $k$), so the prediction error is independent of
-$Y_{1:k-1}$, with covariance $AP_{k-1}A\tp+Q=P_k^-$.
+$Y_{1:k-1}$, centred, with covariance
+$A\Cov(X_{k-1}-m_{k-1})A\tp+\Cov(W_k)=AP_{k-1}A\tp+Q=P_k^-$.
 
-\emph{Innovation.} Let $e_k=Y_k-Hm_k^-=H(X_k-m_k^-)+V_k$. The pair
-$(X_k-m_k^-,e_k)$ is Gaussian, centred, independent of $Y_{1:k-1}$ (as
-$V_k$ is independent of everything else), with $\Cov(e_k)=S_k$, positive
-definite, and $\Cov(X_k-m_k^-,e_k)=P_k^-H\tp$. In particular
-$Y_k=Hm_k^-+e_k$ has the stated conditional law.
+\emph{Innovation.} Let $e_k=Y_k-Hm_k^-=H(X_k-m_k^-)+V_k$, using
+$Y_k=HX_k+V_k$. The pair $(X_k-m_k^-,e_k)$ is Gaussian, centred,
+independent of $Y_{1:k-1}$ (as $V_k$ is independent of everything
+else), with
+\[
+  \Cov(e_k)=HP_k^-H\tp+R=S_k,\qquad
+  \Cov(X_k-m_k^-,e_k)=\Cov(X_k-m_k^-)H\tp+0=P_k^-H\tp .
+\]
+The matrix $S_k$ is positive definite because $R$ is, hence invertible.
+In particular $Y_k=Hm_k^-+e_k$, with $Hm_k^-$ a function of $Y_{1:k-1}$
+and $e_k\sim\Normal(0,S_k)$ independent of $Y_{1:k-1}$, has the stated
+conditional law.
 
-\emph{Update.} By \cref{gaussian:thm:conditioning}, $D=X_k-m_k^--K_ke_k$
-is independent of $e_k$, with covariance $P_k^--P_k^-H\tp S_k^{-1}HP_k^-
-=P_k^--K_kS_kK_k\tp$. The vector $(D,e_k)$ is Gaussian and independent
-of $Y_{1:k-1}$, and $D$ is independent of $e_k$, so $D$ is independent
-of $(Y_{1:k-1},e_k)$, hence of $Y_{1:k}$, which is a function of it. And
-$D=X_k-m_k$, with $m_k=m_k^-+K_ke_k$ affine in $Y_{1:k}$.
+\emph{Update.} Apply \cref{gaussian:thm:conditioning} to the centred
+Gaussian pair $(X_k-m_k^-,e_k)$: the regression coefficient of the
+first on the second is
+$\Cov(X_k-m_k^-,e_k)\Cov(e_k)^{-1}=P_k^-H\tp S_k^{-1}=K_k$, and the
+residual $D=X_k-m_k^--K_ke_k$ is independent of $e_k$, with covariance
+\[
+  P_k^--P_k^-H\tp S_k^{-1}HP_k^-=P_k^--K_kS_kK_k\tp ,
+\]
+since $K_kS_kK_k\tp=P_k^-H\tp S_k^{-1}S_kS_k^{-1}HP_k^-$. The vector
+$(D,e_k)$ is Gaussian and independent of $Y_{1:k-1}$, and $D$ is
+independent of $e_k$, so $D$ is independent of $(Y_{1:k-1},e_k)$, hence
+of $Y_{1:k}$, which is a function of $(Y_{1:k-1},e_k)$. And
+$D=X_k-m_k$, with $m_k=m_k^-+K_ke_k$ affine in $Y_{1:k}$. This is the
+induction hypothesis at time $k$.
 \end{proof}
+
+Since $K_kS_k=P_k^-H\tp$, the updated covariance can also be written
+$P_k=(I-K_kH)P_k^-$, the form most often coded.
+
+\emph{A scalar step with numbers.} Take $A=H=1$, $Q=0.5$, $R=1$, and
+suppose that the filtering law at time $k-1$ is $\Normal(0,1)$ and that
+$y_k=2$ is observed. Prediction: $m_k^-=0$ and $P_k^-=1+0.5=1.5$; the
+belief spreads. Then $S_k=1.5+1=2.5$ and $K_k=1.5/2.5=0.6$. Update:
+$m_k=0+0.6\,(2-0)=1.2$ and $P_k=1.5-0.6\cdot2.5\cdot0.6=0.6$; the belief
+moves $60\%$ of the way towards the observation and sharpens
+(\cref{filtering:fig:step}). The gain $0.6$ is the share $P_k^-/(P_k^-+R)$
+of the prediction in the total uncertainty: with a very precise sensor
+($R\to0$) it tends to $1$ and the filter follows the observation; with a
+very noisy one ($R\to\infty$) it tends to $0$ and the filter keeps its
+prediction.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=11cm, height=5.8cm, xmin=-4, xmax=5.5, ymin=0,
+    ymax=0.88, xlabel={$x$}, samples=201, domain=-4:5.5,
+    tick label style={font=\scriptsize}, label style={font=\small},
+    legend style={font=\scriptsize, draw=none, fill=none},
+    legend pos=north west, legend cell align=left]
+  \addplot[black!55, thick] {exp(-x^2/2)/sqrt(2*pi)};
+  \addlegendentry{filter at $k-1$: $\Normal(0,1)$}
+  \addplot[bookexample, thick, dashed] {exp(-x^2/3)/sqrt(3*pi)};
+  \addlegendentry{prediction: $\Normal(0,1.5)$}
+  \addplot[bookdef, thick, dotted] {exp(-(x-2)^2/2)/sqrt(2*pi)};
+  \addlegendentry{likelihood $g(2\cond x)$}
+  \addplot[bookaccent, very thick] {exp(-(x-1.2)^2/1.2)/sqrt(1.2*pi)};
+  \addlegendentry{filter at $k$: $\Normal(1.2,0.6)$}
+  \draw[black!60, thin] (axis cs:2,0) -- (axis cs:2,0.44);
+  \node[font=\scriptsize, anchor=west] at (axis cs:2.05,0.44) {$y_k=2$};
+\end{axis}
+\end{tikzpicture}
+\caption{One step of the scalar Kalman filter with $A=H=1$, $Q=0.5$,
+$R=1$ and $y_k=2$. The prediction (orange, dashed) is the previous
+filtering density (grey) spread by the dynamics. The update multiplies
+the prediction by the likelihood of the observation (green, dotted, as a
+function of $x$) and normalises: the new filtering density (blue,
+thick) lies between the two, at $1.2$, and is narrower than both. The vertical line marks
+the observation.}
+\label{filtering:fig:step}
+\end{figure}
 
 The innovation $e_k$ is the part of $Y_k$ that could not be predicted
 from the past; the gain $K_k$ weighs it by the ratio of the state
 uncertainty to the total uncertainty, as in \cref{gaussian:exr:kalman}.
 The covariances $P_k$ do not depend on the data and can be computed in
-advance. For time-invariant models with $R$ positive definite, $(A,H)$
-detectable and $(A,Q^{1/2})$ stabilisable, the discrete algebraic
-Riccati equation
+advance. This is special to the linear-Gaussian model: in general the
+spread of a posterior depends on what was observed.
+
+\emph{Steady state.} For time-invariant models with $R$ positive
+definite, $(A,H)$ detectable and $(A,Q^{1/2})$ stabilisable, the
+discrete algebraic Riccati equation
 \[
   P=A\bigl(P-PH\tp(HPH\tp+R)^{-1}HP\bigr)A\tp+Q
 \]
 has a unique positive semidefinite solution $P$, and the filter run with
 the constant gain $K=PH\tp(HPH\tp+R)^{-1}$ is stable: the eigenvalues of
 $(I-KH)A$ have modulus less than $1$ (Simon, \emph{Optimal State
-Estimation}, Section~7.3, Theorem~23, quoted). The predicted covariances
-$P_k^-$ converge to this steady state from every positive semidefinite
-$P_0^-$, and the $P_k$ to the corresponding updated covariance
-$P-PH\tp(HPH\tp+R)^{-1}HP$. This is the classical convergence theorem
-for the Riccati recursion, which we neither prove nor quote with a
-number (Simon, Section~7.3, discusses it and gives references);
-\cref{filtering:exr:scalar} proves it in dimension $1$. The innovations are
-independent: $e_k$ is
-independent of $Y_{1:k-1}$ (proof above), of which $e_{1:k-1}$ is a
-function. By the product formula of \cref{filtering:thm:filtering} and
-the last assertion of \cref{filtering:thm:kalman}, the log-likelihood is
+Estimation}, Section~7.3, Theorem~23, quoted). The equation says that
+$P$ is a fixed point of one update followed by one prediction. The
+predicted covariances $P_k^-$ converge to this steady state from every
+positive semidefinite $P_0^-$, and the $P_k$ to the corresponding
+updated covariance $P-PH\tp(HPH\tp+R)^{-1}HP$. This is the classical
+convergence theorem for the Riccati recursion, which we neither prove
+nor quote with a number (Simon, Section~7.3, discusses it and gives
+references); \cref{filtering:exr:scalar} proves it in dimension $1$. In
+the scalar example above ($q=0.5$, $r=1$) the limit of the $P_k^-$ is
+$\frac12(q+\sqrt{q^2+4qr})=\frac12(0.5+1.5)=1$, with gain
+$K=1/(1+1)=0.5$.
+
+\emph{Innovations and likelihood.} The innovations are independent:
+$e_k$ is independent of $Y_{1:k-1}$ (proof above), of which
+$e_{1:k-1}$ is a function. By the product formula of
+\cref{filtering:thm:filtering} and the last assertion of
+\cref{filtering:thm:kalman}, $p(y_k\cond y_{1:k-1})$ is the density of
+$\Normal(Hm_k^-,S_k)$ at $y_k$, so the log-likelihood is
 \[
   \log p(y_{1:n})=-\frac12\sum_{k=1}^n\Bigl(\log\det(2\pi S_k)
   +e_k\tp S_k^{-1}e_k\Bigr),
 \]
 maximised in the parameters $A,H,Q,R$ by gradient methods or by EM
-(\cref{ch:variational}). In precision form the update adds information:
+(\cref{ch:variational}).
+
+\emph{Precision form.} In precision form the update adds information:
 $P_k^{-1}=(P_k^-)^{-1}+H\tp R^{-1}H$ (\cref{filtering:exr:information}).
+In the scalar step above, $\frac1{1.5}+\frac11=\frac53=\frac1{0.6}$.
 
 \begin{theorem}[Rauch--Tung--Striebel smoother]
 \label{filtering:thm:rts}
@@ -328,26 +508,75 @@ $k=n-1,\dots,0$,
 \end{theorem}
 
 \begin{proof}
-Let $D=X_k-m_k-G_k(X_{k+1}-m_{k+1}^-)$. Given $Y_{1:k}$, the pair
-$(X_k,X_{k+1})$ has errors $(X_k-m_k,X_{k+1}-m_{k+1}^-)$ independent of
-$Y_{1:k}$, with $\Cov(X_k-m_k,X_{k+1}-m_{k+1}^-)=P_kA\tp$. By
+The proof goes backwards in time: for $k=n$ the smoothing law is the
+filtering law, and we pass from $k+1$ to $k$ by regressing $X_k$ on
+$X_{k+1}$.
+
+\emph{Step 1: regression of $X_k$ on $X_{k+1}$ given $Y_{1:k}$.} By the
+proof of \cref{filtering:thm:kalman}, the errors $X_k-m_k$ and
+$X_{k+1}-m_{k+1}^-=A(X_k-m_k)+W_{k+1}$ are jointly Gaussian, centred
+and independent of $Y_{1:k}$, with
+\[
+  \Cov(X_k-m_k,X_{k+1}-m_{k+1}^-)=P_kA\tp,\qquad
+  \Cov(X_{k+1}-m_{k+1}^-)=P_{k+1}^- .
+\]
+The regression coefficient of the first on the second is
+$P_kA\tp(P_{k+1}^-)^{-1}=G_k$. Let
+$D=X_k-m_k-G_k(X_{k+1}-m_{k+1}^-)$ be the residual. By
 \cref{gaussian:thm:conditioning}, $D$ is independent of
-$(Y_{1:k},X_{k+1})$, with covariance $P_k-G_kP_{k+1}^-G_k\tp$. $D$ is a
-function of $(X_k,W_{k+1},Y_{1:k})$, so it is also uncorrelated with
-$W_{k+2:n}$ and $V_{k+1:n}$. All these variables are jointly Gaussian,
-so $D$ is independent of $(Y_{1:k},X_{k+1},W_{k+2:n},V_{k+1:n})$, and
-hence of $(Y_{1:n},X_{k+1})$, a function of it. Now
-$X_k=m_k+G_k(X_{k+1}-m_{k+1}^-)+D$. For $u$ fixed, the freezing lemma
-(\cref{gaussian:lem:freezing}) applied to $(Y_{1:n},X_{k+1})$ and the
-independent $D\sim\Normal(0,P_k-G_kP_{k+1}^-G_k\tp)$ gives
-$\E[e^{iu\tp X_k}\cond Y_{1:n},X_{k+1}]=e^{iu\tp(m_k+G_k(X_{k+1}-
-m_{k+1}^-))}\varphi_D(u)$; conditioning this on $Y_{1:n}$ (tower
-property), with $X_{k+1}\sim\Normal(m_{k+1}^s,P_{k+1}^s)$ given $Y_{1:n}$
-by induction, multiplies characteristic functions of Gaussian laws.
-Adding,
-$X_k\sim\Normal(m_k+G_k(m_{k+1}^s-m_{k+1}^-),\,G_kP_{k+1}^sG_k\tp+P_k
--G_kP_{k+1}^-G_k\tp)$.
+$X_{k+1}-m_{k+1}^-$, with covariance
+$P_k-G_kP_{k+1}^-G_k\tp$; as the pair of errors is independent of
+$Y_{1:k}$, $D$ is independent of $(Y_{1:k},X_{k+1})$.
+
+\emph{Step 2: $D$ is independent of the future observations too.} $D$
+is a function of $(X_k,W_{k+1},Y_{1:k})$, so it is uncorrelated with
+the later noises $W_{k+2:n}$ and $V_{k+1:n}$, which are independent of
+these. All these variables are jointly Gaussian, so $D$ is independent
+of $(Y_{1:k},X_{k+1},W_{k+2:n},V_{k+1:n})$
+(\cref{gaussian:thm:independence}), and hence of $(Y_{1:n},X_{k+1})$,
+which is a function of this vector: the observations after time $k$
+are built from $X_{k+1}$ and the later noises.
+
+\emph{Step 3: conditioning on $Y_{1:n}$.} By the definition of $D$,
+\[
+  X_k=m_k+G_k(X_{k+1}-m_{k+1}^-)+D ,
+\]
+where $m_k$ and $m_{k+1}^-$ are functions of $Y_{1:k}$, and
+$D\sim\Normal(0,P_k-G_kP_{k+1}^-G_k\tp)$ is independent of
+$(Y_{1:n},X_{k+1})$. For $u$ fixed, the freezing lemma
+(\cref{gaussian:lem:freezing}) gives
+\[
+  \E\bigl[e^{iu\tp X_k}\cond Y_{1:n},X_{k+1}\bigr]=e^{iu\tp(m_k+
+  G_k(X_{k+1}-m_{k+1}^-))}\varphi_D(u).
+\]
+Condition this on $Y_{1:n}$ (tower property). By the induction
+hypothesis, given $Y_{1:n}$, $X_{k+1}\sim\Normal(m_{k+1}^s,P_{k+1}^s)$,
+so $G_kX_{k+1}$ is normal with mean $G_km_{k+1}^s$ and covariance
+$G_kP_{k+1}^sG_k\tp$, and the conditional characteristic function of
+$X_k$ is the product of the characteristic function of
+$\Normal\bigl(m_k+G_k(m_{k+1}^s-m_{k+1}^-),G_kP_{k+1}^sG_k\tp\bigr)$
+and of $\varphi_D$. A product of Gaussian characteristic functions is
+Gaussian, with the means and the covariances added:
+\[
+  X_k\cond Y_{1:n}\ \sim\ \Normal\bigl(m_k+G_k(m_{k+1}^s-m_{k+1}^-),\
+  G_kP_{k+1}^sG_k\tp+P_k-G_kP_{k+1}^-G_k\tp\bigr),
+\]
+which is the statement.
 \end{proof}
+
+\begin{intuition}[Reading the smoother]
+The filter mean $m_k$ is corrected by what the future has taught about
+the next state: $m_{k+1}^s-m_{k+1}^-$ is the difference between the
+smoothed estimate of $X_{k+1}$ and its prediction made at time $k$, and
+$G_k$ converts a correction on $X_{k+1}$ into a correction on $X_k$.
+Since $P_{k+1}^s\preceq P_{k+1}^-$ (more data, less uncertainty), the
+covariance correction $G_k(P_{k+1}^s-P_{k+1}^-)G_k\tp$ is negative
+semidefinite: $P_k^s\preceq P_k$, the smoother is at least as accurate
+as the filter, as the bands of \cref{filtering:fig:kalman} show. In the
+scalar example with the steady values $P_k=0.5$, $P_{k+1}^-=1$ and
+$A=1$, $G_k=0.5$: half of the correction on the next state is passed
+back.
+\end{intuition}
 
 \begin{figure}[ht]
 \centering
@@ -449,6 +678,15 @@ UKF mean is exact for quadratic maps $a(x)=x\tp Mx+b\tp x+c$ with $M$
 symmetric (coordinatewise): with $u=x-m$, $a(x)=u\tp Mu+ (2Mm+b)\tp u+a(m)$,
 whose sigma-point average and expectation are both $\tr(MP)+a(m)$.
 
+For instance, in dimension $n=1$ with $\lambda=2$ and $P=\sigma^2$, the
+three sigma points are $m$ and $m\pm\sqrt3\,\sigma$, with weights
+$\frac23$ and $\frac16,\frac16$. They give the right mean and variance,
+and also the right fourth moment: $\frac16\cdot2\cdot(\sqrt3\,\sigma)^4
+=3\sigma^4=\E(X-m)^4$. By contrast the EKF, which replaces $a$ by its
+tangent at $m$, estimates the mean of $a(X)$ by $a(m)$: for $a(x)=x^2$
+and $m=0$ it returns $0$ instead of $\E X^2=\sigma^2$, which the sigma
+points give exactly ($\frac16\cdot2\cdot3\sigma^2=\sigma^2$).
+
 Both amount to approximating the joint law of $(X_k,Y_k)$ given the past
 by a Gaussian and conditioning it; they differ in how the moments are
 computed. They work well when the posterior is unimodal and the
@@ -496,6 +734,60 @@ $x_0^i\sim p_0$, $w_0^i=1/N$, for $k=1,2,\dots$:
         $\Prob(J=i)=w_k^i$, replace the particles by $x_k^{J_j}$, and
         set all weights to $1/N$.
 \end{enumerate}
+
+For example, with $N=4$ and weights $(0.7,0.1,0.1,0.1)$,
+$\mathrm{ESS}=1/(0.49+3\cdot0.01)=1.92$: the cloud is worth about two
+equally weighted particles, below $N/2=2$, and it is resampled. The
+first particle is then drawn $4\times0.7=2.8$ times on average, each of
+the others $0.4$ times. \Cref{filtering:fig:pfstep} shows the three
+steps on a small cloud.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.25cm, y=1cm, font=\scriptsize]
+  % particle positions after propagation
+  \def\pts{0.6/0.04, 1.3/0.10, 2.1/0.30, 2.6/0.32, 3.4/0.14, 4.3/0.06,
+    5.2/0.03, 6.4/0.01}
+  % rows
+  \foreach \y/\lab in {3.2/{1. propagate}, 1.6/{2. weight}, 0/{3. resample}}
+  {
+    \draw[black!35] (0,\y) -- (7,\y);
+    \node[anchor=east] at (-0.15,\y) {\lab};
+  }
+  % row 1: equal weights
+  \foreach \x/\w in \pts {
+    \fill[bookaccent] (\x,3.2) circle (2.4pt);
+  }
+  % likelihood curve over row 2
+  \draw[bookpitfall, thick, domain=0:7, samples=80]
+    plot (\x,{1.6+1.25*exp(-(\x-2.5)*(\x-2.5)/1.3)});
+  \node[bookpitfall, anchor=west] at (3.55,2.55) {$g(y_k\cond x)$};
+  % row 2: radius proportional to sqrt(weight)
+  \foreach \x/\w in \pts {
+    \fill[bookaccent, fill opacity=0.75] (\x,1.6)
+      circle ({9pt*sqrt(\w)});
+  }
+  % row 3: resampled particles (copies stacked)
+  \foreach \x/\c in {1.3/1, 2.1/3, 2.6/3, 3.4/1} {
+    \foreach \j in {1,...,\c} {
+      \fill[bookaccent] (\x,{0.22*(\j-1)}) circle (2.4pt);
+    }
+  }
+  % arrows from row 2 to row 3 for the survivors
+  \foreach \x in {1.3, 2.1, 2.6, 3.4} {
+    \draw[black!45, -{Stealth[length=4pt]}] (\x,1.3) -- (\x,0.78);
+  }
+\end{tikzpicture}
+\caption{One step of the bootstrap filter with $N=8$ particles on the
+line. Row~1: the particles after propagation, with equal weights.
+Row~2: each weight is multiplied by the likelihood $g(y_k\cond x)$ of
+the new observation (red curve); the area of a disc is proportional to
+the normalised weight, and the three particles on the right carry
+almost none. Row~3: after resampling, the particles of large weight are
+duplicated (three copies each of the two heaviest, stacked), those of
+small weight have disappeared, and all weights are equal again.}
+\label{filtering:fig:pfstep}
+\end{figure}
 
 Without step~3 this is \emph{sequential importance sampling}: the weight of
 a particle is the importance weight of its whole path, a product of $k$
@@ -571,6 +863,11 @@ fact makes particle filters usable inside Metropolis--Hastings for
 parameter inference (\emph{particle MCMC}): an unbiased positive
 estimate of the likelihood can replace the likelihood in the acceptance
 ratio without changing the stationary law.
+
+\Cref{filtering:fig:sv} shows a bootstrap filter at work on the
+stochastic volatility model: the band of the filter follows the hidden
+log-volatility, and the effective sample size falls after each
+informative observation until the next resampling restores it.
 
 \begin{pitfall}[What the particle filter does not do well]
 Proposals from the transition ignore the current observation: if the
