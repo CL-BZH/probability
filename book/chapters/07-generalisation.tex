@@ -55,6 +55,7 @@ values; for other losses one may take an $\eta$-minimiser, at the cost
 of an extra $\eta$ in what follows.
 
 \begin{pitfall}[Measurability]
+\pagelabel{generalisation:pit:measurability}
 A supremum over an uncountable class need not be a random variable. In
 this chapter classes are assumed countable, or such that every
 supremum over the class equals the supremum over a countable subclass
@@ -98,7 +99,7 @@ not independent, and their mean is not $R(\hat h)$. The point is to
 control all $h$ simultaneously.
 
 \begin{pitfall}[A class that memorises]
-\label{generalisation:pit:memorise}
+\pagelabel{generalisation:pit:memorise}
 Let $x$ be uniform on $[0,1]$ and let the label $y\in\{0,1\}$ be a fair
 coin independent of $x$: the input says nothing about the label, and
 every predictor $h$ with values in $\{0,1\}$ has risk
@@ -170,8 +171,10 @@ independent fair signs, independent of the sample.
 
 \begin{lemma}[The Rademacher complexity is defined]
 \label{generalisation:lem:rademacher-defined}
-Let $\mathcal F$ be a nonempty class, under the measurability convention
-of the pitfall above, with an integrable envelope: $\abs{f(z)}\le G(z)$
+Let $\mathcal F$ be a nonempty class, under the convention of the
+pitfall ``Measurability''
+(p.~\pageref{generalisation:pit:measurability}), with an integrable
+envelope: $\abs{f(z)}\le G(z)$
 for all $f\in\mathcal F$, with $\E G(z)<\infty$. For each
 $\eps\in\{-1,1\}^n$, $S\mapsto\sup_{f\in\mathcal F}\frac1n\sum_i\eps_i
 f(z_i)$ is measurable and its absolute value is at most $\frac1n\sum_i
@@ -748,6 +751,8 @@ memorising (p.~\pageref{generalisation:pit:memorise}) shows what goes
 wrong without the hypothesis: the indicators of finite sets shatter
 every finite set of distinct points, their VC dimension is infinite,
 $\Pi(n)=2^n$, and their uniform deviation does not tend to $0$.
+\Cref{generalisation:fig:intervals} compares the bound with a
+simulation for the class of intervals of $[0,1]$.
 
 \begin{figure}[ht]
 \centering
@@ -780,7 +785,9 @@ constants of symmetrisation and union bounds add up. Data from
 \begin{mlthread}[What these bounds do and do not explain]
 VC and Rademacher bounds explain why a model with few effective degrees
 of freedom generalises: the training error of a class of VC dimension
-$d$ is honest once $n\gg d$. They do not explain modern deep learning:
+$d$ is honest once $n\gg d$ (with the right rate $1/\sqrt n$ but
+pessimistic constants: in \cref{generalisation:fig:intervals} the bound
+stays well above the simulated deviation). They do not explain modern deep learning:
 a network with more parameters than training points can fit random
 labels, so its Rademacher complexity on the training set is maximal and
 the bound is vacuous, yet trained on real labels it generalises. The

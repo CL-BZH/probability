@@ -75,6 +75,13 @@
 \tcolorboxenvironment{definition}{bookthm=bookdef}
 \tcolorboxenvironment{axiom}{bookthm=bookdef}
 \tcolorboxenvironment{example}{bookthm=bookexample}
+% unnumbered example, with the look of an example: for worked examples and
+% counterexamples added without renumbering the results that follow.  It
+% takes a title and a label, and is cited by title and page.
+\ifcsname example*\endcsname\else
+  \theoremstyle{definition}\newtheorem*{example*}{Example}
+  \tcolorboxenvironment{example*}{bookthm=bookexample}
+\fi
 
 % ---------- pedagogical boxes ---------------------------------------------
 \newtcolorbox{intuition}[1][In words]{bookbox=bookintuition, title={#1}}
@@ -103,6 +110,19 @@
     {\small(this chapter is not written yet)}\par\smallskip}}
 
 \newcommand{\hint}[1]{\par\noindent{\small\itshape Hint: #1}}
+
+% ---------- unnumbered items and page layout -------------------------------
+% \pagelabel{prefix:box:name}: a label for an unnumbered box or a run-in
+% paragraph.  The item is then cited by its title and page,
+% "<title> (p.~\pageref{prefix:box:name})", never by its position.  It
+% starts the paragraph, so that the label stays on the page of the text.
+\newcommand{\pagelabel}[1]{\leavevmode\phantomsection\label{#1}\ignorespaces}
+% \bookroom{length}: start a new page unless that much room is left on the
+% current one (keeps a statement, its figure and the text that uses the
+% figure together).  It is the hard \Needspace of the package needspace;
+% the soft \needspace is not used, because under \raggedbottom it can
+% break a page that still has room.
+\newcommand{\bookroom}[1]{\par\Needspace{#1}}
 
 % ---------- lists right after a run-in theorem head start on a new line ----
 \makeatletter

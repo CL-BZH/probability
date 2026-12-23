@@ -93,6 +93,39 @@ So $\alpha_tG_t$ has covariance $\alpha_t^2(\alpha_t^{-2}-1)I_n=
 standard normal and independent of $X_0$.
 \end{proof}
 
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=10cm, height=5.2cm, xmin=-3.5, xmax=3.5, ymin=0,
+    ymax=0.9, xlabel={$x$}, tick label style={font=\scriptsize},
+    label style={font=\small},
+    legend style={font=\scriptsize, draw=none, fill=none},
+    legend pos=north west]
+  \addplot[black, thick] table[x=x, y=p0] {figures/diffusion-density.dat};
+  \addlegendentry{$t=0$}
+  \addplot[bookaccent, thick] table[x=x, y=p1]
+    {figures/diffusion-density.dat};
+  \addlegendentry{$t=0.1$}
+  \addplot[bookexample, thick] table[x=x, y=p2]
+    {figures/diffusion-density.dat};
+  \addlegendentry{$t=0.2$}
+  \addplot[bookdef, thick] table[x=x, y=p3]
+    {figures/diffusion-density.dat};
+  \addlegendentry{$t=0.3$}
+  \addplot[bookpitfall, thick, dashed] table[x=x, y=p10]
+    {figures/diffusion-density.dat};
+  \addlegendentry{$t=1$}
+\end{axis}
+\end{tikzpicture}
+\caption{The marginals $p_t$ of the variance-preserving process with
+$\beta(t)=\diffbeta$ on $[0,1]$, for data $p_0=\diffmix$. The modes merge and
+move to $0$; at $t=1$, $\alpha_1\approx
+\pgfmathprintnumber[precision=4]{\alphaone}$ and $p_1$ is
+indistinguishable from $\Normal(0,1)$. Data from
+\texttt{tools/diffusion\_data.py}.}
+\label{diffusion:fig:density}
+\end{figure}
+
 The formula says that the noisy point is a shrunk copy of the data
 point plus independent Gaussian noise: $\alpha_t$ decreases from $1$ to
 $0$ and is the fraction of signal that remains, $\sigma_t$ increases
@@ -130,39 +163,6 @@ positive and infinitely differentiable even if $p_0$ is concentrated on
 a low-dimensional set or on finitely many training points
 (\cref{diffusion:fig:density}). Throughout, $p_0$ is a probability
 measure with finite second moment, and $p_t$, for $t>0$, this density.
-
-\begin{figure}[!ht]
-\centering
-\begin{tikzpicture}
-\begin{axis}[width=10cm, height=5.2cm, xmin=-3.5, xmax=3.5, ymin=0,
-    ymax=0.9, xlabel={$x$}, tick label style={font=\scriptsize},
-    label style={font=\small},
-    legend style={font=\scriptsize, draw=none, fill=none},
-    legend pos=north west]
-  \addplot[black, thick] table[x=x, y=p0] {figures/diffusion-density.dat};
-  \addlegendentry{$t=0$}
-  \addplot[bookaccent, thick] table[x=x, y=p1]
-    {figures/diffusion-density.dat};
-  \addlegendentry{$t=0.1$}
-  \addplot[bookexample, thick] table[x=x, y=p2]
-    {figures/diffusion-density.dat};
-  \addlegendentry{$t=0.2$}
-  \addplot[bookdef, thick] table[x=x, y=p3]
-    {figures/diffusion-density.dat};
-  \addlegendentry{$t=0.3$}
-  \addplot[bookpitfall, thick, dashed] table[x=x, y=p10]
-    {figures/diffusion-density.dat};
-  \addlegendentry{$t=1$}
-\end{axis}
-\end{tikzpicture}
-\caption{The marginals $p_t$ of the variance-preserving process with
-$\beta(t)=\diffbeta$ on $[0,1]$, for data $p_0=\diffmix$. The modes merge and
-move to $0$; at $t=1$, $\alpha_1\approx
-\pgfmathprintnumber[precision=4]{\alphaone}$ and $p_1$ is
-indistinguishable from $\Normal(0,1)$. Data from
-\texttt{tools/diffusion\_data.py}.}
-\label{diffusion:fig:density}
-\end{figure}
 
 \begin{lemma}[The noised densities]
 \label{diffusion:lem:density}
@@ -323,9 +323,10 @@ score is $-(x-\alpha_tx_0)/\sigma_t^2$, pointing back to the scaled data
 point; for many points it is a weighted average of such pulls
 (\cref{diffusion:exr:memorisation}).
 
-\phantomsection\label{diffusion:par:two-points}%
-\emph{Two data points.} Let $n=1$ and $p_0=\frac12\delta_{-1}+\frac12\delta_1$. Write $\alpha$,
-$\sigma$ for $\alpha_t$, $\sigma_t$. Then
+\begin{example*}[Two data points]
+\pagelabel{diffusion:par:two-points}
+Let $n=1$ and $p_0=\frac12\delta_{-1}+\frac12\delta_1$. Write
+$\alpha$, $\sigma$ for $\alpha_t$, $\sigma_t$. Then
 $p_t(x)=\frac12\gamma_{1,\sigma}(x-\alpha)+\frac12\gamma_{1,\sigma}
 (x+\alpha)$, and given $X_t=x$ the data point is $\pm1$ with
 probabilities proportional to $e^{-(x\mp\alpha)^2/(2\sigma^2)}$, that
@@ -343,6 +344,7 @@ from. At a high noise level it is almost $0$, the mean of the data: the
 noisy point says little (\cref{diffusion:fig:two-points}). The score
 vanishes at $x=0$ and, for small $\sigma$, near $\pm\alpha$; it pushes
 towards the nearer of the two scaled data points.
+\end{example*}
 
 \begin{figure}[ht]
 \noindent
@@ -441,6 +443,7 @@ $\tilde b=-b+g^2\nabla\log q$ and diffusion coefficient $g$: the
 reversed equation of the statement.
 \end{proof}
 
+\pagelabel{diffusion:par:stationary-check}%
 A check on the simplest case: take the variance-preserving process
 with data $p_0=\Normal(0,I_n)$, so that $p_t=\Normal(0,I_n)$ for all
 $t$ and $\nabla\log p_t(x)=-x$. The reversed drift is
@@ -500,7 +503,8 @@ the multiple of the score in the drift and by the noise:
   noise $g\dd\bar B$
 \end{tabular}
 \end{center}
-In the stationary check above ($p_t=\Normal(0,I_n)$),
+In the stationary check of p.~\pageref{diffusion:par:stationary-check}
+($p_t=\Normal(0,I_n)$),
 $v=-\frac12\beta x+\frac12\beta x=0$: the points of the probability
 flow do not move at all, while those of the SDE move all the time; both
 keep the law $\Normal(0,I_n)$.
@@ -524,21 +528,24 @@ exactly, which the SDE sampler cannot do.
 \Cref{diffusion:fig:paths} shows both samplers with the exact score.
 
 \begin{figure}[ht]
-\centering
+\pgfplotsset{diffusionpaths/.style={width=7.4cm, height=5.6cm, xmin=0,
+    xmax=1, ymin=-3.5, ymax=3.5, x dir=reverse,
+    xlabel={$t$ (time runs right to left)},
+    tick label style={font=\scriptsize}, label style={font=\small}}}
+\noindent
 \begin{tikzpicture}
-\begin{groupplot}[group style={group size=2 by 1, horizontal sep=1.2cm},
-    width=6.6cm, height=5.6cm, xmin=0, xmax=1, ymin=-3.5, ymax=3.5,
-    x dir=reverse, xlabel={$t$ (time runs right to left)},
-    tick label style={font=\scriptsize}, label style={font=\small}]
-\nextgroupplot[title={\small reversed SDE}]
+\begin{axis}[diffusionpaths, title={\small reversed SDE}]
   \pgfplotsinvokeforeach{0,...,19}{
     \addplot[bookaccent, thin] table[x=t, y=s#1]
       {figures/diffusion-paths.dat};}
-\nextgroupplot[title={\small probability flow ODE}]
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[diffusionpaths, title={\small probability flow ODE}]
   \pgfplotsinvokeforeach{0,...,19}{
     \addplot[bookpitfall, thin] table[x=t, y=o#1]
       {figures/diffusion-paths.dat};}
-\end{groupplot}
+\end{axis}
 \end{tikzpicture}
 \caption{Twenty samples from $\Normal(0,1)$ at $t=1$ carried to
 $t=\diffend$ by the reversed SDE (left, Euler--Maruyama) and by the
@@ -799,6 +806,7 @@ $\beta(t)h\approx\beta_k$ (for a step $h$,
 $\alpha_{t+h}/\alpha_t=e^{-\frac12\int_t^{t+h}\beta}\approx
 1-\frac12\beta h\approx\sqrt{1-\beta h}$). Let
 $\bar\alpha_k=\prod_{j\le k}(1-\beta_j)$, with $\bar\alpha_0=1$. Then
+\pagelabel{diffusion:par:ddpm-marginal}%
 \[
   X_k=\sqrt{\bar\alpha_k}\,X_0+\sqrt{1-\bar\alpha_k}\,\eps_k,\qquad
   \eps_k\sim\Normal(0,I_n)\text{ independent of }X_0,
@@ -837,7 +845,8 @@ For $2\le k\le K$, given $(X_0,X_k)$, $X_{k-1}$ has the conditional law
 \begin{proof}
 Let $U=X_{k-1}-\sqrt{\bar\alpha_{k-1}}X_0=\sqrt{1-\bar\alpha_{k-1}}\,
 \eps'$, with $\eps'$ standard normal and independent of $X_0$ (the
-formula above at step $k-1$), and $V=X_k-\sqrt{\bar\alpha_k}X_0=
+formula for $X_k$ of p.~\pageref{diffusion:par:ddpm-marginal}, at step
+$k-1$), and $V=X_k-\sqrt{\bar\alpha_k}X_0=
 \sqrt{1-\beta_k}\,U+\sqrt{\beta_k}Z_k$, using
 $\sqrt{1-\beta_k}\sqrt{\bar\alpha_{k-1}}=\sqrt{\bar\alpha_k}$. The pair
 $(U,V)$ is a linear image of $(\eps',Z_k)$, hence Gaussian and
@@ -871,8 +880,9 @@ conditional law of $X_{k-1}$ given $X_k$ alone, which a sampler needs,
 is a mixture of these Gaussian laws over the possible $X_0$ and is not
 Gaussian in general.
 
-\emph{The sampler.} The generative model replaces the unknown $X_0$ by its estimate from
-$X_k$, by Tweedie's formula with the learned noise predictor:
+\pagelabel{diffusion:par:sampler}%
+\emph{The sampler.} The generative model replaces the unknown $X_0$ by
+its estimate from $X_k$, by Tweedie's formula with the learned noise predictor:
 $\hat x_0=(x_k-\sqrt{1-\bar\alpha_k}\,\eps_\theta(k,x_k))/
 \sqrt{\bar\alpha_k}$. Substituting it for $X_0$ and $x_k$ for $X_k$ in
 the mean of \cref{diffusion:lem:ddpm}: since $\bar\alpha_k=\bar

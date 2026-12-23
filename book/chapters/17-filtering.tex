@@ -142,7 +142,8 @@ conditional density of $X_k$ given $(X_{0:k-1},Y_{1:k-1})$ is then
 $q_k'/q_{k-1}=f(x_k\cond x_{k-1})$, and that of $Y_k$ given
 $(X_{0:k},Y_{1:k-1})$ is $q_k/q_k'=g(y_k\cond x_k)$, where the
 denominators are positive and finite, which holds almost surely
-(\cref{vectors:prop:conditional} and the remark before it).
+(\cref{vectors:prop:conditional} and the definition of the
+conditional density, p.~\pageref{vectors:par:conditional-density}).
 
 \emph{Conversely}, if (i) and (ii) hold, then by induction on $k$, using
 that a vector
@@ -253,7 +254,9 @@ formula for the likelihood. Finally, dividing the first display by
 $p(y_{1:k})=p(y_{1:k-1})\,p(y_k\cond y_{1:k-1})$ gives the update.
 \end{proof}
 
-\emph{A two-state computation.} Let the state take the values $1$ and
+\begin{example*}[A two-state filter, with numbers]
+\pagelabel{filtering:ex:two-state}
+Let the state take the values $1$ and
 $2$, with initial law $\mu=(0.5,0.5)$ and transition matrix
 $P=\bigl(\begin{smallmatrix}0.8&0.2\\0.3&0.7\end{smallmatrix}\bigr)$,
 and let the observation be $0$ or $1$ with $g(1\cond1)=0.9$ and
@@ -276,6 +279,7 @@ observations is $p(y_{1:2})=0.585\times0.706=0.413$. Note the effect of
 the prediction step: from $0.846$ to $0.723$, the belief relaxes
 towards the stationary law of the chain before the next observation
 sharpens it again.
+\end{example*}
 
 The recursion carries one function of $x$ from step to step, instead of
 a function of the whole path, and costs the same at every step. For a
@@ -407,7 +411,9 @@ induction hypothesis at time $k$.
 Since $K_kS_k=P_k^-H\tp$, the updated covariance can also be written
 $P_k=(I-K_kH)P_k^-$, the form most often coded.
 
-\emph{A scalar step with numbers.} Take $A=H=1$, $Q=0.5$, $R=1$, and
+\begin{example*}[A scalar step of the Kalman filter, with numbers]
+\pagelabel{filtering:ex:scalar-step}
+Take $A=H=1$, $Q=0.5$, $R=1$, and
 suppose that the filtering law at time $k-1$ is $\Normal(0,1)$ and that
 $y_k=2$ is observed. Prediction: $m_k^-=0$ and $P_k^-=1+0.5=1.5$; the
 belief spreads. Then $S_k=1.5+1=2.5$ and $K_k=1.5/2.5=0.6$. Update:
@@ -418,11 +424,12 @@ of the prediction in the total uncertainty: with a very precise sensor
 ($R\to0$) it tends to $1$ and the filter follows the observation; with a
 very noisy one ($R\to\infty$) it tends to $0$ and the filter keeps its
 prediction.
+\end{example*}
 
 \begin{figure}[ht]
 \centering
 \begin{tikzpicture}
-\begin{axis}[width=11cm, height=5.8cm, xmin=-4, xmax=5.5, ymin=0,
+\begin{axis}[width=11cm, height=5.4cm, xmin=-4, xmax=5.5, ymin=0,
     ymax=0.88, xlabel={$x$}, samples=201, domain=-4:5.5,
     tick label style={font=\scriptsize}, label style={font=\small},
     legend style={font=\scriptsize, draw=none, fill=none},
@@ -473,12 +480,14 @@ updated covariance $P-PH\tp(HPH\tp+R)^{-1}HP$. This is the classical
 convergence theorem for the Riccati recursion, which we neither prove
 nor quote with a number (Simon, Section~7.3, discusses it and gives
 references); \cref{filtering:exr:scalar} proves it in dimension $1$. In
-the scalar example above ($q=0.5$, $r=1$) the limit of the $P_k^-$ is
+the scalar example of p.~\pageref{filtering:ex:scalar-step} ($q=0.5$,
+$r=1$) the limit of the $P_k^-$ is
 $\frac12(q+\sqrt{q^2+4qr})=\frac12(0.5+1.5)=1$, with gain
 $K=1/(1+1)=0.5$.
 
 \emph{Innovations and likelihood.} The innovations are independent:
-$e_k$ is independent of $Y_{1:k-1}$ (proof above), of which
+$e_k$ is independent of $Y_{1:k-1}$ (proof of
+\cref{filtering:thm:kalman}), of which
 $e_{1:k-1}$ is a function. By the product formula of
 \cref{filtering:thm:filtering} and the last assertion of
 \cref{filtering:thm:kalman}, $p(y_k\cond y_{1:k-1})$ is the density of
@@ -492,7 +501,8 @@ maximised in the parameters $A,H,Q,R$ by gradient methods or by EM
 
 \emph{Precision form.} In precision form the update adds information:
 $P_k^{-1}=(P_k^-)^{-1}+H\tp R^{-1}H$ (\cref{filtering:exr:information}).
-In the scalar step above, $\frac1{1.5}+\frac11=\frac53=\frac1{0.6}$.
+In the scalar step of p.~\pageref{filtering:ex:scalar-step},
+$\frac1{1.5}+\frac11=\frac53=\frac1{0.6}$.
 
 \begin{theorem}[Rauch--Tung--Striebel smoother]
 \label{filtering:thm:rts}
@@ -564,21 +574,9 @@ Gaussian, with the means and the covariances added:
 which is the statement.
 \end{proof}
 
-\begin{intuition}[Reading the smoother]
-The filter mean $m_k$ is corrected by what the future has taught about
-the next state: $m_{k+1}^s-m_{k+1}^-$ is the difference between the
-smoothed estimate of $X_{k+1}$ and its prediction made at time $k$, and
-$G_k$ converts a correction on $X_{k+1}$ into a correction on $X_k$.
-Since $P_{k+1}^s\preceq P_{k+1}^-$ (more data, less uncertainty), the
-covariance correction $G_k(P_{k+1}^s-P_{k+1}^-)G_k\tp$ is negative
-semidefinite: $P_k^s\preceq P_k$, the smoother is at least as accurate
-as the filter, as the bands of \cref{filtering:fig:kalman} show. In the
-scalar example with the steady values $P_k=0.5$, $P_{k+1}^-=1$ and
-$A=1$, $G_k=0.5$: half of the correction on the next state is passed
-back.
-\end{intuition}
+\Cref{filtering:fig:kalman} shows the filter and the smoother at work.
 
-\begin{figure}[ht]
+\begin{figure}[!t]
 \centering
 \begin{tikzpicture}
 \begin{groupplot}[group style={group size=1 by 2, vertical sep=1.4cm},
@@ -631,6 +629,20 @@ also uses later observations; the smoother band is narrowest in the
 middle of the record. Data from \texttt{tools/filtering\_data.py}.}
 \label{filtering:fig:kalman}
 \end{figure}
+
+\begin{intuition}[Reading the smoother]
+The filter mean $m_k$ is corrected by what the future has taught about
+the next state: $m_{k+1}^s-m_{k+1}^-$ is the difference between the
+smoothed estimate of $X_{k+1}$ and its prediction made at time $k$, and
+$G_k$ converts a correction on $X_{k+1}$ into a correction on $X_k$.
+Since $P_{k+1}^s\preceq P_{k+1}^-$ (more data, less uncertainty), the
+covariance correction $G_k(P_{k+1}^s-P_{k+1}^-)G_k\tp$ is negative
+semidefinite: $P_k^s\preceq P_k$, the smoother is at least as accurate
+as the filter, as the bands of \cref{filtering:fig:kalman} show. In the
+scalar example with the steady values $P_k=0.5$, $P_{k+1}^-=1$ and
+$A=1$, $G_k=0.5$: half of the correction on the next state is passed
+back.
+\end{intuition}
 
 The Kalman filter has a continuous-time version, the Kalman--Bucy
 filter, for linear SDEs observed continuously, and a
@@ -806,6 +818,11 @@ $\frac1N\bigl(\sum_iw^i\varphi(x^i)^2-(\sum_iw^i\varphi(x^i))^2\bigr)$
 for multinomial resampling. This is why it is done only when the
 weights are uneven.
 
+\Cref{filtering:fig:sv} shows a bootstrap filter at work on the
+stochastic volatility model: the band of the filter follows the hidden
+log-volatility, and the effective sample size falls after each
+informative observation until the next resampling restores it.
+
 \begin{figure}[ht]
 \centering
 \begin{tikzpicture}
@@ -863,11 +880,6 @@ fact makes particle filters usable inside Metropolis--Hastings for
 parameter inference (\emph{particle MCMC}): an unbiased positive
 estimate of the likelihood can replace the likelihood in the acceptance
 ratio without changing the stationary law.
-
-\Cref{filtering:fig:sv} shows a bootstrap filter at work on the
-stochastic volatility model: the band of the filter follows the hidden
-log-volatility, and the effective sample size falls after each
-informative observation until the next resampling restores it.
 
 \begin{pitfall}[What the particle filter does not do well]
 Proposals from the transition ignore the current observation: if the

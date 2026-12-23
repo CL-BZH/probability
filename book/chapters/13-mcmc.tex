@@ -299,7 +299,8 @@ the ratio defining $\alpha(y,x)$ has numerator $\pi(x)q(x,y)=0$. In both
 cases the right-hand side is $0$ too.
 \end{proof}
 
-\begin{intuition}[Metropolis--Hastings on three states, with numbers]
+\begin{example*}[Metropolis--Hastings on three states, with numbers]
+\pagelabel{mcmc:ex:three-states}
 The construction is the same on a finite set, with sums instead of
 integrals (\cref{mcmc:exr:finite}). Let $\tilde\pi=(1,2,3)$ on
 $\{1,2,3\}$, so that $\pi=(\frac16,\frac13,\frac12)$, and propose one of
@@ -323,7 +324,7 @@ $\frac12$. The full transition matrix is
 Detailed balance holds on every pair, and $P$ was computed from the
 ratios of $\tilde\pi$ only. The chain stays longer at the likely state
 $3$ and never stays at the least likely state $1$.
-\end{intuition}
+\end{example*}
 
 \begin{proposition}[Irreducibility of Metropolis--Hastings]
 \label{mcmc:prop:mh-irreducible}
@@ -465,7 +466,8 @@ which is $\int_BK_j(x,A)\,\pi(x)\dd x$.
 \end{proof}
 
 A Gibbs update of the block $j$ only moves along the $j$-th block of
-coordinates, so a single $K_j$ is never irreducible; the blocks must be
+coordinates (in the left panel of \cref{mcmc:fig:gibbs} every move is
+parallel to an axis), so a single $K_j$ is never irreducible; the blocks must be
 combined. Cycling through the blocks in a fixed order (\emph{systematic
 scan}) is the composition $K_1K_2\cdots K_k$ of kernels that all have
 $\pi$ as stationary law; so does the composition, since
@@ -479,23 +481,7 @@ hierarchical models and models with latent variables, where conditioning
 on the latent variables makes the parameters conditionally conjugate
 (\cref{mcmc:exr:augmentation}).
 
-\begin{example}[Gibbs sampling a correlated Gaussian]
-\label{mcmc:ex:gibbs}
-Let $\pi=\Normal(0,\Sigma)$ in $\R^2$ with unit variances and correlation
-$\rho$. By \cref{gaussian:ex:bivariate}, the conditionals are $x_1\cond
-x_2\sim\Normal(\rho x_2,1-\rho^2)$ and symmetrically. A sweep updates $x_1$,
-then $x_2$: $x_1'=\rho x_2+s\xi$ and $x_2'=\rho x_1'+s\eta$, with
-$s=\sqrt{1-\rho^2}$ and independent standard normal $\xi,\eta$. At the next
-sweep, $x_1''=\rho x_2'+s\xi'=\rho^2x_1'+\rho s\eta+s\xi'$: from sweep to
-sweep, the first coordinate is an autoregressive sequence with coefficient
-$\rho^2$ (\cref{mcmc:exr:gibbs-gauss}). For $\rho=0.95$, $\rho^2=0.9025$ and
-successive samples are almost identical: the sampler moves along the axes,
-in small steps across a narrow diagonal ridge (\cref{mcmc:fig:gibbs}).
-Reparametrising to decorrelate the blocks, or updating them jointly, is the
-remedy.
-\end{example}
-
-\begin{figure}[ht]
+\begin{figure}[!t]
 \centering
 \begin{tikzpicture}
 \begin{groupplot}[group style={group size=2 by 1, horizontal sep=1.3cm},
@@ -533,6 +519,22 @@ $2\cdot10^5$ sweeps (dots), against the exact $\rho^{2k}$ (lines). Data
 from \texttt{tools/mcmc\_data.py}.}
 \label{mcmc:fig:gibbs}
 \end{figure}
+
+\begin{example}[Gibbs sampling a correlated Gaussian]
+\label{mcmc:ex:gibbs}
+Let $\pi=\Normal(0,\Sigma)$ in $\R^2$ with unit variances and correlation
+$\rho$. By \cref{gaussian:ex:bivariate}, the conditionals are $x_1\cond
+x_2\sim\Normal(\rho x_2,1-\rho^2)$ and symmetrically. A sweep updates $x_1$,
+then $x_2$: $x_1'=\rho x_2+s\xi$ and $x_2'=\rho x_1'+s\eta$, with
+$s=\sqrt{1-\rho^2}$ and independent standard normal $\xi,\eta$. At the next
+sweep, $x_1''=\rho x_2'+s\xi'=\rho^2x_1'+\rho s\eta+s\xi'$: from sweep to
+sweep, the first coordinate is an autoregressive sequence with coefficient
+$\rho^2$ (\cref{mcmc:exr:gibbs-gauss}). For $\rho=0.95$, $\rho^2=0.9025$ and
+successive samples are almost identical: the sampler moves along the axes,
+in small steps across a narrow diagonal ridge (\cref{mcmc:fig:gibbs}).
+Reparametrising to decorrelate the blocks, or updating them jointly, is the
+remedy.
+\end{example}
 
 % =====================================================================
 \section{Gradient-based proposals}

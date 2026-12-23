@@ -74,19 +74,19 @@ own.
 
 | Ch. | Title | Prefix | State |
 |---|---|---|---|
-| 1 | Random Vectors | `vectors` | drafted (14 exercises, 4 figures) |
-| 2 | Gaussian Vectors | `gaussian` | drafted (11 exercises, 3 figures) |
-| 3 | Gaussian Processes | `processes` | drafted (10 exercises, 3 figures) |
-| 4 | Sub-Gaussian and Sub-Exponential Variables | `subgaussian` | drafted (11 exercises, 2 figures) |
-| 5 | Martingale and Efron–Stein Methods | `differences` | drafted (8 exercises, 1 figure) |
-| 6 | Concentration in High Dimension | `highdim` | drafted (7 exercises, 3 figures) |
-| 7 | Uniform Bounds and Generalisation | `generalisation` | drafted (7 exercises, 2 figures) |
-| 8 | Entropy and Divergence | `entropy` | drafted (8 exercises, 1 figure) |
-| 9 | Maximum Entropy and Variational Inference | `variational` | drafted (8 exercises, 2 figures) |
-| 10 | Markov Chains | `markov` | drafted (8 exercises, 2 figures) |
-| 11 | Mixing Times | `mixing` | drafted (8 exercises, 2 figures) |
-| 12 | Monte Carlo Methods | `montecarlo` | drafted (8 exercises, 3 figures) |
-| 13 | Markov Chain Monte Carlo | `mcmc` | drafted (7 exercises, 2 figures) |
+| 1 | Random Vectors | `vectors` | drafted (14 exercises, 7 figures) |
+| 2 | Gaussian Vectors | `gaussian` | drafted (11 exercises, 4 figures) |
+| 3 | Gaussian Processes | `processes` | drafted (10 exercises, 4 figures) |
+| 4 | Sub-Gaussian and Sub-Exponential Variables | `subgaussian` | drafted (11 exercises, 4 figures) |
+| 5 | Martingale and Efron–Stein Methods | `differences` | drafted (8 exercises, 3 figures) |
+| 6 | Concentration in High Dimension | `highdim` | drafted (7 exercises, 6 figures) |
+| 7 | Uniform Bounds and Generalisation | `generalisation` | drafted (7 exercises, 3 figures) |
+| 8 | Entropy and Divergence | `entropy` | drafted (8 exercises, 4 figures) |
+| 9 | Maximum Entropy and Variational Inference | `variational` | drafted (8 exercises, 4 figures) |
+| 10 | Markov Chains | `markov` | drafted (8 exercises, 3 figures) |
+| 11 | Mixing Times | `mixing` | drafted (8 exercises, 3 figures) |
+| 12 | Monte Carlo Methods | `montecarlo` | drafted (8 exercises, 5 figures) |
+| 13 | Markov Chain Monte Carlo | `mcmc` | drafted (7 exercises, 3 figures) |
 | 14 | Brownian Motion | `brownian` | drafted (7 exercises, 5 figures) |
 | 15 | The Itô Integral | `ito` | drafted (8 exercises, 4 figures) |
 | 16 | Stochastic Differential Equations | `sde` | drafted (8 exercises, 4 figures) |

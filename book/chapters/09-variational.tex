@@ -435,7 +435,9 @@ contributes $-\infty$. So the supremum over $P$ is $\log\E_Q[e^g]$,
 attained at $Q_g$.
 \end{proof}
 
-\paragraph{A Gaussian check.} Let $Q=\Normal(0,1)$ and $g(x)=\lambda x$
+\begin{example*}[A Gaussian check of the variational formula]
+\pagelabel{variational:ex:gaussian-check}
+Let $Q=\Normal(0,1)$ and $g(x)=\lambda x$
 with $\lambda\in\R$. Then $\log\E_Q[e^g]=\frac{\lambda^2}2$
 (\cref{subgaussian:lem:mgf}), and the tilted law has a density
 proportional to $e^{\lambda x-x^2/2}$, that is to
@@ -456,6 +458,7 @@ operation. The exponential family of \cref{variational:def:expfam} is
 the same construction with the base measure $\nu$ in place of $Q$: its
 members are the tilts of $\nu$ by the linear functions $\theta\tp T$,
 and $A(\theta)$ plays the role of $\log\E_Q[e^g]$.
+\end{example*}
 
 \begin{mlthread}[Estimating divergences and mutual information]
 Part (i) gives lower bounds on $\KL PQ$ that need only samples of $P$
@@ -529,22 +532,24 @@ where $p$ in the last term is the prior (when both expectations are
 finite): the ELBO rewards explaining the data and penalises straying
 from the prior.
 
-\paragraph{A two-point check.} Let $z\in\{0,1\}$ with prior
+\begin{example*}[A two-point check of the evidence lower bound]
+\pagelabel{variational:ex:two-point-check}
+Let $z\in\{0,1\}$ with prior
 $p(0)=p(1)=\frac12$, and let the observed $x$ have likelihoods
 $p(x\cond0)=0.2$ and $p(x\cond1)=0.6$. Then $p(x,0)=0.1$, $p(x,1)=0.3$,
 the evidence is $p(x)=0.4$, with $\log p(x)\approx-0.916$, and the
 posterior is $(0.25,0.75)$. Take for $q$ the prior $(\frac12,\frac12)$:
-\[
-  \mathrm{ELBO}(q)=\tfrac12\log\tfrac{0.1}{0.5}+\tfrac12\log\tfrac{0.3}
-  {0.5}\approx-1.060,\qquad
-  \KL q{p(\cdot\cond x)}=\tfrac12\log\tfrac{0.5}{0.25}+\tfrac12\log
+\begin{align*}
+  \mathrm{ELBO}(q)&=\tfrac12\log\tfrac{0.1}{0.5}+\tfrac12\log\tfrac{0.3}
+  {0.5}\approx-1.060,\\
+  \KL q{p(\cdot\cond x)}&=\tfrac12\log\tfrac{0.5}{0.25}+\tfrac12\log
   \tfrac{0.5}{0.75}\approx0.144,
-\]
+\end{align*}
 and $-1.060+0.144=-0.916$, as the theorem says. Taking for $q$ the
 posterior $(0.25,0.75)$ gives
 $\mathrm{ELBO}(q)=0.25\log\frac{0.1}{0.25}+0.75\log\frac{0.3}{0.75}
 =\log0.4$ exactly: the bound is tight.
-
+\end{example*}
 
 \paragraph{Expectation--maximisation.} If the model has parameters,
 $p_\theta(x,z)$, the ELBO is a function $F(q,\theta)$ of both, and

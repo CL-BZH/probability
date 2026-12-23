@@ -220,7 +220,7 @@ coordinates.
 \end{proof}
 
 \begin{pitfall}[Gaussian coordinates do not make a Gaussian vector]
-\label{gaussian:pit:coordinates}
+\pagelabel{gaussian:pit:coordinates}
 The theorem needs $(Y,V)$ to be \emph{jointly} Gaussian. With $X$
 standard normal and $S=\pm1$ an independent fair sign, $(X,SX)$ has two
 standard normal coordinates and correlation $0$
@@ -363,7 +363,7 @@ of $W$ and $X$ (\measure{Theorem~15.5}),
 $\E[Y\mid X]=X^2+s\E[W]=X^2$.
 \end{intuition}
 
-\paragraph{The conditional density.}\label{gaussian:par:density}
+\paragraph{The conditional density.}\pagelabel{gaussian:par:density}
 Statement (ii) describes the
 conditional law through expectations. When $S$ is invertible (this
 holds as soon as $\Sigma$ is positive definite,
@@ -383,6 +383,40 @@ density
 the joint density is the density of $X$ times the density of
 $\Normal(\hat y(x),S)$ at $y$, and the conditional density of
 \cref{vectors:sec:conditional} is $r(y\cond x)=n_S(y-\hat y(x))$.
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=9cm, height=7cm, axis equal image, xmin=-3.3,
+    xmax=3.3, ymin=-3, ymax=3, xlabel={$x$}, ylabel={$y$},
+    tick label style={font=\scriptsize}, label style={font=\small}]
+  % ellipses x' Sigma^{-1} x = c^2, Sigma = [[1,.7],[.7,1]]; L = chol
+  \pgfplotsinvokeforeach{1,2,3}{
+    \addplot[bookaccent!60, domain=0:360, samples=120]
+      ({#1*cos(x)}, {#1*(0.7*cos(x)+sqrt(1-0.7^2)*sin(x))});
+  }
+  % major axis and regression line
+  \addplot[black!40, dashed, domain=-3:3] {x};
+  \addplot[bookpitfall, thick, domain=-3.3:3.3] {0.7*x};
+  % conditional densities at x0 = -2, 0.5, 2, scaled by 1.6
+  \pgfplotsinvokeforeach{-2,0.5,2}{
+    \addplot[bookdef, thick, domain=-3:3, samples=80]
+      ({#1+1.6*exp(-(x-0.7*#1)^2/(2*(1-0.7^2)))/sqrt(2*pi*(1-0.7^2))},
+       {x});
+    \addplot[bookdef, thin] coordinates {(#1,-3) (#1,3)};
+  }
+\end{axis}
+\end{tikzpicture}
+\caption{\Cref{gaussian:ex:bivariate} with $m=0$, $\sigma_X=\sigma_Y=1$
+and $\rho=0.7$. Blue: the ellipses of constant density
+$x\tp\Sigma^{-1}x=c^2$, $c=1,2,3$. Dashed: their major axis $y=x$. Red:
+the regression line $y=0.7x$, which crosses each ellipse where its
+tangent is vertical. Green: the conditional densities of $Y$ given
+$X=-2$, $0.5$ and $2$, drawn sideways on the vertical lines. They are
+normal, centred on the regression line, all with the same variance
+$1-\rho^2=0.51$.}
+\label{gaussian:fig:conditioning}
+\end{figure}
 
 \begin{example}[Two correlated normal variables]
 \label{gaussian:ex:bivariate}
@@ -425,40 +459,6 @@ effect ``regression to
 the mean'': with $\abs\rho<1$, the predicted $Y$ is fewer standard
 deviations from its mean than the observed $X$.
 \end{example}
-
-\begin{figure}[ht]
-\centering
-\begin{tikzpicture}
-\begin{axis}[width=9cm, height=7cm, axis equal image, xmin=-3.3,
-    xmax=3.3, ymin=-3, ymax=3, xlabel={$x$}, ylabel={$y$},
-    tick label style={font=\scriptsize}, label style={font=\small}]
-  % ellipses x' Sigma^{-1} x = c^2, Sigma = [[1,.7],[.7,1]]; L = chol
-  \pgfplotsinvokeforeach{1,2,3}{
-    \addplot[bookaccent!60, domain=0:360, samples=120]
-      ({#1*cos(x)}, {#1*(0.7*cos(x)+sqrt(1-0.7^2)*sin(x))});
-  }
-  % major axis and regression line
-  \addplot[black!40, dashed, domain=-3:3] {x};
-  \addplot[bookpitfall, thick, domain=-3.3:3.3] {0.7*x};
-  % conditional densities at x0 = -2, 0.5, 2, scaled by 1.6
-  \pgfplotsinvokeforeach{-2,0.5,2}{
-    \addplot[bookdef, thick, domain=-3:3, samples=80]
-      ({#1+1.6*exp(-(x-0.7*#1)^2/(2*(1-0.7^2)))/sqrt(2*pi*(1-0.7^2))},
-       {x});
-    \addplot[bookdef, thin] coordinates {(#1,-3) (#1,3)};
-  }
-\end{axis}
-\end{tikzpicture}
-\caption{\Cref{gaussian:ex:bivariate} with $m=0$, $\sigma_X=\sigma_Y=1$
-and $\rho=0.7$. Blue: the ellipses of constant density
-$x\tp\Sigma^{-1}x=c^2$, $c=1,2,3$. Dashed: their major axis $y=x$. Red:
-the regression line $y=0.7x$, which crosses each ellipse where its
-tangent is vertical. Green: the conditional densities of $Y$ given
-$X=-2$, $0.5$ and $2$, drawn sideways on the vertical lines. They are
-normal, centred on the regression line, all with the same variance
-$1-\rho^2=0.51$.}
-\label{gaussian:fig:conditioning}
-\end{figure}
 
 \paragraph{The precision matrix.} When $\Sigma$ is invertible, its
 inverse $\Lambda=\Sigma^{-1}$ is the \emph{precision matrix}. It is
@@ -638,6 +638,9 @@ $\Var(\norm Z^2)=\sum_j\Var(Z_j^2)=2k$ (\cref{vectors:prop:rules}(iii)).
 
 For $k=2$, $g_2(x)=\frac12e^{-x/2}$: the exponential law of mean $2$, as
 found with polar coordinates in \cref{vectors:ex:polar}.
+\Cref{gaussian:fig:chi-square} shows the densities $g_k$ for $k=1$, $2$,
+$4$ and $8$: the mass moves to the right as $k$ grows, around the mean
+$k$.
 
 \begin{figure}[ht]
 \centering
@@ -865,39 +868,11 @@ e^{-\frac12u\tp\Sigma u}$, the characteristic function of
 $\Normal(0,\Sigma)$; conclude with \cref{gaussian:thm:levy}.
 \end{proof}
 
-The proof is the Cramér--Wold idea again: to prove a statement about
-the law of a vector, prove it for every linear form. The form in which
-this idea is used for limits deserves a statement.
+\Cref{gaussian:fig:clt} shows the theorem at work in $\R^2$ on vectors
+$\xi_k$ whose law is far from Gaussian: the cloud of the normalised sums
+is skewed for $N=1$ and fills the ellipse of the limit law for $N=64$.
 
-\begin{corollary}[Cramér--Wold device]
-\label{gaussian:cor:cramer-wold-device}
-Random vectors $X_N$ in $\R^n$ converge in distribution to $X$ if and
-only if, for every $u\in\R^n$, the real variables $u\tp X_N$ converge in
-distribution to $u\tp X$.
-\end{corollary}
-
-\begin{proof}
-If $X_N\to X$ in distribution, then $u\tp X_N\to u\tp X$ in distribution
-by the continuous mapping property, $x\mapsto u\tp x$ being continuous.
-Conversely, if $u\tp X_N\to u\tp X$ in distribution for every $u$, then
-by Lévy's theorem on $\R$ (\measure{Theorem~17.6}), for every $u$,
-$\varphi_{X_N}(u)=\varphi_{u\tp X_N}(1)\to\varphi_{u\tp X}(1)=
-\varphi_X(u)$; hence $X_N\to X$ in distribution by
-\cref{gaussian:thm:levy}.
-\end{proof}
-
-\begin{pitfall}[Convergence of each coordinate is not enough]
-The corollary needs \emph{all} linear forms, not only the coordinates.
-Let $Z$ be standard normal and $X_N=(Z,(-1)^NZ)$. Each coordinate of
-$X_N$ is standard normal for every $N$, so each coordinate converges in
-distribution. But for $u=(1,1)$, $u\tp X_N=2Z$ when $N$ is even and
-$u\tp X_N=0$ when $N$ is odd; the laws $\Normal(0,4)$ and $\delta_0$
-alternate, so $u\tp X_N$ does not converge in distribution, and neither
-does $X_N$. The marginal laws do not see how the coordinates move
-together (\cref{vectors:ex:marginals}).
-\end{pitfall}
-
-\begin{figure}[ht]
+\begin{figure}[!ht]
 \centering
 \input{figures/gaussian-clt}
 \begin{tikzpicture}
@@ -930,6 +905,38 @@ $N=1,4,64$, against $\Prob(G<-1)=\pgfmathprintnumber[precision=3]%
 \texttt{tools/gaussian\_data.py}.}
 \label{gaussian:fig:clt}
 \end{figure}
+
+The proof is the Cramér--Wold idea again: to prove a statement about
+the law of a vector, prove it for every linear form. The form in which
+this idea is used for limits deserves a statement.
+
+\begin{corollary}[Cramér--Wold device]
+\label{gaussian:cor:cramer-wold-device}
+Random vectors $X_N$ in $\R^n$ converge in distribution to $X$ if and
+only if, for every $u\in\R^n$, the real variables $u\tp X_N$ converge in
+distribution to $u\tp X$.
+\end{corollary}
+
+\begin{proof}
+If $X_N\to X$ in distribution, then $u\tp X_N\to u\tp X$ in distribution
+by the continuous mapping property, $x\mapsto u\tp x$ being continuous.
+Conversely, if $u\tp X_N\to u\tp X$ in distribution for every $u$, then
+by Lévy's theorem on $\R$ (\measure{Theorem~17.6}), for every $u$,
+$\varphi_{X_N}(u)=\varphi_{u\tp X_N}(1)\to\varphi_{u\tp X}(1)=
+\varphi_X(u)$; hence $X_N\to X$ in distribution by
+\cref{gaussian:thm:levy}.
+\end{proof}
+
+\begin{pitfall}[Convergence of each coordinate is not enough]
+The corollary needs \emph{all} linear forms, not only the coordinates.
+Let $Z$ be standard normal and $X_N=(Z,(-1)^NZ)$. Each coordinate of
+$X_N$ is standard normal for every $N$, so each coordinate converges in
+distribution. But for $u=(1,1)$, $u\tp X_N=2Z$ when $N$ is even and
+$u\tp X_N=0$ when $N$ is odd; the laws $\Normal(0,4)$ and $\delta_0$
+alternate, so $u\tp X_N$ does not converge in distribution, and neither
+does $X_N$. The marginal laws do not see how the coordinates move
+together (\cref{vectors:ex:marginals}).
+\end{pitfall}
 
 \begin{sources}
 \textbf{Le Gall.} Chapter~1, Sections~1.1--1.3 (Gaussian variables and

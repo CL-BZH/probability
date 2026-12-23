@@ -572,7 +572,7 @@ $(\E\abs X^p)^{1/p}\le C\sqrt p\,K$.
 \end{keyidea}
 
 \begin{pitfall}[Bounded is not the same as well-concentrated]
-\label{subgaussian:pit:bounded}
+\pagelabel{subgaussian:pit:bounded}
 Hoeffding's lemma uses only the range $[a,b]$, and gives the variance proxy
 $(b-a)^2/4$ even when the variance is much smaller. A Bernoulli variable
 with $p=0.01$ has variance $0.0099$ and variance proxy $\frac14$ in
@@ -723,7 +723,7 @@ Chernoff exponent is $-\frac{t^2}{2(v+Mt/3)}$.
 \end{proof}
 
 \paragraph{Bernstein's inequality as a confidence bound.}
-\label{subgaussian:par:bernstein-confidence}
+\pagelabel{subgaussian:par:bernstein-confidence}
 Solving for $t$ gives the form used in learning theory: for every $u>0$,
 \[
   \Prob\Bigl(S\ge\sqrt{2vu}+\frac{2Mu}3\Bigr)\le e^{-u} .
@@ -755,7 +755,8 @@ Gaussian tail with the \emph{true} variance $v$. If $t>3v/M$, then
 $v<Mt/3$, so $v+Mt/3\le2Mt/3$ and the bound is at most
 $e^{-t^2/(4Mt/3)}=e^{-3t/(4M)}$, an exponential tail. Hoeffding's inequality has $\frac14\sum(b_i-a_i)^2$ in
 place of $v$, a quantity that sees only the ranges, and cannot adapt to
-a small variance.
+a small variance. \Cref{subgaussian:fig:tails} compares the two bounds
+with the exact tail for a sum of rare Bernoulli variables.
 
 \begin{figure}[ht]
 \centering
@@ -840,7 +841,33 @@ Ne^{-(2\sigma^2\log N+t^2)/(2\sigma^2)}=e^{-t^2/(2\sigma^2)}$, using
 $u^2\ge2\sigma^2\log N+t^2$.
 \end{proof}
 
-For independent standard Gaussians the bound is sharp to first order.
+For independent standard Gaussians the bound is sharp to first order
+(\cref{subgaussian:fig:max} compares the bound with simulated maxima).
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=10cm, height=5.6cm, xmode=log, log basis x=2,
+    xmin=2, xmax=16384, ymin=0, ymax=4.8, xlabel={$N$},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    legend style={font=\scriptsize, draw=none}, legend pos=south east]
+  \addplot[bookpitfall, thick, dashed] table[x=N, y=bound]
+    {figures/subgaussian-max.dat};
+  \addlegendentry{$\sqrt{2\log N}$}
+  \addplot[bookaccent, thick, mark=*, mark size=1.2pt] table[x=N, y=emax]
+    {figures/subgaussian-max.dat};
+  \addlegendentry{$\E\max_{i\le N}Z_i$ (simulated)}
+\end{axis}
+\end{tikzpicture}
+\caption{The expected maximum of $N$ independent standard normal
+variables, estimated from $\pgfmathprintnumber{\maxreps}$ repetitions,
+against the bound of \cref{subgaussian:thm:max}. At $N=2^{\maxk}$ the
+ratio is
+$\pgfmathprintnumber[precision=3]{\maxratio}$: the bound is
+asymptotically sharp (\cref{subgaussian:prop:max-sharp}), but the ratio
+approaches $1$ slowly. Data from \texttt{tools/subgaussian\_data.py}.}
+\label{subgaussian:fig:max}
+\end{figure}
 
 \begin{proposition}[The maximum of independent Gaussians]
 \label{subgaussian:prop:max-sharp}
@@ -880,31 +907,6 @@ The convergence is slow (\cref{subgaussian:fig:max}), and it needs some
 independence: for $Z_1=\dots=Z_N$ the maximum has mean $0$
 (\cref{subgaussian:exr:max-correlated} interpolates between the two
 cases).
-
-\begin{figure}[ht]
-\centering
-\begin{tikzpicture}
-\begin{axis}[width=10cm, height=5.6cm, xmode=log, log basis x=2,
-    xmin=2, xmax=16384, ymin=0, ymax=4.8, xlabel={$N$},
-    tick label style={font=\scriptsize}, label style={font=\small},
-    legend style={font=\scriptsize, draw=none}, legend pos=south east]
-  \addplot[bookpitfall, thick, dashed] table[x=N, y=bound]
-    {figures/subgaussian-max.dat};
-  \addlegendentry{$\sqrt{2\log N}$}
-  \addplot[bookaccent, thick, mark=*, mark size=1.2pt] table[x=N, y=emax]
-    {figures/subgaussian-max.dat};
-  \addlegendentry{$\E\max_{i\le N}Z_i$ (simulated)}
-\end{axis}
-\end{tikzpicture}
-\caption{The expected maximum of $N$ independent standard normal
-variables, estimated from $\pgfmathprintnumber{\maxreps}$ repetitions,
-against the bound of \cref{subgaussian:thm:max}. At $N=2^{\maxk}$ the
-ratio is
-$\pgfmathprintnumber[precision=3]{\maxratio}$: the bound is
-asymptotically sharp (\cref{subgaussian:prop:max-sharp}), but the ratio
-approaches $1$ slowly. Data from \texttt{tools/subgaussian\_data.py}.}
-\label{subgaussian:fig:max}
-\end{figure}
 
 \begin{mlthread}[Union bounds and the price of a large class]
 \Cref{subgaussian:thm:max} is the simplest instance of a theme of

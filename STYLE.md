@@ -86,6 +86,7 @@ book and are not repeated.
 | `theorem`, `proposition`, `lemma`, `corollary` | results that are proved, or quoted with an attribution |
 | `definition` | definitions |
 | `example` | worked examples |
+| `example*` | unnumbered worked examples and counterexamples, with a title and a `\pagelabel`; used so that an example added later does not renumber the results that follow |
 | `remark` | side comments |
 | `intuition` | what a definition or result says, in words |
 | `pitfall` | common mistakes |
@@ -94,6 +95,41 @@ book and are not repeated.
 | `sources` | matching sections of the textbooks |
 | `chapterintro`, `chaptersummary`, `chapterplan` | chapter frame |
 | `exercise` (+ `\hint`) | exercises of the book, numbered per chapter |
+
+## Unnumbered items and citations
+
+An unnumbered item that is cited elsewhere (a `pitfall`, an `intuition`
+box, an `example*`, a run-in paragraph) gets a title and
+`\pagelabel{prefix:kind:name}` (kinds: `pit`, `ex`, `par`, `rem`), and
+is cited by its title and page, never by its position:
+
+```latex
+\begin{pitfall}[Measurability]
+\pagelabel{generalisation:pit:measurability}
+...
+the pitfall ``Measurability'' (p.~\pageref{generalisation:pit:measurability})
+```
+
+In the solutions and in the Essentials the same label is read through
+`xr`: `(p.~\pageref*{book-generalisation:pit:measurability} of the book)`.
+Worked examples with numbers are `example` or `example*` boxes, not
+`intuition` boxes or run-in paragraphs.
+
+## Placement of figures
+
+A figure sits on the page of the text that introduces it, and every
+figure is cited in the text (`\cref`). Most figures are floats
+(`[ht]`, `[!t]`), placed in the source next to the citing paragraph.
+When a float cannot be made to land on the right page, the shared tools
+are `[H]` (package `float`: the figure exactly where the source has it)
+and `\bookroom{<length>}` before the statement or paragraph that must
+stay with its figure (a new page unless that much room is left; it is
+the hard `\Needspace` of the package `needspace`). No chapter-local
+layout macros, no raw `\vskip`/`\penalty`, and not the soft
+`\needspace`, which under `\raggedbottom` can break a page that still
+has room. In a figure with two panels, the left panel is pushed to the
+left margin and the right one to the right margin
+(`\noindent ... \hfill ...`).
 
 ## Notation and conventions
 

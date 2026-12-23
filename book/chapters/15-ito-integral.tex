@@ -614,6 +614,7 @@ for $s<t$ the increment $B_t-B_s$ is independent of $\mathcal F_s$ and
 has the law $\Normal(0,(t-s)I_d)$.
 \end{definition}
 
+\pagelabel{ito:par:bm-d}%
 Each coordinate $B^j$ is then a Brownian motion satisfying our standing
 assumption, and the coordinates are independent processes. Indeed, over
 a partition $t_0<\dots<t_n$ the increment vectors $\Delta_i=B_{t_i}-
@@ -734,7 +735,7 @@ surely on $\{\tau\ge T\}$. It is a continuous \emph{local martingale}: a
 martingale up to each $\tau_m$, but not necessarily integrable (Le
 Gall, Theorem~5.6, formula (5.11), and its consistency with
 Theorem~5.4). We use this extension only in statements, to apply Itô's
-formula to all $C^2$ functions, and in the next example.
+formula to all $C^2$ functions, and in \cref{ito:ex:mean-one}.
 \end{remark}
 
 \begin{example}[A stochastic integral with mean one]
@@ -1177,9 +1178,10 @@ $F\ge0$, and $\E_{\mathbb Q}[F(B)]=\E[F(B)Z_T]$ by the definition of
 $\mathbb Q$.
 \end{proof}
 
-\phantomsection\label{ito:par:constant-drift}%
-\emph{A constant drift.} Let $\theta_t=\mu$ be constant. Then $Z_T=\exp(\mu B_T-\frac{\mu^2}2T)$,
-and the theorem says that for $F\ge0$ measurable on $C([0,T])$,
+\begin{example*}[A constant drift]
+\pagelabel{ito:par:constant-drift}
+Let $\theta_t=\mu$ be constant. Then
+$Z_T=\exp(\mu B_T-\frac{\mu^2}2T)$, and \cref{ito:thm:cameron-martin} says that for $F\ge0$ measurable on $C([0,T])$,
 \[
   \E\bigl[F\bigl((B_t+\mu t)_{t\le T}\bigr)\bigr]
   =\E\Bigl[F(B)\,e^{\mu B_T-\mu^2T/2}\Bigr].
@@ -1194,6 +1196,7 @@ the densities of $\Normal(\mu T,T)$ and $\Normal(0,T)$:
   \frac{e^{-(x-\mu T)^2/(2T)}}{e^{-x^2/(2T)}}
   =\exp\Bigl(\frac{2\mu Tx-\mu^2T^2}{2T}\Bigr)=e^{\mu x-\mu^2T/2}.
 \]
+\end{example*}
 
 \begin{theorem}[Girsanov]
 \label{ito:thm:girsanov}
@@ -1228,7 +1231,7 @@ filtration $(\mathcal F_t)$.
 
 \begin{pitfall}[A change of measure cannot change the diffusion
 coefficient]
-\label{ito:pit:singular}
+\pagelabel{ito:pit:singular}
 Let $\sigma>0$ with $\sigma^2\ne1$. The laws of $B$ and of $\sigma B$
 on $C([0,T])$ are \emph{mutually singular}: there is a set of paths of
 probability $1$ for one and $0$ for the other, so neither has a density

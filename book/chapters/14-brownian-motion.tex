@@ -104,7 +104,8 @@ increments are independent.
 The kernel $\min(s,t)$ is positive semidefinite
 (\cref{processes:ex:kernels}), so \cref{processes:thm:existence}
 gives a centred Gaussian process $X$ with this covariance. The second
-half of the proof above did not use the continuity of paths, so $X$ has
+half of the proof of \cref{brownian:prop:gaussian} did not use the
+continuity of paths, so $X$ has
 property (ii), and $X_0=0$ almost surely, because $\Var X_0=\min(0,0)=0$.
 What \cref{processes:thm:existence} cannot give is (iii): continuity of
 paths is not a property of the finite-dimensional laws
@@ -378,8 +379,13 @@ $n\ge t$; for $\omega\in N$ let $B_t(\omega)=0$ for all $t$. Then:
 Therefore, by \cref{brownian:prop:gaussian}, $B$ is a Brownian motion.
 
 \emph{Step 5: every Brownian motion.} This step uses the path space
-$(C([0,\infty)),\mathcal C)$ of \cref{brownian:lem:path-space} below,
-whose proof does not depend on the present theorem. Let $B'$ be any
+$(C([0,\infty)),\mathcal C)$ of \cref{brownian:lem:path-space}
+(p.~\pageref{brownian:lem:path-space}) and part (i) of that lemma: two
+processes with continuous paths and the same finite-dimensional laws
+have the same law on $\mathcal C$. The lemma is stated after the
+present theorem, but its proof uses only the continuity of the paths
+and measure theory, not the existence of Brownian motion; so the
+argument is not circular. Let $B'$ be any
 Brownian motion, $n\ge1$ and $\gamma<\frac12$. Let $H$ be the set of
 $w\in C([0,\infty))$ with
 \[
@@ -750,6 +756,10 @@ $b\le a$,
 and consequently $\Prob(S_t\ge a)=2\Prob(B_t\ge a)=\Prob(\abs{B_t}\ge a)$.
 \end{theorem}
 
+\Cref{brownian:fig:reflection} shows the idea of the proof: a path
+that reaches the level $a$ is reflected about $a$ from the time
+$\tau_a$ on.
+
 \begin{figure}[!ht]
 \centering
 \begin{tikzpicture}
@@ -884,6 +894,7 @@ $k=a$, $m=a+b$). Brownian motion is the symmetric random walk with the
 lattice removed.
 
 \begin{pitfall}[Optional stopping needs a condition]
+\pagelabel{brownian:pit:optional-stopping}
 By \cref{brownian:thm:reflection}, $\Prob(\tau_a\le t)=
 \Prob(\abs{B_t}\ge a)\to1$ as $t\to\infty$: $\tau_a<\infty$ almost
 surely and $B_{\tau_a}=a$. Each stopped process $B_{\tau_a\wedge t}$ is a
@@ -958,6 +969,33 @@ and the standard deviation of $Q_n$ is $t\sqrt{2/N}$: with $t=1$ and
 $N=2^{12}$ intervals, $\sqrt{2/4096}\approx0.022$
 (\cref{brownian:fig:variation}).
 
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=9.5cm, height=5.2cm, xmin=1, xmax=12, ymode=log,
+    ymin=0.1, ymax=100, xlabel={dyadic level $n$ (mesh $2^{-n}$)},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    legend style={font=\scriptsize, draw=none, fill=none},
+    legend pos=north west]
+  \addplot[bookpitfall, thick, mark=*, mark size=1.2pt] table[x=n, y=tv]
+    {figures/brownian-variation.dat};
+  \addlegendentry{$\sum_k\abs{\Delta_k}$}
+  \addplot[bookaccent, thick, mark=square*, mark size=1.2pt] table[x=n,
+    y=qv] {figures/brownian-variation.dat};
+  \addlegendentry{$\sum_k\Delta_k^2$}
+  \addplot[black!50, dashed, domain=1:12] {1};
+\end{axis}
+\end{tikzpicture}
+\caption{For the blue path of \cref{brownian:fig:paths} on $[0,1]$, the
+sums of absolute and of squared increments over the dyadic partitions
+of mesh $2^{-n}$. The sum of squares approaches $t=1$
+($\pgfmathprintnumber[precision=3]{\qvlast}$ at $n=12$); the sum of
+absolute values grows like $2^{n/2}$
+($\pgfmathprintnumber[precision=1]{\tvlast}$ at $n=12$): the path has
+infinite length. Data from \texttt{tools/brownian\_data.py}.}
+\label{brownian:fig:variation}
+\end{figure}
+
 \begin{corollary}[Almost sure quadratic variation]
 \label{brownian:cor:qv-as}
 Along the dyadic partitions of $[0,t]$, of mesh $t2^{-n}$, $Q_n\to t$
@@ -998,40 +1036,21 @@ are incompatible, so $\Prob(V<\infty)=0$.
 In \cref{brownian:thm:qv,brownian:cor:qv-as} the partitions $\Pi_n$ are
 deterministic: chosen before the path is seen. The \emph{supremum} of
 $\sum_k(B_{t_{k+1}}-B_{t_k})^2$ over all partitions of $[0,t]$, which
-would be the analogue of the total variation, is almost surely infinite
-(a theorem of P.~Lévy, not proved here): for a given path one can
-choose partitions adapted to its oscillations. Also, the limit in
+would be the analogue of the total variation, is almost surely infinite:
+for a given path one can choose partitions adapted to its oscillations.
+This is a theorem of P.~Lévy (\emph{Le mouvement brownien plan},
+\emph{Amer. J. Math.} 62, 1940, pp.~487--550), which we do not prove.
+S.~J.~Taylor (\emph{Exact asymptotic estimates of Brownian path
+variation}, \emph{Duke Math. J.} 39, 1972, pp.~219--241) made it
+precise: the supremum over all partitions becomes almost surely finite
+when each square $(B_{t_{k+1}}-B_{t_k})^2$ is divided by
+$2\log\log\bigl(1/\abs{B_{t_{k+1}}-B_{t_k}}\bigr)$ (for small
+increments), and is almost surely infinite again when $\log\log$ is
+replaced by a function that is negligible with respect to it. Also, the limit in
 \cref{brownian:thm:qv} is in $L^2$, hence in probability; almost sure
 convergence needs meshes that decrease fast enough
 (\cref{brownian:cor:qv-as,brownian:exr:qv-as}).
 \end{pitfall}
-
-\begin{figure}[ht]
-\centering
-\begin{tikzpicture}
-\begin{axis}[width=9.5cm, height=5.2cm, xmin=1, xmax=12, ymode=log,
-    ymin=0.1, ymax=100, xlabel={dyadic level $n$ (mesh $2^{-n}$)},
-    tick label style={font=\scriptsize}, label style={font=\small},
-    legend style={font=\scriptsize, draw=none, fill=none},
-    legend pos=north west]
-  \addplot[bookpitfall, thick, mark=*, mark size=1.2pt] table[x=n, y=tv]
-    {figures/brownian-variation.dat};
-  \addlegendentry{$\sum_k\abs{\Delta_k}$}
-  \addplot[bookaccent, thick, mark=square*, mark size=1.2pt] table[x=n,
-    y=qv] {figures/brownian-variation.dat};
-  \addlegendentry{$\sum_k\Delta_k^2$}
-  \addplot[black!50, dashed, domain=1:12] {1};
-\end{axis}
-\end{tikzpicture}
-\caption{For the blue path of \cref{brownian:fig:paths} on $[0,1]$, the
-sums of absolute and of squared increments over the dyadic partitions
-of mesh $2^{-n}$. The sum of squares approaches $t=1$
-($\pgfmathprintnumber[precision=3]{\qvlast}$ at $n=12$); the sum of
-absolute values grows like $2^{n/2}$
-($\pgfmathprintnumber[precision=1]{\tvlast}$ at $n=12$): the path has
-infinite length. Data from \texttt{tools/brownian\_data.py}.}
-\label{brownian:fig:variation}
-\end{figure}
 
 \begin{keyidea}[$(\dd B)^2=\dd t$]
 Over a short time $h$, $B_{t+h}-B_t$ is of order $\sqrt h$, so its

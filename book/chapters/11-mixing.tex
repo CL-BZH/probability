@@ -119,7 +119,8 @@ The constant $\frac14$ is arbitrary; any value $c<\frac12$ works, because
 all that Step~4 needs is $\bar d(t_{\mathrm{mix}}(c))\le2c<1$. With
 $c=\frac12$ the argument would give $\bar d\le1$, which says nothing.
 
-\begin{intuition}[The two-state chain, with numbers]
+\begin{example*}[The two-state chain, with numbers]
+\pagelabel{mixing:ex:two-state-numbers}
 Let $P=\bigl(\begin{smallmatrix}0.9&0.1\\0.1&0.9\end{smallmatrix}\bigr)$,
 with $\pi=(\frac12,\frac12)$. By \cref{markov:exr:two-state}, with
 $\lambda=1-0.1-0.1=0.8$, the rows of $P^t$ satisfy
@@ -141,7 +142,7 @@ $\TV{\delta_x-\pi}=\frac12$ and $\TV{\delta_1-\delta_2}=1$,
         but $d(2)=0.32$. This is why the proposition goes through
         $\bar d$.
 \end{itemize}
-\end{intuition}
+\end{example*}
 
 % =====================================================================
 \section{Coupling}
@@ -473,8 +474,9 @@ even but need not be $2$: on $\{0,1,2,3\}$, the chain that moves
 deterministically $0\to1\to2\to3\to0$ has period $4$, and
 $f=(1,-1,1,-1)$ satisfies $Pf=-f$. This chain is not reversible: a
 reversible irreducible chain has period $1$ or $2$, since $P(x,y)>0$
-forces $P(y,x)>0$ and so $P^2(x,x)>0$. The argument above that an
-eigenvalue $-1$ makes the period even does not use detailed balance.
+forces $P(y,x)>0$ and so $P^2(x,x)>0$. Step~4 of the proof of
+\cref{mixing:lem:selfadjoint}, which shows that an eigenvalue $-1$
+makes the period even, does not use detailed balance.
 Conversely every irreducible chain of even period has the eigenvalue $-1$
 (\cref{mixing:exr:minus-one}).
 
@@ -644,7 +646,9 @@ closest to $0$). So $\lambda_*=\frac12+\frac12\cos\frac{2\pi}m$,
 \]
 for large $m$ (as $\sin u\approx u$ for small $u$), matching the
 coupling bound $m^2$ up to constants. For $m=20$,
-$t_{\mathrm{rel}}\approx\pgfmathprintnumber[precision=1]{\trelcycle}$.
+$t_{\mathrm{rel}}\approx\pgfmathprintnumber[precision=1]{\trelcycle}$
+(\cref{mixing:fig:cycle} compares the exact distance to equilibrium with
+the coupling bound and the spectral bounds).
 
 For the lazy walk on $\{0,1\}^n$, $\pi$ is uniform; for
 $I\subset\{1,\dots,n\}$ let $\chi_I(x)=(-1)^{\sum_{i\in I}x_i}$. A step
@@ -703,8 +707,7 @@ shorter than the mixing time. A family of chains indexed by $n$ has a
 \emph{cutoff} if $t_{\mathrm{mix}}^{(n)}(\eps)/t_{\mathrm{mix}}^{(n)}
 (1-\eps)\to1$ for every $\eps\in(0,\frac12)$. The lazy walk on the
 hypercube has a cutoff at $\frac12n\log n$, with a window of order $n$
-(Levin--Peres, Theorem~18.3); \cref{mixing:fig:cutoff} shows the
-transition sharpening as $n$ grows. The lazy walk on the cycle has no
+(Levin--Peres, Theorem~18.3). The lazy walk on the cycle has no
 cutoff (Levin--Peres, Example~18.5): by the spectral lower bound and
 \cref{mixing:ex:spectra}, $t_{\mathrm{mix}}(\eps)\ge(t_{\mathrm{rel}}-1)
 \log\frac1{2\eps}\ge(\frac{m^2}{\pi^2}-1)\log\frac1{2\eps}$, while
@@ -713,6 +716,8 @@ $t_{\mathrm{mix}}(1-\eps)\le t_{\mathrm{mix}}\le m^2$ for $\eps\le\frac34$
 (1-\eps)\ge(\frac1{\pi^2}-\frac1{m^2})\log\frac1{2\eps}$, which stays
 above $1$ as $m\to\infty$ once $\eps<\frac12e^{-\pi^2}$: the distance
 drops gradually, over a time of the order of the mixing time itself.
+\Cref{mixing:fig:cutoff} shows the transition of the walk on the
+hypercube sharpening as $n$ grows.
 
 \begin{figure}[ht]
 \centering

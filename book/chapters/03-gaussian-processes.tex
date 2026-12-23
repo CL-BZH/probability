@@ -159,6 +159,7 @@ $\pi_F^{-1}(B)$, a $\pi$-system generating $\Borel^T$; by
 \end{proof}
 
 \begin{pitfall}[What the product $\sigma$-algebra cannot see]
+\pagelabel{processes:pit:product}
 By \cref{processes:lem:countable}, the set of continuous functions
 $C([0,1])\subset\R^{[0,1]}$ is not in $\Borel^{[0,1]}$: membership in it
 cannot be decided from countably many values. Suppose that
@@ -228,6 +229,40 @@ Gaussian process, as it is the inner product of a feature map
 (\funcan{Proposition~9.2 and Theorem~9.7}). Building kernels is
 therefore building Gaussian priors.
 
+\Cref{processes:fig:samples} shows sample paths of centred Gaussian
+processes for three of the kernels of \cref{processes:ex:kernels}.
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=3 by 1, horizontal sep=0.9cm},
+    width=5.3cm, height=4.6cm, xmin=0, xmax=5, ymin=-3.6, ymax=3.6,
+    tick label style={font=\scriptsize}, xtick={0,1,2,3,4,5},
+    ytick={-2,0,2}]
+\def\samples{figures/processes-samples.dat}
+\nextgroupplot[title={\small squared exponential}]
+  \addplot[bookaccent, thick] table[x=t, y=se1] {\samples};
+  \addplot[bookexample, thick] table[x=t, y=se2] {\samples};
+  \addplot[bookdef, thick] table[x=t, y=se3] {\samples};
+\nextgroupplot[title={\small exponential}]
+  \addplot[bookaccent] table[x=t, y=ou1] {\samples};
+  \addplot[bookexample] table[x=t, y=ou2] {\samples};
+  \addplot[bookdef] table[x=t, y=ou3] {\samples};
+\nextgroupplot[title={\small periodic}]
+  \addplot[bookaccent, thick] table[x=t, y=pe1] {\samples};
+  \addplot[bookexample, thick] table[x=t, y=pe2] {\samples};
+  \addplot[bookdef, thick] table[x=t, y=pe3] {\samples};
+\end{groupplot}
+\end{tikzpicture}
+\caption{Three sample paths of centred Gaussian processes on $[0,5]$,
+computed at $\gpgrid$ points as $LZ$ with $LL\tp$ the covariance matrix
+of the grid and $Z$ standard Gaussian. Left: squared exponential kernel,
+$\ell=\gpell$. Middle: exponential kernel, $\ell=\gpell$; the same length
+scale, but far rougher paths. Right: periodic kernel with period
+$p=\gpper$ and $\ell=\gpperell$. Data from \texttt{tools/processes\_data.py}.}
+\label{processes:fig:samples}
+\end{figure}
+
 \begin{example}[Standard kernels]
 \label{processes:ex:kernels}
 On $T=\R$ (or $\R^d$ with $\abs{s-t}$ replaced by $\norm{s-t}$), with a
@@ -277,39 +312,9 @@ Bochner's theorem (\funcan{Theorem~9.14}), a continuous stationary
 kernel is the Fourier transform of a finite measure, its \emph{spectral
 measure}; how fast that measure decays at high frequencies decides how
 rough the paths of a suitable version can be (by the finite-dimensional
-laws alone, the paths are not determined: see the pitfall above, and
-\cref{ch:brownian} for the construction of a continuous version).
-
-\begin{figure}[ht]
-\centering
-\begin{tikzpicture}
-\begin{groupplot}[group style={group size=3 by 1, horizontal sep=0.9cm},
-    width=5.3cm, height=4.6cm, xmin=0, xmax=5, ymin=-3.6, ymax=3.6,
-    tick label style={font=\scriptsize}, xtick={0,1,2,3,4,5},
-    ytick={-2,0,2}]
-\def\samples{figures/processes-samples.dat}
-\nextgroupplot[title={\small squared exponential}]
-  \addplot[bookaccent, thick] table[x=t, y=se1] {\samples};
-  \addplot[bookexample, thick] table[x=t, y=se2] {\samples};
-  \addplot[bookdef, thick] table[x=t, y=se3] {\samples};
-\nextgroupplot[title={\small exponential}]
-  \addplot[bookaccent] table[x=t, y=ou1] {\samples};
-  \addplot[bookexample] table[x=t, y=ou2] {\samples};
-  \addplot[bookdef] table[x=t, y=ou3] {\samples};
-\nextgroupplot[title={\small periodic}]
-  \addplot[bookaccent, thick] table[x=t, y=pe1] {\samples};
-  \addplot[bookexample, thick] table[x=t, y=pe2] {\samples};
-  \addplot[bookdef, thick] table[x=t, y=pe3] {\samples};
-\end{groupplot}
-\end{tikzpicture}
-\caption{Three sample paths of centred Gaussian processes on $[0,5]$,
-computed at $\gpgrid$ points as $LZ$ with $LL\tp$ the covariance matrix
-of the grid and $Z$ standard Gaussian. Left: squared exponential kernel,
-$\ell=\gpell$. Middle: exponential kernel, $\ell=\gpell$; the same length
-scale, but far rougher paths. Right: periodic kernel with period
-$p=\gpper$ and $\ell=\gpperell$. Data from \texttt{tools/processes\_data.py}.}
-\label{processes:fig:samples}
-\end{figure}
+laws alone, the paths are not determined: see the pitfall ``What the
+product $\sigma$-algebra cannot see'' (p.~\pageref{processes:pit:product}),
+and \cref{ch:brownian} for the construction of a continuous version).
 
 \paragraph{Mean-square regularity.} The kernel controls the regularity
 of the process in mean square, which is the regularity that the
@@ -554,6 +559,10 @@ Schur complement, independent of $y$, and $k(t)\tp K_\sigma^{-1}k(t)\ge0$
 since $K_\sigma^{-1}$ is positive definite.
 \end{proof}
 
+\Cref{processes:fig:regression} shows the posterior law for noisy
+observations of a known function: its mean, a band of two standard
+deviations around the mean, and two sample paths.
+
 \begin{figure}[ht]
 \centering
 \begin{tikzpicture}
@@ -602,7 +611,9 @@ points together). The data only move the mean: where the function will be
 measured matters for the uncertainty, what is measured there does not.
 \end{intuition}
 
-\paragraph{One observation.} The formulas are easiest to read for $n=1$:
+\begin{example*}[One observation]
+\pagelabel{processes:ex:one-observation}
+The formulas are easiest to read for $n=1$:
 one input $x_1$ and one value $y_1$. Then $K_\sigma$ is the number
 $k(x_1,x_1)+\sigma^2$, and
 \[
@@ -619,6 +630,7 @@ $\hat m(t)\approx0.607\,y_1/1.25\approx0.49\,y_1$ and
 $\hat k(t,t)\approx1-0.607^2/1.25\approx0.71$. Far from the input,
 $k(t,x_1)\to0$: the mean returns to the prior mean $0$ and the variance
 to the prior variance $1$.
+\end{example*}
 
 \begin{mlthread}[Kernel ridge regression and Bayesian optimisation]
 The posterior mean is the kernel ridge regression estimator with
@@ -685,6 +697,9 @@ out. Its logarithm is
   _{\text{data fit}}\;\underbrace{-\tfrac12\log\det K_\sigma}
   _{\text{complexity}}\;-\tfrac n2\log(2\pi).
 \]
+\Cref{processes:fig:ml} shows the log marginal likelihood and its two
+terms, as functions of the length scale, for the data of
+\cref{processes:fig:regression}.
 
 \begin{proposition}[The two terms]
 \label{processes:prop:occam}
@@ -699,21 +714,7 @@ is largest at $\lambda_i=(u_i\tp y)^2$ when this number is positive (and
 is decreasing in $\lambda_i$ when it is $0$).
 \end{proposition}
 
-\begin{proof}
-$K_\sigma^{-1}=\sum_i\lambda_i^{-1}u_iu_i\tp$, so
-$y\tp K_\sigma^{-1}y=\sum_i\lambda_i^{-1}(y\tp u_i)(u_i\tp y)=
-\sum_i(u_i\tp y)^2/\lambda_i$; and $\det K_\sigma=\prod_i\lambda_i$, so
-$\log\det K_\sigma=\sum_i\log\lambda_i$ (\linalg{Theorem~10.8}).
-Substituting in the expression of $\log p(y\cond\theta)$ gives the
-formula. The eigenvalues satisfy $\lambda_i=u_i\tp K_\sigma u_i=
-u_i\tp Ku_i+\sigma^2\ge\sigma^2$. The function
-$\lambda\mapsto-c/\lambda-\log\lambda$ on $(0,\infty)$ is decreasing for
-$c=0$; for $c>0$ it has
-derivative $c/\lambda^2-1/\lambda$, positive for $\lambda<c$ and
-negative for $\lambda>c$: it is largest at $\lambda=c$.
-\end{proof}
-
-\begin{figure}[ht]
+\begin{figure}[!t]
 \centering
 \begin{tikzpicture}
 \begin{axis}[width=10cm, height=5.2cm, xmode=log, xmin=0.05, xmax=5,
@@ -748,6 +749,20 @@ $\ell=\pgfmathprintnumber[precision=2]{\gpbestell}$ (red line). Data
 from \texttt{tools/processes\_data.py}.}
 \label{processes:fig:ml}
 \end{figure}
+
+\begin{proof}
+$K_\sigma^{-1}=\sum_i\lambda_i^{-1}u_iu_i\tp$, so
+$y\tp K_\sigma^{-1}y=\sum_i\lambda_i^{-1}(y\tp u_i)(u_i\tp y)=
+\sum_i(u_i\tp y)^2/\lambda_i$; and $\det K_\sigma=\prod_i\lambda_i$, so
+$\log\det K_\sigma=\sum_i\log\lambda_i$ (\linalg{Theorem~10.8}).
+Substituting in the expression of $\log p(y\cond\theta)$ gives the
+formula. The eigenvalues satisfy $\lambda_i=u_i\tp K_\sigma u_i=
+u_i\tp Ku_i+\sigma^2\ge\sigma^2$. The function
+$\lambda\mapsto-c/\lambda-\log\lambda$ on $(0,\infty)$ is decreasing for
+$c=0$; for $c>0$ it has
+derivative $c/\lambda^2-1/\lambda$, positive for $\lambda<c$ and
+negative for $\lambda>c$: it is largest at $\lambda=c$.
+\end{proof}
 
 \begin{intuition}
 Each direction $u_i$ of the data space has a prior variance $\lambda_i$. A

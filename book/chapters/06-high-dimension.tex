@@ -223,6 +223,10 @@ products of $n$-dimensional random features are divided by $\sqrt n$ to
 keep them of order $1$.
 \end{pitfall}
 
+\Cref{highdim:fig:norm} shows both concentrations on simulated vectors:
+that of the norm (\cref{highdim:thm:norm}) and that of the cosine
+(\cref{highdim:cor:orthogonal}).
+
 \begin{figure}[ht]
 \centering
 \begin{tikzpicture}
@@ -356,6 +360,8 @@ more generally independent subgaussian entries, work too (Vershynin,
 Section~5.3, whose exercises prove the subgaussian version), and sparse
 matrices as well (Achlioptas, \emph{J. Comput. Syst. Sci.} 66, 2003),
 which makes the projection fast.
+\Cref{highdim:fig:jl} shows the distortions of the squared distances
+for one Gaussian projection of a set of points.
 
 \begin{figure}[ht]
 \centering

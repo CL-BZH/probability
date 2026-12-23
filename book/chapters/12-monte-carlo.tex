@@ -164,6 +164,10 @@ belongs to $E_u$, and $E_u=[F^{-1}(u),\infty)$. In other words,
 Hence $\Prob(F^{-1}(U)\le x)=\Prob(U\le F(x))=F(x)$.
 \end{proof}
 
+\Cref{montecarlo:fig:inverse} shows how $F^{-1}(u)$ is read on the
+graph of $F$, in a strictly increasing part, at a flat part and inside
+a jump.
+
 \begin{figure}[ht]
 \centering
 \begin{tikzpicture}[x=2.4cm, y=3.3cm, font=\small, >=Stealth]
@@ -660,7 +664,8 @@ part of the variance; the gain is large when the strata have very
 different means $\mu_k$. A better
 allocation is in \cref{montecarlo:exr:stratified}.
 
-\begin{intuition}[One integral, three methods]
+\begin{example*}[One integral, three methods]
+\pagelabel{montecarlo:ex:three-methods}
 Let $I=\int_0^1e^u\dd u=e-1\approx1.718$, estimated from uniform samples
 with $f(u)=e^u$. Here $\E f(U)^2=\int_0^1e^{2u}\dd u=\frac{e^2-1}2$, so
 $\Var f(U)=\frac{e^2-1}2-(e-1)^2\approx0.2420$.
@@ -687,7 +692,7 @@ $\Var f(U)=\frac{e^2-1}2-(e-1)^2\approx0.2420$.
         $\frac12(\sigma_1^2+\sigma_2^2)\approx0.0649$ per sample: a
         factor $3.7$, which grows quickly with the number of strata.
 \end{itemize}
-\end{intuition}
+\end{example*}
 
 % =====================================================================
 \section{Nested Monte Carlo}

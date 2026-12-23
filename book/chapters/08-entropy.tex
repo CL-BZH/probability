@@ -33,6 +33,7 @@ You will learn:
 
 \input{figures/entropy-kl}%
 
+\pagelabel{entropy:par:conventions}%
 Logarithms are natural, so information is measured in \emph{nats}; with
 $\log_2$ it would be in bits, $1$ bit $=\log2$ nats. We use the
 conventions $0\log0=0$, $0\log\frac0q=0$ and $p\log\frac p0=\infty$ for
@@ -56,6 +57,7 @@ $p(x,y)$, the \emph{joint entropy} is $H(X,Y)=\E[-\log p(X,Y)]$ and the
 $p(y\cond x)=p(x,y)/p(x)$ for $p(x)>0$ (almost surely $p(X)>0$).
 \end{definition}
 
+\pagelabel{entropy:par:cond-average}%
 The conditional entropy is an average of entropies. Write
 $p(x,y)=p(x)p(y\cond x)$ and sum first over $y$ (Tonelli, the terms
 being nonnegative):
@@ -86,7 +88,7 @@ there is little to learn from a toss.
 \begin{figure}[ht]
 \centering
 \begin{tikzpicture}
-\begin{axis}[width=9cm, height=4.6cm, xmin=0, xmax=1, ymin=0, ymax=0.8,
+\begin{axis}[width=9cm, height=4.3cm, xmin=0, xmax=1, ymin=0, ymax=0.8,
     xlabel={$\theta$}, xtick={0,0.1,0.5,1}, xticklabels={$0$,$0.1$,
     $\frac12$,$1$}, ytick={0,0.325,0.693},
     yticklabels={$0$,$0.325$,$\log2$},
@@ -135,8 +137,10 @@ $\frac{p(x,y,z)}{p(z)}=\frac{p(x,z)}{p(z)}\cdot\frac{p(x,y,z)}{p(x,z)}$;
 take expectations again.
 \end{proof}
 
-\paragraph{A noisy copy.} The following pair is used as a running
-example. Let $X$ be a fair bit, and let $Y$ be a copy of $X$ that is
+\begin{example*}[A noisy copy of a fair bit]
+\pagelabel{entropy:ex:noisy-copy}
+The following pair is used as a running example. Let $X$ be a fair
+bit, and let $Y$ be a copy of $X$ that is
 flipped with probability $\frac14$, independently of $X$: $p(x,y)=\frac38$
 if $y=x$ and $\frac18$ if $y\ne x$. Then $H(X)=\log2$. Given $X=x$, $Y$
 is a coin with probabilities $\frac34,\frac14$, so
@@ -149,6 +153,7 @@ the same number. Two extreme cases frame this one: if $Y=X$ (no flips),
 $H(Y\cond X)=0$ and $H(X,Y)=H(X)$; if $Y$ is a fair bit independent of
 $X$ (flips with probability $\frac12$), $H(Y\cond X)=H(Y)=\log2$ and
 $H(X,Y)=2\log2$.
+\end{example*}
 
 % =====================================================================
 \section{The Kullback--Leibler divergence}
@@ -254,7 +259,9 @@ $0$), and the integrand is $\infty$ on this set; with Step~1, the
 integral is $\infty$ too.
 \end{proof}
 
-\paragraph{Two coins.} For Bernoulli laws with parameters $a$ and $b$,
+\begin{example*}[Two coins]
+\pagelabel{entropy:ex:two-coins}
+For Bernoulli laws with parameters $a$ and $b$,
 that is the mass functions $(a,1-a)$ and $(b,1-b)$ on $\{1,0\}$, the
 lemma gives
 \begin{equation}
@@ -272,6 +279,7 @@ $d(\frac12,0)=\frac12\log\frac{1/2}0+\frac12\log\frac{1/2}1=\infty$,
 because the first law gives mass to an outcome that the second one
 excludes, whereas $d(0,\frac12)=0+1\cdot\log\frac1{1/2}=\log2$ is
 finite.
+\end{example*}
 
 \begin{corollary}[Consequences for entropy]
 \label{entropy:cor:entropy}
@@ -330,8 +338,8 @@ $H(X,Y)=H(X)+H(Y\cond X)$, and with all terms finite the first form
 gives $I(X;Y)=H(Y)-H(X,Y)+H(X)$.
 \end{proof}
 
-In the noisy copy example (a fair bit $X$, flipped with probability
-$\frac14$ to give $Y$), $Y$ is a fair bit too, so $H(Y)=\log2$ and
+In the example of the noisy copy (p.~\pageref{entropy:ex:noisy-copy}:
+a fair bit $X$, flipped with probability $\frac14$ to give $Y$), $Y$ is a fair bit too, so $H(Y)=\log2$ and
 \[
   I(X;Y)=H(Y)-H(Y\cond X)=\log2-H_{\mathrm b}(\tfrac14)\approx0.693-0.562
   =0.131\text{ nats}:
@@ -410,10 +418,13 @@ $s\to0$ and when $s\to\infty$, but not symmetrically: it grows like
 $\log\frac1s$ as $s\to0$ and like $\frac12s^2$ as $s\to\infty$.
 \end{example}
 
+The order of the two arguments matters: \cref{entropy:fig:kl} shows
+the two fits of one Gaussian density to a mixture of two.
+
 \begin{figure}[ht]
 \centering
 \begin{tikzpicture}
-\begin{axis}[width=10cm, height=5.2cm, xmin=-6, xmax=6, ymin=0,
+\begin{axis}[width=10cm, height=4.9cm, xmin=-6, xmax=6, ymin=0,
     ymax=0.75, xlabel={$x$}, tick label style={font=\scriptsize},
     label style={font=\small}, legend style={font=\scriptsize,
     draw=none}, legend pos=north west]
@@ -464,7 +475,6 @@ $q>0$ where $p\approx0$: the fit stays inside the mass of $p$, often on
 a single mode (\cref{entropy:fig:kl}).
 \end{pitfall}
 
-
 \paragraph{Data processing.} Processing data cannot create information:
 a divergence can only decrease when both laws go through the same
 channel. We prove it for discrete laws and channels, then for any
@@ -478,7 +488,7 @@ $\sum_ia_i\log\frac{a_i}{b_i}\ge a\log\frac ab$.
 \end{lemma}
 
 \begin{proof}
-The conventions are those of the beginning of the chapter. If $a=0$,
+The conventions are those of p.~\pageref{entropy:par:conventions}. If $a=0$,
 all $a_i$ are $0$ and both sides are $0$. If some $b_i=0<a_i$ (in
 particular if $b=0<a$), the left side is $\infty$. Otherwise $a>0$ and
 $b_i>0$ wherever $a_i>0$. The indices with $a_i=0$ contribute $0$ to
@@ -791,7 +801,7 @@ $\TV{P-Q}=\int_{\{p>q\}}(p-q)=\frac12\int\abs{p-q}$
 \begin{figure}[ht]
 \centering
 \begin{tikzpicture}
-\begin{axis}[width=11cm, height=4.6cm, xmin=-4.5, xmax=4.5, ymin=0,
+\begin{axis}[width=11cm, height=4.3cm, xmin=-4.5, xmax=4.5, ymin=0,
     ymax=0.5, xlabel={$x$}, xtick={-1,0,1}, ytick=\empty,
     tick label style={font=\scriptsize}, label style={font=\small},
     samples=120, axis on top]
@@ -870,8 +880,9 @@ $H(X\cond Y)+H(E\cond X,Y)=H(E\cond Y)+H(X\cond E,Y)$. Here
 $H(E\cond X,Y)=0$, since $E$ is a function of $(X,Y)$, and
 $H(E\cond Y)\le H(E)\le\log2$ (\cref{entropy:prop:mi,entropy:cor:entropy}).
 
-\emph{Step 2: the error term.} By the identity after
-\cref{entropy:def:entropy}, for the pair $(E,Y)$,
+\emph{Step 2: the error term.} A conditional entropy is an average of
+entropies (p.~\pageref{entropy:par:cond-average}); conditioning $X$ on
+the pair $(E,Y)$,
 $H(X\cond E,Y)=\sum_{e,y}\Prob(E=e,Y=y)H_{e,y}$, where $H_{e,y}$ is the
 entropy of the law of $X$ given $E=e,Y=y$. If $e=0$, $X=g(y)$ on that
 event, so $H_{0,y}=0$. If $e=1$, $X$ takes at most $M$ values, so
@@ -1064,6 +1075,7 @@ its first two moments. This is the first example of the maximum entropy
 principle of \cref{ch:variational}.
 
 \begin{mlthread}[Cross-entropy and maximum likelihood]
+\pagelabel{entropy:ml:cross-entropy}%
 A classifier outputs, for an input $x$, a law $q_\theta(\cdot\cond x)$ on
 the labels. Its \emph{cross-entropy loss} on a labelled example $(x,y)$
 is $-\log q_\theta(y\cond x)$. Averaged over the data law $p(x,y)$,
@@ -1168,8 +1180,8 @@ its second argument.}
 
 \begin{exercise}[Cross-entropy]
 \label{entropy:exr:cross-entropy}
-Prove the identity of the machine learning box at the end of the
-chapter, for discrete labels and inputs.
+Prove the identity of the box ``Cross-entropy and maximum likelihood''
+(p.~\pageref{entropy:ml:cross-entropy}), for discrete labels and inputs.
 \end{exercise}
 
 \begin{exercise}[Scaling]

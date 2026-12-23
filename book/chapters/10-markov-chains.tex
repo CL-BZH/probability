@@ -152,6 +152,9 @@ $\Z/m\Z$, card shuffles (a walk on the group of permutations) and the
 PageRank chain of the web graph are examples.
 \end{example}
 
+\Cref{markov:fig:diagram} shows a chain on three states, drawn as a
+graph. This chain is followed through the chapter.
+
 \begin{figure}[ht]
 \centering
 \begin{tikzpicture}[>=Stealth, node distance=2.2cm,
@@ -183,7 +186,8 @@ $\pi=(\frac29,\frac49,\frac13)$
 \label{markov:fig:diagram}
 \end{figure}
 
-\begin{intuition}[The chain of Figure~\ref*{markov:fig:diagram}, with numbers]
+\begin{example*}[The chain of \cref{markov:fig:diagram}, with numbers]
+\pagelabel{markov:ex:diagram-numbers}
 Start the chain at state $1$: $\mu=\delta_1=(1,0,0)$. The law after one
 step is the first row of $P$, and one more multiplication by $P$ gives
 the law after two steps:
@@ -219,7 +223,7 @@ uniformly:
 \smallskip
 \raggedright
 With $u=0.6\ge\frac14$, the chain moves to state $3$.
-\end{intuition}
+\end{example*}
 
 \paragraph{The Markov property.} Given the present, the future is a
 fresh chain started there, independent of the past. Let
@@ -356,6 +360,8 @@ equal to the set of all finite sequences shows that $\Prob_x(E_i\in C_i)=
 independence of $E_1,\dots,E_{j+1}$.
 \end{proof}
 
+\Cref{markov:fig:excursions} shows a path cut into its excursions.
+
 \begin{figure}[ht]
 \centering
 \begin{tikzpicture}[x=0.78cm, y=0.62cm, font=\small]
@@ -467,7 +473,8 @@ therefore, by (ii), $y$ is recurrent. So if one state is recurrent, all
 states are; otherwise no state is recurrent, that is, all are transient.
 \end{proof}
 
-\begin{intuition}[A transient and a recurrent state, with numbers]
+\begin{example*}[A transient and a recurrent state, with numbers]
+\pagelabel{markov:ex:transient-recurrent}
 On $S=\{1,2\}$ let $P(1,1)=P(1,2)=\frac12$ and $P(2,2)=1$: from $1$ the
 chain tosses a fair coin at each step to stay or to leave for $2$, and
 it never leaves $2$. The chain started at $1$ returns to $1$ only if its
@@ -478,8 +485,9 @@ $\sum_{n\ge0}2^{-n}=2<\infty$. State $2$ is recurrent, since
 $\Prob_2(\tau_2^+=1)=1$. A chain can therefore have states of both types:
 part (iii) needs irreducibility, which fails here because $1$ is not
 accessible from $2$.
-\end{intuition}
+\end{example*}
 
+\pagelabel{markov:par:polya}%
 The simple random walk on $\Z^d$ is recurrent for $d=1,2$ and transient for
 $d\ge3$ (Pólya's theorem), a drunk man finds his way home, a drunk bird may
 not (as Kakutani put it). These walks are irreducible, so by
@@ -717,9 +725,8 @@ only if the chain is \emph{positive recurrent}, $\E_x\tau_x^+<\infty$;
 it is then unique and given by Kac's formula. The ``if'' part is
 \cref{markov:thm:excursion}; the ``only if'' part and uniqueness are
 Grimmett--Stirzaker, Theorem~6.4.3, which we quote. The simple random
-walk on $\Z$ is recurrent (shown after \cref{markov:thm:recurrence}) but
-has no stationary
-law. If $\pi$ were one, its translate $\pi'(x)=\pi(x+1)$ would be one
+walk on $\Z$ is recurrent (the case $d=1$ of Pólya's theorem,
+p.~\pageref{markov:par:polya}) but has no stationary law. If $\pi$ were one, its translate $\pi'(x)=\pi(x+1)$ would be one
 too: since $P(x,y)=P(x+1,y+1)$,
 $\pi'P(y)=\sum_x\pi(x+1)P(x+1,y+1)=\pi P(y+1)=\pi(y+1)=\pi'(y)$. By
 uniqueness $\pi'=\pi$, that is $\pi(x+1)=\pi(x)$ for all $x$: $\pi$ would
@@ -768,8 +775,9 @@ since $\pi(x)P(x,y)=1/(2\abs E)$ for every edge
 (\cref{ch:mcmc}) constructs chains with a prescribed $\pi$ by enforcing
 detailed balance.
 
-\begin{intuition}[The chain of Figure~\ref*{markov:fig:diagram}, with numbers
-(continued)]
+\begin{example*}[The chain of \cref{markov:fig:diagram}: stationary
+law and excursions]
+\pagelabel{markov:ex:diagram-stationary}
 Detailed balance gives one equation per edge:
 $\pi(1)\cdot\frac12=\pi(2)\cdot\frac14$, so $\pi(2)=2\pi(1)$, and
 $\pi(2)\cdot\frac34=\pi(3)\cdot1$, so $\pi(3)=\frac32\pi(1)$. The sum
@@ -784,7 +792,7 @@ with probability $\frac14$, so once at $2$ the number of visits to $2$
 is geometric with mean $4$, and $\mu_1(2)=\frac12\cdot4=2$. All these
 visits to $2$ but the last are followed by a visit to $3$, so
 $\mu_1(3)=\frac12\cdot(4-1)=\frac32$.
-\end{intuition}
+\end{example*}
 
 \begin{example}[Stationary but not reversible]
 \label{markov:ex:nonreversible}
@@ -999,17 +1007,7 @@ hence, by \eqref{markov:eq:ck},
 \]
 \end{proof}
 
-\begin{pitfall}[Irreducible is not enough]
-The chain on $\{1,2\}$ that changes state at every step is irreducible,
-with period $2$. Its powers are $P^r=I$ for even $r$ and $P^r=P$ for odd
-$r$: every power has two zero entries. This is exactly the obstruction
-to convergence: started at $1$, the law of $X_n$ alternates between
-$\delta_1$ and $\delta_2$ and never approaches $\pi=(\frac12,\frac12)$. The left
-panel of \cref{markov:fig:convergence} shows the same phenomenon on a
-cycle of $10$ states, and the cure: make the walk lazy.
-\end{pitfall}
-
-\begin{figure}[ht]
+\begin{figure}[!t]
 \centering
 \begin{tikzpicture}
 \begin{groupplot}[group style={group size=2 by 1, horizontal sep=2.6cm},
@@ -1043,6 +1041,16 @@ $\pi(0)=0.1$ (dashed), as the ergodic theorem says, slowly and with
 large random fluctuations. Data from \texttt{tools/markov\_data.py}.}
 \label{markov:fig:convergence}
 \end{figure}
+
+\begin{pitfall}[Irreducible is not enough]
+The chain on $\{1,2\}$ that changes state at every step is irreducible,
+with period $2$. Its powers are $P^r=I$ for even $r$ and $P^r=P$ for odd
+$r$: every power has two zero entries. This is exactly the obstruction
+to convergence: started at $1$, the law of $X_n$ alternates between
+$\delta_1$ and $\delta_2$ and never approaches $\pi=(\frac12,\frac12)$. The left
+panel of \cref{markov:fig:convergence} shows the same phenomenon on a
+cycle of $10$ states, and the cure: make the walk lazy.
+\end{pitfall}
 
 \begin{lemma}[Contraction in total variation]
 \label{markov:lem:contraction}
@@ -1083,6 +1091,9 @@ Every transition matrix has $\beta(K)\le1$, so a step of a chain never
 increases the total variation distance between two laws. The step is a
 strict contraction, $\beta(K)<1$, as soon as any two rows of $K$
 overlap; this is what aperiodicity provides, for the power $K=P^r$.
+The geometric decay that \cref{markov:thm:convergence} proves is
+visible for the lazy walk in the left panel of
+\cref{markov:fig:convergence}.
 
 \begin{theorem}[Convergence theorem]
 \label{markov:thm:convergence}
@@ -1118,7 +1129,8 @@ $\pi=\pi P^n=(\pi P^j)K^k$, $k$ applications of
 the last step because a total variation distance is at most $1$.
 \end{proof}
 
-\begin{intuition}[The two-state chain: the bound is attained]
+\begin{example*}[The two-state chain: the bound is attained]
+\pagelabel{markov:ex:two-state-rate}
 Let $P=\bigl(\begin{smallmatrix}1-a&a\\b&1-b\end{smallmatrix}\bigr)$
 with $0<a,b<1$, so that $r=1$. Here $\alpha=\min(1-a,b)+\min(a,1-b)$. If
 $a+b\le1$, then $b\le1-a$ and $a\le1-b$, so $\alpha=a+b$ and
@@ -1127,7 +1139,7 @@ $1-\alpha=a+b-1$. In both cases $1-\alpha=\abs{1-a-b}$, and the theorem
 gives $\TV{\mu P^n-\pi}\le\abs{1-a-b}^n$. \Cref{markov:exr:two-state}
 shows that $\TV{\delta_xP^n-\pi}=\abs{1-a-b}^n\,\TV{\delta_x-\pi}$
 exactly: for this chain the rate of the theorem cannot be improved.
-\end{intuition}
+\end{example*}
 
 For chains with many states the rate $(1-\alpha)^{1/r}$ given by the
 theorem is usually pessimistic:

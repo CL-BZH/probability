@@ -173,7 +173,7 @@ e^{-t^2/(2\sigma^2)}=e^{-2t^2/\sum_kc_k^2}$, and the two-sided bound
 holds with the factor $2$.
 \end{proof}
 
-\paragraph{The form used most often.}\label{differences:par:azuma-abs}
+\paragraph{The form used most often.}\pagelabel{differences:par:azuma-abs}
 If the increments satisfy $\abs{D_k}\le d_k$ almost surely for constants
 $d_k$, not all $0$, the theorem applies with $A_k=-d_k$ and $c_k=2d_k$,
 and reads
@@ -263,7 +263,8 @@ With $Y=X_{-i}=(X_j)_{j\ne i}$, the inputs other than the $i$-th, and
 $W=X_i$, the conditional expectation given $X_{-i}$ integrates out the
 $i$-th input only.
 
-\paragraph{A small example.}\label{differences:par:doob-example}
+\begin{example*}[The Doob martingale of the maximum of two fair bits]
+\pagelabel{differences:par:doob-example}
 Let $X_1,X_2$ be independent, equal to $0$ or $1$ with probability
 $\frac12$ each, and $Z=\max(X_1,X_2)$, which is $0$ only when both inputs
 are $0$. Before any input is revealed, $M_0=\E Z=\Prob(Z=1)=\frac34$.
@@ -276,6 +277,7 @@ conditional mean is $0$. The increments are $D_1=\pm\frac14$, and
 $D_2=\pm\frac12$ if $X_1=0$, $D_2=0$ if $X_1=1$; one checks that
 $\E[D_1^2]+\E[D_2^2]=\frac1{16}+\frac12\cdot\frac14=\frac3{16}=
 \frac34\cdot\frac14=\Var(Z)$.
+\end{example*}
 
 \begin{figure}[ht]
 \centering
@@ -379,7 +381,7 @@ $\sum_kc_k^2/4$. Therefore, by \cref{subgaussian:prop:sums}(i), the two
 bounds hold.
 \end{proof}
 
-\paragraph{The confidence form.}\label{differences:par:mcdiarmid-confidence}
+\paragraph{The confidence form.}\pagelabel{differences:par:mcdiarmid-confidence}
 Solving $e^{-2t^2/\sum_ic_i^2}=\delta$ for $t$: for every
 $\delta\in(0,1)$, with probability at least $1-\delta$,
 \[

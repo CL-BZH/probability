@@ -448,7 +448,9 @@ Data from \texttt{tools/vectors\_data.py}.}
 
 \paragraph{Reading $\Sigma$ through its eigenvectors.} By the spectral
 theorem (\linalg{Chapter~10}), $\Sigma=Q\Lambda Q\tp$ with $Q$ orthogonal,
-its columns $q_1,\dots,q_n$ being unit eigenvectors, and
+its columns $q_1,\dots,q_n$ being unit eigenvectors (the arrows of
+\cref{vectors:fig:covariance}, left, drawn with the lengths
+$\sqrt{\lambda_i}$), and
 $\Lambda=\diag(\lambda_1,\dots,\lambda_n)$, $\lambda_1\ge\dots\ge
 \lambda_n\ge0$. For a unit vector $u$, put $\alpha=Q\tp u$, so that
 $\norm\alpha=1$. Then
@@ -467,7 +469,8 @@ $y\tp\Lambda^{-1}y=c^2$, that is
   \sum_{i=1}^n\frac{y_i^2}{(c\sqrt{\lambda_i})^2}=1 :
 \]
 an ellipse (ellipsoid if $n\ge3$) of centre $m$, whose axes point along
-$q_1,\dots,q_n$ with half-lengths $c\sqrt{\lambda_i}$.
+$q_1,\dots,q_n$ with half-lengths $c\sqrt{\lambda_i}$
+(the red ellipse of \cref{vectors:fig:covariance}, left, for $n=2$).
 
 \begin{intuition}
 The covariance matrix is a variance for every direction at once:
@@ -537,7 +540,7 @@ cheaper to compute. Read backwards, the factorisation is how one
 vector $W$, for instance a standard Gaussian one, and return $m+LW$.
 
 \begin{pitfall}[Uncorrelated does not mean independent]
-\label{vectors:pit:uncorrelated}
+\pagelabel{vectors:pit:uncorrelated}
 Independence implies $\Cov(X,Y)=0$, not the converse. Two examples, both
 in \cref{vectors:fig:uncorrelated}:
 \begin{itemize}
@@ -876,6 +879,9 @@ $\{\Theta'=\pi\}$. So $(R,\Theta)$ has the law found in
 \cref{vectors:ex:polar}, and $(Z_1,Z_2)=P(R,\Theta)$ has the law of $Z$.
 \end{proof}
 
+\Cref{vectors:fig:box-muller} shows where the Box--Muller map sends the
+lines $u_1=c$ and $u_2=c$ of the unit square.
+
 \begin{figure}[ht]
 \centering
 \begin{tikzpicture}[scale=1.15]
@@ -1161,6 +1167,7 @@ have a joint law, and what we learn from observing $Y=y$ is the
 conditional law of $X$ given $Y=y$. When the joint law has a density,
 this conditional law has a density too, given by a ratio.
 
+\pagelabel{vectors:par:conditional-density}%
 Let $(X,Y)$ have a density $r$ on $\R^k\times\R^l$, and let
 $q(y)=\int r(x,y)\dd x$ be the density of $Y$
 (\cref{vectors:prop:marginal}). The \emph{conditional density} of $X$
@@ -1343,11 +1350,11 @@ Split $X-m=E+D$ with $E=X-M$ and $D=M-m$. Then
 \[
   \Cov(X)=\E[EE\tp]+\E[DD\tp]+\E[ED\tp]+\E[DE\tp].
 \]
-By definition and rule (iii) of \measure{Theorem~15.5},
+By definition and \measure{Theorem~15.5}(iii),
 $\E[EE\tp]=\E[\Cov(X\mid\mathcal G)]$, and $\E[DD\tp]=\Cov(M)$. For the
 cross terms, $E_iD_j$ is integrable (both factors are square
 integrable) and $D_j$ is $\mathcal G$-measurable, so taking out what is
-known (rule (v)) gives $\E[E_iD_j\mid\mathcal G]=D_j\E[E_i\mid\mathcal
+known (\measure{Theorem~15.5}(v)) gives $\E[E_iD_j\mid\mathcal G]=D_j\E[E_i\mid\mathcal
 G]=D_j(M_i-M_i)=0$; taking expectations, $\E[ED\tp]=0$, and its
 transpose $\E[DE\tp]$ vanishes too.
 \end{proof}

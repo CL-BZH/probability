@@ -58,9 +58,9 @@ of multiples of $X_0$ and of Gaussian vectors). By the tower property,
 $\E[X_{k-1}\cond X_k]=A\,\E[X_0\cond X_k]+CX_k$. Taking the conditional
 expectation of $X_0=(X_k-\sqrt{1-\bar\alpha_k}\,\eps)/\sqrt{\bar
 \alpha_k}$ given $X_k$, $\E[X_0\cond X_k]=(X_k-\sqrt{1-\bar\alpha_k}\,
-e(X_k))/\sqrt{\bar\alpha_k}$. Substituting, the computation after
-Lemma~\ref*{book-diffusion:lem:ddpm} in the text (with $e$ in place of
-$\eps_\theta$) gives $\E[X_{k-1}\cond X_k]=\frac1{\sqrt{1-\beta_k}}
+e(X_k))/\sqrt{\bar\alpha_k}$. Substituting, the computation of the paragraph
+``The sampler'' (p.~\pageref*{book-diffusion:par:sampler} of the book;
+with $e$ in place of $\eps_\theta$) gives $\E[X_{k-1}\cond X_k]=\frac1{\sqrt{1-\beta_k}}
 \bigl(X_k-\frac{\beta_k}{\sqrt{1-\bar\alpha_k}}e(X_k)\bigr)$.
 
 % ---------------------------------------------------------------------
