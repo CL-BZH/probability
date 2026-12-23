@@ -117,7 +117,9 @@ The data processing inequality
 (Theorem~\ref*{book-entropy:thm:dpi}) applied to the first gives
 $I(Y;T)\le I(Y;X)$, and applied to the second
 $I(T;Y)\le I(T;X)$. For a constant $T$ both informations vanish, and the
-objective is $0$. For $T=X$, $I(T;X)=I(X;X)=H(X)$ and $I(T;Y)=I(X;Y)$,
+objective is $0$. For $T=X$, $I(T;X)=I(X;X)=H(X)-H(X\cond X)=H(X)$
+(Proposition~\ref*{book-entropy:prop:mi}, with $H(X\cond X)=0$ because
+$p(x\cond x)=1$) and $I(T;Y)=I(X;Y)$,
 so the objective is $H(X)-\beta I(X;Y)$. Keeping everything beats
 keeping nothing when $\beta>H(X)/I(X;Y)$; between the two extremes, the
 bottleneck looks for representations that keep the bits of $X$ that

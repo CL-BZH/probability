@@ -48,6 +48,23 @@ average counts of features in a text. Among all laws with these
 averages, the maximum entropy principle picks the one with the largest
 entropy, the one that adds no information beyond the constraints.
 
+A computation with Lagrange multipliers shows what form to expect. On a
+finite set, maximise $-\sum_xp(x)\log p(x)$ under the constraints
+$\sum_xp(x)T(x)=\mu$ and $\sum_xp(x)=1$, with multipliers
+$\theta\in\R^k$ and $\lambda\in\R$. Setting to $0$ the derivative with
+respect to $p(x)$ of
+$-\sum_xp(x)\log p(x)+\theta\tp\bigl(\sum_xp(x)T(x)-\mu\bigr)
++\lambda\bigl(\sum_xp(x)-1\bigr)$ gives
+\[
+  -\log p(x)-1+\theta\tp T(x)+\lambda=0,\qquad\text{that is}\qquad
+  p(x)=e^{\lambda-1}\,e^{\theta\tp T(x)} .
+\]
+The candidate is proportional to $e^{\theta\tp T(x)}$, with a constant
+fixed by $\sum_xp(x)=1$. This is only a heuristic (it ignores the
+constraints $p(x)\ge0$ and does not show that the stationary point is a
+maximum); \cref{variational:thm:maxent} below proves the result
+directly, on any space. The laws of this form have a name.
+
 \begin{definition}[Exponential family]
 \label{variational:def:expfam}
 Let $\nu$ be a non-zero $\sigma$-finite measure on a space $\mathcal X$
@@ -69,18 +86,54 @@ with respect to $\nu$; $\theta$ is the \emph{natural parameter}.
 \label{variational:ex:families}
 \leavevmode
 \begin{itemize}
-  \item Categorical laws on $\{1,\dots,c\}$: $T(x)=e_x$, $\nu$ counting
-        measure, $p_\theta(x)=e^{\theta_x}/\sum_je^{\theta_j}$, the
-        \emph{softmax} of $\theta$; the Bernoulli law is $c=2$.
-  \item Gaussian laws on $\R$: $T(x)=(x,x^2)$, $\nu$ Lebesgue measure,
-        $\theta=(\mu/\sigma^2,-1/(2\sigma^2))$, $\Theta=\R\times
-        (-\infty,0)$.
-  \item Poisson laws on $\N$: $T(x)=x$, $\nu(\{x\})=1/x!$,
-        the law with mass function $e^{\theta x}e^{-e^\theta}/x!$, of
-        mean $e^\theta$.
-  \item Exponential laws on $(0,\infty)$: $T(x)=x$, $\Theta=(-\infty,0)$.
+  \item Bernoulli laws on $\{0,1\}$: $T(x)=x$, $\nu$ counting measure.
+        Then $A(\theta)=\log(e^0+e^\theta)=\log(1+e^\theta)$,
+        $\Theta=\R$, and $p_\theta(1)=e^\theta/(1+e^\theta)$, the
+        \emph{sigmoid} of $\theta$. The law with $\Prob(X=1)=a\in(0,1)$
+        has $\theta=\log\frac a{1-a}$.
+  \item Categorical laws on $\{1,\dots,c\}$: $T(x)=e_x$, the $x$-th
+        vector of the canonical basis of $\R^c$, $\nu$ counting
+        measure. Then $\theta\tp T(x)=\theta_x$,
+        $A(\theta)=\log\sum_je^{\theta_j}$, $\Theta=\R^c$, and
+        $p_\theta(x)=e^{\theta_x}/\sum_je^{\theta_j}$, the
+        \emph{softmax} of $\theta$.
+  \item Gaussian laws on $\R$: $T(x)=(x,x^2)$, $\nu$ Lebesgue measure.
+        Expanding the square in the $\Normal(\mu,\sigma^2)$ density,
+        \[
+          \frac1{\sqrt{2\pi\sigma^2}}e^{-(x-\mu)^2/(2\sigma^2)}
+          =\exp\Bigl(\frac\mu{\sigma^2}\,x-\frac1{2\sigma^2}\,x^2
+          -\frac{\mu^2}{2\sigma^2}-\frac12\log(2\pi\sigma^2)\Bigr),
+        \]
+        so $\theta=(\mu/\sigma^2,-1/(2\sigma^2))$ and
+        $A(\theta)=\frac{\mu^2}{2\sigma^2}+\frac12\log(2\pi\sigma^2)$.
+        The integral $\int e^{\theta_1x+\theta_2x^2}\dd x$ is finite
+        exactly when $\theta_2<0$: $\Theta=\R\times(-\infty,0)$.
+  \item Poisson laws on $\N$: $T(x)=x$, $\nu(\{x\})=1/x!$. Then
+        $e^{A(\theta)}=\sum_xe^{\theta x}/x!=\exp(e^\theta)$, so
+        $A(\theta)=e^\theta$, $\Theta=\R$, and $p_\theta$ is
+        the law with mass function $e^{\theta x}e^{-e^\theta}/x!$, the
+        Poisson law of mean $e^\theta$.
+  \item Exponential laws on $(0,\infty)$: $T(x)=x$, $\nu$ Lebesgue
+        measure on $(0,\infty)$. Then
+        $e^{A(\theta)}=\int_0^\infty e^{\theta x}\dd x=-\frac1\theta$
+        for $\theta<0$ and $\infty$ otherwise, so $\Theta=(-\infty,0)$
+        and $p_\theta(x)=-\theta e^{\theta x}$, the exponential law of
+        rate $-\theta$.
 \end{itemize}
 \end{example}
+
+\begin{pitfall}[The same law for several parameters]
+In \cref{variational:def:expfam} nothing prevents two parameters from
+giving the same law. For the categorical family above, adding the same
+constant $t$ to all the $\theta_j$ multiplies numerator and denominator
+of the softmax by $e^t$: $p_{\theta+t(1,\dots,1)}=p_\theta$. The reason
+is that the coordinates of $T$ satisfy a linear relation,
+$\sum_jT_j(x)=1$ for every $x$. For $c=2$, only the difference
+$\theta_1-\theta_2$ matters, and it is the parameter of the Bernoulli
+family of the first item. When no non-trivial combination $u\tp T$ is
+$\nu$-almost everywhere constant, different parameters give different
+laws, and the family is called \emph{minimal}.
+\end{pitfall}
 
 \begin{theorem}[Maximum entropy]
 \label{variational:thm:maxent}
@@ -92,25 +145,64 @@ with equality if and only if $p=p_\theta$.
 \end{theorem}
 
 \begin{proof}
-Since $\log p_\theta=\theta\tp T-A(\theta)$, and $\int p\,(\theta\tp
-T-A(\theta))\dd\nu=\theta\tp\mu-A(\theta)$ is finite, the integral
-$\KL p{p_\theta}=\int p\log\frac p{p_\theta}\dd\nu\in[0,\infty]$
-(\cref{entropy:lem:densities}) splits: $\int p\log p\dd\nu$ exists in
-$(-\infty,\infty]$, $H_\nu(p)$ exists in $[-\infty,\infty)$, and
+The key is that $\log p_\theta=\theta\tp T-A(\theta)$ is an affine
+function of $T$, so its mean is the same under every law $p$ with
+$\E_p[T]=\mu$:
 \[
-  \KL p{p_\theta}=\int p\log p\dd\nu-\int p\,(\theta\tp T-A(\theta))
-  \dd\nu=-H_\nu(p)-\theta\tp\mu+A(\theta).
+  \int p\log p_\theta\dd\nu=\theta\tp\E_p[T]-A(\theta)
+  =\theta\tp\mu-A(\theta),
 \]
-The same computation with $p=p_\theta$ gives
-$0=-H_\nu(p_\theta)-\theta\tp\mu+A(\theta)$. Subtracting,
-$\KL p{p_\theta}=H_\nu(p_\theta)-H_\nu(p)$, and Gibbs' inequality
-(\cref{entropy:thm:gibbs}) concludes.
+a finite number. By \cref{entropy:lem:densities},
+$\KL p{p_\theta}=\int p\log\frac p{p_\theta}\dd\nu\in[0,\infty]$. As
+$\int p\log p_\theta\dd\nu$ is finite, the integral splits:
+$\int p\log p\dd\nu$ exists in $(-\infty,\infty]$, so $H_\nu(p)$ exists
+in $[-\infty,\infty)$, and
+\[
+  \KL p{p_\theta}=\int p\log p\dd\nu-\int p\log p_\theta\dd\nu
+  =-H_\nu(p)-\theta\tp\mu+A(\theta).
+\]
+The law $p_\theta$ is one of the laws $p$ with $\E_p[T]=\mu$, and
+$\KL{p_\theta}{p_\theta}=0$; so the same computation with $p=p_\theta$
+gives $0=-H_\nu(p_\theta)-\theta\tp\mu+A(\theta)$, that is
+$H_\nu(p_\theta)=A(\theta)-\theta\tp\mu$. Subtracting the two
+identities,
+\[
+  \KL p{p_\theta}=H_\nu(p_\theta)-H_\nu(p).
+\]
+By Gibbs' inequality (\cref{entropy:thm:gibbs}), the left side is
+$\ge0$, and it is $0$ only for $p=p_\theta$; therefore
+$H_\nu(p)\le H_\nu(p_\theta)$, with equality only for $p=p_\theta$.
 \end{proof}
 
-With $T(x)=(x,xx\tp)$ on $\R^n$ this is \cref{entropy:thm:max-gaussian}
-again; on a finite set with no constraint ($T=0$) it says that the
-uniform law has the largest entropy. Exponential families are therefore
-the canonical models of ``what we know is these averages''.
+When $\nu$ is the counting measure, $H_\nu$ is the entropy $H$ of
+\cref{entropy:def:entropy}; when $\nu$ is Lebesgue measure, it is the
+differential entropy $h$ of \cref{entropy:def:differential}. With
+$T(x)=(x,xx\tp)$ on $\R^n$ and Lebesgue measure, the family is the
+Gaussian one and the theorem is \cref{entropy:thm:max-gaussian}
+again. On a finite set with the counting measure and no constraint
+($T=0$), $p_\theta$ is the uniform law for every $\theta$, and the
+theorem says that the uniform law has the largest entropy
+(\cref{entropy:cor:entropy}). On $(0,\infty)$ with $T(x)=x$, it says
+that among the laws on $(0,\infty)$ with a density and mean $m$, the
+exponential law of rate $\frac1m$ has the largest differential entropy.
+Exponential families are therefore the canonical models of ``what we
+know is these averages''.
+
+\begin{pitfall}[A maximum entropy law need not exist]
+The theorem starts from $\theta$, not from $\mu$: it applies to the
+means $\mu$ that are of the form $\E_{p_\theta}[T]$ for some
+$\theta\in\Theta$. Two things can go wrong for other constraints.
+\emph{The set $\Theta$ can be empty.} On $\R$ with Lebesgue measure and
+the single statistic $T(x)=x$, $\int e^{\theta x}\dd x=\infty$ for
+every $\theta$. And indeed there is no law of largest differential
+entropy with a given mean $m$: the laws $\Normal(m,\sigma^2)$ all have
+mean $m$, and their entropy $\frac12\log(2\pi e\sigma^2)$
+(\cref{entropy:ex:gaussian-entropy}) is unbounded. \emph{The mean can
+be on the boundary.} On $\{0,1\}$ with $T(x)=x$, the constraint
+$\E[X]=1$ is satisfied only by the constant $1$, which is not a
+Bernoulli law $p_\theta$ for any finite $\theta$: the sigmoid takes
+the values in $(0,1)$ only.
+\end{pitfall}
 
 \begin{proposition}[The log-partition function]
 \label{variational:prop:log-partition}
@@ -123,21 +215,43 @@ $A$ is infinitely differentiable, with
 \end{proposition}
 
 \begin{proof}
-By Hölder's inequality (\measure{Theorem~12.6}) with exponents
-$1/\lambda$ and $1/(1-\lambda)$, for $\lambda\in(0,1)$,
+\emph{Step 1: convexity.} Let $\theta,\theta'\in\Theta$ and
+$\lambda\in(0,1)$. By Hölder's inequality (\measure{Theorem~12.6}) with
+exponents $1/\lambda$ and $1/(1-\lambda)$, applied to the functions
+$e^{\lambda\theta\tp T}$ and $e^{(1-\lambda)(\theta')\tp T}$,
 \[
-  e^{A(\lambda\theta+(1-\lambda)\theta')}\le e^{\lambda A(\theta)+
-  (1-\lambda)A(\theta')},
+  e^{A(\lambda\theta+(1-\lambda)\theta')}
+  =\int e^{\lambda\theta\tp T}e^{(1-\lambda)(\theta')\tp T}\dd\nu
+  \le\Bigl(\int e^{\theta\tp T}\dd\nu\Bigr)^\lambda
+  \Bigl(\int e^{(\theta')\tp T}\dd\nu\Bigr)^{1-\lambda}
+  =e^{\lambda A(\theta)+(1-\lambda)A(\theta')}.
 \]
-so $\Theta$ is convex and $A$ is convex on it. For a finite set $\mathcal
-X$, differentiate $e^{A(\theta)}=\sum_xe^{\theta\tp T(x)}\nu(\{x\})$:
-$\nabla A\,e^A= \sum_xT(x)e^{\theta\tp T(x)}\nu(\{x\})$, so $\nabla
-A=\E_\theta T$; differentiating again gives
-$\nabla^2A=\E_\theta[TT\tp]-\nabla A\nabla A\tp=\Cov_\theta T$, which is
-positive semidefinite (\cref{vectors:thm:covariance}), so $A$ is convex. In
-general the same computation holds after differentiating under the integral
-sign (\measure{Theorem~6.22}), which is allowed in the interior of $\Theta$.
-For $\theta$ there, pick $r>0$ with $\theta+[-2r,2r]^k\subset\Theta$. For
+The right side is finite, so $\lambda\theta+(1-\lambda)\theta'\in
+\Theta$: $\Theta$ is convex; and taking logarithms,
+$A(\lambda\theta+(1-\lambda)\theta')\le\lambda A(\theta)+(1-\lambda)
+A(\theta')$: $A$ is convex on $\Theta$.
+
+\emph{Step 2: the derivatives, on a finite set.} For a finite set
+$\mathcal X$, $e^{A(\theta)}=\sum_xe^{\theta\tp T(x)}\nu(\{x\})$ is a
+finite sum of smooth functions. Differentiating both sides,
+$\nabla A(\theta)\,e^{A(\theta)}=\sum_xT(x)e^{\theta\tp T(x)}
+\nu(\{x\})$; dividing by $e^{A(\theta)}$,
+\[
+  \nabla A(\theta)=\sum_xT(x)e^{\theta\tp T(x)-A(\theta)}\nu(\{x\})
+  =\sum_xT(x)p_\theta(x)\nu(\{x\})=\E_\theta[T].
+\]
+Differentiating $\nabla A\,e^A=\sum_xT e^{\theta\tp T}\nu(\{x\})$ once
+more, $(\nabla^2A+\nabla A\nabla A\tp)e^A=\sum_xTT\tp e^{\theta\tp T}
+\nu(\{x\})$, so
+$\nabla^2A=\E_\theta[TT\tp]-\E_\theta[T]\E_\theta[T]\tp=\Cov_\theta T$,
+which is positive semidefinite (\cref{vectors:thm:covariance}); this
+shows again that $A$ is convex.
+
+\emph{Step 3: the general case.} The same computation holds with
+integrals in place of sums, after differentiating under the integral
+sign (\measure{Theorem~6.22}), which is allowed in the interior of
+$\Theta$; it remains to find the integrable bounds that this theorem
+requires. For $\theta$ there, pick $r>0$ with $\theta+[-2r,2r]^k\subset\Theta$. For
 $\norm{\theta'-\theta}_\infty\le r$, since $\abs t\le e^{r\abs t}/r$ and
 $e^{r\norm T_1}\le\sum_se^{rs\tp T}$ over the sign vectors $s\in\{\pm1\}^k$,
 $\abs{T_j}e^{(\theta')\tp T}\le\frac1r\sum_s e^{(\theta'+rs)\tp T}$; each
@@ -164,7 +278,9 @@ maximises it if and only if $\E_\theta T=\bar T$.
 \end{corollary}
 
 \begin{proof}
-$\frac1n\sum_i\log p_\theta(x_i)=\theta\tp\bar T-A(\theta)$, concave on
+Since $\log p_\theta(x_i)=\theta\tp T(x_i)-A(\theta)$,
+$\ell(\theta)=\frac1n\sum_i\log p_\theta(x_i)=\theta\tp\bar T-A(\theta)$,
+a linear function minus a convex one; so $\ell$ is concave on
 $\Theta$ by \cref{variational:prop:log-partition}, with gradient $\bar
 T-\nabla A(\theta)=\bar T-\E_\theta T$ in the interior. At an interior
 maximiser the gradient vanishes. Conversely, if the gradient vanishes at
@@ -176,6 +292,73 @@ $0<s\le1$; letting $s\downarrow0$, $0=\phi'(0)\ge\phi(1)-\phi(0)$, that
 is $\ell(\theta')\le\ell(\theta)$. So $\theta$ maximises $\ell$ over
 all of $\Theta$.
 \end{proof}
+
+\Cref{variational:prop:log-partition} can be checked on the families of
+\cref{variational:ex:families}. For the Bernoulli family,
+$A(\theta)=\log(1+e^\theta)$, so
+$A'(\theta)=\frac{e^\theta}{1+e^\theta}=p_\theta(1)$, the mean of $X$,
+and $A''(\theta)=\frac{e^\theta}{(1+e^\theta)^2}=p_\theta(1)\bigl(1-
+p_\theta(1)\bigr)$, the variance of $X$
+(\cref{variational:fig:bernoulli}). For the Poisson family,
+$A(\theta)=e^\theta$, and $A'(\theta)=A''(\theta)=e^\theta$: the mean
+and the variance of a Poisson law are equal. For the exponential
+family of laws on $(0,\infty)$, $A(\theta)=-\log(-\theta)$,
+$A'(\theta)=-\frac1\theta$ and $A''(\theta)=\frac1{\theta^2}$: the mean
+$\frac1\lambda$ and the variance $\frac1{\lambda^2}$ of the exponential
+law of rate $\lambda=-\theta$. In each case one function, $A$, encodes
+all the moments of $T$.
+
+\begin{figure}[ht]
+\noindent
+\begin{tikzpicture}
+\begin{axis}[width=7.4cm, height=5cm, xmin=-5, xmax=5, ymin=-0.6, ymax=5.2,
+    xlabel={$\theta$}, tick label style={font=\scriptsize},
+    label style={font=\small}, samples=100, xtick={-4,-2,0,1,2,4},
+    xticklabels={$-4$,$-2$,$0$,$\theta_0$,$2$,$4$}]
+  \addplot[bookaccent, thick, domain=-5:5] {ln(1+exp(x))};
+  \addplot[bookpitfall, thick, domain=-1.6:4.6]
+    {ln(1+exp(1))+exp(1)/(1+exp(1))*(x-1)};
+  \fill[bookpitfall] (axis cs:1,1.3133) circle (1.5pt);
+  \node[font=\scriptsize, bookaccent, anchor=east] at (axis cs:3.6,4.3)
+    {$A(\theta)$};
+  \node[font=\scriptsize, bookpitfall, anchor=west] at (axis cs:1.5,0.75)
+    {slope $A'(\theta_0)$};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[width=7.4cm, height=5cm, xmin=-5, xmax=5, ymin=-0.1, ymax=1.1,
+    xlabel={$\theta$}, tick label style={font=\scriptsize},
+    label style={font=\small}, samples=100, ytick={0,0.25,0.5,1},
+    yticklabels={$0$,$\frac14$,$\frac12$,$1$}]
+  \addplot[bookaccent, thick, domain=-5:5] {exp(x)/(1+exp(x))};
+  \addplot[bookexample, thick, domain=-5:5] {exp(x)/(1+exp(x))^2};
+  \draw[black!40, densely dashed] (axis cs:-5,1) -- (axis cs:5,1);
+  \node[font=\scriptsize, bookaccent, anchor=west] at (axis cs:1.6,0.72)
+    {$A'(\theta)$};
+  \node[font=\scriptsize, bookexample, anchor=west] at (axis cs:1.9,0.2)
+    {$A''(\theta)$};
+\end{axis}
+\end{tikzpicture}
+\caption{The Bernoulli family. Left: the log-partition function
+$A(\theta)=\log(1+e^\theta)$ (blue) is convex; its tangent at a point
+$\theta_0$ (red; here $\theta_0=1$) has slope $A'(\theta_0)$, the mean
+of $X$ under $p_{\theta_0}$. Right: $A'(\theta)$ (blue), the sigmoid,
+is the mean $p_\theta(1)$; it increases from $0$ to $1$ without
+reaching them (dashed line at $1$). $A''(\theta)$ (orange) is the
+variance $p_\theta(1)(1-p_\theta(1))$, largest, $\frac14$, at
+$\theta=0$.}
+\label{variational:fig:bernoulli}
+\end{figure}
+
+Back to \cref{variational:cor:mle}: for the Poisson family,
+$\E_\theta T=e^\theta$, so the maximum
+likelihood estimate of the mean $e^\theta$ is the sample mean
+$\bar x$; for the Bernoulli family, the estimate of $p_\theta(1)$ is
+the frequency of ones. An interior maximiser need not exist: if all the
+observations of a Bernoulli sample are equal to $1$, then $\bar T=1$,
+no $\theta$ has $\E_\theta T=1$, and
+$\ell(\theta)=\theta-\log(1+e^\theta)=-\log(1+e^{-\theta})$ increases
+to its supremum $0$ as $\theta\to\infty$ without reaching it.
 
 The Hessian $\nabla^2A(\theta)=\Cov_\theta T$ is the Fisher information
 of the family; as a Riemannian metric on $\Theta$ it is the Fisher
@@ -211,23 +394,68 @@ Let $P,Q$ be probability measures on the same space.
 \end{theorem}
 
 \begin{proof}
-If $\KL PQ=\infty$ there is nothing to prove in (i). Otherwise $P$ has a
-density $L$ with respect to $Q$. If $P(g=-\infty)>0$, then
-$\E_P[g]=-\infty$ and the left side is $-\infty$. Otherwise let
-$Q_g$ be the probability with density $e^g/\E_Q[e^g]$ with respect to
-$Q$; $P$ has the density $L\E_Q[e^g]e^{-g}$ with respect to $Q_g$ (on
-$\{g>-\infty\}$, which carries $P$), so
-\[
+The proof is one identity: the gap in the inequality of (i) is itself
+a divergence, between $P$ and the tilted law $Q_g$.
+
+\emph{Step 1: the identity.} Suppose $\KL PQ<\infty$, so that $P$ has
+a density $L$ with respect to $Q$, and suppose $P(g=-\infty)=0$. Let
+$Q_g$ be the probability measure with density $e^g/\E_Q[e^g]$ with
+respect to $Q$. On $\{g>-\infty\}$, a set that carries $P$,
+$\dd Q=\E_Q[e^g]e^{-g}\dd Q_g$; hence $P$ has the density
+$L\,\E_Q[e^g]\,e^{-g}$ with respect to $Q_g$, and
+\begin{equation}
+\label{variational:eq:dv}
   \KL P{Q_g}=\E_P\bigl[\log L+\log\E_Q[e^g]-g\bigr]=\KL PQ+\log\E_Q[e^g]
   -\E_P[g].
+\end{equation}
+(The expectation splits because $\E_P[\log L]=\KL PQ$ and
+$\log\E_Q[e^g]$ are finite.)
+
+\emph{Step 2: proof of (i).} If $\KL PQ=\infty$ there is nothing to
+prove. If $P(g=-\infty)>0$, then $\E_P[g]$, which is defined by
+hypothesis, is $-\infty$, and the left side of (i) is $-\infty$.
+Otherwise \eqref{variational:eq:dv} holds, and
+$\KL P{Q_g}\ge0$ (\cref{entropy:thm:gibbs}) gives
+$\E_P[g]-\log\E_Q[e^g]\le\KL PQ$, with equality exactly when $P=Q_g$.
+For $g=\log L$: $\E_Q[e^g]=\E_Q[L]=1$; $P(g=-\infty)=P(L=0)
+=\int_{\{L=0\}}L\dd Q=0$; and $\E_P[g]=\E_P[\log L]=\KL PQ$. So
+$\E_P[g]-\log\E_Q[e^g]=\KL PQ-\log1$: equality, and the supremum over
+$g$ is $\KL PQ$.
+
+\emph{Step 3: proof of (ii).} Let $g$ be bounded. Then $Q_g$ has the
+density $e^g/\E_Q[e^g]$, bounded above and below by positive constants,
+with respect to $Q$, so
+$\KL{Q_g}Q=\E_{Q_g}\bigl[g-\log\E_Q[e^g]\bigr]$ is finite. For a law
+$P$ with $\KL PQ<\infty$, \eqref{variational:eq:dv} reads
+\[
+  \E_P[g]-\KL PQ=\log\E_Q[e^g]-\KL P{Q_g}\le\log\E_Q[e^g],
 \]
-Since $\KL P{Q_g}\ge0$, this is (i), with equality exactly when
-$P=Q_g$. For $g=\log L$, $\E_Q[e^g]=\E_QL=1$, $P(L=0)=\int_{\{L=0\}}L\dd
-Q=0$, and $\E_P[g]=\KL PQ$: equality. The same identity, read as
-$\E_P[g]-\KL PQ=\log\E_Q[e^g]-\KL P{Q_g}$ for $\KL PQ<\infty$, gives
-(ii); for $g$ bounded, $\KL{Q_g}Q=\E_{Q_g}[\log(e^g/\E_Q[e^g])]$ is
-finite.
+with equality for $P=Q_g$; and a law $P$ with $\KL PQ=\infty$
+contributes $-\infty$. So the supremum over $P$ is $\log\E_Q[e^g]$,
+attained at $Q_g$.
 \end{proof}
+
+\paragraph{A Gaussian check.} Let $Q=\Normal(0,1)$ and $g(x)=\lambda x$
+with $\lambda\in\R$. Then $\log\E_Q[e^g]=\frac{\lambda^2}2$
+(\cref{subgaussian:lem:mgf}), and the tilted law has a density
+proportional to $e^{\lambda x-x^2/2}$, that is to
+$e^{-(x-\lambda)^2/2}$: $Q_g=\Normal(\lambda,1)$. Tilting a standard
+Gaussian by a linear function shifts its mean. For $P=\Normal(m,1)$,
+part (i) reads
+\[
+  \lambda m-\frac{\lambda^2}2\le\KL PQ=\frac{m^2}2
+  \qquad\text{for every }\lambda,
+\]
+the value of the divergence being that of \cref{entropy:ex:gaussians};
+and indeed $\frac{m^2}2-\lambda m+\frac{\lambda^2}2=\frac12(m-\lambda)^2
+\ge0$, with equality for $\lambda=m$, that is for $Q_g=P$. The left
+side is the function $\lambda t-\psi(\lambda)$ of the Chernoff bound
+(\cref{subgaussian:prop:chernoff}) at $t=m$: optimising the Chernoff
+exponent and computing a divergence from the tilted law are the same
+operation. The exponential family of \cref{variational:def:expfam} is
+the same construction with the base measure $\nu$ in place of $Q$: its
+members are the tilts of $\nu$ by the linear functions $\theta\tp T$,
+and $A(\theta)$ plays the role of $\log\E_Q[e^g]$.
 
 \begin{mlthread}[Estimating divergences and mutual information]
 Part (i) gives lower bounds on $\KL PQ$ that need only samples of $P$
@@ -271,23 +499,105 @@ is the posterior.
 \end{theorem}
 
 \begin{proof}
-$\log p(x,z)-\log q(z)=\log p(x)+\log p(z\cond x)-\log q(z)$ wherever
-$q(z)>0$; take the expectation under $q$, and use
-$\E_q[\log q(Z)-\log p(Z\cond x)]=\KL q{p(\cdot\cond x)}$. The divergence
-is non-negative and vanishes only for $q=p(\cdot\cond x)$.
+By definition of the posterior, $p(x,z)=p(x)\,p(z\cond x)$, so wherever
+$q(z)>0$,
+\[
+  \log p(x,z)-\log q(z)=\log p(x)-\bigl(\log q(z)-\log p(z\cond x)\bigr).
+\]
+Take the expectation under $Z\sim q$. The left side is integrable by
+hypothesis and $\log p(x)$ is a constant; so
+$\log q(Z)-\log p(Z\cond x)$ is integrable too, and its expectation is
+$\KL q{p(\cdot\cond x)}$ (\cref{entropy:lem:densities}). This gives
+$\mathrm{ELBO}(q)=\log p(x)-\KL q{p(\cdot\cond x)}$. By
+\cref{entropy:thm:gibbs}, the divergence is non-negative and vanishes
+only when $q$ is the posterior density $p(\cdot\cond x)$.
 \end{proof}
 
 Maximising the ELBO over a family of $q$ does two things at once: it
 tightens a lower bound on the evidence, and it brings $q$ closer to the
 posterior in the reverse divergence $\KL q{p(\cdot\cond x)}$, with the
-mode-seeking behaviour of \cref{entropy:fig:kl}. Written as
-$\mathrm{ELBO}(q)=\E_q\log p(x\cond Z)-\KL q{p}$, it rewards
-explaining the data and penalises straying from the prior.
+mode-seeking behaviour of \cref{entropy:fig:kl}. The point is that the
+ELBO involves only the joint density $p(x,z)$, which the model gives in
+closed form, and never the evidence $p(x)$ or the posterior, which are
+the unknowns. The ELBO has a second form: with
+$p(x,z)=p(x\cond z)p(z)$,
+\[
+  \mathrm{ELBO}(q)=\E_q\bigl[\log p(x\cond Z)\bigr]+\E_q\bigl[\log p(Z)
+  -\log q(Z)\bigr]=\E_q\bigl[\log p(x\cond Z)\bigr]-\KL qp ,
+\]
+where $p$ in the last term is the prior (when both expectations are
+finite): the ELBO rewards explaining the data and penalises straying
+from the prior.
+
+\paragraph{A two-point check.} Let $z\in\{0,1\}$ with prior
+$p(0)=p(1)=\frac12$, and let the observed $x$ have likelihoods
+$p(x\cond0)=0.2$ and $p(x\cond1)=0.6$. Then $p(x,0)=0.1$, $p(x,1)=0.3$,
+the evidence is $p(x)=0.4$, with $\log p(x)\approx-0.916$, and the
+posterior is $(0.25,0.75)$. Take for $q$ the prior $(\frac12,\frac12)$:
+\[
+  \mathrm{ELBO}(q)=\tfrac12\log\tfrac{0.1}{0.5}+\tfrac12\log\tfrac{0.3}
+  {0.5}\approx-1.060,\qquad
+  \KL q{p(\cdot\cond x)}=\tfrac12\log\tfrac{0.5}{0.25}+\tfrac12\log
+  \tfrac{0.5}{0.75}\approx0.144,
+\]
+and $-1.060+0.144=-0.916$, as the theorem says. Taking for $q$ the
+posterior $(0.25,0.75)$ gives
+$\mathrm{ELBO}(q)=0.25\log\frac{0.1}{0.25}+0.75\log\frac{0.3}{0.75}
+=\log0.4$ exactly: the bound is tight.
+
 
 \paragraph{Expectation--maximisation.} If the model has parameters,
 $p_\theta(x,z)$, the ELBO is a function $F(q,\theta)$ of both, and
 maximum likelihood $\max_\theta\log p_\theta(x)$ can be done by
-maximising $F$ alternately in $q$ and in $\theta$.
+maximising $F$ alternately in $q$ and in $\theta$
+(\cref{variational:fig:elbo}).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm, y=1cm, font=\scriptsize]
+  % column 1: any q
+  \fill[bookaccent!25] (0,0) rectangle (1.3,2.2);
+  \draw[bookaccent, thick] (0,0) rectangle (1.3,2.2);
+  \fill[bookpitfall!20] (0,2.2) rectangle (1.3,3.0);
+  \draw[bookpitfall, thick] (0,2.2) rectangle (1.3,3.0);
+  \node[bookaccent] at (0.65,1.1) {ELBO};
+  \node[bookpitfall] at (0.65,2.6) {KL};
+  \draw[black!60, densely dashed] (-0.3,3.0) -- (6.3,3.0);
+  \node[anchor=east] at (-0.35,3.0) {$\log p_{\theta_t}(x)$};
+  \node[below] at (0.65,-0.05) {any $q$, $\theta_t$};
+  % column 2: after E-step
+  \fill[bookaccent!25] (2.5,0) rectangle (3.8,3.0);
+  \draw[bookaccent, thick] (2.5,0) rectangle (3.8,3.0);
+  \node[bookaccent] at (3.15,1.5) {ELBO};
+  \node[bookpitfall, anchor=south] at (3.15,3.02) {KL $=0$};
+  \node[below] at (3.15,-0.05) {$q_t$, $\theta_t$};
+  % column 3: after M-step
+  \fill[bookaccent!25] (5.0,0) rectangle (6.3,3.5);
+  \draw[bookaccent, thick] (5.0,0) rectangle (6.3,3.5);
+  \fill[bookpitfall!20] (5.0,3.5) rectangle (6.3,3.9);
+  \draw[bookpitfall, thick] (5.0,3.5) rectangle (6.3,3.9);
+  \node[bookaccent] at (5.65,1.75) {ELBO};
+  \node[bookpitfall] at (5.65,3.7) {KL};
+  \draw[black!60, densely dashed] (4.7,3.9) -- (6.6,3.9);
+  \node[anchor=west] at (6.65,3.9) {$\log p_{\theta_{t+1}}(x)$};
+  \node[below] at (5.65,-0.05) {$q_t$, $\theta_{t+1}$};
+  \draw[-{Stealth[length=4pt]}, black!70] (1.45,1.4) -- (2.35,1.4)
+    node[midway, above] {E-step};
+  \draw[-{Stealth[length=4pt]}, black!70] (3.95,1.4) -- (4.85,1.4)
+    node[midway, above] {M-step};
+\end{tikzpicture}
+\caption{The decomposition $\log p(x)=\mathrm{ELBO}(q)+\KL q{p(\cdot\cond
+x)}$ as heights (schematic, drawn for positive values). Left: for any
+$q$, the blue bar (the ELBO) stops below the dashed level
+$\log p_{\theta_t}(x)$; the red part is the divergence from $q$ to the
+posterior. Middle: taking for $q$ the posterior $q_t$ (the E-step)
+removes the red part. Right: changing the
+parameter to $\theta_{t+1}$ with $q_t$ fixed (the M-step) raises the
+blue bar; the new level $\log p_{\theta_{t+1}}(x)$ is at least as high
+as the blue bar, the red part being the divergence from $q_t$ to the
+new posterior.}
+\label{variational:fig:elbo}
+\end{figure}
 
 \begin{theorem}[EM increases the likelihood]
 \label{variational:thm:em}
@@ -300,17 +610,29 @@ p_{\theta_{t+1}}(x)\ge\log p_{\theta_t}(x)$.
 \end{theorem}
 
 \begin{proof}
+The three bars of \cref{variational:fig:elbo} are the three steps.
+Write the ELBO as
 $F(q,\theta)=\E_q[\log p_\theta(x,Z)]+h(q)$, where the entropy term
-$h(q)=-\E_q\log q$ does not depend on $\theta$; for $q=q_t$ and
-$\theta=\theta_t,\theta_{t+1}$ both terms are finite, so the
-integrability hypothesis of \cref{variational:thm:elbo} holds. By that
-theorem (with equality at $\theta_t$, since $q_t$ is then the
-posterior),
-$\log p_{\theta_t}(x)=F(q_t,\theta_t)\le F(q_t,\theta_{t+1})\le\log
-p_{\theta_{t+1}}(x)$: the equality because $q_t$ is the posterior for
-$\theta_t$, the first inequality by the M-step, the second because the
-ELBO is a lower bound.
+$h(q)=-\E_q\log q(Z)$ does not depend on $\theta$. For $q=q_t$ and
+$\theta\in\{\theta_t,\theta_{t+1}\}$ both terms are finite, so the
+integrability hypothesis of \cref{variational:thm:elbo} holds, and
+\[
+  \log p_{\theta_t}(x)=F(q_t,\theta_t)\le F(q_t,\theta_{t+1})\le\log
+  p_{\theta_{t+1}}(x).
+\]
+The equality is \cref{variational:thm:elbo} for the model $p_{\theta_t}$
+and $q=q_t$, the divergence $\KL{q_t}{p_{\theta_t}(\cdot\cond x)}$ being
+$0$ because $q_t$ is the posterior for $\theta_t$. The first inequality
+is the M-step: $\theta_{t+1}$ maximises $\E_{q_t}[\log p_\theta(x,Z)]$,
+and $h(q_t)$ is the same on both sides. The second inequality is
+\cref{variational:thm:elbo} for the model $p_{\theta_{t+1}}$ and
+$q=q_t$: the ELBO is a lower bound on the evidence.
 \end{proof}
+
+The theorem says that the likelihood does not decrease; it does not say
+that EM finds the maximum likelihood estimate. The sequence can
+converge to a local maximum or stall near a saddle point, and the
+result depends on the starting point $\theta_0$.
 
 \begin{example}[Gaussian mixtures]
 \label{variational:ex:gmm}
@@ -325,10 +647,17 @@ usual estimates:
   \pi_k=\frac{n_k}n,\qquad m_k=\frac1{n_k}\sum_ir_{ik}x_i,\qquad
   s_k^2=\frac1{n_k}\sum_ir_{ik}(x_i-m_k)^2,\qquad n_k=\sum_ir_{ik}.
 \]
-Indeed the M-step maximises $\sum_i\sum_kr_{ik}(\log\pi_k+\log\varphi(
+Here $\varphi(x;m,s^2)$ is the $\Normal(m,s^2)$ density at $x$, and the
+parameter is $\theta=(\pi_k,m_k,s_k^2)_{k\le c}$. To see where the
+formulas come from, note that the joint density of $(x_i,Z_i=k)$ is
+$\pi_k\varphi(x_i;m_k,s_k^2)$ and that $q_t$ gives $Z_i$ the law
+$(r_{ik})_k$, so the M-step maximises
+$\E_{q_t}[\log p_\theta(x,Z)]=\sum_i\sum_kr_{ik}(\log\pi_k+\log\varphi(
 x_i;m_k,s_k^2))$. The first part, $\sum_kn_k\log\pi_k$ with $\sum_k\pi_k
-=1$, is largest at $\pi_k=n_k/n$ by Gibbs' inequality
-(\cref{entropy:thm:gibbs}, applied to $(n_k/n)_k$ and $(\pi_k)_k$); for
+=1$, is largest at $\pi_k=n_k/n$ by Gibbs' inequality: with the mass
+function $a_k=n_k/n$,
+$\sum_kn_k\log\pi_k=n\sum_ka_k\log a_k-n\,\KL a\pi$
+(\cref{entropy:thm:gibbs}); for
 each $k$ the second part is a Gaussian log-likelihood with weights
 $r_{ik}$, maximised by the weighted mean and variance, where its
 derivatives in $m_k$ and $s_k^2$ vanish (\cref{variational:exr:em-gmm}
@@ -419,12 +748,25 @@ c$, and the last sum does not involve $q_j$.
 \begin{example}[Mean field on a correlated Gaussian]
 \label{variational:ex:meanfield}
 Let the posterior be $\Normal(m,\Sigma)$ in $\R^2$, with precision
-$\Lambda=\Sigma^{-1}$. Then $\log p(z)=-\frac12(z-m)\tp\Lambda(z-m)+
-\mathrm{const}$, and \cref{variational:thm:cavi} gives
-$\E_{-1}[(Z-m)\tp\Lambda(Z-m)]=\Lambda_{11}(z_1-m_1)^2+2\Lambda_{12}
-(z_1-m_1)(\mu_2-m_2)+\mathrm{const}$, with $\mu_2$ the mean of $q_2$, so
-$\tilde q_1$ is the Gaussian with variance $1/\Lambda_{11}$, whatever
-$q_2$, and mean $m_1-\Lambda_{12}(\mu_2-m_2)/\Lambda_{11}$; symmetrically
+$\Lambda=\Sigma^{-1}$. Then $\log p(x,z)=-\frac12(z-m)\tp\Lambda(z-m)+
+\mathrm{const}$, where the constant does not depend on $z$, and
+\[
+  (z-m)\tp\Lambda(z-m)=\Lambda_{11}(z_1-m_1)^2+2\Lambda_{12}(z_1-m_1)
+  (z_2-m_2)+\Lambda_{22}(z_2-m_2)^2 .
+\]
+To apply \cref{variational:thm:cavi} with $j=1$, fix $z_1$ and
+integrate over $Z_2\sim q_2$, of mean $\mu_2$: the last term becomes a
+number that does not depend on $z_1$, and
+\begin{align*}
+  \E_{-1}[\log p(x,Z)]&=-\frac{\Lambda_{11}}2(z_1-m_1)^2-\Lambda_{12}
+  (z_1-m_1)(\mu_2-m_2)+\mathrm{const}\\
+  &=-\frac{\Lambda_{11}}2\Bigl(z_1-m_1+\frac{\Lambda_{12}}{\Lambda_{11}}
+  (\mu_2-m_2)\Bigr)^2+\mathrm{const},
+\end{align*}
+by completing the square. So $\tilde q_1\propto\exp(\E_{-1}[\log
+p(x,Z)])$ is the Gaussian density with variance $1/\Lambda_{11}$,
+whatever $q_2$, and mean
+$m_1-\Lambda_{12}(\mu_2-m_2)/\Lambda_{11}$; symmetrically
 for $\tilde q_2$. So $\mu=m$ is a fixed point of the means, and the only
 one, since the linear system $\mu_1-m_1=-\frac{\Lambda_{12}}{\Lambda_{11}}
 (\mu_2-m_2)$, $\mu_2-m_2=-\frac{\Lambda_{12}}{\Lambda_{22}}(\mu_1-m_1)$
@@ -432,10 +774,18 @@ has determinant $1-\Lambda_{12}^2/(\Lambda_{11}\Lambda_{22})>0$
 ($\Lambda$ is positive definite): at the fixed point the means are
 exact (\cref{variational:exr:meanfield} shows that the iteration
 converges). With unit
-variances and correlation $\rho$, $1/\Lambda_{11}=1-\rho^2$: the
-mean-field marginal variance is the \emph{conditional} variance of
-\cref{gaussian:ex:bivariate}, smaller than the true marginal variance
-$1$. Mean field is overconfident (\cref{variational:fig:meanfield}).
+variances and correlation $\rho$,
+\[
+  \Sigma=\begin{pmatrix}1&\rho\\\rho&1\end{pmatrix},\qquad
+  \Lambda=\Sigma^{-1}=\frac1{1-\rho^2}\begin{pmatrix}1&-\rho\\-\rho&1
+  \end{pmatrix},\qquad\frac1{\Lambda_{11}}=1-\rho^2 :
+\]
+the mean-field marginal variance is the \emph{conditional} variance of
+$Z_1$ given $Z_2$ (\cref{gaussian:ex:bivariate}), smaller than the true
+marginal variance $1$. Mean field is overconfident
+(\cref{variational:fig:meanfield}), and the more so the stronger the
+correlation; for $\rho=0$ the posterior is itself a product and the
+mean-field approximation is exact.
 \end{example}
 
 \begin{figure}[ht]
@@ -518,8 +868,17 @@ average over samples. The score function estimator works for any $f$,
 even discrete or non-differentiable, but its variance is often large;
 the reparametrised one uses the derivative of $f$ and is usually far
 more accurate (\cref{variational:exr:reparam}). For a Gaussian
-$q_\phi=\Normal(\mu,\diag\sigma^2)$, $g_\phi(\eps)=\mu+\sigma\odot\eps$
-with $\eps\sim\Normal(0,I)$.
+$q_\phi=\Normal(\mu,\diag\sigma^2)$ with $\phi=(\mu,\sigma)$,
+$g_\phi(\eps)=\mu+\sigma\odot\eps$ with $\eps\sim\Normal(0,I)$, where
+$\odot$ is the product coordinate by coordinate: the coordinates of
+$Z$ are $\mu_j+\sigma_j\eps_j$. For example, in dimension one with
+$f(z)=z^2$ and $Z\sim\Normal(\mu,1)$, $\E f(Z)=\mu^2+1$ has derivative
+$2\mu$ in $\mu$. The score is
+$\frac{\dd}{\dd\mu}\log q_\mu(z)=z-\mu$, so the score function
+estimator is $Z^2(Z-\mu)$; with $Z=\mu+\eps$, the reparametrised
+estimator is $\frac{\dd}{\dd\mu}(\mu+\eps)^2=2(\mu+\eps)$. Both have
+mean $2\mu$, but at $\mu=0$ their variances are $15$ and $4$, and the
+gap widens as $\mu$ grows (\cref{variational:exr:reparam}).
 
 \begin{mlthread}[Variational autoencoders]
 A variational autoencoder has a decoder $p_\theta(x\cond z)$, a neural
