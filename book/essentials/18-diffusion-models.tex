@@ -50,7 +50,8 @@ the Fokker--Planck equation of
   \dd Y_s=\bigl(-b(T-s,Y_s)+g(T-s)^2\nabla\log p_{T-s}(Y_s)\bigr)\dd s
   +g(T-s)\dd\bar B_s ,
 \]
-on $[0,T-\delta]$ for every $\delta\in(0,T)$. That the reversed process
+for a Brownian motion $\bar B$, on $[0,T-\delta]$ for every
+$\delta\in(0,T)$. That the reversed process
 $Y_s=X_{T-s}$ itself, as a path, solves the reversed equation is a
 theorem of Anderson, and of Haussmann and Pardoux (Theorem~2.1, for
 coefficients Lipschitz in $x$ with linear growth and $p\in
@@ -113,8 +114,11 @@ Z/\sigma_t$, and Pythagoras gives the identity.
 \end{essproof}
 
 \begin{essthm}[2]{Divergence bound}{diffusion:thm:bound}
-Let $q_\theta$ be the law at time $T$ of the reversed equation with the
-learned score $s_\theta$, started from $\pi_T$. If Girsanov's theorem
+In the setting of \bk{diffusion:thm:reversal} (forward process $X$ with
+marginal densities $p_t$, diffusion coefficient $g$), let $q_\theta$ be
+the law at time $T$ of the reversed equation in which a learned score
+$s_\theta(t,x)$ replaces $\nabla\log p_t(x)$, started from a law $\pi_T$
+in place of $p_T$. If Girsanov's theorem
 applies to the two reversed equations and the reversed process has, as
 a path, the law of the reversed equation from $p_T$, then
 \[
@@ -123,8 +127,8 @@ a path, the law of the reversed equation from $p_T$, then
 \]
 (Song, Durkan, Murray and Ermon, 2021, Theorem~1; sketched in the
 book.) Chain rule for the divergence, Girsanov for the drift difference,
-then data processing to the endpoint. Since $C_t$ behaves like $n/
-\sigma_t^2$ near $t=0$, $\int_0^Tg^2C_t\dd t$ can be infinite; on
+then data processing to the endpoint. Since the constant $C_t$ of
+\bk{diffusion:thm:dsm} behaves like $n/\sigma_t^2$ near $t=0$, $\int_0^Tg^2C_t\dd t$ can be infinite; on
 $[\delta,T]$, $\delta>0$, the bound holds for $p_\delta$ and the score
 term differs from the denoising loss with weight $\frac12g^2$ by a
 finite constant, so denoising training with this weight minimises the

@@ -59,6 +59,26 @@ stopping (quoted: $M_{\tau\wedge t}$ is a martingale), they compute exit
 laws and times.
 \end{essthm}
 
+\bookroom{8\baselineskip}
+\begin{essthm}[3]{Reflection principle}{brownian:thm:reflection}
+Let $a>0$, $\tau_a=\inf\{t:B_t=a\}$ and $S_t=\max_{s\le t}B_s$. For
+$b\le a$, $\Prob(S_t\ge a,B_t\le b)=\Prob(B_t\ge2a-b)$, and $\Prob(S_t\ge
+a)=2\Prob(B_t\ge a)=\Prob(\abs{B_t}\ge a)$. So $S_t$ has the law of
+$\abs{B_t}$, and $\tau_a<\infty$ almost surely but $\E\tau_a=\infty$
+(``Optional stopping needs a condition'',
+p.~\pageref*{book-brownian:pit:optional-stopping} of the book).
+\end{essthm}
+
+\begin{essproof}[2]{Reflect after the first passage}{brownian:thm:reflection}
+The setting is that of \bk{brownian:thm:reflection}. By the strong Markov
+property, given $\tau_a<\infty$, $W=(B_{\tau_a+u}-a)_u$ is a Brownian motion
+independent of $\tau_a$, and so is $-W$: the pairs $(\tau_a,W)$ and
+$(\tau_a,-W)$ have the same law on $[0,\infty)\times C([0,\infty))$
+(\bk{brownian:lem:path-space}). On $\{\tau_a\le t\}$, $B_t=a+W_{t-\tau_a}$;
+replacing $W$ by $-W$ maps $\{B_t\le b\}$ to $\{B_t\ge2a-b\}$, an event
+contained in $\{\tau_a\le t\}$.
+\end{essproof}
+
 \begin{essthm}[3]{Exit from an interval}{brownian:prop:exit}
 Let $a,b>0$ and $\tau=\inf\{t:B_t\notin(-a,b)\}$. Then $\tau<\infty$
 almost surely, $\Prob(B_\tau=b)=\frac a{a+b}$ and $\E\tau=ab$.
@@ -71,24 +91,6 @@ convergence, and $B_\tau\in\{-a,b\}$ gives the exit probability. From
 the martingale $B_{\tau\wedge t}^2-\tau\wedge t$, $\E[\tau\wedge t]=\E
 B_{\tau\wedge t}^2$; let $t\to\infty$ (monotone and dominated
 convergence): $\E\tau=\E B_\tau^2=ab$.
-\end{essproof}
-
-\begin{essthm}[3]{Reflection principle}{brownian:thm:reflection}
-Let $a>0$, $\tau_a=\inf\{t:B_t=a\}$ and $S_t=\max_{s\le t}B_s$. For
-$b\le a$, $\Prob(S_t\ge a,B_t\le b)=\Prob(B_t\ge2a-b)$, and $\Prob(S_t\ge
-a)=2\Prob(B_t\ge a)=\Prob(\abs{B_t}\ge a)$. So $S_t$ has the law of
-$\abs{B_t}$, and $\tau_a<\infty$ almost surely but $\E\tau_a=\infty$
-(\bk{brownian:sec:markov}, pitfall).
-\end{essthm}
-
-\begin{essproof}[2]{Reflect after the first passage}{brownian:thm:reflection}
-The setting is that of \bk{brownian:thm:reflection}. By the strong Markov
-property, given $\tau_a<\infty$, $W=(B_{\tau_a+u}-a)_u$ is a Brownian motion
-independent of $\tau_a$, and so is $-W$: the pairs $(\tau_a,W)$ and
-$(\tau_a,-W)$ have the same law on $[0,\infty)\times C([0,\infty))$
-(\bk{brownian:lem:path-space}). On $\{\tau_a\le t\}$, $B_t=a+W_{t-\tau_a}$;
-replacing $W$ by $-W$ maps $\{B_t\le b\}$ to $\{B_t\ge2a-b\}$, an event
-contained in $\{\tau_a\le t\}$.
 \end{essproof}
 
 \esssection{Roughness of the paths}
@@ -126,6 +128,7 @@ A stopping time $\tau$ (exit from an interval, first passage).
 \end{steps}
 \end{essmethod}
 
+\bookroom{13\baselineskip}
 \begin{esspitfall}
 \begin{tight}
   \item Optional stopping gives $\E M_{\tau\wedge t}=\E M_0$, and the

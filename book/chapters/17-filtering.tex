@@ -57,7 +57,7 @@ below may also depend on $k$.
 \begin{definition}[State-space model]
 \label{filtering:def:ssm}
 A \emph{state-space model} (or \emph{hidden Markov model}) is a pair of
-processes $(X_k)_{k\ge0}$ in $\R^n$ and $(Y_k)_{k\ge1}$ in $\R^l$ whose
+processes $(X_k)_{k\ge0}$ in $\R^d$ and $(Y_k)_{k\ge1}$ in $\R^l$ whose
 joint density factorises as
 \[
   p(x_{0:n},y_{1:n})=p_0(x_0)\prod_{k=1}^nf(x_k\cond x_{k-1})\,
@@ -668,11 +668,12 @@ can still propagate a mean and a covariance.
         $F_k=Da(m_{k-1})$, and the update is the Kalman update with
         $H_k=Dh(m_k^-)$ and innovation $y_k-h(m_k^-)$.
   \item The \emph{unscented Kalman filter} (UKF) replaces derivatives by
-        $2n+1$ deterministic \emph{sigma points}, $\chi_0=m$ and
-        $\chi_{\pm i}=m\pm\sqrt{n+\lambda}\,c_i$, $i\le n$, with $c_i$ the
+        $2d+1$ deterministic \emph{sigma points}, where $d$ is the
+        dimension of the state: $\chi_0=m$ and
+        $\chi_{\pm i}=m\pm\sqrt{d+\lambda}\,c_i$, $i\le d$, with $c_i$ the
         columns of a matrix $C$ with $CC\tp=P$ and a parameter
-        $\lambda>-n$, and weights $W_0=\lambda/(n+\lambda)$,
-        $W_{\pm i}=1/(2(n+\lambda))$. For a map $a$ it estimates the mean
+        $\lambda>-d$, and weights $W_0=\lambda/(d+\lambda)$,
+        $W_{\pm i}=1/(2(d+\lambda))$. For a map $a$ it estimates the mean
         of $a(X)$, $X\sim\Normal(m,P)$, by $\hat\mu=\sum W_ja(\chi_j)$, its
         covariance by $\sum W_j(a(\chi_j)-\hat\mu)(a(\chi_j)-\hat\mu)\tp$
         (plus $Q$ in the prediction, and plus $R$ for the covariance of the
@@ -685,12 +686,12 @@ can still propagate a mean and a covariance.
 
 The sigma points reproduce the first two moments of $X$: the weights sum to
 $1$, $\sum W_j(\chi_j-m)=0$ by symmetry, and $\sum W_j(\chi_j-m)
-(\chi_j-m)\tp=2\cdot\frac{n+\lambda}{2(n+\lambda)}\sum_ic_ic_i\tp=P$. So the
+(\chi_j-m)\tp=2\cdot\frac{d+\lambda}{2(d+\lambda)}\sum_ic_ic_i\tp=P$. So the
 UKF mean is exact for quadratic maps $a(x)=x\tp Mx+b\tp x+c$ with $M$
 symmetric (coordinatewise): with $u=x-m$, $a(x)=u\tp Mu+ (2Mm+b)\tp u+a(m)$,
 whose sigma-point average and expectation are both $\tr(MP)+a(m)$.
 
-For instance, in dimension $n=1$ with $\lambda=2$ and $P=\sigma^2$, the
+For instance, in dimension $d=1$ with $\lambda=2$ and $P=\sigma^2$, the
 three sigma points are $m$ and $m\pm\sqrt3\,\sigma$, with weights
 $\frac23$ and $\frac16,\frac16$. They give the right mean and variance,
 and also the right fourth moment: $\frac16\cdot2\cdot(\sqrt3\,\sigma)^4

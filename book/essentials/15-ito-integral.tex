@@ -35,6 +35,26 @@ B_{t_k\wedge t})$. Simple processes are dense in $L^2_{\mathrm{ad}}(T)$
 (\bk{ito:lem:density}).
 \end{essdef}
 
+\begin{essproof}[3]{Isometry for simple processes}{ito:lem:simple}
+The setting is that of \bk{ito:def:simple}, with a simple process
+$H=\sum_k\xi_k\ind_{(t_k,t_{k+1}]}$, so that $\int_0^TH\dd B=\sum_k\xi_k
+\Delta_k$ with $\Delta_k=B_{t_{k+1}}-B_{t_k}$. Expand $\E(\sum_k\xi_k
+\Delta_k)^2$. For $j<k$, $\xi_j\xi_k\Delta_j$ is $\mathcal
+F_{t_k}$-measurable and $\Delta_k$ is independent of $\mathcal F_{t_k}$
+with mean $0$, so cross terms vanish; the diagonal terms give
+$\E\xi_k^2\,(t_{k+1}-t_k)$, whose sum is $\E\int_0^TH_s^2\dd s$. The same
+conditioning shows that the integral is a martingale; the density of the
+simple processes extends both properties to $L^2_{\mathrm{ad}}(T)$
+(\bk{ito:thm:integral}).
+\end{essproof}
+
+\begin{essthm}[2]{Doob's inequality in continuous time}{ito:lem:doob}
+If $N$ is a martingale on $[0,T]$ with continuous paths, then
+$\E\sup_{t\le T}N_t^2\le4\E N_T^2$: apply the discrete inequality on the
+dyadic times and pass to the limit by monotone convergence and
+continuity.
+\end{essthm}
+
 \begin{essthm}[3]{The Itô integral}{ito:thm:integral}
 The map $H\mapsto\int_0^TH\dd B$ extends uniquely from simple processes
 to a linear isometry $L^2_{\mathrm{ad}}(T)\to L^2(\Omega)$:
@@ -47,22 +67,6 @@ martingale. With only $\int_0^TH^2\dd s<\infty$ almost surely, the
 integral is a continuous local martingale, not necessarily integrable
 (\bk{ito:rem:local}).
 \end{essthm}
-
-\begin{essthm}[2]{Doob's inequality in continuous time}{ito:lem:doob}
-If $N$ is a martingale on $[0,T]$ with continuous paths, then
-$\E\sup_{t\le T}N_t^2\le4\E N_T^2$: apply the discrete inequality on the
-dyadic times and pass to the limit by monotone convergence and
-continuity.
-\end{essthm}
-
-\begin{essproof}[3]{Isometry for simple processes}{ito:lem:simple}
-The setting is that of \bk{ito:def:simple}. Expand $\E(\sum_k\xi_k
-\Delta_k)^2$. For $j<k$, $\xi_j\xi_k\Delta_j$ is $\mathcal
-F_{t_k}$-measurable and $\Delta_k$ is independent of $\mathcal F_{t_k}$
-with mean $0$, so cross terms vanish; the diagonal terms give
-$\E\xi_k^2\,(t_{k+1}-t_k)$. The same conditioning shows that the
-integral is a martingale; density extends both properties.
-\end{essproof}
 
 \begin{essthm}[3]{Wiener integrals}{ito:prop:wiener}
 If $f_1,\dots,f_n\in L^2([0,T])$ are deterministic, the vector $(\int_0^T
@@ -185,7 +189,7 @@ An Itô process $\dd X=K\dd t+H\dd B$ and a smooth $f(t,x)$.
         $S_t\to0$ almost surely (\exr{ito:exr:gbm}).
   \item Outside $L^2_{\mathrm{ad}}$ the mean can be lost. With
         $M_t=\int_0^t(1-s)^{-1}\dd B_s$, a time-changed Brownian motion
-        that reaches $1$ at some $\sigma<1$, the integrand
+        that reaches $1$ at a stopping time $\sigma<1$, the integrand
         $H_s=(1-s)^{-1}\ind_{\{s\le\sigma\}}$ has $\int_0^1H^2\dd s<\infty$
         almost surely and $\int_0^1H\dd B=1$: a local martingale that is
         not a martingale, and necessarily $\E\int_0^1H^2\dd s=\infty$
@@ -203,11 +207,10 @@ An Itô process $\dd X=K\dd t+H\dd B$ and a smooth $f(t,x)$.
         \partial_{xx}f=0$ give martingales (\stars{2}).
   \item \exr{ito:exr:stratonovich}: midpoint sums converge to
         $\frac12B_t^2$ (\stars{2}).
-  \item \exr{ito:exr:ou}: the second moment $v(t)=\E X_t^2$ of the
-        Ornstein--Uhlenbeck process solves
-        $v'=-2\theta v+\sigma^2$ (\stars{3}).
+  \item \exr{ito:exr:ou}: $v(t)=\E X_t^2$ solves $v'=-2\theta v+\sigma^2$
+        for the Ornstein--Uhlenbeck process (\stars{3}).
   \item \exr{ito:exr:importance}: $\E
-        F(B)=\E[F(B+\int\theta)\exp(-\int\theta\dd B-\frac12\int\theta^2)]$:
-        importance sampling on paths by Cameron--Martin (\stars{2}).
+        F(B)=\E[F(B+\int\theta)\exp(-\int\theta\dd B-\frac12\int\theta^2)]$,
+        importance sampling on paths (\stars{2}).
 \end{tight}
 \end{essexercises}

@@ -12,7 +12,7 @@ approximate by weighted samples with resampling.}
 
 \begin{essdef}[3]{State-space model}{filtering:def:ssm}
 A state-space (hidden Markov) model is a pair of processes $(X_k)_{k\ge0}$
-in $\R^n$ and $(Y_k)_{k\ge1}$ in $\R^l$ with joint density
+in $\R^d$ and $(Y_k)_{k\ge1}$ in $\R^l$ with joint density
 $p(x_{0:n},y_{1:n})=p_0(x_0)\prod_{k=1}^nf(x_k\cond x_{k-1})g(y_k\cond
 x_k)$ for every $n$, with $f$ and $g$ jointly Borel and probability
 densities in their first argument. By \bk{filtering:prop:ssm}, $X$ is then
@@ -50,6 +50,7 @@ backwards from the filtering densities:
 \]
 \end{essthm}
 
+\bookroom{17\baselineskip}
 \esssection{The Kalman filter}
 
 \begin{essthm}[3]{Kalman filter}{filtering:thm:kalman}
@@ -81,11 +82,11 @@ G_k(P_{k+1}^s-P_{k+1}^-)G_k\tp$.
 For $X_k=a(X_{k-1})+W_k$, $Y_k=h(X_k)+V_k$ with Gaussian noise, the
 extended Kalman filter linearises $a$ at $m_{k-1}$ and $h$ at $m_k^-$
 and applies the Kalman recursions with the Jacobians. To approximate
-the moments of $a(X)$ for $X\sim\Normal(m,P)$ in $\R^n$, the unscented
-filter uses, with a parameter $\lambda>-n$, the $2n+1$ sigma points $m$,
-$m\pm\sqrt{n+\lambda}\,c_i$ ($c_i$ the columns of $C$ with $CC\tp=P$),
+the moments of $a(X)$ for $X\sim\Normal(m,P)$ in $\R^d$, the unscented
+filter uses, with a parameter $\lambda>-d$, the $2d+1$ sigma points $m$,
+$m\pm\sqrt{d+\lambda}\,c_i$ ($c_i$ the columns of $C$ with $CC\tp=P$),
 pushed through $a$ (or $h$), and fits moments with the weights
-$\lambda/(n+\lambda)$ and $1/(2(n+\lambda))$, with no derivatives; the
+$\lambda/(d+\lambda)$ and $1/(2(d+\lambda))$, with no derivatives; the
 weighted sigma points have mean $m$ and covariance $P$, so the fitted
 mean of $a(X)$ is exact for quadratic $a$. Both
 condition a Gaussian approximation of $(X_k,Y_k)$ given the past.
@@ -102,10 +103,12 @@ number of steps, $\sum_iw_k^i\varphi(x_k^i)$ converges to
 $\E[\varphi(X_k)\cond y_{1:k}]$ with mean square error of order $1/N$,
 uniformly in $k$ when the model forgets its initial condition fast
 enough; and the product of the recorded factors is an unbiased
-estimate of the likelihood, usable in particle MCMC (Del Moral;
-quoted).
+estimate of the likelihood, usable in particle MCMC (quoted, for
+resampling at every step: Crisan and Doucet, 2002;
+Särkkä--Svensson, Section~16.3.5).
 \end{essdef}
 
+\bookroom{14\baselineskip}
 \begin{essmethod}[3]{choose and run a filter}
 A state-space model and observations $y_{1:n}$.
 \begin{steps}
@@ -125,6 +128,7 @@ A state-space model and observations $y_{1:n}$.
 \end{steps}
 \end{essmethod}
 
+\bookroom{9\baselineskip}
 \begin{esspitfall}
 \begin{tight}
   \item Gaussian filters cannot represent ambiguity: for $Y=X^2+V$ with
@@ -134,7 +138,7 @@ A state-space model and observations $y_{1:n}$.
         $\pm\sqrt{y-r/2}$ when $y>r/2$ (as in \bk{vectors:ex:posterior}).
         The EKF linearises at $0$, where $h'(0)=0$, and does not update;
         the UKF's cross-covariance vanishes by symmetry, so it returns
-        the prior too (\bk{filtering:sec:gaussian};
+        the prior too (Section~\bk{filtering:sec:gaussian};
         \exr{filtering:exr:ekf}).
 \end{tight}
 \end{esspitfall}
