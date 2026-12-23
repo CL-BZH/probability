@@ -60,16 +60,25 @@ With $B_{t_{k+1}}=B_{m_k}+a_k$ and $B_{t_k}=B_{m_k}-b_k$,
 $B_{t_{k+1}}^2-B_{t_k}^2=2B_{m_k}(a_k+b_k)+a_k^2-b_k^2$ and
 $\Delta_k=a_k+b_k$, which gives the identity of the hint. Summing,
 $\sum_kB_{m_k}\Delta_k=\frac12B_t^2-\frac12\sum_k(a_k^2-b_k^2)$. The
-variables $a_k,b_k$ are independent $\Normal(0,\delta_k/2)$, so the terms
-$a_k^2-b_k^2$ are independent and centred, with variance
-$2\cdot2(\delta_k/2)^2=\delta_k^2$. The second moment of the sum is
-$\sum_k\delta_k^2\le t\max_k\delta_k\to0$.
+variables $a_k,b_k$, increments of $B$ over the two halves of
+$[t_k,t_{k+1}]$, are independent $\Normal(0,\delta_k/2)$, and those of
+different $k$ are independent. So the terms $a_k^2-b_k^2$ are
+independent and centred, and since $\Var(a_k^2)=\Var(b_k^2)=
+2(\delta_k/2)^2$ (the variance of $\frac{\delta_k}2Z^2$, with
+$\Var Z^2=2$), each has variance $2\cdot2(\delta_k/2)^2=\delta_k^2$.
+Hence
+\[
+  \E\Bigl(\sum_kB_{m_k}\Delta_k-\tfrac12B_t^2\Bigr)^2
+  =\tfrac14\,\E\Bigl(\sum_k(a_k^2-b_k^2)\Bigr)^2
+  =\tfrac14\sum_k\delta_k^2\le\tfrac t4\max_k\delta_k\to0 .
+\]
 
 % ---------------------------------------------------------------------
 \solution{ito:exr:gbm}
 $S_t=e^{X_t}$ with $\dd X_t=(\mu-\frac12\sigma^2)\dd t+\sigma\dd B_t$, so
 by Itô's formula $\dd S=S\dd X+\frac12S\sigma^2\dd t=\mu S\dd t+\sigma
-S\dd B$. Next, $\E S_t=e^{(\mu-\sigma^2/2)t}\E e^{\sigma B_t}=e^{\mu t}$.
+S\dd B$. Next, since $\E e^{\sigma B_t}=e^{\sigma^2t/2}$,
+$\E S_t=e^{(\mu-\sigma^2/2)t}\,\E e^{\sigma B_t}=e^{\mu t}$.
 Finally, $\frac1t\log S_t=\mu-\frac12\sigma^2+\sigma B_t/t$. By the
 strong law of large numbers (\measure{Theorem~17.5}), $B_n/n\to0$. Let
 $M_n=\max_{s\le1}\abs{B_{n+s}-B_n}$; by the Markov property and
