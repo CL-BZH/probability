@@ -35,7 +35,10 @@ $\sum_i(b_i-a_i)^2>0$ and $S=\sum_iX_i$, for every $t\ge0$,
   \Prob(S-\E S\ge t)\le\exp\Bigl(-\frac{2t^2}{\sum_i(b_i-a_i)^2}\Bigr),
 \]
 and the two-sided bound has a factor $2$. For $n$ variables in $[0,1]$,
-the mean deviates by $t$ with probability at most $2e^{-2nt^2}$.
+the mean deviates by $t$ with probability at most $2e^{-2nt^2}$;
+equivalently, for $\delta\in(0,1)$, the mean is within
+$\sqrt{\log(2/\delta)/(2n)}$ of its expectation with probability at
+least $1-\delta$.
 \end{essthm}
 
 \begin{essproof}[2]{Exponential tilting and a second-order bound}{subgaussian:lem:hoeffding}
@@ -98,8 +101,10 @@ and take the largest $b_i$.
 Let $X_1,\dots,X_n$ be independent and centred, with $\abs{X_i}\le M$
 and $\Var X_i=\sigma_i^2$, $S=\sum_iX_i$ and $v=\sum_i\sigma_i^2$. For
 $t\ge0$, $\Prob(S\ge t)\le\exp(-t^2/(2(v+Mt/3)))$: at most
-$e^{-t^2/(4v)}$ for $t\le3v/M$ and $e^{-3t/(4M)}$ beyond. Unlike
-Hoeffding's inequality, it uses the variance.
+$e^{-t^2/(4v)}$ for $t\le3v/M$ and $e^{-3t/(4M)}$ beyond. Equivalently,
+$\Prob(S\ge\sqrt{2vu}+\frac{2Mu}3)\le e^{-u}$ for every $u>0$
+(p.~\pageref*{book-subgaussian:par:bernstein-confidence} of the book).
+Unlike Hoeffding's inequality, it uses the variance.
 \end{essthm}
 
 \begin{essthm}[3]{Maximum of sub-Gaussian variables}{subgaussian:thm:max}

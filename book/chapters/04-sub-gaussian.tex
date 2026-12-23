@@ -69,6 +69,45 @@ variables, $\E[e^{\lambda\sum X_i}]=\prod_i\E[e^{\lambda X_i}]$
 monotone convergence).
 \end{proof}
 
+The whole method is the pointwise inequality $\ind_{\{x\ge t\}}\le
+e^{\lambda(x-t)}$, valid for every real $x$ when $\lambda\ge0$
+(\cref{subgaussian:fig:chernoff}): for $x\ge t$ the right side is at
+least $1$, and for $x<t$ it is positive. Taking expectations at $x=X$
+gives $\Prob(X\ge t)\le e^{-\lambda t}\E[e^{\lambda X}]$. For an
+integrable $X$ the bound is useful only for $t>\E X$: by Jensen's
+inequality
+$\psi(\lambda)\ge\lambda\E X$, so for $t\le\E X$ and $\lambda\ge0$ the
+exponent $-\lambda t+\psi(\lambda)$ is non-negative and the bound says no
+more than $\Prob(X\ge t)\le1$. For the lower tail, apply the proposition
+to $-X$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=9cm, height=4.8cm, xmin=-1, xmax=4, ymin=0, ymax=2.6,
+    xlabel={$x$}, tick label style={font=\scriptsize},
+    label style={font=\small}, xtick={-1,0,1,2,3,4}, ytick={0,1,2},
+    legend style={font=\scriptsize, draw=none, fill=none,
+    at={(0.03,0.97)}, anchor=north west}, legend cell align=left,
+    samples=80]
+  \addplot[black, very thick] coordinates
+    {(-1,0) (2,0) (2,1) (4,1)};
+  \addlegendentry{$\ind_{\{x\ge t\}}$}
+  \addplot[bookaccent, thick, domain=-1:4] {exp(0.5*(x-2))};
+  \addlegendentry{$e^{\lambda(x-t)}$, $\lambda=0.5$}
+  \addplot[bookexample, thick, domain=-1:2.65] {exp(1.5*(x-2))};
+  \addlegendentry{$e^{\lambda(x-t)}$, $\lambda=1.5$}
+\end{axis}
+\end{tikzpicture}
+\caption{The Chernoff method for $t=2$: the indicator of $\{x\ge t\}$
+(black) lies below the exponential $e^{\lambda(x-t)}$ for every
+$\lambda\ge0$, here $\lambda=0.5$ (blue) and $\lambda=1.5$ (orange). A
+larger $\lambda$ hugs the indicator on the left of $t$ and grows faster on
+the right; the best $\lambda$ depends on where the law of $X$ puts its
+mass.}
+\label{subgaussian:fig:chernoff}
+\end{figure}
+
 \begin{lemma}[Gaussian moment generating functions]
 \label{subgaussian:lem:mgf}
 Let $X\sim\Normal(m,s^2)$, with $s\ge0$, and let $Z$ be standard normal.
@@ -102,8 +141,11 @@ $1/\sqrt{2\pi}$ everywhere, so its integral over $\R$ is infinite.
 \begin{example}[Gaussian variables]
 \label{subgaussian:ex:gaussian}
 For $X\sim\Normal(0,\sigma^2)$, $\psi(\lambda)=\lambda^2\sigma^2/2$
-(\cref{subgaussian:lem:mgf}). The supremum of
-$\lambda t-\lambda^2\sigma^2/2$ is reached at $\lambda=t/\sigma^2$, and
+(\cref{subgaussian:lem:mgf}). For $t\ge0$, the concave function
+$\lambda\mapsto\lambda t-\lambda^2\sigma^2/2$ has derivative
+$t-\lambda\sigma^2$, which vanishes at $\lambda=t/\sigma^2\ge0$; its
+supremum over $\lambda\ge0$ is therefore
+$\frac{t^2}{\sigma^2}-\frac{t^2}{2\sigma^2}=\frac{t^2}{2\sigma^2}$, and
 the Chernoff bound is
 \[
   \Prob(X\ge t)\le e^{-t^2/(2\sigma^2)}\qquad(t\ge0).
@@ -129,12 +171,24 @@ s\gamma(s)\dd s=\frac{\gamma(t)}t$, since $s\gamma(s)=-\gamma'(s)$.
 \emph{Lower bound.} The derivative of $-\gamma(s)/s$ is
 $\gamma(s)(1+s^{-2})$, so
 $\frac{\gamma(t)}t=\int_t^\infty(1+s^{-2})\gamma(s)\dd s
-\le(1+t^{-2})\Prob(Z>t)$.
+\le(1+t^{-2})\Prob(Z>t)$, because $1+s^{-2}\le1+t^{-2}$ for $s\ge t$.
+Dividing by $1+t^{-2}=\frac{1+t^2}{t^2}$ gives
+$\Prob(Z>t)\ge\frac{t^2}{1+t^2}\cdot\frac{\gamma(t)}t=
+\frac t{1+t^2}\gamma(t)$.
 \end{proof}
 
-So $\Prob(Z>t)\sim\gamma(t)/t=e^{-t^2/2}/(t\sqrt{2\pi})$: the Chernoff
+The ratio of the two bounds is $\frac{t^2}{1+t^2}$, which tends to $1$ as
+$t\to\infty$; so $\Prob(Z>t)\sim\gamma(t)/t=e^{-t^2/2}/(t\sqrt{2\pi})$.
+For instance, at $t=3$, $\gamma(3)=e^{-4.5}/\sqrt{2\pi}\approx0.00443$,
+and the proposition gives
+\[
+  0.00133\approx\tfrac3{10}\gamma(3)\le\Prob(Z>3)\le\tfrac13\gamma(3)
+  \approx0.00148
+\]
+(the exact value is $0.00135$), while the Chernoff bound is
+$e^{-4.5}\approx0.0111$. The Chernoff
 bound $e^{-t^2/2}$ has the right exponent and loses only the factor
-$t\sqrt{2\pi}$. For bounds that will be combined with union bounds over
+$t\sqrt{2\pi}$, here $7.5$. For bounds that will be combined with union bounds over
 many events, the exponent is what matters.
 
 \paragraph{Bounded variables.} The key estimate for bounded variables
@@ -171,15 +225,32 @@ and
   =\Var_{Q_\lambda}(X).
 \]
 
-\emph{Step 2: variances on $[a,b]$.} Under any probability, a variable
-$Y$ with values in $[a,b]$ has $\Var(Y)\le\E[(Y-\frac{a+b}2)^2]
-\le\frac{(b-a)^2}4$, the variance being the smallest mean square
-deviation from a constant. So $\psi''\le(b-a)^2/4$.
+\emph{Step 2: variances on $[a,b]$.} Let $Y$ be a variable with values
+in $[a,b]$, under any probability. For every constant $c$,
+$\E[(Y-c)^2]=\Var(Y)+(\E Y-c)^2\ge\Var(Y)$: the variance is the smallest
+mean square deviation from a constant. With the midpoint $c=\frac{a+b}2$
+we have $\abs{Y-c}\le\frac{b-a}2$, so
+\[
+  \Var(Y)\le\E\Bigl[\Bigl(Y-\frac{a+b}2\Bigr)^2\Bigr]\le\frac{(b-a)^2}4 .
+\]
+Under $Q_\lambda$ the variable $X$ still takes its values in $[a,b]$
+almost surely, because $Q_\lambda$ has a density with respect to $\Prob$.
+Hence $\psi''(\lambda)=\Var_{Q_\lambda}(X)\le(b-a)^2/4$ for every
+$\lambda$.
 
 \emph{Step 3: Taylor.} $\psi(\lambda)=\psi(0)+\lambda\psi'(0)+
 \frac{\lambda^2}2\psi''(\theta)$ for some $\theta$ between $0$ and
 $\lambda$, which gives $\psi(\lambda)\le\lambda^2(b-a)^2/8$.
 \end{proof}
+
+The constant cannot be improved: a fair sign $X=\pm1$ takes its values
+in $[-1,1]$, the lemma gives $\E[e^{\lambda X}]=\cosh\lambda\le
+e^{\lambda^2/2}$, and $\cosh\lambda=1+\frac{\lambda^2}2+o(\lambda^2)$
+shows that no bound $e^{c\lambda^2}$ with $c<\frac12$ holds near
+$\lambda=0$. The lemma is sharp when the mass sits at the two ends of the
+interval, and wasteful when it sits near the mean (see the pitfall
+``Bounded is not the same as well-concentrated'',
+p.~\pageref{subgaussian:pit:bounded}).
 
 \begin{theorem}[Hoeffding's inequality]
 \label{subgaussian:thm:hoeffding}
@@ -194,22 +265,44 @@ with $\sum_i(b_i-a_i)^2>0$, and let $S=\sum_iX_i$. For every $t\ge0$,
 \end{theorem}
 
 \begin{proof}
-$X_i-\E X_i$ is centred with values in an interval of length
-$b_i-a_i$, so by \cref{subgaussian:lem:hoeffding} and independence,
+The variable $X_i-\E X_i$ is centred, with values in the interval
+$[a_i-\E X_i,b_i-\E X_i]$ of length $b_i-a_i$. So by
+\cref{subgaussian:lem:hoeffding}, $\log\E[e^{\lambda(X_i-\E X_i)}]\le
+\lambda^2(b_i-a_i)^2/8$, and adding over $i$
+(\cref{subgaussian:prop:chernoff}, independence),
 $\log\E[e^{\lambda(S-\E S)}]\le\lambda^2D/8$ with
-$D=\sum_i(b_i-a_i)^2$. By \cref{subgaussian:prop:chernoff},
-$\Prob(S-\E S\ge t)\le\exp(-\lambda t+\lambda^2D/8)$, and $\lambda=4t/D$
-gives the first bound ($D>0$ by hypothesis). Apply it to $-X_i$ for
-the lower tail, and add.
+$D=\sum_i(b_i-a_i)^2$. By \cref{subgaussian:prop:chernoff}, for every
+$\lambda\ge0$, $\Prob(S-\E S\ge t)\le\exp(-\lambda t+\lambda^2D/8)$. The
+exponent is smallest at $\lambda=4t/D$ ($D>0$ by hypothesis), where it
+equals
+\[
+  -\frac{4t^2}D+\frac{16t^2}{D^2}\cdot\frac D8=-\frac{4t^2}D+
+  \frac{2t^2}D=-\frac{2t^2}D ,
+\]
+which is the first bound. The variables $-X_i$ are independent with
+values in $[-b_i,-a_i]$, intervals of the same lengths, so the first
+bound applied to them gives $\Prob(-(S-\E S)\ge t)\le e^{-2t^2/D}$.
+Since $\{\abs{S-\E S}\ge t\}=\{S-\E S\ge t\}\cup\{-(S-\E S)\ge t\}$,
+adding the two bounds gives the second one.
 \end{proof}
 
 If $\sum_i(b_i-a_i)^2=0$, every $X_i$ is constant and $S=\E S$: there is
 nothing to bound.
 
 For $n$ variables in $[0,1]$ and their mean $\bar X$, this reads
-$\Prob(\abs{\bar X-\E\bar X}\ge\eps)\le2e^{-2n\eps^2}$: the deviation
+$\Prob(\abs{\bar X-\E\bar X}\ge\eps)\le2e^{-2n\eps^2}$ (take
+$t=n\eps$ and $\sum_i(b_i-a_i)^2=n$): the deviation
 $\eps$ is controlled at the scale $1/\sqrt n$ of the central limit
-theorem, for every $n$, with an exponential tail.
+theorem, for every $n$, with an exponential tail. The bound is most
+often used the other way round, as a \emph{confidence interval}: given a
+level $\delta\in(0,1)$, solving $2e^{-2n\eps^2}=\delta$ for $\eps$ gives
+\[
+  \abs{\bar X-\E\bar X}<\sqrt{\frac{\log(2/\delta)}{2n}}\qquad
+  \text{with probability at least }1-\delta .
+\]
+The confidence level enters only through $\sqrt{\log(2/\delta)}$: going
+from $\delta=0.05$ to $\delta=0.0005$ multiplies the width by
+$\sqrt{\log4000/\log40}\approx1.5$ only.
 
 \begin{mlthread}[How many test points?]
 A classifier with unknown error rate $p$ is evaluated on $n$
@@ -288,8 +381,14 @@ subtract $1$, divide by $\lambda^2$ and let $\lambda\to0$.
 \end{proposition}
 
 \begin{proof}
-(i) As in \cref{subgaussian:ex:gaussian}, the Chernoff bound with
-$\lambda=t/\sigma^2$; apply it to $-X$ for the lower tail. (ii) By
+(i) By \cref{subgaussian:prop:chernoff} applied to $X-\E X$, for every
+$\lambda\ge0$, $\Prob(X-\E X\ge t)\le e^{-\lambda t+\lambda^2\sigma^2/2}$;
+as in \cref{subgaussian:ex:gaussian}, $\lambda=t/\sigma^2$ gives
+$e^{-t^2/(2\sigma^2)}$. The variable $-X$ is sub-Gaussian with the same
+variance proxy (replace $\lambda$ by $-\lambda$ in the definition), so
+$\Prob(-(X-\E X)\ge t)\le e^{-t^2/(2\sigma^2)}$ too; add the two bounds.
+
+(ii) Let $S=\sum_ia_iX_i$, so that $S-\E S=\sum_ia_i(X_i-\E X_i)$. By
 independence,
 $\E[e^{\lambda\sum a_i(X_i-\E X_i)}]=\prod_i\E[e^{(\lambda a_i)(X_i-
 \E X_i)}]\le\prod_ie^{\lambda^2a_i^2\sigma_i^2/2}$.
@@ -322,8 +421,9 @@ $\inf\varnothing=\infty$.
 
 For $X$ standard normal, $\E[e^{X^2/K^2}]=(1-2/K^2)^{-1/2}$ for $K^2>2$
 and is infinite for $K^2\le2$ (\cref{subgaussian:lem:mgf}(ii) with
-$\lambda=1/K^2$); it is at most $2$ exactly when $K^2\ge8/3$, so
-$\norm X_{\psi_2}=\sqrt{8/3}$. For a variable with $\abs X\le M$, $M>0$,
+$\lambda=1/K^2$). For $K^2>2$, $(1-2/K^2)^{-1/2}\le2$ means
+$1-2/K^2\ge\frac14$, that is $K^2\ge\frac83$; so
+$\norm X_{\psi_2}=\sqrt{8/3}\approx1.63$. For a variable with $\abs X\le M$, $M>0$,
 $\E[e^{X^2/K^2}]\le e^{M^2/K^2}\le2$ as soon as $K^2\ge M^2/\log2$, so
 $\norm X_{\psi_2}\le M/\sqrt{\log2}$.
 
@@ -426,7 +526,12 @@ $g(Y)=\int_0^Y g'$). With $Y=\abs X$ and $g(t)=e^{t^2/K^2}-1$,
   2e^{-t^2/c^2}\dd t=\frac4{K^2}\cdot\frac1{2(c^{-2}-K^{-2})}
   =\frac{2c^2}{K^2-c^2}.
 \]
-This is at most $1$ when $K^2\ge3c^2$, which proves (ii).
+(The integral is $\frac4{K^2}\int_0^\infty te^{-\beta t^2}\dd t=
+\frac4{K^2}\cdot\frac1{2\beta}$ with $\beta=c^{-2}-K^{-2}>0$.) The right
+side is at most $1$ exactly when $2c^2\le K^2-c^2$, that is
+$K^2\ge3c^2$. So $K=\sqrt3\,c$ satisfies $\E[e^{X^2/K^2}]\le2$; therefore
+$\norm X_{\psi_2}\le\sqrt3\,c$, which is (ii). (If $c=0$ then $X=0$
+almost surely and there is nothing to prove.)
 
 \emph{Step 2: proof of (i).} The tail bound is
 \cref{subgaussian:prop:sums}(i). It is the hypothesis of Step 1 with
@@ -442,8 +547,9 @@ $\E[e^{\lambda X}]\le\E[\lambda X]+\E[e^{\lambda^2X^2}]=
 \E[e^{\lambda^2X^2}]$. If $\lambda^2K^2\le1$, Jensen's inequality for the
 concave function $u\mapsto u^{\lambda^2K^2}$ gives
 $\E[e^{\lambda^2X^2}]=\E[(e^{X^2/K^2})^{\lambda^2K^2}]\le2^{\lambda^2K^2}
-\le e^{\lambda^2K^2}$. If $\lambda^2K^2>1$, use instead
-$\lambda X\le\frac{\lambda^2K^2}2+\frac{X^2}{2K^2}$:
+\le e^{\lambda^2K^2}$ (as $2\le e$). If $\lambda^2K^2>1$, use instead
+the inequality $uv\le\frac{u^2}2+\frac{v^2}2$ with $u=\lambda K$ and
+$v=X/K$, that is $\lambda X\le\frac{\lambda^2K^2}2+\frac{X^2}{2K^2}$:
 \[
   \E[e^{\lambda X}]\le e^{\lambda^2K^2/2}\,\E\bigl[e^{X^2/(2K^2)}\bigr]
   \le e^{\lambda^2K^2/2}\sqrt2\le e^{\lambda^2K^2},
@@ -466,6 +572,7 @@ $(\E\abs X^p)^{1/p}\le C\sqrt p\,K$.
 \end{keyidea}
 
 \begin{pitfall}[Bounded is not the same as well-concentrated]
+\label{subgaussian:pit:bounded}
 Hoeffding's lemma uses only the range $[a,b]$, and gives the variance proxy
 $(b-a)^2/4$ even when the variance is much smaller. A Bernoulli variable
 with $p=0.01$ has variance $0.0099$ and variance proxy $\frac14$ in
@@ -514,8 +621,13 @@ $\E[e^{\lambda Z^2}]=(1-2\lambda)^{-1/2}$ (\cref{subgaussian:lem:mgf}),
 so $\log\E[e^{\lambda(X-1)}]=-\lambda-\frac12\log(1-2\lambda)$. With
 $u=2\lambda$ and $\abs u\le\frac12$,
 $-\frac12\log(1-u)-\frac u2=\frac12\sum_{k\ge2}\frac{u^k}k
-\le\frac{u^2}4\sum_{j\ge0}\abs u^j\le\frac{u^2}2=2\lambda^2$. So $Z^2$ is
-sub-exponential with parameters $(4,4)$. It is not sub-Gaussian: its
+\le\frac{u^2}4\sum_{j\ge0}\abs u^j\le\frac{u^2}2=2\lambda^2$ (each
+$\frac1k\le\frac12$ for $k\ge2$, and $\sum_{j\ge0}\abs u^j=
+\frac1{1-\abs u}\le2$). So
+$\log\E[e^{\lambda(X-1)}]\le2\lambda^2=\frac{\lambda^2\cdot4}2$ for
+$\abs\lambda\le\frac14$: $Z^2$ is
+sub-exponential with parameters $(\nu^2,b)=(4,4)$. It is not
+sub-Gaussian: its
 moment generating function is infinite for $\lambda\ge\frac12$.
 \end{example}
 
@@ -544,9 +656,39 @@ $\abs\lambda<1/\max_ib_i$.
 \end{proof}
 
 For small deviations a sub-exponential variable behaves like a Gaussian
-of variance $\nu^2$; for large ones, its tail is exponential. The
+of variance $\nu^2$; for large ones, its tail is exponential
+(\cref{subgaussian:fig:regimes}). The
 transition at $t=\nu^2/b$ is visible in Bernstein's inequality, which
 gives such parameters to bounded variables with a small variance.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=9cm, height=4.8cm, xmin=0, xmax=4, ymin=0, ymax=1.1,
+    xlabel={$t$}, tick label style={font=\scriptsize},
+    label style={font=\small}, xtick={0,1,2,3,4}, ytick={0,0.5,1},
+    legend style={font=\scriptsize, draw=none, fill=none,
+    at={(0.03,0.97)}, anchor=north west}, legend cell align=left,
+    samples=60]
+  \addplot[bookpitfall, thick, dashed, domain=0:4] {x^2/8};
+  \addlegendentry{$t^2/(2\nu^2)$}
+  \addplot[bookdef, thick, dotted, domain=0:4] {x/8};
+  \addlegendentry{$t/(2b)$}
+  \addplot[bookaccent, very thick, domain=0:1] {x^2/8};
+  \addlegendentry{$\frac12\min(t^2/\nu^2,t/b)$}
+  \addplot[bookaccent, very thick, domain=1:4, forget plot] {x/8};
+  \draw[black!50, thin] (axis cs:1,0) -- (axis cs:1,0.125);
+\end{axis}
+\end{tikzpicture}
+\caption{The exponent of the bound of
+\cref{subgaussian:prop:subexp-tail}, $\Prob(X-\E X\ge t)\le
+e^{-\frac12\min(t^2/\nu^2,t/b)}$, for the parameters $(\nu^2,b)=(4,4)$ of
+$Z^2$ (\cref{subgaussian:ex:chi2}). Up to $t=\nu^2/b=1$ (thin vertical
+line) the exponent (blue) is the Gaussian one, $t^2/8$ (red, dashed);
+beyond, it grows only linearly, like $t/8$ (green, dotted), and the
+Gaussian exponent is no longer available.}
+\label{subgaussian:fig:regimes}
+\end{figure}
 
 \begin{theorem}[Bernstein's inequality]
 \label{subgaussian:thm:bernstein}
@@ -561,7 +703,7 @@ $v=\sum_i\sigma_i^2$. For every $t\ge0$,
 \begin{proof}
 \emph{Step 1: the moment generating function.} For $k\ge2$,
 $\E\abs{X_i}^k\le M^{k-2}\E[X_i^2]=M^{k-2}\sigma_i^2$, and
-$k!\ge2\cdot3^{k-2}$. For $0\le\lambda<3/M$, expanding the exponential
+$k!=2\cdot(3\cdot4\cdots k)\ge2\cdot3^{k-2}$. For $0\le\lambda<3/M$, expanding the exponential
 (the series converges absolutely, so $\E$ and $\sum$ commute),
 \[
   \E[e^{\lambda X_i}]=1+\sum_{k\ge2}\frac{\lambda^k\E[X_i^k]}{k!}
@@ -580,9 +722,38 @@ $\frac{\lambda^2v}{2(1-\lambda M/3)}=\frac{\lambda^2(v+Mt/3)}2=
 Chernoff exponent is $-\frac{t^2}{2(v+Mt/3)}$.
 \end{proof}
 
-For $t\le3v/M$, Bernstein's bound is $e^{-t^2/(4v)}$ or better, a
-Gaussian tail with the \emph{true} variance $v$; beyond, it is at most
-$e^{-3t/(4M)}$. Hoeffding's inequality has $\frac14\sum(b_i-a_i)^2$ in
+\paragraph{Bernstein's inequality as a confidence bound.}
+\label{subgaussian:par:bernstein-confidence}
+Solving for $t$ gives the form used in learning theory: for every $u>0$,
+\[
+  \Prob\Bigl(S\ge\sqrt{2vu}+\frac{2Mu}3\Bigr)\le e^{-u} .
+\]
+Indeed, let $t=\sqrt{2vu}+\frac{2Mu}3$. Then $t-\frac{2Mu}3=\sqrt{2vu}
+\ge0$, and
+\[
+  t^2-2u\Bigl(v+\frac{Mt}3\Bigr)=t\Bigl(t-\frac{2Mu}3\Bigr)-2uv
+  =t\sqrt{2vu}-2uv\ge\sqrt{2vu}\cdot\sqrt{2vu}-2uv=0,
+\]
+using $t\ge\sqrt{2vu}$. So $\frac{t^2}{2(v+Mt/3)}\ge u$, and
+\cref{subgaussian:thm:bernstein} gives the bound. For the mean
+$\bar X=S/n$ of $n$ independent centred variables with the same variance
+$\sigma^2$ (so that $v=n\sigma^2$) and $u=\log(1/\delta)$: with
+probability at least $1-\delta$,
+\[
+  \bar X<\sigma\sqrt{\frac{2\log(1/\delta)}n}+\frac{2M\log(1/\delta)}{3n}.
+\]
+The first term is the Gaussian one, with the true standard deviation
+$\sigma$; the second is of the smaller order $1/n$. When $\sigma$ is
+small the bound is much better than Hoeffding's
+$M\sqrt{2\log(1/\delta)/n}$ for variables in $[-M,M]$
+(\cref{subgaussian:thm:hoeffding} with $b_i-a_i=2M$), which ignores
+$\sigma$.
+
+If $t\le3v/M$, then $Mt/3\le v$, so $v+Mt/3\le2v$ and Bernstein's bound
+is at most $e^{-t^2/(4v)}$, a
+Gaussian tail with the \emph{true} variance $v$. If $t>3v/M$, then
+$v<Mt/3$, so $v+Mt/3\le2Mt/3$ and the bound is at most
+$e^{-t^2/(4Mt/3)}=e^{-3t/(4M)}$, an exponential tail. Hoeffding's inequality has $\frac14\sum(b_i-a_i)^2$ in
 place of $v$, a quantity that sees only the ranges, and cannot adapt to
 a small variance.
 
@@ -647,10 +818,20 @@ the exponential, then $\max\le\sum$ for positive numbers,
   =\E\bigl[\max_ie^{\lambda X_i}\bigr]\le\sum_i\E[e^{\lambda X_i}]
   \le Ne^{\lambda^2\sigma^2/2}.
 \]
-So $\E\max_iX_i\le\frac{\log N}\lambda+\frac{\lambda\sigma^2}2$, and
-$\lambda=\sqrt{2\log N}/\sigma$ gives $\sigma\sqrt{2\log N}$ (for $N=1$
-the bound $0$ is $\E X_1$). For the absolute values, apply this to the
-$2N$ variables $\pm X_i$.
+Taking logarithms and dividing by $\lambda$,
+$\E\max_iX_i\le\frac{\log N}\lambda+\frac{\lambda\sigma^2}2$. For
+$N\ge2$ and $\sigma>0$, the choice $\lambda=\sqrt{2\log N}/\sigma$ makes
+the two terms equal:
+\[
+  \frac{\log N}\lambda+\frac{\lambda\sigma^2}2
+  =\frac{\sigma\log N}{\sqrt{2\log N}}+\frac{\sigma\sqrt{2\log N}}2
+  =\sigma\sqrt{2\log N}
+\]
+(for $N=1$ the bound $0$ is $\E X_1$; for $\sigma=0$ every $X_i$ is $0$
+almost surely, by \cref{subgaussian:lem:variance}). For the absolute
+values, note that $\max_i\abs{X_i}$ is the maximum of the $2N$ variables
+$X_1,-X_1,\dots,X_N,-X_N$, which are centred and sub-Gaussian with
+variance proxy $\sigma^2$; apply the first bound to them.
 
 \emph{Step 2: tail.} With $u=\sigma\sqrt{2\log N}+t$, a union bound and
 \cref{subgaussian:prop:sums}(i) give
