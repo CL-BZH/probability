@@ -79,8 +79,9 @@ linear restoring drift.
 
 % ---------------------------------------------------------------------
 \solution{sde:exr:hermite}
-$L\mathrm{He}_1=-x$, $L\mathrm{He}_2=2-2x^2$ and $L\mathrm{He}_3=6x-x
-(3x^2-3)=-3(x^3-3x)$. By Itô's formula,
+With $Lf=f''-xf'$: $L\mathrm{He}_1=0-x\cdot1=-\mathrm{He}_1$,
+$L\mathrm{He}_2=2-x\cdot2x=-2(x^2-1)=-2\mathrm{He}_2$ and
+$L\mathrm{He}_3=6x-x(3x^2-3)=-3(x^3-3x)=-3\mathrm{He}_3$. By Itô's formula,
 $\dd\bigl(e^{nt}\mathrm{He}_n(X_t)\bigr)=e^{nt}(n\mathrm{He}_n+L
 \mathrm{He}_n)(X_t)\dd t+\sqrt2e^{nt}\mathrm{He}_n'(X_t)\dd B_t$, and the
 $\dd t$ term vanishes. The integrand is a polynomial in the Gaussian

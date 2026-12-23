@@ -64,7 +64,19 @@ s<\infty$, and almost surely, for every $t\le T$,
 $X_t=X_0+\int_0^tb(X_s)\dd s+\int_0^t\sigma(X_s)\dd B_s$.
 \end{definition}
 
-Two estimates do most of the work.
+The word \emph{strong} says that $X$ is built on the given probability
+space from the given Brownian motion: $X_t$ is a function of $X_0$ and
+of the path of $B$ up to time $t$. Two equations have already been
+solved. For $n=d=1$, $b(x)=-\theta x$ and $\sigma(x)=\sigma$ constant,
+the solution is the Ornstein--Uhlenbeck process (\cref{ito:prop:ou}),
+where the noise is \emph{additive}: its size does not depend on the
+position. For $b(x)=\mu x$ and $\sigma(x)=\sigma x$ the solution is the
+geometric Brownian motion $X_0\exp((\mu-\frac12\sigma^2)t+\sigma B_t)$
+(\cref{ito:exr:gbm}), where the noise is \emph{multiplicative}:
+proportional to the position, so that a positive solution stays
+positive. In general no formula exists, and the solution is obtained as
+a limit, by the method used for ordinary differential equations. Two
+estimates do most of the work.
 
 \begin{lemma}[Grönwall]
 \label{sde:lem:gronwall}
@@ -74,10 +86,29 @@ Then $\varphi(t)\le ae^{ct}$.
 \end{lemma}
 
 \begin{proof}
-Inserting the inequality into itself $k$ times,
-$\varphi(t)\le a\sum_{j<k}\frac{(ct)^j}{j!}+\sup\varphi\cdot
-\frac{(ct)^k}{k!}$, and the last term tends to $0$ as $k\to\infty$.
+Let $M=\sup\varphi<\infty$. We show by induction on $k\ge0$ that for all
+$t\in[0,T]$,
+\[
+  \varphi(t)\le a\sum_{j<k}\frac{(ct)^j}{j!}+M\,\frac{(ct)^k}{k!}.
+\]
+For $k=0$ this is $\varphi(t)\le M$. If it holds for $k$, insert it
+into the hypothesis:
+\[
+  \varphi(t)\le a+c\int_0^t\Bigl(a\sum_{j<k}\frac{(cs)^j}{j!}
+  +M\,\frac{(cs)^k}{k!}\Bigr)\dd s
+  =a+a\sum_{j<k}\frac{(ct)^{j+1}}{(j+1)!}+M\,\frac{(ct)^{k+1}}{(k+1)!},
+\]
+since $c\int_0^t\frac{(cs)^j}{j!}\dd s=\frac{(ct)^{j+1}}{(j+1)!}$; this
+is the bound for $k+1$. Now let $k\to\infty$: the sum tends to
+$ae^{ct}$, and $M(ct)^k/k!\to0$.
 \end{proof}
+
+The lemma turns a bound of a function by its own integral into an
+explicit bound. Its most frequent use is with $a=0$: a bounded
+$\varphi\ge0$ with $\varphi(t)\le c\int_0^t\varphi$ vanishes
+identically. Boundedness of $\varphi$ is what starts the induction,
+which is why the proofs below first check that the quantity to which
+the lemma is applied is finite.
 
 \begin{lemma}[A maximal estimate]
 \label{sde:lem:estimate}
@@ -92,13 +123,30 @@ $Y_t=\int_0^tK_s\dd s+\int_0^tH_s\dd B_s$. For $t\le T$,
 \end{lemma}
 
 \begin{proof}
-$\norm{u+v}^2\le2\norm u^2+2\norm v^2$. By Cauchy--Schwarz,
-$\norm{\int_0^sK}^2\le s\int_0^s\norm K^2$. The $i$-th coordinate of
-$\int_0^sH\dd B$ is a continuous martingale, and Doob's inequality
-(\cref{ito:lem:doob}) with the isometry in
-$\R^d$ (\cref{ito:lem:isometry-d}) gives
-$\E\sup_{s\le t}\norm{\int_0^sH\dd B}^2\le\sum_i4\E\int_0^t\sum_j
-(H^{ij}_s)^2\dd s$.
+Since $\norm{u+v}^2\le2\norm u^2+2\norm v^2$,
+\[
+  \sup_{s\le t}\norm{Y_s}^2\le2\sup_{s\le t}\Bigl\|\int_0^sK_r\dd r
+  \Bigr\|^2+2\sup_{s\le t}\Bigl\|\int_0^sH_r\dd B_r\Bigr\|^2 .
+\]
+\emph{The drift term.} For $s\le t\le T$, by the triangle inequality
+for integrals and the Cauchy--Schwarz inequality,
+\[
+  \Bigl\|\int_0^sK_r\dd r\Bigr\|^2\le\Bigl(\int_0^s\norm{K_r}\cdot1
+  \dd r\Bigr)^2\le s\int_0^s\norm{K_r}^2\dd r\le T\int_0^t\norm{K_r}^2
+  \dd r .
+\]
+\emph{The noise term.} The $i$-th coordinate of $\int_0^sH\dd B$ is
+$N^i_s=\sum_j\int_0^sH^{ij}\dd B^j$, a continuous martingale. Since
+$\sup_s\sum_i(N^i_s)^2\le\sum_i\sup_s(N^i_s)^2$, Doob's inequality
+(\cref{ito:lem:doob}) and the isometry in $\R^d$
+(\cref{ito:lem:isometry-d}) give
+\[
+  \E\sup_{s\le t}\Bigl\|\int_0^sH\dd B\Bigr\|^2\le\sum_i4\,\E(N^i_t)^2
+  =4\sum_i\E\int_0^t\sum_j(H^{ij}_s)^2\dd s=4\,\E\int_0^t\norm{H_s}^2
+  \dd s .
+\]
+Taking expectations in the first display and inserting the two bounds
+gives the estimate, with the constants $2T$ and $2\cdot4=8$.
 \end{proof}
 
 \begin{theorem}[Existence and uniqueness]
@@ -126,18 +174,79 @@ with finite $\E\sup\norm{X^{k+1}}^2$ by \cref{sde:lem:estimate}. So all
 iterates are defined.
 
 \emph{Step 2: convergence.} Let
-$D_k(t)=\E\sup_{s\le t}\norm{X^{k+1}_s-X^k_s}^2$. By
-\cref{sde:lem:estimate} and the Lipschitz condition,
-$D_k(t)\le C_1\int_0^tD_{k-1}(s)\dd s$, so $D_k(T)\le
-D_0(T)(C_1T)^k/k!$ by induction, with $D_0(T)<\infty$ by Step 1. Then
-$\E\sum_k\sup_{t\le T}\norm{X^{k+1}_t-X^k_t}\le\sum_k\sqrt{D_k(T)}<
-\infty$: almost surely $X^k$ converges uniformly on $[0,T]$ to a
-continuous adapted process $X$, and by Fatou's lemma and the triangle
-inequality in $L^2$, $(\E\sup_{t\le T}\norm{X_t-X^k_t}^2)^{1/2}\le
-\sum_{j\ge k}\sqrt{D_j(T)}\to0$. In particular
-$\E\sup_{t\le T}\norm{X_t}^2<\infty$, so by the linear growth $b(X)$ and
-the entries of $\sigma(X)$ are in $L^2_{\mathrm{ad}}(T)$ (they are
-progressive, as continuous functions of a continuous adapted process).
+$D_k(t)=\E\sup_{s\le t}\norm{X^{k+1}_s-X^k_s}^2$, finite by Step~1. For
+$k\ge1$, subtracting the definitions of $X^{k+1}$ and $X^k$,
+\[
+  X^{k+1}_t-X^k_t=\int_0^t\bigl(b(X^k_s)-b(X^{k-1}_s)\bigr)\dd s
+  +\int_0^t\bigl(\sigma(X^k_s)-\sigma(X^{k-1}_s)\bigr)\dd B_s .
+\]
+Both integrands have norm at most $L\norm{X^k_s-X^{k-1}_s}$. By
+\cref{sde:lem:estimate},
+\[
+  D_k(t)\le(2T+8)L^2\,\E\int_0^t\norm{X^k_s-X^{k-1}_s}^2\dd s
+  \le C_1\int_0^tD_{k-1}(s)\dd s ,
+\]
+because $\E\norm{X^k_s-X^{k-1}_s}^2\le D_{k-1}(s)$. By induction on
+$k$, $D_k(t)\le D_0(T)\frac{(C_1t)^k}{k!}$: this holds for $k=0$ as
+$D_0$ is non-decreasing, and if it holds for $k-1$ then
+$D_k(t)\le C_1\int_0^tD_0(T)\frac{(C_1s)^{k-1}}{(k-1)!}\dd s=
+D_0(T)\frac{(C_1t)^k}{k!}$. The factorial makes the iterates converge
+however large $C_1T$ is: by the Cauchy--Schwarz inequality,
+\[
+  \E\sum_k\sup_{t\le T}\norm{X^{k+1}_t-X^k_t}\le\sum_k\sqrt{D_k(T)}
+  \le\sqrt{D_0(T)}\sum_k\sqrt{\frac{(C_1T)^k}{k!}}<\infty
+\]
+(ratio test: the ratio of consecutive terms is $\sqrt{C_1T/(k+1)}\to0$).
+So almost surely $\sum_k\sup_t\norm{X^{k+1}_t-X^k_t}<\infty$, and the
+continuous functions $X^k$ converge uniformly on $[0,T]$ to a
+continuous process $X$, adapted as an almost sure limit of adapted
+processes (\cref{sde:fig:picard}). Moreover, by Fatou's lemma and the
+triangle inequality in $L^2$ applied to
+$X-X^k=\lim_l\sum_{j=k}^{l-1}(X^{j+1}-X^j)$,
+\[
+  \Bigl(\E\sup_{t\le T}\norm{X_t-X^k_t}^2\Bigr)^{1/2}\le
+  \sum_{j\ge k}\sqrt{D_j(T)}\xrightarrow[k\to\infty]{}0 .
+\]
+In particular $\E\sup_{t\le T}\norm{X_t}^2<\infty$, so by the linear
+growth $b(X)$ and the entries of $\sigma(X)$ are in
+$L^2_{\mathrm{ad}}(T)$ (they are progressive, as continuous functions
+of a continuous adapted process).
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=10.5cm, height=5.6cm, xmin=0, xmax=1, ymin=-2,
+    ymax=2.2, xlabel={$t$}, tick label style={font=\scriptsize},
+    label style={font=\small},
+    legend style={font=\scriptsize, draw=none, fill=none},
+    legend pos=south west, legend columns=3]
+  \addplot[black!45, dashed] table[x=t, y=x0] {figures/sde-picard.dat};
+  \addlegendentry{$X^0$}
+  \addplot[bookexample] table[x=t, y=x1] {figures/sde-picard.dat};
+  \addlegendentry{$X^1$}
+  \addplot[bookdef] table[x=t, y=x2] {figures/sde-picard.dat};
+  \addlegendentry{$X^2$}
+  \addplot[bookpitfall] table[x=t, y=x3] {figures/sde-picard.dat};
+  \addlegendentry{$X^3$}
+  \addplot[bookaccent, thick] table[x=t, y=x6] {figures/sde-picard.dat};
+  \addlegendentry{$X^6$}
+  \addplot[black, thin] table[x=t, y=lim] {figures/sde-picard.dat};
+  \addlegendentry{limit}
+\end{axis}
+\end{tikzpicture}
+\caption{Picard iterates for $\dd X=-2X\dd t+\dd B$, $X_0=1.5$, along
+one Brownian path: $X^0$ is constant (dashed), and
+$X^{k+1}_t=1.5-2\int_0^tX^k_s\dd s+B_t$. The first iterates are far
+from the limit for $t$ near $1$, then the factorial takes over: the
+uniform distances to the limit of $X^1$, $X^2$, $X^3$ and $X^6$ are
+$\pgfmathprintnumber[precision=2]{\picardone}$,
+$\pgfmathprintnumber[precision=2]{\picardtwo}$,
+$\pgfmathprintnumber[precision=2]{\picardthree}$ and
+$\pgfmathprintnumber[precision=2]{\picardsix}$; $X^6$ (thick blue) and
+the limit (thin black) are almost superposed. Data from
+\texttt{tools/sde\_data.py}.}
+\label{sde:fig:picard}
+\end{figure}
 
 \emph{Step 3: $X$ is a solution.} By \cref{sde:lem:estimate} applied to
 $b(X^k)-b(X)$ and $\sigma(X^k)-\sigma(X)$,
@@ -146,26 +255,53 @@ $\E\sup_t\norm{\int_0^t(b(X^k)-b(X))\dd s+\int_0^t(\sigma(X^k)-
 $k\to\infty$ in the definition of $X^{k+1}$ gives the equation, for
 every $t$ almost surely, hence for all $t$ at once by continuity.
 
-\emph{Step 4: uniqueness.} Let $X,Y$ be solutions with $X_0=Y_0$, and
-$\tau_m=\inf\{t:\norm{X_t}\vee\norm{Y_t}\ge m\}$. The processes stopped at
-$\tau_m$ satisfy the equation with integrands multiplied by
-$\ind_{s\le\tau_m}$ (a stopped stochastic integral is the integral of the
-stopped integrand; Le Gall, Theorem~5.4), and $\varphi_m(t)=\E\sup_{s\le
-t\wedge\tau_m} \norm{X_s-Y_s}^2\le4m^2$ satisfies $\varphi_m(t)\le
-C_1\int_0^t \varphi_m(s)\dd s$. By \cref{sde:lem:gronwall}, $\varphi_m=0$.
-As $\tau_m\to\infty$ by continuity, $X=Y$ on $[0,T]$ almost surely.
+\emph{Step 4: uniqueness.} Let $X,Y$ be solutions with $X_0=Y_0$. A
+solution is not assumed to have a finite $\E\sup\norm{X_t}^2$, so we
+first stop: let $\tau_m=\inf\{t:\norm{X_t}\vee\norm{Y_t}\ge m\}$
+($\inf\varnothing=\infty$). The processes stopped at $\tau_m$ satisfy
+the equation with integrands multiplied by $\ind_{\{s\le\tau_m\}}$ (a
+stopped stochastic integral is the integral of the stopped integrand;
+Le Gall, Theorem~5.4), so
+\[
+  X_{t\wedge\tau_m}-Y_{t\wedge\tau_m}=\int_0^t\ind_{\{s\le\tau_m\}}
+  \bigl(b(X_s)-b(Y_s)\bigr)\dd s+\int_0^t\ind_{\{s\le\tau_m\}}
+  \bigl(\sigma(X_s)-\sigma(Y_s)\bigr)\dd B_s .
+\]
+Let $\varphi_m(t)=\E\sup_{s\le t\wedge\tau_m}\norm{X_s-Y_s}^2$, which
+is at most $(2m)^2$ since $\norm{X_s},\norm{Y_s}\le m$ for
+$s\le\tau_m$. By \cref{sde:lem:estimate} and the Lipschitz condition,
+as in Step~2,
+\[
+  \varphi_m(t)\le C_1\,\E\int_0^t\ind_{\{s\le\tau_m\}}\norm{X_s-Y_s}^2
+  \dd s\le C_1\int_0^t\varphi_m(s)\dd s .
+\]
+By \cref{sde:lem:gronwall} with $a=0$, $\varphi_m=0$: almost surely
+$X_s=Y_s$ for all $s\le T\wedge\tau_m$. The paths are continuous, hence
+bounded on $[0,T]$, so $\tau_m>T$ for $m$ large; therefore $X=Y$ on
+$[0,T]$ almost surely.
 
-\emph{Step 5: the moment bound.} $X$ is a limit in the norm of Step 2,
-so $\varphi(t)=\E\sup_{s\le t}\norm{X_s}^2$ is finite. By
-\cref{sde:lem:estimate} and the linear growth,
-$\varphi(t)\le3\E\norm{X_0}^2+3C_1'\int_0^t(1+\varphi(s))\dd s$ for a
-constant $C_1'$, and Grönwall's lemma applied to $1+\varphi$ gives the
-bound.
+\emph{Step 5: the moment bound.} By Step~2,
+$\varphi(t)=\E\sup_{s\le t}\norm{X_s}^2$ is finite. Write
+$X_t=X_0+Y_t$ with $Y_t=\int_0^tb(X)\dd s+\int_0^t\sigma(X)\dd B$. From
+$\norm{u+v}^2\le2\norm u^2+2\norm v^2$, \cref{sde:lem:estimate}, and
+the linear growth in the form
+$\norm{b(x)}^2+\norm{\sigma(x)}^2\le(c_0+L\norm x)^2\le
+2c_0^2+2L^2\norm x^2$,
+\[
+  \varphi(t)\le2\E\norm{X_0}^2+2(2T+8)\int_0^t\bigl(2c_0^2+2L^2
+  \varphi(s)\bigr)\dd s\le a+c\int_0^t\varphi(s)\dd s,
+\]
+with $a=2\E\norm{X_0}^2+4(2T+8)c_0^2T$ and $c=4(2T+8)L^2$. By
+\cref{sde:lem:gronwall}, $\varphi(T)\le ae^{cT}\le C(1+\E\norm{X_0}^2)$
+with $C=\max(2,4(2T+8)c_0^2T)\,e^{cT}$.
 \end{proof}
 
 Without the Lipschitz condition, solutions may fail to exist for all
-times or fail to be unique, already without noise
-(\cref{sde:exr:explosion}). Locally Lipschitz coefficients with linear
+times or fail to be unique, already without noise: $\dot x=x^2$,
+$x(0)=1$ has the solution $1/(1-t)$, which leaves every bounded set
+before time $1$ (the drift grows faster than linearly), and
+$\dot x=3\abs x^{2/3}$, $x(0)=0$ has the two solutions $0$ and $t^3$
+(the drift is not Lipschitz at $0$); see \cref{sde:exr:explosion}. Locally Lipschitz coefficients with linear
 growth are enough, by stopping (Le Gall, Theorem~8.3 and the remark
 after it; we quote this).
 
@@ -236,18 +372,33 @@ $(X_0,Y_{t_1},\dots,Y_{t_k})$ is Gaussian
 (\cref{gaussian:prop:stability}(ii)), and $(X_{t_i})_i$, an affine image
 of it, is Gaussian: $X$ is a Gaussian process.
 
-\emph{Step 3: mean and covariance.} By Step 1 and independence,
-$m(t)=e^{At}m_0+\int_0^te^{As}a\dd s$ and
-$P(t)=e^{At}P_0e^{A\tp t}+\int_0^te^{As}SS\tp e^{A\tp s}\dd s$, using
-\cref{ito:prop:wiener} for the covariance of $Y_t$ and the substitution
-$s\mapsto t-s$. Differentiating, $m'(t)=Ae^{At}m_0+e^{At}a=Am(t)+a$
-(since $A\int_0^te^{As}a\dd s=e^{At}a-a$), and
-$P'(t)=Ae^{At}P_0e^{A\tp t}+e^{At}P_0e^{A\tp t}A\tp+e^{At}SS\tp
-e^{A\tp t}=AP(t)+P(t)A\tp+SS\tp$, since $\frac{\dd}{\dd t}\int_0^t
-e^{As}SS\tp e^{A\tp s}\dd s=e^{At}SS\tp e^{A\tp t}$ equals
-$A\int_0^te^{As}SS\tp e^{A\tp s}\dd s+(\int_0^te^{As}SS\tp e^{A\tp s}\dd
-s)A\tp+SS\tp$ (differentiate $e^{As}SS\tp e^{A\tp s}$ in $s$ and
-integrate).
+\emph{Step 3: mean and covariance.} In the formula of Step~1 the three
+terms are $e^{At}X_0$, of mean $e^{At}m_0$ and covariance
+$e^{At}P_0e^{A\tp t}$; a deterministic vector; and $Y_t$, centred,
+independent of $X_0$, with covariance
+$\int_0^te^{A(t-s)}SS\tp e^{A\tp(t-s)}\dd s$ by \cref{ito:prop:wiener}.
+With the substitution $s\mapsto t-s$ in both integrals,
+\[
+  m(t)=e^{At}m_0+\int_0^te^{As}a\dd s,\qquad
+  P(t)=e^{At}P_0e^{A\tp t}+G(t),\quad
+  G(t)=\int_0^te^{As}SS\tp e^{A\tp s}\dd s .
+\]
+\emph{The mean.} Since $\frac{\dd}{\dd s}e^{As}a=Ae^{As}a$,
+$A\int_0^te^{As}a\dd s=e^{At}a-a$. Hence
+\[
+  m'(t)=Ae^{At}m_0+e^{At}a=Ae^{At}m_0+A\int_0^te^{As}a\dd s+a=Am(t)+a .
+\]
+\emph{The covariance.} On the one hand $G'(t)=e^{At}SS\tp e^{A\tp t}$.
+On the other hand
+$\frac{\dd}{\dd s}\bigl(e^{As}SS\tp e^{A\tp s}\bigr)=
+Ae^{As}SS\tp e^{A\tp s}+e^{As}SS\tp e^{A\tp s}A\tp$; integrating from
+$0$ to $t$,
+\[
+  e^{At}SS\tp e^{A\tp t}-SS\tp=AG(t)+G(t)A\tp ,\qquad\text{so}\qquad
+  G'=AG+GA\tp+SS\tp .
+\]
+The first term $F(t)=e^{At}P_0e^{A\tp t}$ of $P$ satisfies
+$F'=AF+FA\tp$. Adding, $P'=AP+PA\tp+SS\tp$.
 
 \emph{Step 4: one step of length $h$.} Writing the formula of Step 1 at
 times $t+h$ and $t$, $X_{t+h}=e^{Ah}X_t+c_h+\eps$ with
@@ -271,17 +422,38 @@ e^{-\beta s}\sum_{k<d}s^k\norm N^k/k!$, where $-\beta=\max_j
 $Ce^{-\alpha s}$ for any $\alpha\in(0,\beta)$. So
 the integral $P_\infty$ converges and $e^{At}P_0e^{A\tp t}\to0$: by
 Step 3, $P(t)\to P_\infty$. Letting $t\to\infty$ in the identity
-$e^{At}SS\tp e^{A\tp t}=A\int_0^t(\cdots)+(\int_0^t\cdots)A\tp+SS\tp$
-of Step 3, whose left side tends to $0$, gives
+$e^{At}SS\tp e^{A\tp t}-SS\tp=AG(t)+G(t)A\tp$
+of Step 3, in which $e^{At}SS\tp e^{A\tp t}\to0$ and
+$G(t)\to P_\infty$, gives
 $AP_\infty+P_\infty A\tp+SS\tp=0$. If $P$ is another solution,
 $R=P-P_\infty$ satisfies $AR+RA\tp=0$, so
 $\frac{\dd}{\dd t}(e^{At}Re^{A\tp t})=e^{At}(AR+RA\tp)e^{A\tp t}=0$ and
 $R=e^{At}Re^{A\tp t}\to0$: $R=0$.
 \end{proof}
 
-The Ornstein--Uhlenbeck process (\cref{ito:prop:ou}) is the case $n=d=1$,
-$A=-\theta$, $S=\sigma$, and the Lyapunov equation reduces to
-$-2\theta P+\sigma^2=0$. The exact discretisation $X_{t+h}=e^{Ah}X_t+
+The two differential equations read: the mean follows the ordinary
+differential equation obtained by deleting the noise, and the
+covariance is transported by the linear flow ($AP+PA\tp$) while the
+noise feeds it at the constant rate $SS\tp$. The Ornstein--Uhlenbeck
+process (\cref{ito:prop:ou}) is the case $n=d=1$, $A=-\theta$,
+$S=\sigma$, $a=0$: then $m'=-\theta m$, so $m(t)=e^{-\theta t}m_0$, and
+$P'=-2\theta P+\sigma^2$, whose solution with $P(0)=0$ is
+$\frac{\sigma^2}{2\theta}(1-e^{-2\theta t})$, as found in
+\cref{ito:prop:ou}; the Lyapunov equation reduces to
+$-2\theta P+\sigma^2=0$, that is $P_\infty=\frac{\sigma^2}{2\theta}$.
+
+\begin{pitfall}[A stable drift is needed for a stationary law]
+If some eigenvalue of $A$ has a non-negative real part, the limit
+$P_\infty$ need not exist. For $A=0$ and $S=1$ in dimension $1$ the
+solution is $X_0+B_t$, with $P(t)=P_0+t\to\infty$, and the Lyapunov
+equation $0\cdot P+1=0$ has no solution: Brownian motion has no
+stationary law. For $A=\theta>0$, $P(t)=e^{2\theta t}P_0+
+\frac{\sigma^2}{2\theta}(e^{2\theta t}-1)$ grows exponentially, although
+the Lyapunov equation $2\theta P+\sigma^2=0$ now has the solution
+$P=-\frac{\sigma^2}{2\theta}$, which is negative and is not a variance.
+\end{pitfall}
+
+ The exact discretisation $X_{t+h}=e^{Ah}X_t+
 c_h+\eps$ is a linear-Gaussian state-space model in discrete time, the
 setting of the Kalman filter (\cref{ch:filtering}). The second-order
 equation of a damped oscillator with noise is linear in the pair
@@ -305,8 +477,27 @@ The \emph{generator} of the equation is the operator on $C^2(\R^n)$
 \]
 \end{definition}
 
-For Brownian motion, $L=\frac12\Delta$; for the Ornstein--Uhlenbeck
-process, $Lf=-\theta xf'+\frac{\sigma^2}2f''$.
+In dimension $n=d=1$, $Lf=bf'+\frac12\sigma^2f''$. For Brownian
+motion ($b=0$, $\sigma=I$), $L=\frac12\Delta$; for the
+Ornstein--Uhlenbeck process, $Lf=-\theta xf'+\frac{\sigma^2}2f''$; for
+geometric Brownian motion, $Lf=\mu xf'+\frac12\sigma^2x^2f''$.
+
+\begin{intuition}[Where the generator comes from]
+Over a short time $h$, the solution started at $x$ moves by about
+$b(x)h+\sigma(x)\sqrt h\,Z$ with $Z$ standard normal (one step of the
+Euler--Maruyama scheme of \cref{sde:sec:euler}). In dimension $1$, a
+second-order Taylor expansion of $f$ gives
+\[
+  f\bigl(x+bh+\sigma\sqrt h\,Z\bigr)\approx f(x)+f'(x)\bigl(bh+\sigma
+  \sqrt h\,Z\bigr)+\tfrac12f''(x)\,\sigma^2hZ^2+\dots,
+\]
+and taking expectations, with $\E Z=0$ and $\E Z^2=1$,
+$\E f(X^x_h)\approx f(x)+h\bigl(bf'+\frac12\sigma^2f''\bigr)(x)$. The
+drift moves the mean of $f$ at rate $bf'$; the noise, of size $\sqrt h$,
+contributes at the same order $h$ through its square, at rate
+$\frac12\sigma^2f''$. This is Itô's formula again, and
+\cref{sde:prop:dynkin} makes it exact.
+\end{intuition}
 
 \begin{proposition}[Dynkin's formula]
 \label{sde:prop:dynkin}
@@ -319,13 +510,27 @@ $f(X_t)-f(X_0)-\int_0^tLf(X_s)\dd s$ is a martingale, so
 \end{proposition}
 
 \begin{proof}
-By Itô's formula (\cref{ito:thm:ito-process}), with $\dd X\dd
-X\tp=a(X)\dd t$, the process is the stochastic integral $\int_0^t\nabla
-f(X_s)\tp\sigma(X_s)\dd B_s$, and the integrand is bounded since $\nabla
-f$ has compact support and $\sigma$ is continuous. So it is a martingale
-(\cref{ito:thm:integral}). The function $s\mapsto\E Lf(X_s)$ is continuous,
-by dominated convergence ($Lf$ is bounded and continuous, $X$ is
-continuous), which gives the derivative.
+By Itô's formula (\cref{ito:thm:ito-process}) for the Itô process $X$,
+with drift $b(X_t)$ and diffusion coefficient $\sigma(X_t)$, so that
+$H_tH_t\tp=a(X_t)$,
+\[
+  f(X_t)=f(X_0)+\int_0^t\Bigl(b\cdot\nabla f+\tfrac12\tr(a\nabla^2f)
+  \Bigr)(X_s)\dd s+\int_0^t\nabla f(X_s)\tp\sigma(X_s)\dd B_s .
+\]
+The first integrand is $Lf(X_s)$. So the process of the statement is
+the stochastic integral $\int_0^t\nabla f(X_s)\tp\sigma(X_s)\dd B_s$,
+whose integrand is bounded, since $\nabla f$ has compact support and
+$\sigma$ is continuous; therefore, by \cref{ito:thm:integral}, it is a
+martingale, null at $0$. Taking expectations gives the first formula
+(with Fubini's theorem, $Lf$ being bounded).
+
+For the derivative, take $X_0=x$. The function $s\mapsto\E Lf(X^x_s)$
+is continuous, by dominated convergence ($Lf$ is bounded and
+continuous, and the paths of $X^x$ are continuous). Hence
+\[
+  \frac{\E f(X^x_t)-f(x)}t=\frac1t\int_0^t\E Lf(X^x_s)\dd s
+  \xrightarrow[t\to0]{}\E Lf(X^x_0)=Lf(x).\qedhere
+\]
 \end{proof}
 
 So $L$ describes the evolution of expectations over short times, as
@@ -346,14 +551,37 @@ as for bounded $f$).
 \end{proposition}
 
 \begin{proof}
-Fix $t$ and apply Itô's formula to $v(s,y)=u(t-s,y)$ along $X^x$, for
-$s\le t$: the $\dd s$ term is $(-\partial_tu+Lu)(t-s,X_s)=0$, so
-$u(0,X_t)=u(t,x)+\int_0^t\nabla_xu(t-s,X_s)\tp\sigma(X_s)\dd B_s$.
+The idea is to run time backwards in $u$ so that the process
+$s\mapsto u(t-s,X_s)$ has no drift. Fix $t$ and let $v(s,y)=u(t-s,y)$
+for $s\le t$, so that $\partial_sv(s,y)=-\partial_tu(t-s,y)$ and the
+derivatives in $y$ are those of $u$. Itô's formula
+(\cref{ito:thm:ito-process}) along $X=X^x$ gives
+\[
+  \dd v(s,X_s)=\bigl(-\partial_tu+Lu\bigr)(t-s,X_s)\dd s
+  +\nabla_xu(t-s,X_s)\tp\sigma(X_s)\dd B_s ,
+\]
+and the $\dd s$ term vanishes by the equation $\partial_tu=Lu$.
+Integrating from $s=0$, where $v(0,X_0)=u(t,x)$, to $s=t$, where
+$v(t,X_t)=u(0,X_t)=f(X_t)$,
+\[
+  f(X_t)=u(t,x)+\int_0^t\nabla_xu(t-s,X_s)\tp\sigma(X_s)\dd B_s .
+\]
 The integrand is in $L^2_{\mathrm{ad}}(t)$, by the boundedness of
 $\nabla_xu$, the linear growth of $\sigma$ and the moment bound of
 \cref{sde:thm:existence}; so the integral has mean zero, and
 $\E f(X_t)=u(t,x)$.
 \end{proof}
+
+Two checks. For Brownian motion in dimension $1$ and $f(x)=\sin x$,
+$\E\sin(x+B_t)=\sin x\,\E\cos B_t+\cos x\,\E\sin B_t=e^{-t/2}\sin x$
+(\cref{ito:sec:formula}), and $u(t,x)=e^{-t/2}\sin x$ indeed satisfies
+$\partial_tu=-\frac12u=\frac12\partial_{xx}u$. For the Ornstein--Uhlenbeck
+process and $f(x)=x$, $\E X^x_t=xe^{-\theta t}$, and
+$u(t,x)=xe^{-\theta t}$ satisfies
+$\partial_tu=-\theta xe^{-\theta t}=-\theta x\,\partial_xu+
+\frac{\sigma^2}2\partial_{xx}u$. The proposition goes the other way:
+it identifies a solution of the partial differential equation, found
+by any means, with the expectation.
 
 Conversely, when $b$, $\sigma$ and $f$ are smooth with bounded derivatives,
 $P_tf$ is smooth and solves the backward equation (a classical result, not
@@ -384,8 +612,19 @@ $\int f(\partial_tp-L^*p)=0$ for every such $f$, and the continuous
 function $\partial_tp-L^*p$ vanishes.
 \end{proof}
 
-For Brownian motion this is the heat equation $\partial_tp=\frac12\Delta
-p$, solved by the Gaussian kernel. $L^*$ is the adjoint of $L$ for the
+In dimension $1$ the equation reads
+$\partial_tp=-(bp)'+\frac12(\sigma^2p)''$: the first term transports
+the density along the drift, the second spreads it. For Brownian motion
+this is the heat equation $\partial_tp=\frac12\Delta p$, solved by the
+Gaussian kernel: in dimension $1$, for
+$p(t,x)=(2\pi t)^{-1/2}e^{-x^2/(2t)}$,
+\[
+  \partial_tp=p\Bigl(-\frac1{2t}+\frac{x^2}{2t^2}\Bigr),\qquad
+  \partial_xp=-\frac xt\,p,\qquad
+  \partial_{xx}p=p\Bigl(\frac{x^2}{t^2}-\frac1t\Bigr)=2\,\partial_tp .
+\]
+\Cref{sde:fig:fp} shows the solution for the Ornstein--Uhlenbeck
+process. $L^*$ is the adjoint of $L$ for the
 pairing $\int fp$; in the language of \cref{ch:markov}, $L$ acts on
 functions as the transition matrix acts on column vectors, $L^*$ on
 laws as it acts on row vectors. A \emph{stationary density} solves
@@ -394,6 +633,41 @@ vanishes, then $p\propto\sigma^{-2}\exp\int2b/\sigma^2$
 (\cref{sde:exr:stationary}): for the Ornstein--Uhlenbeck process,
 $p\propto e^{-\theta x^2/\sigma^2}$, the law $\Normal(0,\sigma^2/(2\theta))$
 of \cref{ito:prop:ou}.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=11cm, height=5.4cm, xmin=-2.2, xmax=3.2, ymin=0,
+    ymax=2.1, xlabel={$x$}, ylabel={$p(t,x)$}, samples=201,
+    tick label style={font=\scriptsize}, label style={font=\small},
+    legend style={font=\scriptsize, draw=none, fill=none},
+    legend pos=north west, legend cell align=left]
+  % dX = -X dt + sqrt(2) dB from x = 2: mean 2 e^{-t}, variance 1-e^{-2t}
+  \addplot[bookpitfall, thick, domain=1.2:2.6]
+    {exp(-(x-2*exp(-0.02))^2/(2*(1-exp(-0.04))))/sqrt(2*pi*(1-exp(-0.04)))};
+  \addlegendentry{$t=0.02$}
+  \addplot[bookexample, thick, domain=-0.5:3.2]
+    {exp(-(x-2*exp(-0.2))^2/(2*(1-exp(-0.4))))/sqrt(2*pi*(1-exp(-0.4)))};
+  \addlegendentry{$t=0.2$}
+  \addplot[bookdef, thick, domain=-2.2:3.2]
+    {exp(-(x-2*exp(-0.7))^2/(2*(1-exp(-1.4))))/sqrt(2*pi*(1-exp(-1.4)))};
+  \addlegendentry{$t=0.7$}
+  \addplot[bookaccent, thick, domain=-2.2:3.2]
+    {exp(-(x-2*exp(-2))^2/(2*(1-exp(-4))))/sqrt(2*pi*(1-exp(-4)))};
+  \addlegendentry{$t=2$}
+  \addplot[black, dashed, domain=-2.2:3.2] {exp(-x^2/2)/sqrt(2*pi)};
+  \addlegendentry{stationary}
+\end{axis}
+\end{tikzpicture}
+\caption{The Fokker--Planck equation for the Ornstein--Uhlenbeck
+process $\dd X=-X\dd t+\sqrt2\dd B$ started at $x=2$:
+$\partial_tp=(xp)'+p''$, whose solution is the density of
+$\Normal(2e^{-t},1-e^{-2t})$ (\cref{sde:prop:linear}), drawn at four
+times. The drift carries the mass towards $0$ and the noise spreads it;
+the density converges to the stationary density of $\Normal(0,1)$
+(dashed), the solution of $L^*p=0$.}
+\label{sde:fig:fp}
+\end{figure}
 
 \begin{remark}[Generators depending on time]
 \label{sde:rem:time-generator}
@@ -447,25 +721,67 @@ define the continuous interpolation
 which equals $\hat X_k$ at $t=t_k$. Constants $C_1,C_2,\dots$ depend only
 on the quantities in the statement.
 
-\emph{Step 1: moments.} By induction on the grid, $\E\sup_{t\le
-T}\norm{\hat X_t}^2<\infty$. \Cref{sde:lem:estimate} and the linear
-growth give $\psi(t)=\E\sup_{s\le t}\norm{\hat X_s}^2\le
-C_1+C_1\int_0^t\psi(s)\dd s$, so $\psi(T)\le C_2$ by Grönwall's lemma.
+The linear growth is used in the form
+$\norm{b(x)}^2+\norm{\sigma(x)}^2\le2c_0^2+2L^2\norm x^2$, with
+$c_0=\norm{b(0)}+\norm{\sigma(0)}$, as in the proof of
+\cref{sde:thm:existence}.
 
-\emph{Step 2: one step.} For every $s$, $\hat X_s-\hat X_{\eta(s)}=
-b(\hat X_{\eta(s)})(s-\eta(s))+\sigma(\hat X_{\eta(s)})(B_s-B_{\eta(s)})$,
-and $B_s-B_{\eta(s)}$ is independent of $\hat X_{\eta(s)}$ with
-covariance $(s-\eta(s))I_d$. With linear growth and Step 1,
-$\E\norm{\hat X_s-\hat X_{\eta(s)}}^2\le C_3h$ for $h\le T$.
+\emph{Step 1: moments.} By induction on the grid, $\E\sup_{t\le
+T}\norm{\hat X_t}^2<\infty$: on $[t_k,t_{k+1}]$,
+$\hat X_t=\hat X_k+b(\hat X_k)(t-t_k)+\sigma(\hat X_k)(B_t-B_{t_k})$,
+and if $\hat X_k$ is square integrable, so is the supremum over the
+interval, since $B_t-B_{t_k}$ is independent of $\hat X_k$ with
+$\E\sup_{t\le t_{k+1}}\norm{B_t-B_{t_k}}^2\le4dh$
+(\cref{ito:lem:doob}). Then $\psi(t)=\E\sup_{s\le t}\norm{\hat X_s}^2$
+is finite, and exactly as in Step~5 of the proof of
+\cref{sde:thm:existence}, since
+$\E\norm{\hat X_{\eta(s)}}^2\le\psi(s)$,
+\[
+  \psi(t)\le2\E\norm{X_0}^2+2(2T+8)\int_0^t\bigl(2c_0^2+2L^2\psi(s)
+  \bigr)\dd s ,
+\]
+so $\psi(T)\le C_2$ by Grönwall's lemma (\cref{sde:lem:gronwall}).
+
+\emph{Step 2: one step.} For every $s$, with $r=s-\eta(s)\in[0,h)$,
+\[
+  \hat X_s-\hat X_{\eta(s)}=b(\hat X_{\eta(s)})\,r+\sigma(\hat
+  X_{\eta(s)})(B_s-B_{\eta(s)}),
+\]
+and $B_s-B_{\eta(s)}$ is independent of $\hat X_{\eta(s)}$, centred,
+with covariance $rI_d$, so that
+\[
+  \E\norm{\sigma(\hat X_{\eta(s)})(B_s-B_{\eta(s)})}^2=
+  r\,\E\norm{\sigma(\hat X_{\eta(s)})}^2 .
+\]
+Hence, for $h\le T$,
+\[
+  \E\norm{\hat X_s-\hat X_{\eta(s)}}^2\le2r^2\,\E\norm{b(\hat
+  X_{\eta(s)})}^2+2r\,\E\norm{\sigma(\hat X_{\eta(s)})}^2
+  \le2h(T+1)\bigl(2c_0^2+2L^2C_2\bigr)=C_3h .
+\]
+The dominant part is the noise: over a time $r$ the scheme, like the
+solution, moves by an amount of order $\sqrt r$.
 
 \emph{Step 3: the error.} Let $e(t)=\E\sup_{s\le t}\norm{X_s-\hat
-X_s}^2$, finite by Step 1 and \cref{sde:thm:existence}. The difference
-$X-\hat X$ has drift $b(X_s)-b(\hat X_{\eta(s)})$ and diffusion
-coefficient $\sigma(X_s)-\sigma(\hat X_{\eta(s)})$, both bounded in norm
-by $L\norm{X_s-\hat X_{\eta(s)}}\le L\norm{X_s-\hat X_s}+L\norm{\hat
-X_s-\hat X_{\eta(s)}}$. By \cref{sde:lem:estimate} and Step 2,
-$e(t)\le C_4\int_0^te(s)\dd s+C_5h$, and Grönwall gives $e(T)\le
-C_5he^{C_4T}$.
+X_s}^2$, finite by Step 1 and \cref{sde:thm:existence}. Subtracting the
+two integral equations,
+\[
+  X_t-\hat X_t=\int_0^t\bigl(b(X_s)-b(\hat X_{\eta(s)})\bigr)\dd s
+  +\int_0^t\bigl(\sigma(X_s)-\sigma(\hat X_{\eta(s)})\bigr)\dd B_s ,
+\]
+and both integrands are bounded in norm by
+$L\norm{X_s-\hat X_{\eta(s)}}\le L\norm{X_s-\hat X_s}+L\norm{\hat
+X_s-\hat X_{\eta(s)}}$, whose square is at most
+$2L^2\norm{X_s-\hat X_s}^2+2L^2\norm{\hat X_s-\hat X_{\eta(s)}}^2$. By
+\cref{sde:lem:estimate}, then Step~2,
+\[
+  e(t)\le(2T+8)\,2L^2\int_0^t\bigl(e(s)+C_3h\bigr)\dd s
+  \le C_4\int_0^te(s)\dd s+C_5h,
+\]
+with $C_4=2(2T+8)L^2$ and $C_5=C_4C_3T$. Grönwall's lemma gives
+$e(T)\le C_5he^{C_4T}$, and
+$\max_{k\le N}\norm{X_{t_k}-\hat X_k}\le\sup_{s\le T}\norm{X_s-\hat
+X_s}$.
 \end{proof}
 
 The \emph{strong error} $\E\norm{X_T-\hat X_N}$, a distance between paths
@@ -475,8 +791,20 @@ order} $\frac12$. Often only the law of $X_T$ matters, through $\E f(X_T)$;
 the \emph{weak error} $\abs{\E f(X_T)-\E f(\hat X_N)}$ is of order $h$ for
 smooth $f$ and coefficients (\emph{weak order} $1$; Särkkä--Solin,
 Section~8.3), because the errors of single steps have mean of order $h^2$
-and partly cancel. \Cref{sde:fig:orders} shows both orders on geometric
-Brownian motion. When $\sigma$ is constant and $b$ smooth, the strong order
+and partly cancel. The Ornstein--Uhlenbeck equation shows the mechanism
+on one step: the scheme gives
+$\hat X_{k+1}=(1-\theta h)\hat X_k+\sigma\sqrt h\,\xi$, while the exact
+transition (\cref{ito:prop:ou}) is
+$X_{t+h}=e^{-\theta h}X_t+\sigma\sqrt{(1-e^{-2\theta h})/(2\theta)}\,
+\xi$. The factors $1-\theta h$ and $e^{-\theta h}=1-\theta h+
+\frac12\theta^2h^2-\dots$ differ by about $\frac12\theta^2h^2$, and the
+variances $\sigma^2h$ and $\sigma^2(h-\theta h^2+\dots)$ by about
+$\sigma^2\theta h^2$: the law of one step is wrong at order $h^2$, and
+$N=T/h$ steps accumulate an error of order $h$ on the law. The paths,
+however, differ by more: a term of size $h$ in each step, with random
+signs, adds up to $\sqrt N\cdot h=\sqrt{Th}$ over $N$ steps when
+$\sigma$ is not constant. \Cref{sde:fig:orders} shows both orders on
+geometric Brownian motion. When $\sigma$ is constant and $b$ smooth, the strong order
 is $1$, as the scheme then coincides with the Milstein scheme
 (Särkkä--Solin, Section~8.2); for multiplicative noise, the Milstein
 scheme adds the term needed for strong order $1$ (Särkkä--Solin,
@@ -541,6 +869,15 @@ diffusion} is
 Without noise it is the gradient flow of $U$, which converges to a
 minimum; the noise keeps it exploring, in the right proportions.
 
+For instance, for $U(x)=\frac12\norm x^2$ the Langevin diffusion is the
+Ornstein--Uhlenbeck process $\dd X=-X\dd t+\sqrt2\dd B$ in each
+coordinate, and $\pi=\Normal(0,I_n)$, its stationary law
+(\cref{ito:prop:ou} with $\theta=1$, $\sigma^2=2$). The factor
+$\sqrt2$ in the equation is what makes the stationary density exactly
+$e^{-U}/Z$; with a noise $\sqrt{2T}\dd B$ it would be
+$\propto e^{-U/T}$, flatter for a large temperature $T$ and
+concentrated at the minima of $U$ for a small one.
+
 \begin{proposition}[Stationarity and reversibility]
 \label{sde:prop:langevin}
 \begin{enumerate}
@@ -556,8 +893,16 @@ minimum; the noise keeps it exploring, in the right proportions.
 \end{proposition}
 
 \begin{proof}
-For (i), $L^*p=\nabla\cdot(p\nabla U)+\Delta p=\nabla\cdot(p\nabla
-U+\nabla p)$, and $\nabla\pi=-\pi\nabla U$. For (ii),
+For (i): here $b=-\nabla U$ and $a=\sigma\sigma\tp=2I$, so by
+\cref{sde:prop:fp}
+\[
+  L^*p=-\sum_i\partial_i(-\partial_iU\,p)+\frac12\sum_i\partial_{ii}(2p)
+  =\nabla\cdot(p\nabla U)+\Delta p=\nabla\cdot(p\nabla U+\nabla p).
+\]
+For $p=\pi=e^{-U}/Z$, $\nabla\pi=-\pi\nabla U$, so
+$\pi\nabla U+\nabla\pi=0$ and $L^*\pi=0$: the flux of mass pushed
+inwards by the drift, $-\pi\nabla U$, is exactly balanced by the flux
+$-\nabla\pi$ of diffusion from high to low density. For (ii),
 $e^{-U}Lg=e^{-U}\Delta g-e^{-U}\nabla U\cdot\nabla g=\nabla\cdot
 (e^{-U}\nabla g)$. With $\phi_i=e^{-U}\partial_ig$, $f\phi_i$ is $C^1$
 with compact support, so $\int\partial_i(f\phi_i)=0$ (Fubini, and the
@@ -580,9 +925,8 @@ $\beta=1$) states it, with uniqueness of the stationary law, for smooth
 confining $U$: $U(x)\to\infty$ as $\norm x\to\infty$ and $e^{-\beta U}$
 integrable for every $\beta>0$, which holds when $U$ is smooth and
 strongly convex; his proof of stationarity is the computation $L^*\pi=0$
-of (i). We prove convergence directly when $U$ is strongly convex. The
-distance in which
-it holds is the following.
+of (i). We prove convergence directly when $U$ is strongly convex, in the
+distance defined next.
 
 \begin{definition}[Wasserstein distance $W_1$]
 \label{sde:def:w1}
@@ -597,7 +941,12 @@ It is the dual form, by the Kantorovich--Rubinstein theorem (quoted;
 Villani, \emph{Optimal Transport: Old and New}, Chapter~5), of the infimum of
 $\E\norm{X-Y}$ over couplings $(X,Y)$ of $\mu$ and $\nu$; we only use
 the easy inequality $W_1(\mu,\nu)\le\E\norm{X-Y}$ for any coupling,
-which follows from $\abs{g(X)-g(Y)}\le\norm{X-Y}$.
+which follows from $\abs{g(X)-g(Y)}\le\norm{X-Y}$. Unlike the total
+variation distance, $W_1$ sees how far apart the masses are: for two
+point masses, $W_1(\delta_x,\delta_y)=\norm{x-y}$ (take $g(z)=
+\norm{z-y}$ for the lower bound), which is small when $x$ and $y$ are
+close, whereas $\TV{\delta_x-\delta_y}$ takes its largest possible
+value as soon as $x\ne y$.
 
 \begin{theorem}[Contraction]
 \label{sde:thm:contraction}
@@ -612,68 +961,66 @@ $W_1(\mathrm{law}(X^x_t),\pi)\le e^{-mt}\int\norm{x-y}\,\pi(\dd y)$.
 \end{theorem}
 
 \begin{proof}
-The noise cancels in the difference: $D_t=X_t-Y_t$ satisfies
-$D_t=D_0-\int_0^t(\nabla U(X_s)-\nabla U(Y_s))\dd s$, so it is
-continuously differentiable in $t$. Strong convexity gives
-$\langle x-y,\nabla U(x)-\nabla U(y)\rangle=\int_0^1(x-y)\tp
-\nabla^2U(y+r(x-y))(x-y)\dd r\ge m\norm{x-y}^2$, hence
-$\frac{\dd}{\dd t}\norm{D_t}^2=-2\langle D_t,\nabla U(X_t)-\nabla
-U(Y_t)\rangle\le-2m\norm{D_t}^2$, and $e^{2mt}\norm{D_t}^2$ is
-non-increasing. For the consequence, take $X_0=x$ and $Y_0\sim\pi$
+\emph{Step 1: the noise cancels.} Both solutions contain the same term
+$\sqrt2B_t$, so $D_t=X_t-Y_t$ satisfies
+\[
+  D_t=D_0-\int_0^t\bigl(\nabla U(X_s)-\nabla U(Y_s)\bigr)\dd s .
+\]
+The integrand is continuous in $s$, so $D$ is continuously
+differentiable in $t$, with
+$D_t'=-(\nabla U(X_t)-\nabla U(Y_t))$: an ordinary differential
+equation, path by path.
+
+\emph{Step 2: strong convexity.} For $x,y\in\R^n$, apply the
+fundamental theorem of calculus to
+$r\mapsto\nabla U(y+r(x-y))$ on $[0,1]$:
+\[
+  \langle x-y,\nabla U(x)-\nabla U(y)\rangle=\int_0^1(x-y)\tp
+  \nabla^2U\bigl(y+r(x-y)\bigr)(x-y)\dd r\ge m\norm{x-y}^2 .
+\]
+\emph{Step 3: the contraction.} By Steps~1 and~2,
+\[
+  \frac{\dd}{\dd t}\norm{D_t}^2=2\langle D_t,D_t'\rangle
+  =-2\langle X_t-Y_t,\nabla U(X_t)-\nabla U(Y_t)\rangle
+  \le-2m\norm{D_t}^2 ,
+\]
+so $\frac{\dd}{\dd t}\bigl(e^{2mt}\norm{D_t}^2\bigr)=e^{2mt}\bigl(2m
+\norm{D_t}^2+\frac{\dd}{\dd t}\norm{D_t}^2\bigr)\le0$: the function
+$e^{2mt}\norm{D_t}^2$ is non-increasing, hence at most its value
+$\norm{D_0}^2$ at $t=0$. Taking square roots gives the inequality.
+
+\emph{Step 4: the consequence.} Take $X_0=x$ and $Y_0\sim\pi$
 independent of $B$ ($\pi$ has a finite second moment, since
-$U(y)\ge U(0)+\nabla U(0)\cdot y+\frac m2\norm y^2$); then $Y_t\sim\pi$
-by stationarity, and
-$\abs{\E g(X_t)-\E g(Y_t)}\le\E\norm{X_t-Y_t}\le e^{-mt}\E\norm{x-Y_0}$.
+$U(y)\ge U(0)+\nabla U(0)\cdot y+\frac m2\norm y^2$). Then $Y_t\sim\pi$
+by stationarity, and for every $1$-Lipschitz $g$,
+\begin{align*}
+  \Bigl|\E g(X_t)-\int g\dd\pi\Bigr|&=\abs{\E g(X_t)-\E g(Y_t)}
+  \le\E\norm{X_t-Y_t}\\
+  &\le e^{-mt}\,\E\norm{x-Y_0}
+  =e^{-mt}\int\norm{x-y}\,\pi(\dd y).
+\end{align*}
+Taking the supremum over $g$ gives the bound on $W_1$.
 \end{proof}
 
-This is the coupling method of \cref{ch:mixing}, in its simplest form:
-run two copies with the same noise. The quantity bounded is the
-Wasserstein distance $W_1$ (\cref{sde:def:w1}), not the total variation
-distance. Without convexity, convergence can be very slow: in a double
-well, the process crosses the barrier between the wells at a rate
-exponentially small in its height (Kramers' law: Kramers,
-\emph{Physica} 7, 1940; proved by Bovier, Gayrard and Klein, \emph{J.
-Eur. Math. Soc.} 6, 2004).
-In \cref{sde:fig:langevin} the barrier has height $1$ and is crossed
-every few time units; for $U=5(x^2-1)^2$, with height $5$, crossings
-are rarer by a factor of about $10$ (the factor $e^4\approx55$ of the
-barrier, divided by $5$ because the curvatures at the wells and at the
-barrier are $5$ times larger), and an average over a short run may see
-only one well. Here $\nabla U$ is only locally Lipschitz, and the
-drift does not have linear growth; the solution still exists for all
-times, because the drift points inwards. Indeed, take $U=c(x^2-1)^2$ in
-dimension $1$, $c>0$, started at $x$. For $m>\abs x$ let
-$b_m(y)=-U'(\max(-m,\min(y,m)))$, bounded and Lipschitz, and $X^m$ the
-solution of $\dd X=b_m(X)\dd t+\sqrt2\dd B$ given by
-\cref{sde:thm:existence}, with exit time $\tau_m=\inf\{t:\abs{X^m_t}\ge
-m\}$. Up to $\tau_m$, $X^m$ and $X^{m+1}$ solve the same equation, as
-$b_{m+1}=b_m$ on $[-m,m]$; the Gronwall argument of the uniqueness step
-of \cref{sde:thm:existence}, applied to $\E\sup_{s\le t\wedge\tau_m}
-\abs{X^{m+1}_s-X^m_s}^2$, gives $X^{m+1}=X^m$ on $[0,\tau_m]$, so
-$\tau_m\le\tau_{m+1}$. Setting $X=X^m$ on $[0,\tau_m]$ defines a solution
-up to $\zeta=\lim_m\tau_m$, and by the same argument every solution
-agrees with it up to its exit from $(-m,m)$, for every $m$. With $V(x)=1+x^2$,
-$LV=-U'V'+V''=2-8cx^2(x^2-1)\le2+2c$. By Itô's formula, stopped at
-$\tau_m\wedge t$ (the stochastic integral then has a bounded integrand
-and mean $0$), $\E V(X_{\tau_m\wedge t})\le V(x)+(2+2c)t$, while
-$V(X_{\tau_m})=1+m^2$ on $\{\tau_m\le t\}$. So
-$\Prob(\tau_m\le t)\le(V(x)+(2+2c)t)/(1+m^2)\to0$: for every $t$,
-$\Prob(\zeta\le t)=0$, so $\zeta=\infty$ almost surely and there is no
-explosion: $X$ is defined for all times.
+The rate $m$ cannot be improved in general: for $U(x)=\frac m2\norm x^2$
+the difference solves $D'=-mD$, so
+$\norm{X_t-Y_t}=e^{-mt}\norm{X_0-Y_0}$ exactly.
 
-\begin{figure}[ht]
-\centering
+\begin{figure}[!ht]
+\noindent
 \begin{tikzpicture}
-\begin{groupplot}[group style={group size=2 by 1, horizontal sep=1.3cm},
-    height=5cm, tick label style={font=\scriptsize},
-    label style={font=\small}]
-\nextgroupplot[width=7cm, xmin=0, xmax=100, ymin=-2, ymax=2,
-    xlabel={$t$}, title={\small a path}]
+\begin{axis}[width=7.7cm, height=5cm, xmin=0, xmax=100, ymin=-2, ymax=2,
+    xlabel={$t$}, title={\small a path}, title style={yshift=-1ex},
+    tick label style={font=\scriptsize}, label style={font=\small}]
   \addplot[bookaccent] table[x=t, y=x] {figures/sde-trace.dat};
-\nextgroupplot[width=6cm, xmin=-2, xmax=2, ymin=0, ymax=0.75,
-    xlabel={$x$}, title={\small densities},
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[width=7.7cm, height=5cm, xmin=-2, xmax=2, ymin=0, ymax=0.8,
+    xlabel={$x$}, title={\small densities}, title style={yshift=-1ex},
+    tick label style={font=\scriptsize}, label style={font=\small},
     legend style={font=\scriptsize, draw=none, fill=none,
-    at={(0.5,0.98)}, anchor=north}, legend columns=3]
+    at={(0.5,0.99)}, anchor=north}, legend columns=3]
   \addplot[const plot, bookaccent, thick] table[x=left, y=d0]
     {figures/sde-hist.dat};
   \addlegendentry{$h=0.01$}
@@ -683,7 +1030,7 @@ explosion: $X$ is defined for all times.
   \addplot[bookpitfall, thick, dashed] table[x=x, y=p]
     {figures/sde-target.dat};
   \addlegendentry{$\pi$}
-\end{groupplot}
+\end{axis}
 \end{tikzpicture}
 \caption{Langevin dynamics for the double well $U(x)=(x^2-1)^2$. Left: a
 path of the Euler--Maruyama scheme with $h=0.01$; it spends most of
@@ -700,12 +1047,87 @@ reaches the region where it escapes.) Data from
 \label{sde:fig:langevin}
 \end{figure}
 
+This is the coupling method of \cref{ch:mixing}, in its simplest form:
+run two copies with the same noise. The quantity bounded is the
+Wasserstein distance $W_1$ (\cref{sde:def:w1}), not the total variation
+distance: the two copies get exponentially close but, started at
+different points, never meet.
+
+\begin{pitfall}[Without convexity, convergence can be very slow]
+In a double well, the process crosses the barrier between the wells at
+a rate exponentially small in its height (Kramers' law: Kramers,
+\emph{Physica} 7, 1940; proved by Bovier, Gayrard and Klein, \emph{J.
+Eur. Math. Soc.} 6, 2004). In \cref{sde:fig:langevin}, where
+$U(x)=(x^2-1)^2$, the barrier has height $U(0)-U(\pm1)=1$ and is
+crossed every few time units; for $U=5(x^2-1)^2$, with height $5$,
+crossings are rarer by a factor of about $10$ (the factor
+$e^4\approx55$ of the barrier, divided by $5$ because the curvatures at
+the wells and at the barrier are $5$ times larger), and an average over
+a short run may see only one well.
+\end{pitfall}
+
+\emph{No explosion for the double well.} For $U=c(x^2-1)^2$ in
+dimension $1$, $c>0$, the gradient $U'(x)=4cx(x^2-1)$ is only locally
+Lipschitz, and the drift $-U'$ does not have linear growth, so
+\cref{sde:thm:existence} does not apply. The solution still exists for
+all times, because the drift points inwards. Let the starting point be
+$x$.
+
+\emph{Step 1: truncated equations.} For an integer $m>\abs x$ let
+$b_m(y)=-U'(\max(-m,\min(y,m)))$, bounded and Lipschitz, and let $X^m$
+be the solution of $\dd X=b_m(X)\dd t+\sqrt2\dd B$ given by
+\cref{sde:thm:existence}, with exit time
+$\tau_m=\inf\{t:\abs{X^m_t}\ge m\}$.
+
+\emph{Step 2: the truncated solutions are consistent.} Up to $\tau_m$,
+$X^m$ and $X^{m+1}$ solve the same equation, as $b_{m+1}=b_m$ on
+$[-m,m]$. The Grönwall argument of the uniqueness step of
+\cref{sde:thm:existence}, applied to
+$\E\sup_{s\le t\wedge\tau_m}\abs{X^{m+1}_s-X^m_s}^2$, gives
+$X^{m+1}=X^m$ on $[0,\tau_m]$, so $\tau_m\le\tau_{m+1}$. Setting
+$X=X^m$ on $[0,\tau_m]$ defines a solution of the original equation up
+to $\zeta=\lim_m\tau_m$, and by the same argument every solution agrees
+with $X$ up to its exit from $(-m,m)$, for every $m$.
+
+\emph{Step 3: $\zeta=\infty$.} Let $V(x)=1+x^2$. Then
+\[
+  LV=-U'V'+V''=-4cx(x^2-1)\cdot2x+2=2-8cx^2(x^2-1)\le2+2c,
+\]
+because $x^2(1-x^2)\le\frac14$. By Itô's formula for $V(X_t)$, stopped
+at $\tau_m\wedge t$ (the stochastic integral then has a bounded
+integrand and mean $0$),
+\[
+  \E V(X_{\tau_m\wedge t})=V(x)+\E\int_0^{\tau_m\wedge t}LV(X_s)\dd s
+  \le V(x)+(2+2c)t,
+\]
+while $V(X_{\tau_m})=1+m^2$ on $\{\tau_m\le t\}$ and $V\ge0$. So, by
+Markov's inequality,
+\[
+  \Prob(\tau_m\le t)\le\frac{\E V(X_{\tau_m\wedge t})}{1+m^2}
+  \le\frac{V(x)+(2+2c)t}{1+m^2}\xrightarrow[m\to\infty]{}0 .
+\]
+Since $\{\zeta\le t\}\subset\{\tau_m\le t\}$ for every $m$,
+$\Prob(\zeta\le t)=0$ for every $t$: $\zeta=\infty$ almost surely, there
+is no explosion, and $X$ is defined for all times. A function such as
+$V$, which grows at infinity and whose image $LV$ under the generator
+is bounded above, is called a \emph{Lyapunov function}.
+
 For fixed $h>0$, the chain $\hat X_{k+1}=\hat X_k-hU'(\hat X_k)+
 \sqrt{2h}\,\xi_k$ of \cref{sde:fig:langevin}, with $U'(x)=4x(x^2-1)$,
-has no stationary law. There is $R\ge2$ such that
-$\abs{x-hU'(x)}\ge3\abs x$ for $\abs x\ge R$. If $\abs{\hat X_k}\ge R$
-and $\sqrt{2h}\abs{\xi_k}\le\abs{\hat X_k}$, then
-$\abs{\hat X_{k+1}}\ge2\abs{\hat X_k}$; so from $\abs{\hat X_0}\ge R$, on
+has no stationary law: the discretisation destroys the stability of the
+diffusion, because far from the origin the step $-hU'(x)$, of size
+about $4h\abs x^3$, overshoots to the other side and lands further away
+than it started.
+
+\emph{Step 1: far away, the drift step triples the distance.} Since
+$x-hU'(x)=x\bigl(1-4h(x^2-1)\bigr)$, we have
+$\abs{x-hU'(x)}\ge3\abs x$ as soon as $4h(x^2-1)\ge4$, that is
+$x^2\ge1+\frac1h$. Let $R=\max\bigl(2,\sqrt{1+1/h}\bigr)$.
+
+\emph{Step 2: escape with positive probability.} If
+$\abs{\hat X_k}\ge R$ and $\sqrt{2h}\abs{\xi_k}\le\abs{\hat X_k}$, then
+$\abs{\hat X_{k+1}}\ge3\abs{\hat X_k}-\abs{\hat X_k}=
+2\abs{\hat X_k}$; so from $\abs{\hat X_0}\ge R$, on
 the event $E=\bigcap_k\{\sqrt{2h}\abs{\xi_k}\le2^kR\}$,
 $\abs{\hat X_k}\ge2^kR\to\infty$. The event $E$ has positive
 probability: its events are independent, each of positive probability,
@@ -715,7 +1137,9 @@ point, $\abs{\hat X_1}\ge R$ with positive probability, as $\xi_0$ is
 normal; and $\hat X_1$ is independent of $(\xi_k)_{k\ge1}$, so with
 positive probability both $\abs{\hat X_1}\ge R$ and the event $E$ for the
 shifted sequence $(\xi_{k+1})_{k\ge0}$ occur, and then $\abs{\hat X_k}\to
-\infty$. If $\mu$ were stationary, with $\hat X_0\sim\mu$, then
+\infty$.
+
+\emph{Step 3: no stationary law.} If $\mu$ were stationary, with $\hat X_0\sim\mu$, then
 $\Prob(\abs{\hat X_k}\to\infty)>0$; but for every $M$,
 $\Prob(\abs{\hat X_k}\to\infty)\le\liminf_k\Prob(\abs{\hat X_k}\ge M)
 =\mu(\{\abs x\ge M\})$, which tends to $0$ as $M\to\infty$: a
