@@ -118,14 +118,29 @@ $\pi$-system generating $\Borel^S$ (\measure{Theorem~4.18}). For finite
 $S$, $\mu_S$ is given, and the same uniqueness holds.
 
 \emph{Step 2: the extension.} For $A=\pi_S^{-1}(B)\in\Borel^T$ with $S$
-countable (\cref{processes:lem:countable}), set $\mu(A)=\mu_S(B)$. This
-does not depend on the representation: if also $A=\pi_{S'}^{-1}(B')$,
-both are restrictions to $S$ and $S'$ of a description over
-$S''=S\cup S'$, and $\mu_{S''}$ has the images $\mu_S$ and $\mu_{S'}$
-(by the uniqueness in Step 1, as its finite-dimensional marginals
-are the right ones). So
-$\mu(A)=\mu_{S''}(\pi_{S'',S}^{-1}(B))=\mu_{S''}(\pi_{S'',S'}^{-1}(B'))$,
-the two sets being equal since $\pi_{S''}$ is onto. Clearly
+countable (\cref{processes:lem:countable}), set $\mu(A)=\mu_S(B)$.
+
+\emph{The value $\mu(A)$ does not depend on the representation.} Suppose
+that also $A=\pi_{S'}^{-1}(B')$ with $S'$ countable and
+$B'\in\Borel^{S'}$, and let $S''=S\cup S'$, which is countable. First,
+$\mu_S$ is the image of $\mu_{S''}$ by the restriction $\pi_{S'',S}$:
+this image is a probability measure on $\R^S$ whose image on $\R^F$, for
+every finite $F\subset S$, is the image of $\mu_{S''}$ on $\R^F$, that
+is $\mu_F$; therefore, by the uniqueness in Step~1, the image is
+$\mu_S$. In the same way $\mu_{S'}$ is the image of $\mu_{S''}$ by
+$\pi_{S'',S'}$. Next, put $C=\pi_{S'',S}^{-1}(B)$ and
+$C'=\pi_{S'',S'}^{-1}(B')$, two subsets of $\R^{S''}$. Since
+$\pi_S=\pi_{S'',S}\circ\pi_{S''}$ and $\pi_{S'}=\pi_{S'',S'}\circ
+\pi_{S''}$,
+\[
+  \pi_{S''}^{-1}(C)=\pi_S^{-1}(B)=A=\pi_{S'}^{-1}(B')=\pi_{S''}^{-1}(C'),
+\]
+and since $\pi_{S''}$ is onto, $C=\pi_{S''}(A)=C'$. Hence
+\[
+  \mu_S(B)=\mu_{S''}(C)=\mu_{S''}(C')=\mu_{S'}(B').
+\]
+
+\emph{$\mu$ is a probability measure.} First
 $\mu(\R^T)=\mu_S(\R^S)=1$. For countable additivity, let
 $A_j=\pi_{S_j}^{-1}(B_j)$, $j\in\N$, be disjoint, and
 $S=\bigcup_jS_j$, countable. Then $A_j=\pi_S^{-1}(B_j')$ with
@@ -146,8 +161,13 @@ $\pi_F^{-1}(B)$, a $\pi$-system generating $\Borel^T$; by
 \begin{pitfall}[What the product $\sigma$-algebra cannot see]
 By \cref{processes:lem:countable}, the set of continuous functions
 $C([0,1])\subset\R^{[0,1]}$ is not in $\Borel^{[0,1]}$: membership in it
-cannot be decided from countably many values (change a continuous
-function at one point outside $S$). Kolmogorov's theorem therefore says
+cannot be decided from countably many values. Suppose that
+$C([0,1])=\pi_S^{-1}(B)$ with $S\subset[0,1]$ countable. Pick a
+continuous $f$ and a point $t_0\in[0,1]\setminus S$ (there is one,
+$[0,1]$ being uncountable), and let $g=f$ except at $t_0$, where
+$g(t_0)=f(t_0)+1$. Then $\pi_S(g)=\pi_S(f)\in B$, so
+$g\in\pi_S^{-1}(B)=C([0,1])$; but $g$ is not continuous at $t_0$, a
+contradiction. Kolmogorov's theorem therefore says
 nothing about the regularity of paths. Two processes can have the same
 finite-dimensional laws, one with continuous paths and one with no
 continuous path at all (\cref{processes:exr:modification}). Questions
@@ -308,41 +328,143 @@ continuous at every diagonal point $(t,t)$.
 \end{proposition}
 
 \begin{proof}
-The identity is the expansion of $\E[(X_s-X_t)^2]$. If $k$ is continuous
-at $(t,t)$, the right side tends to $k(t,t)-2k(t,t)+k(t,t)=0$ as
-$s\to t$: $X$ is continuous in $L^2$. If $X$ is continuous in $L^2$,
-then $k(s,t)=\E[X_sX_t]$ is continuous on $T\times T$, the inner product
-of $L^2$ being continuous. And continuity of $k$ on $T\times T$ implies
-continuity on the diagonal.
+\emph{The identity.} The mean is $0$, so $k(s,t)=\E[X_sX_t]$, and
+$\E[(X_s-X_t)^2]=\E[X_s^2]-2\E[X_sX_t]+\E[X_t^2]=k(s,s)-2k(s,t)+k(t,t)$.
+
+\emph{If $k$ is continuous at every diagonal point, $X$ is continuous in
+$L^2$.} Fix $t$. As $s\to t$, the three points $(s,s)$, $(s,t)$ and
+$(t,t)$ tend to $(t,t)$, so the right side of the identity tends to
+$k(t,t)-2k(t,t)+k(t,t)=0$: $\norm{X_s-X_t}_{L^2}\to0$.
+
+\emph{If $X$ is continuous in $L^2$, $k$ is continuous on $T\times T$.}
+For $s,s',t,t'\in T$, write $X_sX_t-X_{s'}X_{t'}=(X_s-X_{s'})X_t+
+X_{s'}(X_t-X_{t'})$; by the Cauchy--Schwarz inequality,
+\[
+  \abs{k(s,t)-k(s',t')}\le\norm{X_s-X_{s'}}_{L^2}\norm{X_t}_{L^2}
+  +\norm{X_{s'}}_{L^2}\norm{X_t-X_{t'}}_{L^2}.
+\]
+As $(s',t')\to(s,t)$, both differences tend to $0$ and
+$\norm{X_{s'}}_{L^2}\to\norm{X_s}_{L^2}$ stays bounded; hence
+$k(s',t')\to k(s,t)$.
+
+Finally, a kernel continuous on $T\times T$ is continuous at the
+diagonal points, which closes the circle of implications.
 \end{proof}
 
 This says nothing about the paths: the process $Y$ of
 \cref{processes:exr:modification} is mean-square continuous, as
 $\E(Y_s-Y_t)^2=0$ for all $s,t$, and none of its paths is continuous.
 
-For the periodic kernel, $k(t+p,t+p)=k(t+p,t)=k(t,t)=\sigma_f^2$, so the
-identity gives $\E[(X_{t+p}-X_t)^2]=0$: $X_{t+p}=X_t$ almost surely, for
-every $t$. For the three stationary kernels above, $k(s,t)=\kappa(s-t)$
-with $\kappa$ continuous, so the processes are mean-square continuous;
-but
-$\E[(X_s-X_t)^2]=2(\kappa(0)-\kappa(s-t))$ is of order $(s-t)^2$ for
-the squared exponential kernel and of order $\abs{s-t}$ for the
-exponential one. The first behaviour allows mean-square derivatives
-(limits in $L^2$ of the difference quotients $D_h=(X_{t+h}-X_t)/h$), the
-second does not. For the exponential kernel, $\E D_h^2=2(\kappa(0)-
-\kappa(h))/h^2=2\sigma_f^2(1-e^{-\abs h/\ell})/h^2\to\infty$, so $D_h$
-does not converge in $L^2$. For a stationary kernel with $\kappa$ of class
-$C^2$, such as the squared exponential one, $\Cov(X_{t+h}-X_t,X_{t+h'}-
-X_t)=\kappa(h-h')-\kappa(h)-\kappa(h')+\kappa(0)=-\int_0^h\int_0^{h'}
-\kappa''(a-b)\dd b\dd a$ ($\kappa$ is even, and $\partial_a\partial_b
-\kappa(a-b)=-\kappa''(a-b)$), so $\E[D_hD_{h'}]\to-\kappa''(0)$ as
-$h,h'\to0$, by continuity of $\kappa''$; hence $\E(D_h-D_{h'})^2\to0$,
-and $D_h$ converges in $L^2$ (\measure{Theorem~12.10}). For a Gaussian
-process the increments are normal, so $\E\abs{X_s-X_t}^{2m}=(2m-1)(2m-3)
-\cdots1\cdot(\E(X_s-X_t)^2)^m$ (\cref{gaussian:lem:moments}): the order
-of $\E[(X_s-X_t)^2]$ is what Kolmogorov's continuity criterion of
-\cref{ch:brownian}, applied with $p=2m$, turns into Hölder regularity of
-the paths of a version.
+\paragraph{The periodic kernel.} Here $k(t+p,t+p)=k(t+p,t)=k(t,t)=
+\sigma_f^2$, because $\sin^2\frac{\pi p}p=\sin^2\pi=0$. The identity of
+\cref{processes:prop:ms-continuity} gives
+$\E[(X_{t+p}-X_t)^2]=\sigma_f^2-2\sigma_f^2+\sigma_f^2=0$; therefore
+$X_{t+p}=X_t$ almost surely, for every $t$.
+
+\paragraph{The size of the increments.} For the three stationary kernels
+above, $k(s,t)=\kappa(s-t)$ with $\kappa$ continuous and even, so the
+processes are mean-square continuous, and the identity reads
+\[
+  \E\bigl[(X_{t+h}-X_t)^2\bigr]=2\bigl(\kappa(0)-\kappa(h)\bigr).
+\]
+Since $1-e^{-u}=u+o(u)$ as $u\to0$, we get, as $h\to0$,
+\begin{align*}
+  \text{squared exponential:}\quad
+  &2\sigma_f^2\bigl(1-e^{-h^2/(2\ell^2)}\bigr)
+  =\frac{\sigma_f^2}{\ell^2}\,h^2+o(h^2),\\
+  \text{exponential:}\quad
+  &2\sigma_f^2\bigl(1-e^{-\abs h/\ell}\bigr)
+  =\frac{2\sigma_f^2}{\ell}\,\abs h+o(\abs h).
+\end{align*}
+The increment over a short lag $h$ has a standard deviation of order
+$\abs h$ for the squared exponential kernel, and of the much larger
+order $\sqrt{\abs h}$ for the exponential kernel
+(\cref{processes:fig:increments}). This is the difference between the
+left and middle panels of \cref{processes:fig:samples}.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=9cm, height=4.6cm, xmin=-1.5, xmax=1.5, ymin=0,
+    ymax=1.7, xlabel={lag $h$}, tick label style={font=\scriptsize},
+    label style={font=\small}, legend style={font=\scriptsize,
+    draw=none, fill=none, at={(0.5,0.97)}, anchor=north}, samples=121,
+    legend cell align=left]
+  \addplot[bookaccent, very thick, domain=-1.5:1.5]
+    {2*(1-exp(-x^2/2))};
+  \addlegendentry{squared exponential}
+  \addplot[bookexample, very thick, domain=-1.5:1.5]
+    {2*(1-exp(-abs(x)))};
+  \addlegendentry{exponential}
+\end{axis}
+\end{tikzpicture}
+\caption{The mean-square increment $\E[(X_{t+h}-X_t)^2]=2(\kappa(0)-
+\kappa(h))$ as a function of the lag $h$, for $\sigma_f=\ell=1$. For the
+squared exponential kernel (blue) it is flat at $0$, like $h^2$; for the
+exponential kernel (orange) it has a corner at $0$, like $2\abs h$.}
+\label{processes:fig:increments}
+\end{figure}
+
+\paragraph{Mean-square derivatives.} Fix $t$. The process has a
+\emph{mean-square derivative} at $t$ if the difference quotients
+$D_h=(X_{t+h}-X_t)/h$ converge in $L^2$ as $h\to0$. The order of the
+increments decides.
+
+\emph{The exponential kernel has none.} Here
+\[
+  \E[D_h^2]=\frac{2(\kappa(0)-\kappa(h))}{h^2}
+  =\frac{2\sigma_f^2(1-e^{-\abs h/\ell})}{h^2}
+  =\frac{2\sigma_f^2}{\ell\abs h}\,(1+o(1))\longrightarrow\infty
+  \qquad(h\to0).
+\]
+A family that converges in $L^2$ has bounded $L^2$ norms; hence $D_h$
+does not converge in $L^2$.
+
+\emph{A kernel with $\kappa$ of class $C^2$ has one}; the squared
+exponential kernel is of this kind. For $h,h'\ne0$, by bilinearity of
+the covariance and $\Cov(X_a,X_b)=\kappa(a-b)$,
+\begin{align*}
+  \Cov(X_{t+h}-X_t,X_{t+h'}-X_t)
+  &=\kappa(h-h')-\kappa(h)-\kappa(-h')+\kappa(0)\\
+  &=\kappa(h-h')-\kappa(h)-\kappa(h')+\kappa(0),
+\end{align*}
+$\kappa$ being even. On the other hand, integrating $\kappa''$ twice
+(first in $b$, with $\partial_b[-\kappa'(a-b)]=\kappa''(a-b)$, then in
+$a$),
+\begin{align*}
+  \int_0^h\!\!\int_0^{h'}\kappa''(a-b)\dd b\dd a
+  &=\int_0^h\bigl(\kappa'(a)-\kappa'(a-h')\bigr)\dd a\\
+  &=\kappa(h)-\kappa(0)-\kappa(h-h')+\kappa(-h')
+  =-\Cov(X_{t+h}-X_t,X_{t+h'}-X_t).
+\end{align*}
+Dividing by $hh'$,
+\[
+  \E[D_hD_{h'}]=-\frac1{hh'}\int_0^h\!\!\int_0^{h'}\kappa''(a-b)\dd b\dd a
+  \longrightarrow-\kappa''(0)\qquad(h,h'\to0),
+\]
+because the right side is minus the average of the continuous function
+$(a,b)\mapsto\kappa''(a-b)$ over a rectangle that shrinks to the point
+$(0,0)$. Taking $h'=h$ gives $\E[D_h^2]\to-\kappa''(0)$ as well. Hence
+\[
+  \E\bigl[(D_h-D_{h'})^2\bigr]=\E[D_h^2]-2\E[D_hD_{h'}]+\E[D_{h'}^2]
+  \longrightarrow-\kappa''(0)+2\kappa''(0)-\kappa''(0)=0 :
+\]
+the family $(D_h)$ is Cauchy in $L^2$ as $h\to0$; therefore, $L^2$ being
+complete (\measure{Theorem~12.10}), $D_h$ converges in $L^2$. The limit
+has variance $-\kappa''(0)$, which is $\sigma_f^2/\ell^2$ for the squared
+exponential kernel.
+
+\paragraph{From increments to paths.} For a Gaussian process the
+increment $X_s-X_t$ is normal with mean $0$, that is, it is
+$\sqrt{\E[(X_s-X_t)^2]}$ times a standard normal variable; so by
+\cref{gaussian:lem:moments}, for every integer $m\ge1$,
+\[
+  \E\abs{X_s-X_t}^{2m}=(2m-1)(2m-3)\cdots1\cdot
+  \bigl(\E[(X_s-X_t)^2]\bigr)^m .
+\]
+The order of $\E[(X_s-X_t)^2]$ is what Kolmogorov's continuity criterion
+of \cref{ch:brownian}, applied with the exponent $2m$, turns into Hölder
+regularity of the paths of a version.
 
 \paragraph{Weight space and function space.} A finite-dimensional
 feature map gives a Gaussian process whose paths are random linear
@@ -389,7 +511,11 @@ $m$ is handled by subtracting $m(x_i)$ from the data and adding $m(t)$
 to the posterior mean. We write
 $K=(k(x_i,x_j))_{i,j}$ for the Gram matrix of the inputs,
 $k(t)=(k(t,x_1),\dots,k(t,x_n))\tp$ for a test point $t$, and
-$K_\sigma=K+\sigma^2I$, which is positive definite when $\sigma>0$.
+$K_\sigma=K+\sigma^2I$. When $\sigma>0$ the matrix $K_\sigma$ is positive
+definite: for $v\ne0$, $v\tp K_\sigma v=v\tp Kv+\sigma^2\norm v^2\ge
+\sigma^2\norm v^2>0$, the Gram matrix $K$ being positive semidefinite.
+The matrix $K$ alone may be singular: two equal inputs $x_i=x_j$ give
+two equal rows.
 
 \begin{theorem}[Posterior Gaussian process]
 \label{processes:thm:regression}
@@ -412,9 +538,11 @@ Let $F_*=(f(t_1),\dots,f(t_r))$ and $F=(f(x_1),\dots,f(x_n))$. The vector
 $(F_*,F)$ is Gaussian (a finite-dimensional law of $f$), and
 $\eps=(\eps_i)$ is Gaussian and independent of it, so $(F_*,F,\eps)$ is
 Gaussian (\cref{gaussian:prop:stability}(ii)), and so is its linear
-image $(F_*,Y)$ with $Y=F+\eps$. Its blocks are
-$\Cov(Y)=K+\sigma^2I=K_\sigma$, $\Cov(F_*,Y)=\Cov(F_*,F)$, whose
-$j$-th row is $k(t_j)\tp$, and $\Cov(F_*)=(k(t_i,t_j))$. Since
+image $(F_*,Y)$ with $Y=F+\eps$. All means are $0$. Since $\eps$ is
+independent of $(F_*,F)$, $\Cov(Y)=\Cov(F)+\Cov(\eps)=K+\sigma^2I=
+K_\sigma$ (\cref{vectors:prop:rules}(iii)) and
+$\Cov(F_*,Y)=\Cov(F_*,F)+\Cov(F_*,\eps)=\Cov(F_*,F)$, whose
+$j$-th row is $k(t_j)\tp$; and $\Cov(F_*)=(k(t_i,t_j))$. Since
 $K_\sigma$ is invertible, \cref{gaussian:thm:conditioning} gives the
 conditional law of $F_*$ given $Y=y$: Gaussian with the stated mean and
 covariance. The function $\hat k$ is a positive semidefinite kernel: it
@@ -473,6 +601,24 @@ prior far from them (not for the periodic kernel, which ties distant
 points together). The data only move the mean: where the function will be
 measured matters for the uncertainty, what is measured there does not.
 \end{intuition}
+
+\paragraph{One observation.} The formulas are easiest to read for $n=1$:
+one input $x_1$ and one value $y_1$. Then $K_\sigma$ is the number
+$k(x_1,x_1)+\sigma^2$, and
+\[
+  \hat m(t)=\frac{k(t,x_1)}{k(x_1,x_1)+\sigma^2}\,y_1,\qquad
+  \hat k(t,t)=k(t,t)-\frac{k(t,x_1)^2}{k(x_1,x_1)+\sigma^2}.
+\]
+Take the squared exponential kernel with $\sigma_f=1$ and the noise
+$\sigma=\frac12$, so that $k(x_1,x_1)+\sigma^2=1.25$. At the input
+itself, $k(x_1,x_1)=1$ gives $\hat m(x_1)=y_1/1.25=0.8\,y_1$ and
+$\hat k(x_1,x_1)=1-1/1.25=0.2$: the noisy value is not trusted
+completely, and the variance drops from $1$ to $0.2$, not to $0$. At
+distance $\ell$ from the input, $k(t,x_1)=e^{-1/2}\approx0.607$, so
+$\hat m(t)\approx0.607\,y_1/1.25\approx0.49\,y_1$ and
+$\hat k(t,t)\approx1-0.607^2/1.25\approx0.71$. Far from the input,
+$k(t,x_1)\to0$: the mean returns to the prior mean $0$ and the variance
+to the prior variance $1$.
 
 \begin{mlthread}[Kernel ridge regression and Bayesian optimisation]
 The posterior mean is the kernel ridge regression estimator with
@@ -554,29 +700,23 @@ is decreasing in $\lambda_i$ when it is $0$).
 \end{proposition}
 
 \begin{proof}
-$K_\sigma^{-1}=\sum_i\lambda_i^{-1}u_iu_i\tp$ and $\log\det K_\sigma=
-\sum_i\log\lambda_i$ (\linalg{Theorem~10.8}). The function
+$K_\sigma^{-1}=\sum_i\lambda_i^{-1}u_iu_i\tp$, so
+$y\tp K_\sigma^{-1}y=\sum_i\lambda_i^{-1}(y\tp u_i)(u_i\tp y)=
+\sum_i(u_i\tp y)^2/\lambda_i$; and $\det K_\sigma=\prod_i\lambda_i$, so
+$\log\det K_\sigma=\sum_i\log\lambda_i$ (\linalg{Theorem~10.8}).
+Substituting in the expression of $\log p(y\cond\theta)$ gives the
+formula. The eigenvalues satisfy $\lambda_i=u_i\tp K_\sigma u_i=
+u_i\tp Ku_i+\sigma^2\ge\sigma^2$. The function
 $\lambda\mapsto-c/\lambda-\log\lambda$ on $(0,\infty)$ is decreasing for
 $c=0$; for $c>0$ it has
 derivative $c/\lambda^2-1/\lambda$, positive for $\lambda<c$ and
 negative for $\lambda>c$: it is largest at $\lambda=c$.
 \end{proof}
 
-\begin{intuition}
-Each direction $u_i$ of the data space has a prior variance $\lambda_i$. A
-flexible model (a short length scale) spreads its variance over many
-directions: it can fit any data, so its fit term never collapses, but the
-determinant penalises it for the many data sets it could also have fitted. A
-rigid model (a long length scale) puts all its variance in a few smooth
-directions; if the data do not lie there, the fit term collapses. The
-marginal likelihood is largest in between: this is the automatic
-\emph{Occam's razor} of Bayesian model selection (\cref{processes:fig:ml}).
-\end{intuition}
-
 \begin{figure}[ht]
 \centering
 \begin{tikzpicture}
-\begin{axis}[width=10cm, height=5.6cm, xmode=log, xmin=0.05, xmax=5,
+\begin{axis}[width=10cm, height=5.2cm, xmode=log, xmin=0.05, xmax=5,
     ymin=-40, ymax=12, xlabel={length scale $\ell$},
     tick label style={font=\scriptsize}, label style={font=\small},
     legend style={font=\scriptsize, draw=none}, legend pos=south west]
@@ -608,6 +748,17 @@ $\ell=\pgfmathprintnumber[precision=2]{\gpbestell}$ (red line). Data
 from \texttt{tools/processes\_data.py}.}
 \label{processes:fig:ml}
 \end{figure}
+
+\begin{intuition}
+Each direction $u_i$ of the data space has a prior variance $\lambda_i$. A
+flexible model (a short length scale) spreads its variance over many
+directions: it can fit any data, so its fit term never collapses, but the
+determinant penalises it for the many data sets it could also have fitted. A
+rigid model (a long length scale) puts all its variance in a few smooth
+directions; if the data do not lie there, the fit term collapses. The
+marginal likelihood is largest in between: this is the automatic
+\emph{Occam's razor} of Bayesian model selection (\cref{processes:fig:ml}).
+\end{intuition}
 
 In practice $\log p(y\cond\theta)$ is maximised by gradient ascent; its
 gradient needs one Cholesky factorisation of $K_\sigma$ per step
