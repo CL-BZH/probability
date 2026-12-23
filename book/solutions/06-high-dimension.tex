@@ -7,12 +7,22 @@
 The coordinates $X_i$ are independent and uniform on $[-1,1]$
 (Proposition~\ref*{book-vectors:prop:marginal}(iii)), with
 $\E X_i^2=\frac12\int_{-1}^1x^2\dd x=\frac13$, so $\E\norm X^2=\frac n3$.
-The $X_i^2$ are independent with values in $[0,1]$; by
-Theorem~\ref*{book-subgaussian:thm:hoeffding},
-$\Prob(\abs{\norm X^2-\frac n3}\ge nt)\le2\exp(-2n^2t^2/n)=2e^{-2nt^2}$.
+The $X_i^2$ are independent with values in $[0,1]$, an interval of
+length $1$, and $\norm X^2=\sum_{i\le n}X_i^2$ has mean $\frac n3$; by
+Theorem~\ref*{book-subgaussian:thm:hoeffding}, applied to the sum and to
+its opposite with the deviation $nt$,
+\[
+  \Prob\Bigl(\Bigl|\norm X^2-\frac n3\Bigr|\ge nt\Bigr)\le
+  2\exp\Bigl(-\frac{2(nt)^2}{n\cdot1^2}\Bigr)=2e^{-2nt^2},
+\]
+and the event on the left is $\abs{\norm X^2/n-\frac13}\ge t$.
 So most of the volume of the cube lies at distance about
-$\sqrt{n/3}$ from the centre, far outside the inscribed unit ball once
-$n>3$: for $n\ge4$, taking $t=\frac13-\frac1n$,
+$\sqrt{n/3}$ from the centre. The inscribed ball of $[-1,1]^n$ is the
+unit ball, and $\sqrt{n/3}>1$ once $n>3$. Precisely, since $X$ is
+uniform, the fraction of the volume of the cube inside the ball is
+$\Prob(\norm X\le1)$, and for $n\ge4$ the event $\norm X\le1$ is
+$\norm X^2/n-\frac13\le-(\frac13-\frac1n)$, with
+$t=\frac13-\frac1n>0$; hence
 $\Prob(\norm X\le1)\le2e^{-2n(1/3-1/n)^2}\to0$. In high dimension the
 volume of a cube is in its corners.
 
@@ -45,9 +55,14 @@ it holds only $n$ exactly orthogonal ones.
 
 % ---------------------------------------------------------------------
 \solution{highdim:exr:net-lower}
-If $\mathcal N$ is an $\eps$-net of the unit ball $B$, the balls
-$B(y,\eps)$, $y\in\mathcal N$, cover $B$. Comparing volumes,
-$\abs{\mathcal N}\eps^nv_n\ge v_n$, so $\abs{\mathcal N}\ge\eps^{-n}$.
+Let $\mathcal N$ be an $\eps$-net of the unit ball $B$; if $\mathcal N$
+is infinite there is nothing to prove. By
+Definition~\ref*{book-highdim:def:net} every $x\in B$ satisfies
+$\norm{x-y}\le\eps$ for some $y\in\mathcal N$, so the closed balls
+$\bar B(y,\eps)$, $y\in\mathcal N$, cover $B$. Each of them has volume
+$\eps^nv_n$, where $v_n$ is the volume of $B$ (\measure{Theorem~8.15}),
+and the volume of a union is at most the sum of the volumes:
+$v_n\le\abs{\mathcal N}\eps^nv_n$, so $\abs{\mathcal N}\ge\eps^{-n}$.
 Together with Lemma~\ref*{book-highdim:lem:net} (whose proof works for
 the ball as well), the size of the best net is $\eps^{-n}$ up to a factor
 $e^{O(n)}$: exponential in the dimension, which is why union bounds over
@@ -59,7 +74,12 @@ $A$ is linear, so by polarisation
 $4(Ax_i)\tp(Ax_j)=\norm{A(x_i+x_j)}^2-\norm{A(x_i-x_j)}^2$, and
 $A(x_i+x_j)=Ax_i-A(-x_j)$ is the difference of the images of two points
 of the set. Both squared distances are preserved up to a factor
-$1\pm\eps$, so
+$1\pm\eps$, that is
+$\abs{\norm{A(x_i+x_j)}^2-\norm{x_i+x_j}^2}\le\eps\norm{x_i+x_j}^2$ and
+$\abs{\norm{A(x_i-x_j)}^2-\norm{x_i-x_j}^2}\le\eps\norm{x_i-x_j}^2$.
+Subtracting the polarisation identities for $(Ax_i,Ax_j)$ and for
+$(x_i,x_j)$, then using the triangle inequality and the parallelogram
+identity,
 \[
   \bigl|4(Ax_i)\tp(Ax_j)-4x_i\tp x_j\bigr|\le\eps\bigl(\norm{x_i+x_j}^2+
   \norm{x_i-x_j}^2\bigr)=\eps(2\norm{x_i}^2+2\norm{x_j}^2)=4\eps .

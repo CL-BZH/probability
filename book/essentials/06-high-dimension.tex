@@ -106,7 +106,9 @@ random matrices with $\norm{Y_i}\le K$ almost surely, and $\sigma^2=
 \norm{\sum_i\E Y_i^2}$. For $t\ge0$,
 $\Prob(\norm{\sum_iY_i}\ge t)\le2n\exp(-\frac{t^2/2}{\sigma^2+Kt/3})$:
 the two-sided scalar Bernstein inequality with a dimensional factor $n$. It is
-quoted, not proved.
+quoted, not proved. In the form used in practice: for $u>0$, with
+probability at least $1-e^{-u}$, $\norm{\sum_iY_i}<\sigma\sqrt{2(\log(2n)
++u)}+\frac23K(\log(2n)+u)$.
 \end{essthm}
 
 \begin{essmethod}[3]{bound the norm of a random matrix}

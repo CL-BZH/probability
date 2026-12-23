@@ -41,9 +41,21 @@ the spectral theorem (\linalg{Chapters~10 and~11}).}
 \label{highdim:sec:norm}
 % =====================================================================
 
-Let $Z\sim\Normal(0,I_n)$. Then $\E\norm Z^2=n$, so $\norm Z$ is about
-$\sqrt n$; the surprise is how little it deviates from $\sqrt n$:
-the fluctuations do not grow with the dimension.
+Let $Z\sim\Normal(0,I_n)$. Then $\E\norm Z^2=\sum_{j\le n}\E Z_j^2=n$, so
+$\norm Z$ is about $\sqrt n$; the surprise is how little $\norm Z$
+deviates from $\sqrt n$: the fluctuations do not grow with the dimension.
+A variance computation already suggests it. The $Z_j^2$ are independent
+with $\Var(Z_j^2)=\E Z_j^4-(\E Z_j^2)^2=3-1=2$, so
+$\Var(\norm Z^2)=2n$: the squared norm is $n+\sqrt{2n}\,U$ with $U$ of
+order $1$. Taking the square root, and using $\sqrt{1+x}\approx1+x/2$
+for small $x$,
+\[
+  \norm Z=\sqrt n\,\sqrt{1+\sqrt{2/n}\,U}\approx\sqrt n\Bigl(1+
+  \frac{U}{\sqrt{2n}}\Bigr)=\sqrt n+\frac U{\sqrt2}:
+\]
+a fluctuation of order $\sqrt n$ of the square becomes a fluctuation of
+order $1$ of the norm. The theorem makes this heuristic an inequality
+valid for every $n$ and every $t$.
 
 \begin{theorem}[Concentration of the Gaussian norm]
 \label{highdim:thm:norm}
@@ -54,27 +66,84 @@ Let $Z\sim\Normal(0,I_n)$. For every $t\ge0$,
 \end{theorem}
 
 \begin{proof}
-\emph{Step 1: the squared norm.} The variables $Z_j^2-1$ are independent
+\emph{Step 1: the squared norm.} The variables $Z_j^2$ are independent
 and sub-exponential with parameters $(4,4)$
-(\cref{subgaussian:ex:chi2}), so $\norm Z^2-n$ is sub-exponential with
-parameters $(4n,4)$, and by \cref{subgaussian:prop:subexp-tail}, applied
-to $\pm(\norm Z^2-n)$,
+(\cref{subgaussian:ex:chi2}). Independent sums add the first parameters
+and keep the largest second one (\cref{subgaussian:prop:subexp-tail}), so
+$X=\norm Z^2=\sum_{j\le n}Z_j^2$, of mean $n$, is sub-exponential with
+parameters $(\nu^2,b)=(4n,4)$. So is $-X$, because
+\cref{subgaussian:def:subexp} is a condition for all $\abs\lambda<1/b$,
+of both signs. \Cref{subgaussian:prop:subexp-tail}, applied to $X$ and
+to $-X$ with the deviation $nu$, $u\ge0$, gives twice the same bound, in
+which
 \[
+  \frac12\min\Bigl(\frac{(nu)^2}{\nu^2},\frac{nu}b\Bigr)
+  =\frac12\min\Bigl(\frac{n^2u^2}{4n},\frac{nu}4\Bigr)
+  =\frac n8\min(u^2,u).
+\]
+Adding the two bounds,
+\begin{equation}
+\label{highdim:eq:square}
   \Prob\bigl(\abs{\norm Z^2-n}\ge nu\bigr)\le2\exp\Bigl(-\frac n8
   \min(u^2,u)\Bigr)\qquad(u\ge0).
-\]
+\end{equation}
 
-\emph{Step 2: from the square to the norm.} For $r\ge0$,
-$\abs{r^2-n}=\abs{r-\sqrt n}(r+\sqrt n)$ and $r+\sqrt n\ge
-\max(\sqrt n,\abs{r-\sqrt n})$. So $\abs{\norm Z-\sqrt n}\ge t$ implies
-$\abs{\norm Z^2-n}\ge nu$ with $u=\max(t/\sqrt n,t^2/n)$. If
-$t\le\sqrt n$ then $u=t/\sqrt n\le1$ and $n\min(u^2,u)=t^2$; if
-$t>\sqrt n$ then $u=t^2/n>1$ and $n\min(u^2,u)=t^2$. In both cases
-Step~1 gives the bound $2e^{-t^2/8}$.
+\emph{Step 2: from the square to the norm.} Let $r\ge0$ and
+$d=\abs{r-\sqrt n}$. Then $\abs{r^2-n}=d\,(r+\sqrt n)$. The factor
+$r+\sqrt n$ is at least $\sqrt n$, because $r\ge0$, and at least $d$, by
+the triangle inequality $\abs{r-\sqrt n}\le r+\sqrt n$. Therefore
+\[
+  \abs{r^2-n}\ge d\max(\sqrt n,d)=\max(\sqrt n\,d,d^2).
+\]
+Apply this to $r=\norm Z$: if $\abs{\norm Z-\sqrt n}\ge t$, then
+$\abs{\norm Z^2-n}\ge\max(\sqrt n\,t,t^2)=nu$ with
+$u=\max(t/\sqrt n,t^2/n)$. Hence, by \eqref{highdim:eq:square},
+\[
+  \Prob\bigl(\abs{\norm Z-\sqrt n}\ge t\bigr)\le\Prob\bigl(\abs{\norm
+  Z^2-n}\ge nu\bigr)\le2\exp\Bigl(-\frac n8\min(u^2,u)\Bigr).
+\]
+It remains to compute $n\min(u^2,u)$. If $t\le\sqrt n$, then
+$t^2/n\le t/\sqrt n\le1$, so $u=t/\sqrt n\le1$, $\min(u^2,u)=u^2=t^2/n$
+and $n\min(u^2,u)=t^2$. If $t>\sqrt n$, then $t^2/n>t/\sqrt n>1$, so
+$u=t^2/n>1$, $\min(u^2,u)=u=t^2/n$ and again $n\min(u^2,u)=t^2$. In both
+cases the bound is $2e^{-t^2/8}$.
 \end{proof}
 
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=12cm, height=4.4cm, xmin=0, xmax=18, ymin=0, ymax=1.32,
+    xlabel={$r$}, ytick={0,1}, xtick={0,3,7,14.11},
+    xticklabels={$0$,$3$,$7$,$\sqrt{199}$},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    samples=160, clip=false]
+  \addplot[bookexample, thick, domain=0.01:8]
+    {exp(9*ln(x/3)-(x*x-9)/2)};
+  \addplot[bookdef, thick, domain=2.5:12]
+    {exp(49*ln(x/7)-(x*x-49)/2)};
+  \addplot[bookaccent, thick, domain=9:18]
+    {exp(199*ln(x/14.107)-(x*x-199)/2)};
+  \node[font=\scriptsize, bookexample] at (axis cs:3,1.14) {$n=10$};
+  \node[font=\scriptsize, bookdef] at (axis cs:7,1.14) {$n=50$};
+  \node[font=\scriptsize, bookaccent] at (axis cs:14.11,1.14) {$n=200$};
+\end{axis}
+\end{tikzpicture}
+\caption{The density of $\norm Z$ for $Z\sim\Normal(0,I_n)$ is
+proportional to $r^{n-1}e^{-r^2/2}$ on $r\ge0$ (\acml{Section~20.5}).
+The three curves show $r^{n-1}e^{-r^2/2}$ divided by its maximum, for
+$n=10$, $50$ and $200$; the maximum is at $r=\sqrt{n-1}$, that is at
+$3$, $7$ and $\sqrt{199}\approx14.1$. As $n$ grows the bump moves to the
+right like $\sqrt n$, but its width stays the same: this is
+\cref{highdim:thm:norm}.}
+\label{highdim:fig:shell}
+\end{figure}
+
 The constant $8$ is not optimal; the point is that the bound does not
-depend on $n$. The same holds for vectors with independent centred
+depend on $n$ (\cref{highdim:fig:shell}). Read as a statement on
+relative errors, with $t=\eps\sqrt n$, the theorem says
+$\Prob\bigl((1-\eps)\sqrt n<\norm Z<(1+\eps)\sqrt n\bigr)\ge
+1-2e^{-\eps^2n/8}$: the relative error is of order $1/\sqrt n$. The same
+holds for vectors with independent centred
 coordinates of variance $1$ and bounded $\psi_2$ norm, with constants
 depending on that norm (Vershynin, Theorem~3.1.1); \cref{highdim:exr:cube}
 treats bounded coordinates.
@@ -91,24 +160,68 @@ it is of order $1/\sqrt n$.
 \end{corollary}
 
 \begin{proof}
-$Z\ne0$ almost surely, since $\Prob(Z_1=0)=0$. Let $T=Z\tp W/\norm Z$
-on $\{Z\ne0\}$ and $T=0$ elsewhere. For $s'\in\R$ and a Borel set
-$B\subset\R^n$, apply the freezing lemma (\cref{gaussian:lem:freezing})
-to the bounded Borel function
-$g(z,w)=\ind_{\{z\tp w\le s'\norm z\}}\ind_B(z)\ind_{\{z\ne0\}}$. For
-$z\ne0$, $z\tp W/\norm z\sim\Normal(0,1)$
-(\cref{gaussian:prop:stability}), so $h(z)=\E[g(z,W)]=
-\Phi(s')\ind_B(z)$, with $\Phi$ the standard normal distribution
-function; and $h(0)=0$. Hence
-$\Prob(T\le s',Z\in B)=\E[h(Z)]=\Phi(s')\Prob(Z\in B)$: $T$ is standard
-normal ($B=\R^n$) and independent of $Z$, since these events form
-$\pi$-systems generating $\sigma(T)$ and $\sigma(Z)$
-(\measure{Proposition~13.5}). The first bound is the Gaussian tail
-(\cref{subgaussian:ex:gaussian}), applied to $T$ and $-T$. For the
-cosine, $\abs C\ge t/(\sqrt n-s)$ implies $\abs T\ge t$ or
-$\norm W\le\sqrt n-s$; the second event has probability at most
-$2e^{-s^2/8}$ by \cref{highdim:thm:norm}.
+The idea: once $Z$ is fixed, $Z\tp W/\norm Z$ is the coordinate of $W$
+along one fixed unit vector, and such a coordinate is standard normal
+whatever the unit vector.
+
+\emph{Step 1: the variable $T$.} $Z\ne0$ almost surely, since
+$\Prob(Z=0)\le\Prob(Z_1=0)=0$, and likewise $W\ne0$ almost surely. Let
+$T=Z\tp W/\norm Z$ on $\{Z\ne0\}$ and $T=0$ on $\{Z=0\}$.
+
+\emph{Step 2: $T$ is standard normal and independent of $Z$.} Let
+$a\in\R$ and let $B\subset\R^n$ be a Borel set. Apply the freezing lemma
+(\cref{gaussian:lem:freezing}) to the bounded Borel function
+$g(z,w)=\ind_{\{z\tp w\le a\norm z\}}\ind_B(z)\ind_{\{z\ne0\}}$ and
+compute $h(z)=\E[g(z,W)]$. For a fixed $z\ne0$, the variable
+$z\tp W/\norm z$ is a linear form of $W$ with variance
+$\norm z^2/\norm z^2=1$, so $z\tp W/\norm z\sim\Normal(0,1)$
+(\cref{gaussian:prop:stability}) and
+\[
+  h(z)=\Prob\bigl(z\tp W/\norm z\le a\bigr)\ind_B(z)=\Phi(a)\ind_B(z),
+\]
+with $\Phi$ the standard normal distribution function; and $h(0)=0$.
+Since $g(Z,W)=\ind_{\{T\le a\}}\ind_{\{Z\in B\}}$ on $\{Z\ne0\}$, an
+event of probability $1$, the freezing lemma gives
+\[
+  \Prob(T\le a,Z\in B)=\E[g(Z,W)]=\E[h(Z)]=\Phi(a)\Prob(Z\in B).
+\]
+With $B=\R^n$: $\Prob(T\le a)=\Phi(a)$ for every $a$, so $T$ is standard
+normal. Then $\Prob(T\le a,Z\in B)=\Prob(T\le a)\Prob(Z\in B)$ for all
+$a$ and $B$; the events $\{T\le a\}$ and $\{Z\in B\}$ form $\pi$-systems
+generating $\sigma(T)$ and $\sigma(Z)$; therefore, by
+\measure{Proposition~13.5}, $T$ and $Z$ are independent.
+
+\emph{Step 3: the first bound.} Almost surely $Z\ne0$, and then
+$\abs{Z\tp W}\ge t\norm Z$ is the event $\abs T\ge t$. For $t>0$
+the events $\{T\ge t\}$ and $\{-T\ge t\}$ are disjoint, and $T$ and $-T$
+are both standard normal, so
+$\Prob(\abs T\ge t)=\Prob(T\ge t)+\Prob(-T\ge t)=2\Prob(G\ge t)$; for
+$t=0$ both sides are equal to $1$. Finally
+$\Prob(G\ge t)\le e^{-t^2/2}$ is the Gaussian tail bound
+(\cref{subgaussian:ex:gaussian}).
+
+\emph{Step 4: the cosine.} Almost surely $C=T/\norm W$. Suppose that
+$\abs T<t$ and $\norm W>\sqrt n-s$; as $\sqrt n-s>0$, this gives
+$\abs C=\abs T/\norm W<t/(\sqrt n-s)$. By contraposition, the event
+$\abs C\ge t/(\sqrt n-s)$ is contained in
+$\{\abs T\ge t\}\cup\{\norm W\le\sqrt n-s\}$. The first event has
+probability at most $2e^{-t^2/2}$ by Step~3, and the second one,
+contained in $\{\abs{\norm W-\sqrt n}\ge s\}$, has probability at most
+$2e^{-s^2/8}$ by \cref{highdim:thm:norm}. The sum of the two is the
+bound. For instance, with $s=\sqrt n/2$:
+$\Prob\bigl(\abs C\ge2t/\sqrt n\bigr)\le2e^{-t^2/2}+2e^{-n/32}$, which is
+the precise meaning of ``$C$ is of order $1/\sqrt n$''.
 \end{proof}
+
+\begin{pitfall}[The cosine is small, the inner product is not]
+\Cref{highdim:cor:orthogonal} does not say that $Z\tp W$ is small. By
+the proof, $Z\tp W=\norm Z\,T$ with $T$ standard normal and
+$\norm Z\approx\sqrt n$: the inner product has size $\sqrt n$ (its
+variance is $\sum_j\E Z_j^2\,\E W_j^2=n$), and grows with the dimension.
+Only its ratio to $\norm Z\norm W\approx n$ is small. This is why inner
+products of $n$-dimensional random features are divided by $\sqrt n$ to
+keep them of order $1$.
+\end{pitfall}
 
 \begin{figure}[ht]
 \centering
@@ -155,13 +268,19 @@ of $e^{-r^2/2}$ and $r^{n-1}$ peaks at $r=\sqrt{n-1}$, and has width of
 order $1$ (\acml{Section~20.5} computes this density). Most of the mass
 sits where neither factor is extreme. In high dimension a Gaussian
 vector behaves like a uniform point on the sphere of radius $\sqrt n$,
-and two such points are at distance about $\sqrt{2n}$ from each other,
-at right angles.
+and two independent such points $Z$, $W$ are at distance about
+$\sqrt{2n}$ from each other, at right angles: $\norm{Z-W}^2=\norm
+Z^2+\norm W^2-2Z\tp W$, where the first two terms are $n+O(\sqrt n)$
+each and the third is $O(\sqrt n)$ by \cref{highdim:cor:orthogonal}. This
+is Pythagoras' theorem for a right-angled triangle with two sides
+$\sqrt n$.
 \end{intuition}
 
 \begin{mlthread}[Distances lose contrast]
-For $N$ independent Gaussian points and a query point, all the $N$
-distances to the query are $\sqrt{2n}(1+O(1/\sqrt n))$ by
+Take $N$ independent $\Normal(0,I_n)$ points $X_i$ and an independent
+$\Normal(0,I_n)$ query point $Q$. Each difference $X_i-Q$ is
+$\Normal(0,2I_n)$, that is $\sqrt2$ times a standard Gaussian vector,
+so all the $N$ distances to the query are $\sqrt{2n}(1+O(1/\sqrt n))$ by
 \cref{highdim:thm:norm}: their ratios tend to $1$
 (\cref{highdim:exr:knn}). Nearest-neighbour methods with Euclidean
 distance work in high dimension only because real data are not like
@@ -178,8 +297,13 @@ the inner products in attention layers are divided by $\sqrt n$.
 
 Can $N$ points of $\R^n$ be mapped to a much lower dimension $k$
 without changing their distances much? A random linear map does it,
-with $k$ of order $\log N$, independent of $n$.
-
+with $k$ of order $\log N$, independent of $n$. The map is $x\mapsto
+Gx/\sqrt k$ for a $k\times n$ matrix $G$ of independent standard normal
+entries. The factor $1/\sqrt k$ is the one that preserves squared
+lengths on average: each coordinate $(Gv)_l$ of $Gv$ is normal with
+variance $\norm v^2$, so $\E\norm{Gv/\sqrt k}^2=\frac1k\cdot
+k\norm v^2=\norm v^2$. The theorem says that $k$ coordinates average
+well enough for all the differences $v=x_i-x_j$ at once.
 
 \begin{theorem}[Johnson--Lindenstrauss]
 \label{highdim:thm:jl}
@@ -198,25 +322,35 @@ least $1-1/N$, for all $i,j$,
 $g_l$ of $G$ are independent $\Normal(0,I_n)$, so the $g_l\tp w$ are
 independent standard normal (\cref{gaussian:prop:stability}), and
 $\norm{Av}^2/\norm v^2=\frac1k\sum_{l\le k}(g_l\tp w)^2$ has the law of
-$\norm W^2/k$ with $W\sim\Normal(0,I_k)$. By Step~1 of the proof of
-\cref{highdim:thm:norm}, in dimension $k$ and with $\eps<1$ in place of
-$u$,
+$\norm W^2/k$ with $W\sim\Normal(0,I_k)$. Apply
+\eqref{highdim:eq:square} in dimension $k$ with $u=\eps$; as $\eps<1$,
+$\min(\eps^2,\eps)=\eps^2$, so
 \[
   \Prob\Bigl(\Bigl|\frac{\norm{Av}^2}{\norm v^2}-1\Bigr|\ge\eps\Bigr)
-  \le2e^{-k\eps^2/8}\le2N^{-3}.
+  =\Prob\bigl(\abs{\norm W^2-k}\ge k\eps\bigr)
+  \le2e^{-k\eps^2/8}\le2N^{-3},
 \]
+the last step because $k\eps^2/8\ge24\log N/8=3\log N$.
 
-\emph{Step 2: union bound.} There are $\binom N2<N^2/2$ differences
-$x_i-x_j$ (those equal to $0$ are preserved exactly). The probability
-that one of them is distorted by $\eps$ or more is at most
+\emph{Step 2: union bound.} Since $A$ is linear,
+$Ax_i-Ax_j=A(x_i-x_j)$, and the inequalities of the theorem for the pair
+$(i,j)$ say that $\abs{\norm{Av}^2/\norm v^2-1}\le\eps$ for
+$v=x_i-x_j$ (when $v=0$ both sides are $0$ and there is nothing to
+prove). The pairs $(i,j)$ and $(j,i)$ give the same condition, so there
+are at most $\binom N2=N(N-1)/2<N^2/2$ vectors $v$ to consider. By
+Step~1 and the union bound, the probability that one of them is
+distorted by $\eps$ or more is at most
 $\frac{N^2}2\cdot2N^{-3}=\frac1N$.
 \end{proof}
 
 The target dimension depends on the number of points and the accuracy,
-not on $n$: $10^4$ points of $\R^{10^6}$ fit in
-$k=\pgfmathprintnumber{\jlexk}$ dimensions with distances preserved to
-$10\%$ (squared distances to $\pgfmathprintnumber[precision=0]{\jlexeps}
-\%$, as $1-0.9^2=0.19$). The constant $24$ is not
+not on $n$. For example, to preserve the distances between $N=10^4$
+points of $\R^{10^6}$ to $10\%$, it is enough to preserve the squared
+distances to $\pgfmathprintnumber[precision=0]{\jlexeps}\%$: with
+$\eps=0.19$, $\sqrt{1-\eps}=0.9$ and $\sqrt{1+\eps}\le1.1$. The theorem
+then asks for $k\ge24\log(10^4)/0.19^2$, and
+$k=\pgfmathprintnumber{\jlexk}$ is the smallest such integer. The
+constant $24$ is not
 optimal, and the map need not be Gaussian: independent signs $\pm1$, and
 more generally independent subgaussian entries, work too (Vershynin,
 Section~5.3, whose exercises prove the subgaussian version), and sparse
@@ -248,6 +382,19 @@ standard deviation of $\chi^2_k/k$. Data from
 \label{highdim:fig:jl}
 \end{figure}
 
+\begin{pitfall}[A fixed finite set, not all of $\R^n$]
+The points $x_1,\dots,x_N$ are fixed before $G$ is drawn, and the
+conclusion is about these points only. No linear map
+$A\colon\R^n\to\R^k$ with $k<n$ preserves all distances up to
+$1\pm\eps$: its kernel has dimension at least $n-k\ge1$, and a vector
+$v\ne0$ of the kernel has $\norm{Av}^2=0<(1-\eps)\norm v^2$. For the
+same reason the points must not be chosen after looking at $A$: an
+adversary who sees $A$ picks $x_1-x_2$ in its kernel. And the number of
+points matters through $\log N$: a union bound over $N^2/2$ pairs is
+affordable because each pair fails with probability $2e^{-k\eps^2/8}$,
+exponentially small in $k$.
+\end{pitfall}
+
 \begin{mlthread}[Sketching]
 Random projections are used to make large problems small: approximate
 nearest-neighbour search on projected data, least squares on a sketch
@@ -276,6 +423,59 @@ Let $S\subset\R^n$ and $\eps>0$. A subset $\mathcal N\subset S$ is an
 of a point of $\mathcal N$.
 \end{definition}
 
+For example, $\{-1,1\}$ is an $\eps$-net of the sphere $S^0=\{-1,1\}$ of
+$\R$ for every $\eps>0$, and the $p$ vertices of a regular $p$-gon
+inscribed in the unit circle $S^1$ form an $\eps$-net of $S^1$ as soon as
+the distance $2\sin(\pi/(2p))$ from a vertex to the midpoint of an
+adjacent arc is at most $\eps$ (\cref{highdim:fig:net}). Note that
+the points of a net of $S$ are required to lie in $S$. In dimension $n$
+the number of points needed grows exponentially with $n$, but no faster.
+
+\begin{figure}[ht]
+\noindent
+\begin{tikzpicture}[scale=1.55]
+  \draw[black!70] (0,0) circle (1);
+  \foreach \a in {0,30,...,330}{
+    \fill[bookaccent] (\a:1) circle (0.9pt);}
+  \fill[bookpitfall] (45:1) circle (0.9pt);
+  \draw[black!60, densely dotted] ($(45:1)+(-0.36,-0.36)$) rectangle
+    ($(45:1)+(0.36,0.36)$);
+  \node[font=\scriptsize] at (0,0) {$S^1$};
+  \node[font=\scriptsize, bookaccent, anchor=west] at (-14:1.12)
+    {points of $\mathcal N$};
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[scale=5.6]
+  \begin{scope}
+  \clip ($(45:1)+(-0.36,-0.36)$) rectangle ($(45:1)+(0.36,0.36)$);
+  \draw[black!70] (0,0) circle (1);
+  \draw[bookaccent!70, densely dashed] (30:1) circle (0.2611);
+  \draw[bookaccent!70, densely dashed] (60:1) circle (0.2611);
+  \draw[bookaccent, thick] (30:1) -- (45:1);
+  \fill[bookaccent] (30:1) circle (0.5pt);
+  \fill[bookaccent] (60:1) circle (0.5pt);
+  \fill[bookpitfall] (45:1) circle (0.5pt);
+  \end{scope}
+  \draw[black!60, densely dotted] ($(45:1)+(-0.36,-0.36)$) rectangle
+    ($(45:1)+(0.36,0.36)$);
+  \node[font=\scriptsize, bookpitfall] at (45:1.12) {$x$};
+  \node[font=\scriptsize, bookaccent, anchor=north west] at (30:1.01)
+    {$y_1$};
+  \node[font=\scriptsize, bookaccent, anchor=south west] at (60:1.01)
+    {$y_2$};
+  \node[font=\scriptsize, bookaccent, anchor=north east] at (37.5:0.99)
+    {$\eps$};
+\end{tikzpicture}
+\caption{Left: the twelve vertices of a regular $12$-gon (blue dots) are
+an $\eps$-net $\mathcal N$ of the circle $S^1$ for
+$\eps=2\sin(\pi/24)\approx0.26$. Right: zoom on the dotted square. The
+worst case is a point $x$ (red) in the middle of an arc between two
+vertices $y_1$, $y_2$: the segment from $y_1$ to $x$ has length exactly
+$\eps$, so $x$ lies on the two dashed circles of radius $\eps$ centred
+at $y_1$ and $y_2$, and every other point of the arc is inside one of
+them.}
+\label{highdim:fig:net}
+\end{figure}
+
 \begin{lemma}[Size of nets of the sphere]
 \label{highdim:lem:net}
 For $\eps\in(0,1]$, the unit sphere $S^{n-1}$ of $\R^n$ has an
@@ -283,21 +483,71 @@ $\eps$-net with at most $(1+2/\eps)^n$ points.
 \end{lemma}
 
 \begin{proof}
-Call a set $\eps$-\emph{separated} if its points are at mutual distance
-greater than $\eps$. Let $\{y_1,\dots,y_p\}\subset S^{n-1}$ be
-$\eps$-separated, and consider the open balls $B(y_i,\eps/2)$. They are
-disjoint: a point $z$ in $B(y_i,\eps/2)\cap B(y_j,\eps/2)$, $i\ne j$,
-would give $\norm{y_i-y_j}\le\norm{y_i-z}+\norm{z-y_j}<\eps$. They are
-contained in $B(0,1+\eps/2)$: $\norm z\le\norm{y_i}+\norm{z-y_i}<
-1+\eps/2$. Comparing volumes, which scale like the $n$-th power of the
-radius (\measure{Theorem~8.15}), $p(\eps/2)^n\le(1+\eps/2)^n$, that is
-$p\le(1+2/\eps)^n$. So the cardinalities of $\eps$-separated subsets of
-the sphere are bounded, and one of them, $\mathcal N$, has the largest
-cardinality (one point is $\eps$-separated, so $\mathcal N$ is not
-empty). It is an $\eps$-net: a point of the sphere at distance greater
-than $\eps$ from every point of $\mathcal N$ could be added to it, giving
-a larger $\eps$-separated set.
+The proof builds the net greedily: keep adding points of the sphere that
+are far from the points already chosen, until no such point is left. A
+volume count shows that the process stops
+(\cref{highdim:fig:packing}).
+
+\emph{Step 1: separated sets are small.} Call a set
+$\eps$-\emph{separated} if its points are at mutual distance greater
+than $\eps$. Let $\{y_1,\dots,y_p\}\subset S^{n-1}$ be
+$\eps$-separated, and consider the open balls $B(y_i,\eps/2)$. These
+balls are disjoint: a point $z$ in $B(y_i,\eps/2)\cap B(y_j,\eps/2)$,
+$i\ne j$, would give $\norm{y_i-y_j}\le\norm{y_i-z}+\norm{z-y_j}<\eps$,
+which contradicts the separation. The balls are contained in
+$B(0,1+\eps/2)$: for $z\in B(y_i,\eps/2)$,
+$\norm z\le\norm{y_i}+\norm{z-y_i}<1+\eps/2$. Let $v_n$ be the volume of
+the unit ball of $\R^n$; a ball of radius $r$ has volume $r^nv_n$
+(\measure{Theorem~8.15}). The volume of a disjoint union is the sum of
+the volumes, and it is at most the volume of a set containing the union:
+\[
+  p\Bigl(\frac\eps2\Bigr)^nv_n\le\Bigl(1+\frac\eps2\Bigr)^nv_n,
+  \qquad\text{that is}\qquad
+  p\le\Bigl(\frac{1+\eps/2}{\eps/2}\Bigr)^n=\Bigl(1+\frac2\eps\Bigr)^n.
+\]
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.45]
+  \fill[black!6] (0,0) circle (1.25);
+  \draw[black!50, densely dashed] (0,0) circle (1.25);
+  \draw[black!70] (0,0) circle (1);
+  \foreach \a in {0,45,...,315}{
+    \draw[bookdef, fill=bookdef!25] (\a:1) circle (0.25);
+    \fill[bookdef] (\a:1) circle (0.9pt);}
+  \draw[black!70, {Stealth[length=3pt]}-{Stealth[length=3pt]}]
+    (0,0) -- (112.5:1.25);
+  \node[font=\scriptsize, anchor=west] at (104:0.52) {$1+\frac\eps2$};
+  \node[font=\scriptsize, bookdef, anchor=west] at (0:1.32)
+    {$B(y_i,\frac\eps2)$};
+  \node[font=\scriptsize, black!70, anchor=west] at (-45:1.32)
+    {$B(0,1+\frac\eps2)$};
+\end{tikzpicture}
+\caption{The volume argument, in the plane with $\eps=\frac12$. The
+points $y_i$ (green dots) on the unit circle are at mutual distance
+greater than $\eps$, so the green discs $B(y_i,\frac\eps2)$ are
+disjoint; they all lie in the grey disc $B(0,1+\frac\eps2)$, whose area
+bounds their number.}
+\label{highdim:fig:packing}
+\end{figure}
+
+\emph{Step 2: a maximal separated set is a net.} By Step~1 the
+cardinalities of the $\eps$-separated subsets of the sphere are bounded
+by $(1+2/\eps)^n$, and a single point is an $\eps$-separated set; so
+there is an $\eps$-separated subset $\mathcal N$ of the sphere of the
+largest cardinality. Suppose that $\mathcal N$ is not an $\eps$-net.
+Then some $x\in S^{n-1}$ is at distance greater than $\eps$ from every
+point of $\mathcal N$, and $\mathcal N\cup\{x\}$ is an $\eps$-separated
+subset of the sphere with one more point than $\mathcal N$, a
+contradiction. Therefore $\mathcal N$ is an $\eps$-net, and it has at
+most $(1+2/\eps)^n$ points by Step~1.
 \end{proof}
+
+The bound is exponential in $n$, and this cannot be avoided: every
+$\eps$-net of the unit ball has at least $(1/\eps)^n$ points
+(\cref{highdim:exr:net-lower}). What matters below is that the
+exponential rate is only $\log(1+2/\eps)$ per dimension: for
+$\eps=\frac14$, a net with at most $9^n$ points.
 
 \begin{lemma}[Norms on nets]
 \label{highdim:lem:norm-net}
@@ -311,6 +561,16 @@ If $m=n$ and $A$ is symmetric,
 $\norm A\le\frac1{1-2\eps}\sup_{x\in\mathcal N}\abs{x\tp Ax}$. (For
 finite nets the suprema are maxima.)
 \end{lemma}
+
+The condition $\eps<\frac12$ makes $1-2\eps$ positive. The lemma is used
+below with $\eps=\frac14$, where it reads: \emph{the maximum over the
+two nets is at least half of the norm},
+\[
+  \tfrac12\norm A\le\max_{x\in\mathcal N,\,y\in\mathcal M}y\tp Ax\le
+  \norm A ,
+\]
+the second inequality because $y\tp Ax\le\norm y\norm{Ax}\le\norm A$ for
+unit vectors.
 
 \begin{proof}
 \emph{General $A$.} By Cauchy--Schwarz, $y\tp Ax\le\norm y\norm{Ax}$,
@@ -340,6 +600,18 @@ $\eps\norm A$ in absolute value by Cauchy--Schwarz, so
 $\abs{x\tp Ax}\ge\abs{x_*\tp Ax_*}-2\eps\norm A=(1-2\eps)\norm A$.
 \end{proof}
 
+\begin{pitfall}[Any finite set of directions will not do]
+The net must be fine enough. Take for $A$ the $n\times n$ matrix whose
+entries are all equal to $1$. With $x=y=(1,\dots,1)\tp/\sqrt n$,
+$y\tp Ax=\frac1n\sum_{i,j}1=n$, so $\norm A\ge n$. But on the $2n$
+vectors $\pm e_1,\dots,\pm e_n$ of the canonical basis,
+$y\tp Ax=\pm A_{ij}=\pm1$: the maximum over these directions is $1$,
+smaller than $\norm A$ by a factor $n$. The set $\{\pm e_i\}$ is not an
+$\eps$-net of the sphere for any $\eps<\frac12$ when $n\ge2$: the unit
+vector $(1,\dots,1)\tp/\sqrt n$ is at distance $\sqrt{2-2/\sqrt n}\ge
+\sqrt{2-\sqrt2}>\frac34$ from each of its points.
+\end{pitfall}
+
 \begin{theorem}[Norm of a Gaussian matrix]
 \label{highdim:thm:gaussian-matrix}
 Let $G$ be an $m\times n$ matrix with independent $\Normal(0,1)$
@@ -363,17 +635,45 @@ normal variables, is normal (\cref{gaussian:prop:stability}) with variance
 $\sum_{i,j}y_i^2x_j^2=1$, so $\Prob(y\tp Gx\ge u)\le e^{-u^2/2}$
 (\cref{subgaussian:ex:gaussian}).
 
-\emph{Step 3: union bound.} Let $u=c(\sqrt m+\sqrt n)+\sqrt2\,t$. Then
-$u^2/2\ge\log9\,(m+n)+t^2$ (expand the square; the cross terms are
-non-negative), so
-$\Prob(\max y\tp Gx\ge u)\le9^{m+n}e^{-u^2/2}\le e^{-t^2}$, and outside
-this event $\norm G\le2u$.
+\emph{Step 3: union bound.} Let $u=c(\sqrt m+\sqrt n)+\sqrt2\,t$.
+Expanding the square and dropping the cross terms, which are
+non-negative,
+\[
+  u^2\ge c^2(\sqrt m+\sqrt n)^2+2t^2\ge c^2(m+n)+2t^2
+  =2\log9\,(m+n)+2t^2 ,
+\]
+so $e^{-u^2/2}\le e^{-(m+n)\log9}e^{-t^2}=9^{-(m+n)}e^{-t^2}$. There are
+at most $9^n\cdot9^m$ pairs $(x,y)\in\mathcal N\times\mathcal M$; by
+the union bound and Step~2,
+\[
+  \Prob\Bigl(\max_{x\in\mathcal N,\,y\in\mathcal M}y\tp Gx\ge u\Bigr)\le
+  9^{m+n}e^{-u^2/2}\le e^{-t^2}.
+\]
+Outside this event, Step~1 gives
+$\norm G<2u=2c(\sqrt m+\sqrt n)+2\sqrt2\,t$.
 \end{proof}
+
+\begin{intuition}
+Each $y\tp Gx$ is a standard normal variable, of order $1$; the norm
+is their maximum over about $9^{m+n}$ pairs. A maximum of $K$ standard
+normal variables is at most about $\sqrt{2\log K}$
+(\cref{subgaussian:thm:max}), and
+$\sqrt{2\log9^{m+n}}=c\sqrt{m+n}\le c(\sqrt m+\sqrt n)$: the size of
+the nets is the only source of the term $\sqrt m+\sqrt n$.
+\end{intuition}
 
 The constant is far from optimal: $\E\norm G\le\sqrt m+\sqrt n$, a
 theorem of Gordon based on Gaussian comparison inequalities (Vershynin,
 Theorem~7.3.1), and this is sharp as $m,n\to\infty$. But the order
-$\sqrt m+\sqrt n$ is right, and the net argument works for any
+$\sqrt m+\sqrt n$ is right. Indeed $\norm G\ge\norm{Ge_1}$, and $Ge_1$,
+the first column of $G$, is an $\Normal(0,I_m)$ vector, whose norm is
+within $t$ of $\sqrt m$ with probability at least $1-2e^{-t^2/8}$
+(\cref{highdim:thm:norm}); in the same way
+$\norm G=\norm{G\tp}\ge\norm{G\tp e_1}$, the norm of the first row,
+which is close to $\sqrt n$. So $\norm G$ is at least about
+$\max(\sqrt m,\sqrt n)\ge\frac12(\sqrt m+\sqrt n)$: one column alone
+is already as long as a constant times the bound of the theorem. The
+net argument works for any
 matrix with independent centred sub-Gaussian entries (Vershynin,
 Theorem~4.4.5).
 
@@ -406,25 +706,50 @@ $\norm{\hat\Sigma-\Sigma}\le\norm{\Sigma^{1/2}}^2\norm{S-I}=\norm\Sigma
 those of $\Sigma$).
 
 \emph{Step 2: a fixed direction.} For a unit $x$,
+$x\tp Z_iZ_i\tp x=(x\tp Z_i)^2$ and $x\tp Ix=1$, so
 $x\tp(S-I)x=\frac1N\sum_i\bigl((x\tp Z_i)^2-1\bigr)$, where the
-$x\tp Z_i$ are independent standard normal. As in Step~1 of the proof
-of \cref{highdim:thm:norm},
-$\Prob(\abs{x\tp(S-I)x}\ge u)\le2\exp(-\frac N8\min(u^2,u))$.
+$x\tp Z_i$ are independent standard normal
+(\cref{gaussian:prop:stability}). The sum $\sum_{i\le N}(x\tp Z_i)^2$
+has the law of the squared norm of an $\Normal(0,I_N)$ vector, so
+\eqref{highdim:eq:square}, in dimension $N$, gives for $u\ge0$
+\[
+  \Prob\bigl(\abs{x\tp(S-I)x}\ge u\bigr)
+  =\Prob\Bigl(\Bigl|\sum_{i\le N}(x\tp Z_i)^2-N\Bigr|\ge Nu\Bigr)
+  \le2\exp\Bigl(-\frac N8\min(u^2,u)\Bigr).
+\]
 
 \emph{Step 3: net and union bound.} Take a $\frac14$-net $\mathcal N$
 of $S^{n-1}$ with at most $9^n$ points; by \cref{highdim:lem:norm-net},
-$\norm{S-I}\le2\max_{x\in\mathcal N}\abs{x\tp(S-I)x}$. With
-$u=\max(\delta,\delta^2)$ we have $\min(u^2,u)=\delta^2$ (check the cases
-$\delta\le1$ and $\delta>1$), so
-$\frac N8\min(u^2,u)=n\log9+t^2$, and the probability that some
-$x\in\mathcal N$ has $\abs{x\tp(S-I)x}\ge u$ is at most
-$2\cdot9^ne^{-n\log9-t^2}=2e^{-t^2}$.
+$\norm{S-I}\le2\max_{x\in\mathcal N}\abs{x\tp(S-I)x}$, as $S-I$ is
+symmetric. Let $u=\max(\delta,\delta^2)$. If $\delta\le1$, then
+$u=\delta\le1$ and $\min(u^2,u)=u^2=\delta^2$; if $\delta>1$, then
+$u=\delta^2>1$ and $\min(u^2,u)=u=\delta^2$. In both cases
+$\frac N8\min(u^2,u)=\frac N8\delta^2=n\log9+t^2$. By Step~2 and the
+union bound over the at most $9^n$ points of $\mathcal N$, the
+probability that some $x\in\mathcal N$ has $\abs{x\tp(S-I)x}\ge u$ is at
+most
+\[
+  9^n\cdot2e^{-n\log9-t^2}=2e^{-t^2}.
+\]
+Outside this event $\norm{S-I}\le2u$, and by Step~1
+$\norm{\hat\Sigma-\Sigma}\le\norm\Sigma\norm{S-I}\le
+2\norm\Sigma\max(\delta,\delta^2)$.
 \end{proof}
 
 So $N$ of order $n/\eps^2$ samples give a relative error $\eps$ in
-operator norm, and fewer than about $n$ samples give nothing: with
-$N<n$, $\hat\Sigma$ has rank at most $N$, and its kernel is a whole
-subspace on which it estimates the variance as $0$. With $\Sigma=I$,
+operator norm. Precisely, let $\eps\in(0,1]$ and
+$N\ge32(n\log9+t^2)/\eps^2$. Then $\delta^2=8(n\log9+t^2)/N\le\eps^2/4$,
+so $\delta\le\eps/2\le1$, $\max(\delta,\delta^2)=\delta$, and the
+theorem gives $\norm{\hat\Sigma-\Sigma}\le\eps\norm\Sigma$ with
+probability at least $1-2e^{-t^2}$. In the other direction, fewer than
+$n$ samples give nothing: with $N<n$, $\hat\Sigma$ is a sum of $N$
+matrices of rank at most $1$, so $\hat\Sigma$ has rank at most $N$ and
+the kernel of $\hat\Sigma$ contains a unit vector $x$. For this $x$,
+$x\tp\hat\Sigma x=0$ while the true variance of $x\tp X_1$ is
+$x\tp\Sigma x$, so
+$\norm{\hat\Sigma-\Sigma}\ge\abs{x\tp(\hat\Sigma-\Sigma)x}=x\tp\Sigma x$;
+when $\Sigma=I$ the error is at least $1=\norm\Sigma$ whatever the
+sample. With $\Sigma=I$,
 the theorem also says that a Gaussian $m\times n$ matrix with $m\ge n$
 has all its singular values within $O(\sqrt n)$ of $\sqrt m$, with
 probability at least $1-2e^{-t^2}$ and a constant depending on $t$
@@ -500,9 +825,27 @@ The proof follows the Chernoff method: $\Prob(\lambda_{\max}(S)\ge t)
 $e^{A+B}\ne e^Ae^B$ for matrices that do not commute, so the moment
 generating function of a sum does not factorise; Lieb's concavity
 theorem replaces the factorisation, at the price of the factor $n$, the
-trace of the identity. That factor is why the bound is in terms of
-$\log n$: it controls the norm once $t$ is of order
-$\sigma\sqrt{\log n}+K\log n$.
+trace of the identity. For $n=1$ the statement is the two-sided scalar
+Bernstein inequality (\cref{subgaussian:thm:bernstein}), with
+$\sigma^2=\sum_i\Var(Y_i)$.
+
+The factor $n$ is why the bound is in terms of $\log n$. In the form
+that is used in practice: for $s>0$, the choice
+$t=\sigma\sqrt{2s}+\frac23Ks$ makes the exponent at least $s$. To see
+it, write $a=\sigma\sqrt{2s}$ and $b=\frac23Ks$, so that $t=a+b$; then
+\[
+  t^2=a^2+2ab+b^2\ge a^2+b(a+b)=2s\sigma^2+\tfrac23Ks\,t
+  =2s\bigl(\sigma^2+\tfrac13Kt\bigr),
+\]
+that is $\frac{t^2/2}{\sigma^2+Kt/3}\ge s$. With $s=\log(2n)+u$, the
+right-hand side of the theorem is at most $2ne^{-s}=e^{-u}$:
+\[
+  \Prob\Bigl(\Bigl\|\sum_iY_i\Bigr\|\ge\sigma\sqrt{2(\log(2n)+u)}+
+  \tfrac23K(\log(2n)+u)\Bigr)\le e^{-u}\qquad(u>0).
+\]
+The norm of the sum is of order $\sigma\sqrt{\log n}+K\log n$: the
+scalar bound $\sigma+K$, with a price $\log n$ for the dimension,
+where a union bound over a net of $9^n$ points would cost $n$.
 
 \begin{sources}
 \textbf{Vershynin.} Chapter~3 (concentration of the norm, Section~3.1;
