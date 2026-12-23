@@ -117,8 +117,8 @@ Worked examples with numbers are `example` or `example*` boxes, not
 
 An Essentials box that summarises a section of the book carries the
 label of the section (`prefix:sec:name`); its corner then reads
-"Section 7.1, p. 86" (`\bkp` is redefined for this in
-`book/essentials.tex`), and in the text a section is cited as
+"Section 7.1, p. 86" (`\bkp` in `tex/essentials.tex`, the series
+template, does this), and in the text a section is cited as
 `Section~\bk{prefix:sec:name}`, a figure as `Figure~\bk{prefix:fig:name}`.
 Where a box would be cut by a page break although it fits on a page,
 `\bookroom{<n>\baselineskip}` before the box (or before the heading above
