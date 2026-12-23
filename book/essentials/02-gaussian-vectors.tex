@@ -21,8 +21,8 @@ $\exp(iu\tp m-\frac12u\tp\Sigma u)$ (\bk{gaussian:prop:cf}).
 For every $m\in\R^n$ and every symmetric positive semidefinite $\Sigma$
 there is a Gaussian vector with mean $m$ and covariance $\Sigma$, and all
 such vectors have the same law, written $\Normal(m,\Sigma)$. If $Z$ is
-standard Gaussian (independent $\Normal(0,1)$ coordinates) and
-$LL\tp=\Sigma$, then $m+LZ\sim\Normal(m,\Sigma)$. When $\Sigma$ is
+standard Gaussian in $\R^k$ (independent $\Normal(0,1)$ coordinates) and
+$L\in\R^{n\times k}$ has $LL\tp=\Sigma$, then $m+LZ\sim\Normal(m,\Sigma)$. When $\Sigma$ is
 positive definite the law has the density
 $(2\pi)^{-n/2}(\det\Sigma)^{-1/2}e^{-\frac12(x-m)\tp\Sigma^{-1}(x-m)}$;
 when it is singular it has none.
@@ -61,6 +61,7 @@ independent $\Normal(0,2)$: the pair is a linear image of $(X,Y)$, hence
 Gaussian, with covariance $2I$.
 \end{essex}
 
+\bookroom{8\baselineskip}
 \esssection{Conditioning}
 
 \begin{essthm}[2]{Freezing}{gaussian:lem:freezing}
@@ -115,11 +116,12 @@ independences (Gaussian graphical models).
 \esssection{Quadratic forms and limits}
 
 \begin{essthm}[3]{Chi-square laws and Cochran}{gaussian:thm:cochran}
-For $Z$ standard normal and every integer $k\ge1$, $\E Z^{2k}=(2k-1)
-(2k-3)\cdots1$, and the odd moments vanish (\bk{gaussian:lem:moments}). The
-law $\chi^2_k$ of $\norm Z^2$,
-$Z\sim\Normal(0,I_k)$, has mean $k$, variance $2k$ and the density
-$x^{k/2-1}e^{-x/2}/(2^{k/2}\Gamma(k/2))$ on $(0,\infty)$
+For $G$ standard normal and every integer $k\ge1$, $\E G^{2k}=(2k-1)
+(2k-3)\cdots3\cdot1$, and the odd moments vanish
+(\bk{gaussian:lem:moments}). The chi-square law $\chi^2_k$ is the law of
+$G_1^2+\dots+G_k^2$ for independent standard normal $G_1,\dots,G_k$
+(\bk{gaussian:def:chi-square}); it has mean $k$, variance $2k$ and the
+density $x^{k/2-1}e^{-x/2}/(2^{k/2}\Gamma(k/2))$ on $(0,\infty)$
 (\bk{gaussian:prop:chi-square}). If $P_1,\dots,P_j$ are the orthogonal
 projections of $\R^n$ onto mutually orthogonal subspaces of dimensions
 $r_1,\dots,r_j\ge1$ and $Z\sim\Normal(0,I_n)$, then $P_1Z,\dots,P_jZ$ are
@@ -144,14 +146,23 @@ c^2)$, which is $1-e^{-c^2/2}$ in dimension $2$.
 Random vectors $X_N$ in $\R^n$ converge in distribution to $X$
 ($\E f(X_N)\to\E f(X)$ for bounded continuous $f$,
 \bk{gaussian:def:distribution}) if and only if their characteristic
-functions converge pointwise (Lévy, quoted, \bk{gaussian:thm:levy});
-equivalently, if and only if $u\tp X_N\to u\tp X$ in distribution for
-every $u\in\R^n$ (Cramér--Wold device,
-\bk{gaussian:cor:cramer-wold-device}), the convergence of each
-coordinate not being enough.
+functions converge pointwise: $\varphi_{X_N}(u)\to\varphi_X(u)$ for
+every $u\in\R^n$ (Lévy, quoted, \bk{gaussian:thm:levy}).
 If $\xi_1,\xi_2,\dots$ are independent random vectors in $\R^n$ with the
 same square integrable law, of mean $m$ and covariance $\Sigma$, then
 $N^{-1/2}\sum_{k\le N}(\xi_k-m)\to\Normal(0,\Sigma)$ in distribution.
+\end{essthm}
+
+\begin{essthm}[2]{Cramér--Wold device}{gaussian:cor:cramer-wold-device}
+Let $X_N$, $N\ge1$, and $X$ be random vectors in $\R^n$. Then $X_N\to X$
+in distribution if and only if, for every $u\in\R^n$, the real random
+variables $u\tp X_N$ converge in distribution to $u\tp X$: a limit in
+distribution in $\R^n$ is proved one linear form at a time, with the
+limit theorems of the real line. All the linear forms are needed, not
+only the coordinates: for $Z$ standard normal and $X_N=(Z,(-1)^NZ)$,
+each coordinate of $X_N$ is standard normal for every $N$, but for
+$u=(1,1)$ the variable $u\tp X_N$ is $2Z$ for even $N$ and $0$ for odd
+$N$, so neither $u\tp X_N$ nor $X_N$ converges in distribution.
 \end{essthm}
 
 \begin{essmethod}[3]{compute with a Gaussian vector}
@@ -185,10 +196,12 @@ $X\sim\Normal(m,\Sigma)$ is given.
         affine: \bk{gaussian:thm:conditioning} uses joint Gaussianity.
         For $X$ standard normal, $s>0$ and $Y=X^2+sW$, with $W$ standard
         normal independent of $X$,
-        $\E[Y\cond X]=X^2$ (\bk{gaussian:thm:conditioning}, intuition).
+        $\E[Y\cond X]=X^2$ (``Only the mean depends on the data'',
+        p.~\pageref*{book-gaussian:rem:mean} of the book).
 \end{tight}
 \end{esspitfall}
 
+\bookroom{13\baselineskip}
 \begin{essexercises}
 \begin{tight}
   \item \exr{gaussian:exr:marginals}: two standard normal variables,

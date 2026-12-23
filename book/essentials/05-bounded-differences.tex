@@ -11,10 +11,10 @@ the worst-case, influence of each input.}
 
 \begin{essthm}[2]{Conditional Hoeffding lemma}{differences:lem:hoeffding}
 Let $\mathcal G$ be a sub-$\sigma$-algebra, $D$ an integrable random
-variable with $\E[D\mid\mathcal G]=0$, and $A$ a $\mathcal G$-measurable
+variable with $\E[D\cond\mathcal G]=0$, and $A$ a $\mathcal G$-measurable
 variable with $A\le D\le A+c$ almost surely, for a constant $c\ge0$. Then
 $-c\le A\le0$ and $\abs D\le c$ almost surely, and $\E[e^{\lambda
-D}\mid\mathcal G]\le e^{\lambda^2c^2/8}$ almost surely, for every
+D}\cond\mathcal G]\le e^{\lambda^2c^2/8}$ almost surely, for every
 $\lambda\in\R$.
 \end{essthm}
 
@@ -35,20 +35,20 @@ is $2\exp(-t^2/(2\sum_kd_k^2))$.
 The setting is that of \bk{differences:thm:azuma}. Taking out what is
 known and using \bk{differences:lem:hoeffding},
 $\E e^{\lambda(M_k-M_0)}=\E[e^{\lambda(M_{k-1}-M_0)}\E[e^{\lambda D_k}
-\mid\mathcal F_{k-1}]]\le e^{\lambda^2c_k^2/8}\E e^{\lambda(M_{k-1}-M_0)}$.
+\cond\mathcal F_{k-1}]]\le e^{\lambda^2c_k^2/8}\E e^{\lambda(M_{k-1}-M_0)}$.
 By induction, $M_n-M_0$ is sub-Gaussian with variance proxy
 $\sum_kc_k^2/4$; the Chernoff bound gives the tails.
 \end{essproof}
 
 \begin{essthm}[2]{Integrating out}{differences:lem:integrate}
 Let $Y$ and $W$ be independent random vectors and $g$ Borel with
-$g(Y,W)$ integrable. Then $\E[g(Y,W)\mid Y]=h(Y)$ with $h(y)=\E g(y,W)$
+$g(Y,W)$ integrable. Then $\E[g(Y,W)\cond Y]=h(Y)$ with $h(y)=\E g(y,W)$
 for the $y$, of probability $1$ under the law of $Y$, where $g(y,W)$ is
 integrable ($h=0$ elsewhere): conditioning on some independent inputs
 means freezing them and averaging over the others. For
 $X=(X_1,\dots,X_n)$ with independent blocks, $\mathcal
 F_k=\sigma(X_1,\dots,X_k)$, $X_{\le k}=(X_1,\dots,X_k)$ and
-$X_{>k}=(X_{k+1},\dots,X_n)$, this gives $\E[g(X)\mid
+$X_{>k}=(X_{k+1},\dots,X_n)$, this gives $\E[g(X)\cond
 \mathcal F_k]=g_k(X_{\le k})$ with $g_k(x_{\le k})=\E g(x_{\le k},
 X_{>k})$.
 \end{essthm}
@@ -79,13 +79,14 @@ independence of the inputs cannot be dropped.
 
 \begin{essproof}[3]{The Doob martingale}{differences:thm:mcdiarmid}
 The setting is that of \bk{differences:thm:mcdiarmid}, with
-$\mathcal F_k=\sigma(X_1,\dots,X_k)$. Let $f_k(x_{\le k})=\E
-f(x_{\le k},X_{>k})$ and $M_k=\E[Z\mid\mathcal F_k]=f_k(X_{\le k})$, by
+$\mathcal F_k=\sigma(X_1,\dots,X_k)$, $x_{\le k}=(x_1,\dots,x_k)$,
+$x_{<k}=(x_1,\dots,x_{k-1})$ and $X_{>k}=(X_{k+1},\dots,X_n)$. Let
+$f_k(x_{\le k})=\E f(x_{\le k},X_{>k})$ and $M_k=\E[Z\cond\mathcal F_k]=f_k(X_{\le k})$, by
 \bk{differences:lem:integrate}, so $M_0=\E Z$ and $M_n=Z$; let
 $D_k=M_k-M_{k-1}$. For fixed
 $x_{<k}$, $u\mapsto f_k(x_{<k},u)$ moves in an interval of length $c_k$
 and averages to $f_{k-1}(x_{<k})$ over $u\sim X_k$. Freezing $X_{<k}$ and
-applying Hoeffding's lemma gives $\E[e^{\lambda D_k}\mid\mathcal
+applying Hoeffding's lemma gives $\E[e^{\lambda D_k}\cond\mathcal
 F_{k-1}]\le e^{\lambda^2c_k^2/8}$; conclude as for Azuma--Hoeffding.
 \end{essproof}
 
@@ -105,7 +106,7 @@ $\E\chi$ itself is not known in closed form
 \begin{essthm}[2]{Efron--Stein inequality}{differences:thm:efron-stein}
 Let $X_1,\dots,X_n$ be independent random vectors and $Z=f(X)$ square
 integrable. Let $Z^{(i)}$ be $Z$ computed with $X_i$ replaced by an
-independent copy, and $\E^{(i)}Z=\E[Z\mid X_{-i}]$, where
+independent copy, and $\E^{(i)}Z=\E[Z\cond X_{-i}]$, where
 $X_{-i}=(X_j)_{j\ne i}$. Then
 \[
   \Var Z\le\frac12\sum_{i=1}^n\E\bigl[(Z-Z^{(i)})^2\bigr]
@@ -117,11 +118,13 @@ differences $c_i$, then $\Var Z\le\frac14\sum_ic_i^2$
 \end{essthm}
 
 \begin{essproof}[2]{Orthogonal increments and Jensen}{differences:thm:efron-stein}
-The setting is that of \bk{differences:thm:efron-stein}. The increments
-$D_k=M_k-M_{k-1}$ of the Doob martingale $M_k=\E[Z\mid\sigma(X_1,\dots,
-X_k)]$ are orthogonal, so $\Var Z=\sum_k\E D_k^2$. Integrating out
-$X_{\ge k}$ from $Z$ or from $\E^{(k)}Z$ gives the same function of
-$X_{<k}$, so $D_k=\E[Z-\E^{(k)}Z\mid\mathcal F_k]$, and the conditional
+The setting is that of \bk{differences:thm:efron-stein}, with
+$\mathcal F_k=\sigma(X_1,\dots,X_k)$. The increments
+$D_k=M_k-M_{k-1}$ of the Doob martingale $M_k=\E[Z\cond\mathcal F_k]$,
+$0\le k\le n$, are orthogonal, so $\Var Z=\sum_k\E D_k^2$. Integrating
+out $X_k,\dots,X_n$ from $Z$ or from $\E^{(k)}Z$ gives the same function
+of $(X_1,\dots,X_{k-1})$, that is $M_{k-1}=\E[\E^{(k)}Z\cond\mathcal F_k]$;
+so $D_k=\E[Z-\E^{(k)}Z\cond\mathcal F_k]$, and the conditional
 Jensen inequality gives $\E D_k^2\le\E(Z-\E^{(k)}Z)^2$. For the
 symmetric form, freeze $X_{-i}=y$: then $Z$ and $Z^{(i)}$ become
 independent copies $U,U'$ of one variable, and

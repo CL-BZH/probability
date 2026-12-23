@@ -49,11 +49,15 @@ On $\R$, with length scale $\ell>0$ and signal variance $\sigma_f^2$: the
 squared exponential kernel $\sigma_f^2e^{-(s-t)^2/(2\ell^2)}$ (very smooth
 paths); the exponential kernel $\sigma_f^2e^{-\abs{s-t}/\ell}$ (continuous
 rough paths, the stationary Ornstein--Uhlenbeck process); the periodic
-kernel $\sigma_f^2\exp(-\frac2{\ell^2}\sin^2\frac{\pi(s-t)} p)$, the squared
-exponential kernel composed with $t\mapsto(\cos\frac{2\pi t}p,\sin\frac{2\pi
-t}p)$, for which $X_{t+p}=X_t$ almost surely; the linear kernel $s\tp t$ and
-$\phi(s)\tp\Sigma_p\phi(t)$ for a feature map $\phi$; the Brownian kernel
-$\min(s,t)$ on $[0,\infty)$. Sums and products of kernels are kernels.
+kernel $\sigma_f^2\exp(-\frac2{\ell^2}\sin^2\frac{\pi(s-t)} p)$ of period
+$p>0$, the squared exponential kernel of $\R^2$ composed with
+$t\mapsto(\cos\frac{2\pi t}p,\sin\frac{2\pi t}p)$, for which a centred
+process $X$ with this kernel has $X_{t+p}=X_t$ almost surely for every
+$t$; the linear kernel $s\tp t$ on $\R^d$ and, on any set,
+$\phi(s)\tp\Sigma_p\phi(t)$ for a feature map $\phi$ with values in a
+Euclidean space and a symmetric positive semidefinite matrix $\Sigma_p$
+(\bk{processes:prop:weight-space}); the Brownian kernel $\min(s,t)$ on
+$[0,\infty)$. Sums and products of kernels are kernels.
 \end{essex}
 
 \begin{essthm}[2]{Mean-square continuity}{processes:prop:ms-continuity}
@@ -91,7 +95,7 @@ estimator with regularisation $\sigma^2$.
 
 \begin{essproof}[3]{Gaussian conditioning on the observations}{processes:thm:regression}
 The setting is that of \bk{processes:thm:regression}. For test points
-$t_1,\dots,t_m$, the vector $(f(t_1),\dots,f(t_m),Y_1,\dots,Y_n)$ is
+$t_1,\dots,t_r$, the vector $(f(t_1),\dots,f(t_r),Y_1,\dots,Y_n)$ is
 Gaussian, centred, with $\Cov(Y)=K_\sigma$ (invertible) and
 $\Cov(f(t_j),Y)=k(t_j)\tp$, since the noise is independent of $f$.
 Gaussian conditioning gives the conditional mean $k(t_j)\tp K_\sigma^{-1}
