@@ -1,7 +1,4 @@
-# Plan of the book and state of the work
-
-This file lets the writing resume where it stopped. Update it with every
-commit that changes the state of a chapter.
+# Plan of the book
 
 ## Scope
 
@@ -10,7 +7,7 @@ spaces, independence, expectation and characteristic functions of real
 variables, conditional expectation, discrete martingales, laws of large
 numbers, central limit theorem) are cited and not repeated. It covers
 the probability that machine learning uses beyond a first course, in
-five parts (scope approved in December 2026):
+five parts:
 
 1. **Gaussian structure** (Ch. 1–3): random vectors, Gaussian vectors,
    Gaussian processes.
@@ -37,8 +34,7 @@ five parts (scope approved in December 2026):
   Gamerman–Lopes, Rosenthal.
 - Part V: **Le Gall**; companions Särkkä–Solin, Särkkä–Svensson, Murphy
   Ch. 25 (diffusion models).
-- General and French references for the calibration of the Essentials:
-  Garet–Kurtzmann, Ouvrard 1–2, Grimmett–Stirzaker, Durrett.
+- General references: Garet–Kurtzmann, Ouvrard 1–2, Grimmett–Stirzaker, Durrett.
 
 Nothing is copied: statements, proofs, examples and exercises are our
 own.
@@ -69,43 +65,3 @@ own.
   for vectors m + LZ uncorrelated blocks are independent.
 - Every chapter has a machine learning thread; the applied chapters
   (7, 9, 13, 17, 18) are about methods, the others about tools.
-
-## State of the chapters
-
-| Ch. | Title | Prefix | State |
-|---|---|---|---|
-| 1 | Random Vectors | `vectors` | drafted (14 exercises, 7 figures) |
-| 2 | Gaussian Vectors | `gaussian` | drafted (11 exercises, 4 figures) |
-| 3 | Gaussian Processes | `processes` | drafted (10 exercises, 4 figures) |
-| 4 | Sub-Gaussian and Sub-Exponential Variables | `subgaussian` | drafted (11 exercises, 4 figures) |
-| 5 | Martingale and Efron–Stein Methods | `differences` | drafted (8 exercises, 3 figures) |
-| 6 | Concentration in High Dimension | `highdim` | drafted (7 exercises, 6 figures) |
-| 7 | Uniform Bounds and Generalisation | `generalisation` | drafted (7 exercises, 3 figures) |
-| 8 | Entropy and Divergence | `entropy` | drafted (8 exercises, 4 figures) |
-| 9 | Maximum Entropy and Variational Inference | `variational` | drafted (8 exercises, 4 figures) |
-| 10 | Markov Chains | `markov` | drafted (8 exercises, 3 figures) |
-| 11 | Mixing Times | `mixing` | drafted (8 exercises, 3 figures) |
-| 12 | Monte Carlo Methods | `montecarlo` | drafted (8 exercises, 5 figures) |
-| 13 | Markov Chain Monte Carlo | `mcmc` | drafted (7 exercises, 3 figures) |
-| 14 | Brownian Motion | `brownian` | drafted (7 exercises, 5 figures) |
-| 15 | The Itô Integral | `ito` | drafted (8 exercises, 4 figures) |
-| 16 | Stochastic Differential Equations | `sde` | drafted (8 exercises, 4 figures) |
-| 17 | Filtering | `filtering` | drafted (7 exercises, 5 figures) |
-| 18 | Diffusion Models | `diffusion` | drafted (6 exercises, 3 figures) |
-
-"Drafted" means written, built and checked for consistency, not yet
-reviewed. All eighteen chapters are drafted (December 2026); the
-`chapterplan` boxes of the plan were replaced by the chapters as they
-were written. A first review pass (six independent reviewers, three
-chapters each, December 2026) checked the mathematics, the exercises
-against their solutions, the citations against the books and the
-captions against the data; its findings are fixed. The Essentials
-volume (`book/essentials.tex`, `make essentials`, one file per chapter in
-`book/essentials/`) is drafted and its stars calibrated against the
-reference texts (`math-series/tools/terms/probability.py`, recorded in
-`math-series/SOURCES.md`).
-
-## Later
-
-- Nothing pending; the Essentials are published in the `latest` release
-  with the book and the solutions.

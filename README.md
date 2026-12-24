@@ -32,10 +32,9 @@ Analysis*](https://github.com/CL-BZH/functional-analysis) (Hilbert
 spaces). Results of other books are cited by number and not proved
 again.
 
-**Status: drafted.** All eighteen chapters are written, with exercises,
-solutions and figures, and have had a first review by six independent
-reviewers; the Essentials are drafted. `PLAN.md` records the plan
-of the book and the state of the work.
+**Status.** All eighteen chapters are complete (*drafted* in the table
+below), with exercises, solutions and figures. The text may still be
+revised.
 
 The PDFs are rebuilt by GitHub Actions on every push to `main`:
 
